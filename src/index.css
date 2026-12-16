@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@figma/astraui/styles.css';
 
 @font-face {
   font-family: 'Noto Sans KR:Regular';
@@ -25,13 +26,61 @@
 }
 
 @theme {
-  --color-brand: #5d39a1;
+  --color-brand: #6442a4;
+  --color-action-hover: #503480;
   --color-muted: #625a70;
   --color-ink: #211a2d;
   --color-lavender: #f0eafb;
-  --color-canvas: #f8f7fa;
+  --color-canvas: #f5f1fa;
+  --color-paper: #fff;
   --color-line: #e9e4ef;
-  --color-night: #2c1d47;
+  --color-field-edge: #90849f;
+  --color-reward: #8458c3;
+  --color-deadline: #963d49;
+  --color-deadline-tint: #f9edf0;
+  --radius-panel: 1.25rem;
+  --radius-control: .75rem;
+  --spacing-gutter: 1rem;
+  --spacing-panel: 1rem;
+  --spacing-section: 1rem;
+  --spacing-touch: 2.75rem;
+  --spacing-action: 3rem;
+  --spacing-answer: 3.375rem;
+  --spacing-screen-top: 3rem;
+  --spacing-screen-inset: 1.5rem;
+  --spacing-nav: 3.75rem;
+  --spacing-grape: 1.375rem;
+  --text-page: 1.75rem;
+  --text-page--line-height: 1.2;
+  --text-word: 2rem;
+  --text-word--line-height: 1.25;
+}
+
+@layer base {
+  .kkojip {
+    --font-sans: 'Noto Sans KR:Regular', sans-serif;
+    --font-display: var(--font-sans);
+    --brand-primary: var(--color-brand);
+    --brand-hover: var(--color-action-hover);
+    --brand-dark: var(--color-action-hover);
+    --brand-tertiary: var(--color-canvas);
+    --surface-bg: var(--color-paper);
+    --surface-hover: var(--color-lavender);
+    --bg-hover: var(--color-lavender);
+    --text-primary: var(--color-ink);
+    --text-secondary: var(--color-muted);
+    --text-tertiary: var(--color-muted);
+    --on-brand: var(--color-paper);
+    --border-primary: var(--color-field-edge);
+    --border-selected: var(--color-brand);
+    --input-bg: var(--color-canvas);
+    --corner-md: var(--radius-control);
+    font-family: var(--font-sans);
+  }
+
+  .kkojip :where(button, input) {
+    font-family: inherit;
+  }
 }
 
 @layer base {
