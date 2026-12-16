@@ -221,7 +221,17 @@ export default function App() {
         </header>
         {view === 'plan' ? <section aria-label="전체 계획" className={card}><PlanList /></section> : view === 'complete' ? <section className={`${card} grid gap-4`}>
           <div className="flex items-center gap-3"><Tile name="review" /><p className="font-bold">오늘의 복습 보상으로 포도알 1개를 받았어요.</p></div>
-          <button type="button" className={primary} onClick={() => setView('home')}>홈으로 돌아가기</button>
+          <div className="flex items-center gap-3 rounded-[14px] bg-lavender p-3">
+            <Icon name="book" />
+            <div className="min-w-0">
+              <h2 className="text-sm font-bold text-brand">이어서 할 공부</h2>
+              <p className="mt-1 font-medium">{plans[0]}</p>
+            </div>
+          </div>
+          <div className="grid gap-1">
+            <button type="button" className={primary} onClick={() => setView('plan')}>학습계획 보기</button>
+            <button type="button" className={`${secondary} justify-self-center`} onClick={() => setView('home')}>홈으로</button>
+          </div>
         </section> : <>
           <progress value={index + 1} max={total} aria-label="현재 문제 순서" className="mb-3 block h-1.5 w-full appearance-none overflow-hidden rounded-full bg-[#e6def4] [&::-moz-progress-bar]:bg-brand [&::-webkit-progress-bar]:bg-[#e6def4] [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-brand" />
           <section className="mb-3 rounded-2xl bg-white p-4" aria-label="복습 문제">
