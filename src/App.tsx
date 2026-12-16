@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button, IconButton, InputField, ThemeProvider } from '@figma/astraui'
+import { PrototypePages, Reminder, targetDay, type PrototypePage } from './PrototypePages'
 
 const assets = '/assets'
 const icons = {
@@ -12,8 +13,7 @@ const icons = {
 }
 
 type IconName = keyof typeof icons
-type View = 'home' | 'hub' | 'review'
-const frame = (node: string) => `https://www.figma.com/design/9hOCBlx5fOHUdEqepF4N7m?node-id=1386-${node}`
+export type View = 'home' | 'hub' | 'review' | PrototypePage
 const card = 'rounded-panel bg-paper p-panel'
 const primary = 'min-h-review-action w-full rounded-control font-bold disabled:opacity-100 disabled:bg-track disabled:text-ink'
 const secondary = 'inline-flex min-h-touch items-center justify-center gap-1 rounded-control px-2 text-sm font-medium text-brand hover:bg-lavender'
@@ -72,16 +72,17 @@ function Tile({ name }: { name: IconName }) {
   return <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-lavender"><Icon name={name} /></span>
 }
 
-function Nav({ go }: { go: () => void }) {
-  const style = 'flex min-h-nav flex-col items-center justify-center gap-1 rounded-control px-1 text-xs font-bold text-muted hover:bg-canvas'
+function Nav({ go, view }: { go: (view: View) => void; view: View }) {
+  const style = 'flex min-h-nav flex-col items-center justify-center gap-1 rounded-control px-1 text-xs font-bold hover:bg-canvas'
+  const active = ['study', 'problem'].includes(view) ? 'study' : ['plan', 'exams'].includes(view) ? 'plan' : view === 'mentor' ? 'mentor' : 'home'
   return <nav aria-label="하단 메뉴" className="sticky bottom-0 z-10 mt-auto border-t border-line bg-paper pb-[env(safe-area-inset-bottom)]">
     <div className="mx-auto grid max-w-2xl grid-cols-4 px-2">
-      <Button type="button" variant="subtle" className={`${style} text-brand`} aria-current="page" onClick={go}><Icon name="home" />홈</Button>
       {([
-        { name: '학습', icon: 'study', node: '20023' },
-        { name: '플랜', icon: 'plan', node: '27127' },
-        { name: '멘토', icon: 'mentor', node: '32084' },
-      ] as const).map((item) => <a key={item.icon} className={style} href={frame(item.node)} target="_blank" rel="noreferrer" aria-label={`${item.name} (Figma에서 열기)`}><Icon name={item.icon} />{item.name}</a>)}
+        ['홈', 'home', 'e8f66c85638206a8', '09b380b5f8aa86cf'],
+        ['학습', 'study', 'a81b6b3f1f4915e3', 'd327d55e9a6b8298'],
+        ['플랜', 'plan', '06570dfc4673d8dc', 'c45256b9c633c8f5'],
+        ['멘토', 'mentor', '8d7ba8ab084d974e', '9289bf1744ae5421'],
+      ] as const).map(([name, target, selected, idle]) => <Button key={target} variant="subtle" className={`${style} ${active === target ? 'text-brand' : 'text-muted'}`} aria-current={active === target ? 'page' : undefined} onClick={() => go(target)}><img alt="" src={`/assets/${active === target ? selected : idle}.svg`} />{name}</Button>)}
     </div>
   </nav>
 }
@@ -92,6 +93,21 @@ export default function App() {
 
 function StudyApp() {
   const [view, setView] = useState<View>('home')
+  const trail = useRef<View[]>([])
+  const [reminderOpen, showReminder] = useState(false)
+  const [reminder, setReminder] = useState('')
+  const [quizDone, setQuizDone] = useState(false)
+  const [planSeen, setPlanSeen] = useState(false)
+  const [name, setName] = useState('신혜')
+  const [taskChanges, setTaskChanges] = useState<Record<string, number>>({ grammar: 1 })
+  const [extraTasks, setExtraTasks] = useState<string[]>([])
+  function go(nextView: View) {
+    if (nextView === view) return
+    trail.current.push(view)
+    if (nextView === 'plan') setPlanSeen(true)
+    setView(nextView)
+  }
+  function back() { setView(trail.current.pop() ?? 'home') }
   const [completed, setCompleted] = useState(restore)
   const [speakingMode, setSpeakingMode] = useState(false)
   const [index, setIndex] = useState(0)
@@ -102,7 +118,9 @@ function StudyApp() {
   const previousView = useRef<View>('home')
   const question = questions[index]
   const finished = completed === total
-  const grapes = 2
+  const earned = Number(finished) + Number(quizDone)
+  const grapes = 2 + earned
+  const missionsDone = earned + Number(planSeen)
 
   useEffect(() => {
     if (previousView.current === view) return
@@ -118,7 +136,7 @@ function StudyApp() {
     setResult(null)
     setSpeakingMode(false)
     setAudioMessage('')
-    setView('review')
+    go('review')
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -136,7 +154,7 @@ function StudyApp() {
   }
 
   function next() {
-    if (index + 1 === total) { setView('hub'); return }
+    if (index + 1 === total) { back(); return }
     setIndex(index + 1)
     setAnswer('')
     setResult(null)
@@ -155,34 +173,32 @@ function StudyApp() {
   }
 
   return <div lang="ko" className="kkojip flex min-h-dvh w-full flex-col bg-canvas bg-[linear-gradient(134deg,var(--color-gradient-start)_6.4456%,var(--color-gradient-middle)_54.355%,var(--color-gradient-end)_93.554%)] text-ink">
-    <main key={view} className={`mx-auto w-full animate-screen-dissolve px-gutter pb-8 sm:px-8 ${view === 'home' ? 'max-w-5xl pt-[max(var(--spacing-home-top),env(safe-area-inset-top))]' : 'max-w-xl pt-[max(var(--spacing-screen-top),env(safe-area-inset-top))]'}`}>
+    <main key={view} className={`mx-auto flex w-full grow flex-col animate-screen-dissolve px-gutter pb-8 sm:px-8 ${view === 'home' ? 'max-w-5xl pt-[max(var(--spacing-home-top),env(safe-area-inset-top))]' : 'max-w-xl pt-[max(var(--spacing-screen-top),env(safe-area-inset-top))]'}`}>
       {view === 'home' ? <>
         <header className="mb-1 flex items-center gap-1 px-0.5">
-          <p className="mr-auto text-sm font-bold text-brand">신혜님</p>
-          <a href={frame('19522')} target="_blank" rel="noreferrer" aria-label="알림 (Figma에서 열기)" className="grid size-touch place-items-center rounded-full bg-paper hover:bg-lavender"><Icon name="bell" /></a>
-          <a href={frame('34490')} target="_blank" rel="noreferrer" aria-label="신혜님 프로필 (Figma에서 열기)" className="grid size-touch place-items-center rounded-full bg-brand font-bold text-paper">신</a>
+          <p className="mr-auto text-sm font-bold text-brand">{name}님</p>
+          <IconButton type="button" variant="subtle" aria-label="알림" className="size-touch rounded-full bg-paper p-0 hover:bg-lavender" icon={<Icon name="bell" />} onClick={() => go('notifications')} />
+          <Button type="button" aria-label={`${name}님 프로필`} className="size-touch rounded-full p-0 font-bold" onClick={() => go('profile')}>{name[0]}</Button>
         </header>
         <div className="mb-4 px-0.5">
-          <h1 ref={heading} tabIndex={-1} className="text-page font-bold tracking-tight text-title-ink">오늘 할 일 3개 남았어요</h1>
-          <p className="mt-2 text-note text-muted">{dayLabel} · 한양대학교 영어영문학과까지 D-39</p>
+          <h1 ref={heading} tabIndex={-1} className="text-page font-bold tracking-tight text-title-ink">{missionsDone === 3 ? '오늘 미션을 모두 끝냈어요' : `오늘 할 일 ${3 - missionsDone}개 남았어요`}</h1>
+          <p className="mt-2 text-note text-muted">{dayLabel} · 한양대학교 영어영문학과까지 {targetDay}</p>
         </div>
         <div className="grid items-start gap-section md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <section aria-labelledby="missions">
             <div className="mb-3 flex justify-between gap-2 px-0.5 text-sm">
               <h2 id="missions" className="font-bold">오늘 미션</h2>
-              <p className="text-note text-muted">0 / 3 완료</p>
+              <p className="text-note text-muted">{missionsDone} / 3 완료</p>
             </div>
             <ul className="divide-y divide-line rounded-panel bg-paper px-panel">
               {([
-                { icon: 'review', title: '오늘의 복습', detail: groups.map(({ name, items }) => `${name} ${items.length}`).join(' · '), reward: true, action: '시작' },
-                { icon: 'quiz', title: '오늘의 문법 퀴즈', detail: '매일 새 5문제 · 약 2분', reward: true, action: '시작', node: '19845' },
-                { icon: 'book', title: '오늘의 학습계획', detail: '독해 인강 Day 12 · 3강 외 2개', reward: false, action: '보기', node: '27127' },
+                { icon: 'review', title: '오늘의 복습', detail: groups.map(({ name, items }) => `${name} ${items.length}`).join(' · '), reward: true, action: finished ? '완료' : '시작', route: 'hub' },
+                { icon: 'quiz', title: '오늘의 문법 퀴즈', detail: '매일 새 5문제 · 약 2분', reward: true, action: quizDone ? '다시 보기' : '시작', route: 'quiz' },
+                { icon: 'book', title: '오늘의 학습계획', detail: '독해 인강 Day 12 · 3강 외 2개', reward: false, action: '보기', route: 'plan' },
               ] as const).map((item) => {
                 const label = <><Tile name={item.icon} /><span className="min-w-0 grow"><span className="flex flex-wrap items-center gap-x-1.5 font-bold">{item.title}{item.reward && <span className="rounded-lg bg-lavender px-2 py-0.5 text-xs text-brand">+1알</span>}</span><span className="block text-note text-muted">{item.detail}</span></span><span className={`shrink-0 rounded-full px-3.5 py-2 text-note font-bold ${item.reward ? 'bg-brand text-paper' : 'bg-lavender text-brand'}`}>{item.action}</span></>
                 const row = 'flex w-full items-center gap-3 py-3.5 text-left'
-                return <li key={item.icon}>{'node' in item
-                  ? <a href={frame(item.node)} target="_blank" rel="noreferrer" className={row}>{label}</a>
-                  : <Button type="button" variant="subtle" className={`${row} h-auto justify-start rounded-none px-0 normal-case text-ink hover:bg-transparent`} onClick={() => setView('hub')}>{label}</Button>}</li>
+                return <li key={item.icon}><Button type="button" variant="subtle" className={`${row} h-auto justify-start rounded-none px-0 normal-case text-ink hover:bg-transparent`} onClick={() => go(item.route)}>{label}</Button></li>
               })}
             </ul>
           </section>
@@ -190,24 +206,24 @@ function StudyApp() {
             <section className={card} aria-labelledby="grapes">
               <div className="flex items-center justify-between gap-2">
                 <h2 id="grapes" className="text-sm font-bold">포도알</h2>
-                <a href={frame('19537')} target="_blank" rel="noreferrer" aria-label="모은 포도 214송이 (Figma에서 열기)" className={`${secondary} text-muted`}>모은 포도 214송이 <Icon name="smallArrow" /></a>
+                <Button variant="subtle" onClick={() => go('grapes')} className={`${secondary} text-muted`}>모은 포도 214송이 <Icon name="smallArrow" /></Button>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <div aria-hidden="true" className="grid min-w-0 grow grid-cols-7 gap-1.5">{Array.from({ length: 7 }, (_, i) => <span key={i} className={`aspect-square w-full max-w-grape rounded-full ${i < grapes ? 'bg-reward' : i === grapes ? 'border border-dashed border-field-edge bg-canvas' : 'bg-lavender'}`} />)}</div>
                 <p className="shrink-0 text-sm text-muted"><strong className="text-2xl text-brand">{grapes}</strong>/7</p>
               </div>
-              <p className="mt-2 text-note text-muted">5일 더 모으면 한 송이 완성</p>
+              <p className="mt-2 text-note text-muted">{7 - grapes}알 더 모으면 한 송이 완성</p>
             </section>
-            <a href={frame('28878')} target="_blank" rel="noreferrer" aria-label="목표 시험일 (Figma에서 열기)" className={`${card} flex items-center gap-3 hover:bg-lavender`}>
-              <span className="shrink-0 rounded-control bg-deadline-tint px-2 py-1 text-xs font-bold text-deadline">D-39</span>
-              <div className="mr-auto"><h2 className="text-sm font-bold">한양대학교 영어영문학과 편입시험</h2><p className="mt-0.5 text-note text-muted">다가오는 목표 시험일</p></div>
+            <Button variant="subtle" onClick={() => go('exams')} aria-label="목표 시험일" className={`${card} flex h-auto w-full justify-start items-center gap-3 text-left text-ink hover:bg-lavender`}>
+              <span className="shrink-0 rounded-control bg-deadline-tint px-2 py-1 text-xs font-bold text-deadline">{targetDay}</span>
+              <span className="mr-auto min-w-0"><span className="block text-sm font-bold">한양대학교 영어영문학과 편입시험</span><span className="mt-0.5 block text-note text-muted">다가오는 목표 시험일</span></span>
               <Icon name="arrow" />
-            </a>
+            </Button>
           </div>
         </div>
-      </> : <>
+      </> : view === 'hub' || view === 'review' ? <>
         <header className="mb-3 flex items-start">
-          <IconButton type="button" variant="subtle" onClick={() => setView(view === 'review' ? 'hub' : 'home')} className="size-touch -ml-2 shrink-0 p-0" aria-label="뒤로" icon={<Icon name="back" />} />
+          <IconButton type="button" variant="subtle" onClick={back} className="size-touch -ml-2 shrink-0 p-0" aria-label="뒤로" icon={<Icon name="back" />} />
           <div className="min-w-0">
             <h1 ref={heading} tabIndex={-1} className="text-page font-bold tracking-tight text-title-ink">{view === 'hub' ? '오늘의 복습' : '단어 복습'}</h1>
             {view === 'review' && <p className="mt-0.5 text-note text-muted">{index + 1} / {total} · 뜻을 떠올려 보고 입력해요.</p>}
@@ -216,7 +232,7 @@ function StudyApp() {
         {view === 'hub' ? <div className="grid gap-4">
           <div className="flex items-start justify-between gap-3">
             <p className="text-note text-muted">맞힌 건 졸업하고, 틀린 건 맞힐 때까지 다음 날 다시 보여 드려요</p>
-            <a href={frame('21133')} target="_blank" rel="noreferrer" className={`${secondary} shrink-0 border border-line bg-paper px-3`}><Icon name="reminder" />알림</a>
+            <Button variant="subtle" onClick={() => showReminder(true)} className={`${secondary} shrink-0 border border-line bg-paper px-3`}><Icon name="reminder" />{reminder || '알림'}</Button>
           </div>
           <div className="grid gap-1">
             <p className="text-note font-bold">이번 주 복습 {finished ? 1 : 0}일 / 7일</p>
@@ -227,7 +243,7 @@ function StudyApp() {
             <div className={`${card} grid gap-3`}>
               <p className="text-note text-muted">틀렸던 문제를 다시 풀고, 생각이 바로잡혔는지 확인해요</p>
               <p className="flex gap-7 rounded-control bg-track px-4 py-2.5 text-xs font-medium text-muted"><span>독해 1</span><span>논리 1</span></p>
-              <a href={frame('21406')} target="_blank" rel="noreferrer" className="grid min-h-review-action place-items-center rounded-control bg-brand px-3 text-center font-bold text-paper hover:bg-action-hover">문제 복습 시작</a>
+              <Button className={primary} onClick={() => go('problem')}>문제 복습 시작</Button>
             </div>
           </section>
           <section className="grid gap-2" aria-labelledby="type-review">
@@ -235,14 +251,13 @@ function StudyApp() {
             <ul className="divide-y divide-line rounded-panel bg-paper">
               {([
                 { icon: 'words', title: '단어 18', detail: '뜻 입력 · 말하기 · 틀렸던 단어 2개', done: finished },
-                { icon: 'syntax', title: '구문 10', detail: '해석을 쓰면 구조를 짚어 드려요', node: '19805', done: false },
+                { icon: 'syntax', title: '구문 10', detail: '해석을 쓰면 구조를 짚어 드려요', done: false },
                 { icon: 'grammar', title: '문법 0', detail: '오늘은 복습할 게 없어요', done: true },
               ] as const).map((item) => {
                 const label = <><Tile name={item.icon} /><span className="min-w-0 grow"><span className="block font-bold">{item.title}</span><span className="block text-note text-muted">{item.detail}</span></span><span className={`text-note font-bold ${item.done ? 'text-muted' : 'text-brand'}`}>{item.done ? '완료' : '시작'}</span></>
                 const row = 'flex w-full items-center gap-3 px-panel py-3.5 text-left'
-                return <li key={item.icon}>{item.done ? <div className={row}>{label}</div> : 'node' in item
-                  ? <a href={frame(item.node)} target="_blank" rel="noreferrer" className={row}>{label}</a>
-                  : <Button variant="subtle" type="button" className={`${row} h-auto justify-start rounded-none text-ink hover:bg-transparent`} onClick={start}>{label}</Button>}</li>
+                return <li key={item.icon}>{item.done ? <div className={row}>{label}</div>
+                  : <Button variant="subtle" type="button" className={`${row} h-auto justify-start rounded-none text-ink hover:bg-transparent`} onClick={item.icon === 'syntax' ? () => go('syntax') : start}>{label}</Button>}</li>
               })}
             </ul>
           </section>
@@ -273,8 +288,9 @@ function StudyApp() {
             <Button type="button" className={primary} onClick={next}>{index + 1 === total ? '복습 완료' : '다음 문제'}</Button>
           </section>}
         </>}
-      </>}
+      </> : <PrototypePages page={view} go={go} back={back} name={name} setName={setName} earned={earned} onQuizDone={() => setQuizDone(true)} seenReview={finished} taskChanges={taskChanges} setTaskChanges={setTaskChanges} extraTasks={extraTasks} setExtraTasks={setExtraTasks} />}
     </main>
-    <Nav go={() => setView('home')} />
+    {!['notifications', 'profile', 'quiz', 'grapes'].includes(view) && <Nav go={go} view={view} />}
+    {reminderOpen && <Reminder initial={reminder} close={() => showReminder(false)} save={(value) => { setReminder(value); showReminder(false) }} />}
   </div>
 }

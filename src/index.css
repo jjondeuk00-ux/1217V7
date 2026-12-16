@@ -25,7 +25,25 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Tinos:Bold';
+  src: url('https://static.figma.com/font/Tinos-Bold_2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Tinos:Regular';
+  src: url('https://static.figma.com/font/Tinos-Regular_1') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 @theme {
+  --font-passage: 'Tinos:Regular', 'Noto Sans KR:Regular';
+  --font-question: 'Tinos:Bold', 'Noto Sans KR:Bold';
   --color-brand: #734db8;
   --color-action-hover: #503480;
   --color-muted: #6f6a80;
@@ -57,6 +75,8 @@
   --spacing-nav: 3.75rem;
   --spacing-grape: 1.625rem;
   --spacing-review-action: 3.25rem;
+  --spacing-empty: 4.5rem;
+  --spacing-quiz-choice: 6.375rem;
   --text-page: 1.5rem;
   --text-page--line-height: 1.25;
   --text-note: .8125rem;
