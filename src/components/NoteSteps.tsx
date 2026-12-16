@@ -51,7 +51,7 @@ export function NoteHeader({ sub, step, onBack, right }: { sub: string; step: 1 
 const CIRC = ['①', '②', '③', '④', '⑤'];
 const circ = (n?: string) => CIRC[Number(n) - 1] ?? (n || '');
 export function ThoughtForm({ area, thought, onThought, causes, onCauses, causeOptions, busy, err, onSubmit, submitLabel = '교정 받기',
-  myPick, retryPick, onRetryPick, retryReason, onRetryReason, causesPosition = 'top', clues, onClues, choices, clueText }: {
+  myPick, retryPick, onRetryPick, retryReason, onRetryReason, causesPosition = 'top', clues, onClues, choices, clueText, part }: {
   area: string; thought: string; onThought: (v: string) => void; causes: string[]; onCauses: (v: string[]) => void;
   causeOptions?: string[]; busy?: boolean; err?: string; onSubmit: () => void; submitLabel?: string;
   /** 처음 고른 답(비교 안내용) + 다시 풀어보기 단계 (넘기면 UI 표시) */
@@ -64,6 +64,7 @@ export function ThoughtForm({ area, thought, onThought, causes, onCauses, causeO
   choices?: string[];
   /** 일반 오답노트: 문제 글을 단서 칸 안에 보여 주고 단어 누르기·드래그로 담아요 */
   clueText?: string;
+  part?: 'causes' | 'thought' | 'retry';
 }) {
   const opts5 = choices && choices.length ? choices : ['1', '2', '3', '4', '5'];
   const numbered = opts5.every((c) => /^\d$/.test(c));
@@ -80,19 +81,19 @@ export function ThoughtForm({ area, thought, onThought, causes, onCauses, causeO
       <p className="text-body font-bold text-neutral-800">오답을 고른 이유 <span className="text-micro font-medium text-neutral-600">(다중 선택 가능)</span></p>
       <div className="flex gap-1.5 flex-wrap mt-2">
         {opts.map((c) => (
-          <button key={c} type="button" onClick={() => toggle(c)}
-            className={`text-caption font-medium px-3 py-1.5 rounded-full ${causes.includes(c) ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`}>{c}</button>
+          <button key={c} type="button" onClick={() => toggle(c)} aria-pressed={causes.includes(c)}
+            className={`kk-chip ${causes.includes(c) ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`}>{c}</button>
         ))}
       </div>
-      {NOTE_CAUSES[area] && <p className="text-micro text-neutral-500 mt-2">원인 항목은 영역마다 달라요 · {otherHint}</p>}
+      {!part && NOTE_CAUSES[area] && <p className="text-micro text-neutral-500 mt-2">원인 항목은 영역마다 달라요 · {otherHint}</p>}
     </div>
   );
   return (
     <div className="space-y-3">
-      {causesPosition === 'top' && causeBlock}
-      <div className={card}>
-        <p className="text-section font-bold text-neutral-800">풀 때 어떻게 생각했나요? <span className="text-danger text-caption">(필수)</span></p>
-        <textarea rows={4} value={thought} onChange={(e) => onThought(e.target.value)}
+      {(part === 'causes' || (!part && causesPosition === 'top')) && causeBlock}
+      {(!part || part === 'thought') && <div className={part ? '' : card}>
+        {!part && <p className="text-section font-bold text-neutral-800">풀 때 어떻게 생각했나요? <span className="text-danger text-caption">(필수)</span></p>}
+        <textarea rows={4} aria-label="풀 때 한 생각" value={thought} onChange={(e) => onThought(e.target.value)}
           placeholder={area === '문법' ? '예: 주어가 복수라서 동사도 맞다고 봤어요. 관계사 뒤 구조는 확인하지 않았어요' : '예: static이랑 비슷한 말을 찾았어요. 첫 빈칸에 utterly가 자연스러워서 바로 ③을 골랐어요'}
           className="mt-2.5 w-full rounded-control border border-transparent focus:border-primary-400 bg-neutral-100 px-3.5 py-3 text-body text-neutral-900 leading-relaxed outline-none resize-y" />
         <p className="text-caption text-neutral-500 mt-2 leading-relaxed">{onClues
@@ -116,30 +117,30 @@ export function ThoughtForm({ area, thought, onThought, causes, onCauses, causeO
                 </div>}
           </div>
         )}
-      </div>
-      {showRetry && (
-        <div className={`${card}`}>
-          <p className="text-section font-bold text-neutral-800">처음 답은 잊고 다시 골라보세요 <span className="text-danger text-caption">(필수)</span></p>
+      </div>}
+      {showRetry && (!part || part === 'retry') && (
+        <div className={part ? '' : card}>
+          {!part && <p className="text-section font-bold text-neutral-800">처음 답은 잊고 다시 골라보세요 <span className="text-danger text-caption">(필수)</span></p>}
           <p className="text-micro text-neutral-600 mt-1 leading-relaxed">
             {retryPick && myPick
               ? (numbered ? (changed ? `처음엔 ${pickLabel(myPick)}을 골랐어요. 다시 보니 ${pickLabel(retryPick)}이에요.` : `처음과 같은 ${pickLabel(retryPick)}을 다시 골랐어요.`) : (changed ? `처음엔 ${myPick}라고 했는데, 다시 보니 ${retryPick}예요.` : `처음과 같은 ${retryPick}를 다시 골랐어요.`))
               : '처음 답은 잊고, 방금 적은 생각을 바탕으로 다시 골라보세요.'}
           </p>
-          <div className="flex gap-2 mt-2.5">
+          <div className="flex flex-wrap gap-2 mt-2.5">
             {opts5.map((n) => (
-              <button key={n} type="button" onClick={() => onRetryPick!(n === retryPick ? '' : n)} aria-label={numbered ? `${n}번` : n}
-                className={`${numbered ? 'w-10' : 'w-14'} h-10 rounded-full text-body font-bold ${retryPick === n ? 'bg-primary-600 text-white' : 'bg-neutral-100 text-primary-800'}`}>{circ(n)}</button>
+              <button key={n} type="button" onClick={() => onRetryPick!(n === retryPick ? '' : n)} aria-label={numbered ? `${n}번` : n} aria-pressed={retryPick === n}
+                className={`size-touch rounded-pill text-body font-bold ${retryPick === n ? 'bg-primary-600 text-white' : 'bg-neutral-100 text-primary-800'}`}>{circ(n)}</button>
             ))}
           </div>
           <p className="text-caption font-bold text-neutral-800 mt-3">그 답을 고른 이유는? <span className="text-danger text-micro">(필수)</span></p>
-          <textarea rows={3} value={retryReason ?? ''} onChange={(e) => onRetryReason?.(e.target.value)}
+          <textarea rows={3} aria-label="다시 고른 답의 이유" value={retryReason ?? ''} onChange={(e) => onRetryReason?.(e.target.value)}
             placeholder={numbered ? '예: 다시 보니 둘째 빈칸이 역접이라 ②가 맞는 것 같아요' : '예: 다시 보니 that 뒤에 완전한 문장이 와서 X예요'}
             className="mt-2 w-full rounded-control border border-transparent focus:border-primary-400 bg-neutral-100 px-3.5 py-3 text-body text-neutral-900 leading-relaxed outline-none resize-y" />
         </div>
       )}
-      {causesPosition === 'bottom' && causeBlock}
+      {!part && causesPosition === 'bottom' && causeBlock}
       {err && <p className="text-caption text-danger px-1">{err}</p>}
-      <ActionDock><AppButton onClick={onSubmit} busy={busy}>{busy ? '저장하는 중…' : submitLabel}</AppButton></ActionDock>
+      {!part && <ActionDock><AppButton onClick={onSubmit} busy={busy}>{busy ? '저장하는 중…' : submitLabel}</AppButton></ActionDock>}
     </div>
   );
 }

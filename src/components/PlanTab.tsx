@@ -18,6 +18,9 @@ import { ScheduleView } from './plan/ScheduleView';
 import { LoadingCards } from '@/components/LoadingCards';
 import type { Note } from '@/types';
 import { loadReviewCounts, type ReviewCounts } from '@/lib/reviewCounts';
+import { AppButton, ProgressRing } from '@/components/CommonControls';
+import { portalTarget } from '@/lib/appViewport';
+import { createPortal } from 'react-dom';
 
 type Seg = 'day' | 'week' | 'month' | 'curriculum' | 'weeks' | 'materials' | 'exam' | 'official' | 'schedule';
 // 상단 1차 탭: 내 플랜(일/주/월 계획) vs 편입 일정(공식 달력). 플랜 들어가면 바로 탭으로 나뉘어 보임.
@@ -58,10 +61,11 @@ const addBtnCls = 'w-full flex items-center justify-center gap-1.5 rounded-2xl b
 const primaryBtn = 'w-full py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold';
 const shortSchool = (s: string) => s.replace(/여자대학교$/, '여대').replace(/대학교$/, '대');
 
-export function PlanTab({ notes, onOpenReview, onOpenExam }: { notes?: Note[]; onOpenReview?: () => void; onOpenExam?: (title?: string) => void } = {}) {
+export function PlanTab({ notes, onOpenReview, onOpenExam, targetReq, onTargetOpened }: { notes?: Note[]; onOpenReview?: () => void; onOpenExam?: (title?: string) => void; targetReq?: number; onTargetOpened?: () => void } = {}) {
   const { profile } = useAuth();
   const [seg, setSeg] = useState<Seg>('day');
   const [topTab, setTopTab] = useState<TopTab>('myplan');
+  useEffect(() => { if (targetReq) { setTopTab('official'); onTargetOpened?.(); } }, [targetReq, onTargetOpened]);
   const [tasks, setTasks] = useState<Assignment[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
@@ -183,10 +187,10 @@ export function PlanTab({ notes, onOpenReview, onOpenExam }: { notes?: Note[]; o
       )}
 
       {/* 1차 탭: 내 플랜 / 편입 일정(공식 달력) — 플랜 들어가면 바로 보이게 */}
-      <div className="flex gap-1 p-1 rounded-control bg-primary-200 mb-4">
+      <div className="mb-4 grid grid-cols-2 border-b border-line" aria-label="플랜 보기">
         {([['myplan', '내 플랜'], ['official', '편입 일정']] as [TopTab, string][]).map(([id, label]) => (
-          <button key={id} onClick={() => setTopTab(id)}
-            className={`flex-1 text-body font-bold py-2 rounded-[10px] transition-colors ${topTab === id ? 'bg-paper text-primary-800 shadow-sm' : 'text-neutral-600'}`}>
+          <button key={id} onClick={() => setTopTab(id)} aria-pressed={topTab === id}
+            className={`min-h-touch border-b-2 text-body font-bold transition-colors ${topTab === id ? 'border-primary-600 text-primary-800' : 'border-transparent text-neutral-600'}`}>
             {label}
           </button>
         ))}
@@ -199,23 +203,22 @@ export function PlanTab({ notes, onOpenReview, onOpenExam }: { notes?: Note[]; o
       {main && (
         <>
           {/* 탭 제목 '플랜'은 앱 상단 바에 있어요 */}
-          <div className="flex items-center justify-end -mt-1 mb-2 px-0.5">
+          {!isEmpty && <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
+            <p className="text-caption font-bold text-neutral-700">학습 달력</p>
+            <div className="flex items-center gap-1 rounded-control bg-neutral-100 p-1" aria-label="달력 범위">
+              {([['day', '일', '일간'], ['week', '주', '주간'], ['month', '월', '월간']] as const).map(([id, label, full]) => (
+                <button key={id} aria-label={full} aria-pressed={seg === id} onClick={() => { setSeg(id); setEditing(false); }}
+                  className={`size-touch rounded-control text-caption font-bold ${seg === id ? 'bg-paper text-primary-800 shadow-card' : 'text-neutral-600'}`}>{label}</button>
+              ))}
+            </div>
+          </div>}
+          <div className="flex items-center justify-end">
             {seg === 'day' && !isEmpty && (
-              <button onClick={() => setEditing((v) => !v)} className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-[10px] text-caption font-bold ${editing ? 'bg-primary-600 text-white' : 'bg-primary-100 text-primary-800'}`}>
+              <button onClick={() => setEditing((v) => !v)} aria-pressed={editing} className="kk-text">
                 {editing ? <><Check size={14} /> 완료</> : <><PencilLine size={14} /> 편집</>}
               </button>
             )}
           </div>
-          {!isEmpty && (
-            <div className="flex gap-1 p-1 rounded-control bg-primary-200 mb-4">
-              {([['day', '일간'], ['week', '주간'], ['month', '월간']] as [Seg, string][]).map(([id, label]) => (
-                <button key={id} onClick={() => { setSeg(id); setEditing(false); }}
-                  className={`flex-1 text-body font-bold py-2 rounded-[10px] transition-colors ${seg === id ? 'bg-paper text-primary-800 shadow-sm' : 'text-neutral-600'}`}>
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
         </>
       )}
 
@@ -225,7 +228,7 @@ export function PlanTab({ notes, onOpenReview, onOpenExam }: { notes?: Note[]; o
         <FirstPlan onRecommend={() => setSheet({ kind: 'lectureNew' })} onAdd={() => openAdd(today)} />
       ) : seg === 'day' ? (
         <DayView today={today} sel={sel} setSel={setSel} allTasks={tasks} dday={dday} editing={editing} notes={notes} onOpenReview={onOpenReview} onOpenExam={onOpenExam} official={official}
-          onCycle={cycleTask} onProgress={setProgress} onRemove={removeTask} onMove={moveTasks} onAdd={() => openAdd(sel)} />
+          onCycle={cycleTask} onProgress={setProgress} onRemove={removeTask} onMove={moveTasks} />
       ) : seg === 'week' ? (
         <WeekView tasks={tasks} today={today} onToggle={toggleDone} onMove={moveTasks} onAdd={(d) => openAdd(d)} official={official} onPickOfficial={() => setSeg('official')} />
       ) : seg === 'month' ? (
@@ -255,6 +258,9 @@ export function PlanTab({ notes, onOpenReview, onOpenExam }: { notes?: Note[]; o
           ))}
         </div>
       )}
+      {seg === 'day' && !loading && !isEmpty && !sheet && <div className="h-action">
+        {createPortal(<div className="kk-plan-fab"><button type="button" onClick={() => openAdd(sel)} aria-label="할 일 추가" className="grid size-action place-items-center rounded-pill bg-primary-600 text-white shadow-floating hover:bg-primary-700"><Plus size={24} aria-hidden="true" /></button></div>, portalTarget())}
+      </div>}
       </>
       )}
     </div>
@@ -277,11 +283,11 @@ function FirstPlan({ onRecommend, onAdd }: { onRecommend: () => void; onAdd: () 
 // ---------- 일간 (WF 31) ----------
 const ORDER_KEY = (d: string) => `kkojib_plan_order_${d}`;
 const KIND_RANK: Record<Kind, number> = { lecture: 0, exam: 1, custom: 2 };
-function DayView({ today, sel, setSel, allTasks, dday, editing, notes, onOpenReview, onOpenExam, official = [], onCycle, onProgress, onRemove, onMove, onAdd }: {
+function DayView({ today, sel, setSel, allTasks, dday, editing, notes, onOpenReview, onOpenExam, official = [], onCycle, onProgress, onRemove, onMove }: {
   today: string; sel: string; setSel: (d: string) => void; allTasks: Assignment[]; dday: { label: string; n: number } | null; editing: boolean;
   notes?: Note[]; onOpenReview?: () => void; onOpenExam?: (title?: string) => void; official?: OffEvt[];
   onCycle: (t: Assignment) => void; onProgress: (t: Assignment, text: string) => void; onRemove: (t: Assignment) => void;
-  onMove: (m: { id: string; due_date: string }[]) => Promise<void>; onAdd: () => void;
+  onMove: (m: { id: string; due_date: string }[]) => Promise<void>;
 }) {
   const weekDays = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(mondayOf(sel), i)), [sel]);
   const { profile } = useAuth();
@@ -298,15 +304,14 @@ function DayView({ today, sel, setSel, allTasks, dday, editing, notes, onOpenRev
   const tasks = useMemo(() => {
     const list = allTasks.filter((t) => t.due_date === sel);
     const rank = (t: Assignment) => { const i = order.indexOf(t.id); return i >= 0 ? i : 1000 + KIND_RANK[kindOf(t.kind)]; };
-    return [...list].sort((a, b) => rank(a) - rank(b));
-  }, [allTasks, sel, order]);
+    return [...list].sort((a, b) => (editing ? 0 : Number(!!a.done) - Number(!!b.done)) || rank(a) - rank(b));
+  }, [allTasks, sel, order, editing]);
   const moveOrder = (idx: number, dir: -1 | 1) => {
     const ids = tasks.map((t) => t.id); const j = idx + dir; if (j < 0 || j >= ids.length) return;
     [ids[idx], ids[j]] = [ids[j], ids[idx]];
     setOrder(ids); try { localStorage.setItem(ORDER_KEY(sel), JSON.stringify(ids)); } catch { /* ignore */ }
   };
   const doneN = tasks.filter((t) => t.done).length;
-  const pct = tasks.length ? Math.round((doneN / tasks.length) * 100) : 0;
   const isToday = sel === today;
   const dotOf = (d: string) => {
     const ts = allTasks.filter((t) => t.due_date === d); if (!ts.length) return 'none';
@@ -319,13 +324,12 @@ function DayView({ today, sel, setSel, allTasks, dday, editing, notes, onOpenRev
   const overdue = allTasks.filter((t) => t.due_date && t.due_date < today && !t.done);
   const [undo, setUndo] = useState<{ moves: { id: string; due_date: string }[]; label: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const moveOverdue = async () => {
-    if (busy || !overdue.length) return;
+  const moveOverdue = async (task: Assignment) => {
+    if (busy || !task.due_date) return;
     setBusy(true);
     const tgt = makeupDateFrom(today, makeup);
-    const prev = overdue.map((t) => ({ id: t.id, due_date: t.due_date as string }));
-    await onMove(overdue.map((t) => ({ id: t.id, due_date: tgt })));
-    setUndo({ moves: prev, label: `할 일 ${overdue.length}개를` });
+    await onMove([{ id: task.id, due_date: tgt }]);
+    setUndo({ moves: [{ id: task.id, due_date: task.due_date }], label: task.title });
     setBusy(false);
   };
   const doUndo = async () => { if (!undo) return; setBusy(true); await onMove(undo.moves); setUndo(null); setBusy(false); };
@@ -336,12 +340,12 @@ function DayView({ today, sel, setSel, allTasks, dday, editing, notes, onOpenRev
   return (
     <div className="space-y-3.5">
       {/* 이번 주 날짜 띠 */}
-      <div className={`${cardCls} flex justify-between px-2 py-2.5`}>
+      <div className={`${cardCls} grid grid-cols-7 py-2`}>
         {weekDays.map((d) => {
           const on = d === sel; const dot = dotOf(d);
           return (
-            <button key={d} onClick={() => setSel(d)} className={`w-[42px] flex flex-col items-center gap-1 py-1.5 rounded-xl ${on ? 'bg-primary-600' : ''}`}>
-              <span className={`text-micro font-medium ${on ? 'text-[#e9defb]' : dowOf(d) === '일' ? 'text-primary-600' : 'text-neutral-600'}`}>{dowOf(d)}</span>
+            <button key={d} onClick={() => setSel(d)} aria-pressed={on} className={`flex min-h-touch min-w-0 flex-col items-center gap-1 rounded-control py-1.5 ${on ? 'bg-primary-600' : ''}`}>
+              <span className={`text-caption font-medium ${on ? 'text-white' : dowOf(d) === '일' ? 'text-primary-700' : 'text-neutral-600'}`}>{dowOf(d)}</span>
               <span className={`text-section font-bold ${on ? 'text-white' : d === today ? 'text-primary-600' : 'text-neutral-800'}`}>{Number(d.slice(8, 10))}</span>
               <span className="flex items-center gap-1 h-[7px]"><span className={`w-1.5 h-1.5 rounded-full ${on && dot !== 'none' ? 'bg-paper' : dotCls[dot]}`} />{official.some(e => e.date === d) && <OffMark />}</span>
             </button>
@@ -350,37 +354,22 @@ function DayView({ today, sel, setSel, allTasks, dday, editing, notes, onOpenRev
       </div>
 
       {/* 요약 */}
-      <div className="rounded-2xl px-4 py-4 text-white bg-primary-600">
-        <div className="flex items-center">
-          <p className="text-caption font-medium text-[#e9defb]">{dateLabel}{isToday ? '' : sel < today ? ' · 지난 날' : ''}</p>
-          {dday && <p className="ml-auto text-caption font-bold">{dday.label} {dday.n === 0 ? 'D-day' : `D-${dday.n}`}</p>}
+      <section className="kk-card flex items-center gap-3 border-primary-200 bg-primary-50">
+        <ProgressRing value={doneN} total={tasks.length} label="계획 진행률" />
+        <div className="min-w-0 flex-1">
+          <p className="text-caption font-medium text-neutral-600">{dateLabel}{isToday ? '' : sel < today ? ' · 지난 날' : ''}</p>
+          <h2 className="mt-1 text-section text-neutral-900">{tasks.length ? `할 일 ${tasks.length}개 중 ${doneN}개 완료` : '계획된 할 일이 없어요'}</h2>
+          <p className="mt-1 text-caption text-neutral-700">{left.length ? `남은 할 일 · ${leftSummary}` : tasks.length ? '계획한 공부를 다 했어요.' : '새 할 일을 추가해 보세요.'}</p>
+          {dday && <p className="mt-1 text-caption text-primary-800">{dday.label} <span className="kk-number font-bold">{dday.n === 0 ? 'D-Day' : `D-${dday.n}`}</span></p>}
         </div>
-        <p className="text-section font-bold mt-1">{tasks.length === 0 ? '계획된 할 일이 없어요' : doneN === tasks.length ? `할 일 ${tasks.length}개를 모두 끝냈어요` : `할 일 ${tasks.length}개 중 ${doneN}개 완료`}</p>
-        <div className="h-2 rounded-full bg-paper/25 mt-2.5 overflow-hidden"><div className="h-full rounded-full bg-paper transition-all" style={{ width: `${pct}%` }} /></div>
-        {left.length > 0 && <p className="text-caption text-[#efe6fc] mt-2">남은 할 일 {leftSummary}</p>}
-        {(() => {
-          if (!isToday) return null;
-          const exams = left.filter((t) => kindOf(t.kind) === 'exam').length;
-          const rev = review && review.total > 0 ? 1 : 0;
-          const n = exams + rev;
-          if (n === 0) return null;
-          const what = exams > 0 && rev > 0 ? '기출 1세트와 오늘의 복습을' : exams > 0 ? '기출 1세트를' : '오늘의 복습을';
-          return <p className="text-caption text-[#efe6fc] mt-1">{what} 끝내면 + 포도알 {n}알</p>;
-        })()}
-      </div>
-
-      {/* 보강일 안내 */}
-      {undo ? (
-        <div className="flex items-center gap-2 rounded-xl bg-primary-100 px-3.5 py-2.5">
-          <p className="flex-1 text-caption text-neutral-600">못 한 {undo.label} {makeup}요일 보강일로 옮겼어요.</p>
-          <button onClick={doUndo} disabled={busy} className="text-caption font-bold text-primary-600 shrink-0 disabled:opacity-50">되돌리기</button>
-        </div>
-      ) : overdue.length > 0 && isToday ? (
-        <div className="flex items-center gap-2 rounded-xl bg-primary-100 px-3.5 py-2.5">
-          <p className="flex-1 text-caption text-neutral-600">못 끝낸 할 일이 {overdue.length}개 있어요. {makeup}요일 보강일로 옮길까요?</p>
-          <button onClick={moveOverdue} disabled={busy} className="text-caption font-bold text-primary-600 shrink-0 disabled:opacity-50">{busy ? '옮기는 중' : '옮기기'}</button>
-        </div>
-      ) : null}
+      </section>
+      {undo && <div className="flex items-center gap-2 text-caption" role="status"><span className="flex-1">{undo.label} · {makeup}요일로 옮겼어요.</span><AppButton variant="text" onClick={doUndo} disabled={busy}>되돌리기</AppButton></div>}
+      {isToday && overdue.length > 0 && <section className="divide-y divide-line rounded-card border border-line bg-paper px-card" aria-label="못 끝낸 할 일">
+        {overdue.map(t => <div key={t.id} className="flex items-center gap-2 py-2">
+          <span className="min-w-0 flex-1"><span className="block text-caption font-bold text-neutral-800">{t.title}</span><span className="text-micro font-medium text-neutral-600">못 끝낸 할 일 · {mdOf(t.due_date!)}</span></span>
+          <AppButton variant="text" onClick={() => void moveOverdue(t)} disabled={busy}>옮기기</AppButton>
+        </div>)}
+      </section>}
 
       {/* 공식 일정(주황) — 내 할 일과 나눠서 */}
       <OffList evts={official.filter(e => e.date === sel)} title={`${isToday ? '오늘' : '이날'} 편입 공식 일정`} />
@@ -452,7 +441,6 @@ function DayView({ today, sel, setSel, allTasks, dday, editing, notes, onOpenRev
         </div>
       )}
       </div>
-      <button onClick={onAdd} className={addBtnCls}><Plus size={16} /> 할 일 추가</button>
     </div>
   );
 }

@@ -55,6 +55,7 @@ export function VocabHub({ notes, onGoWrite, initialView = 'mine', initialFolder
     const NONE = '__none__';
     const cTotal = (key: string) => counts.get(key)?.total ?? 0;
     const cDue = (key: string) => counts.get(key)?.due ?? 0;
+    const cKnown = (key: string) => counts.get(key)?.known ?? 0;
     const kids = (id: string) => folders.filter((f) => f.parent_id === id);
     const tree = (id: string) => { const out = [id]; for (let i = 0; i < out.length; i++) for (const f of kids(out[i])) if (!out.includes(f.id)) out.push(f.id); return out; };
     const examShelf = folders.find((f) => !f.parent_id && f.name === '📚 기출 단어장' && f.user_id === myId);
@@ -63,7 +64,9 @@ export function VocabHub({ notes, onGoWrite, initialView = 'mine', initialFolder
     const isOut = (fid: string) => examIds.has(fid) || hiddenIds.has(fid);
     // 모은 단어(전체): 기출서재·숨김 제외 + 미분류 포함
     let total = cTotal(NONE);
+    let known = cKnown(NONE);
     for (const [fid, c] of counts) if (fid !== NONE && !isOut(fid)) total += c.total;
+    for (const [fid, c] of counts) if (fid !== NONE && !isOut(fid)) known += c.known;
     // 오늘 복습(내 단어 due): 전체 합 / 보이는 것만
     let due = 0; for (const c of counts.values()) due += c.due;
     let allDue = cDue(NONE); for (const [fid, c] of counts) if (fid !== NONE && !isOut(fid)) allDue += c.due;
@@ -73,12 +76,12 @@ export function VocabHub({ notes, onGoWrite, initialView = 'mine', initialFolder
       const cs = folders.filter((c) => c.parent_id === id && !hidden.has(c.id));
       return { kids: cs.length, label: cs.filter((c) => /^day/i.test(c.name.trim())).length * 2 > cs.length ? 'Day' : '폴더' };
     };
-    const sumTree = (id: string) => { const ids = tree(id); let n = 0, d = 0; for (const t of ids) { n += cTotal(t); d += cDue(t); } return { n, d }; };
-    const list = tops.map((f) => { const { n, d } = sumTree(f.id); return { id: f.id, name: f.name, shared: f.user_id !== myId, n, due: d, ...kidInfo(f.id) }; });
-    const none = cTotal(NONE) > 0 ? { id: NONE, name: '미분류', shared: false, n: cTotal(NONE), due: cDue(NONE), kids: 0, label: '폴더' } : null;
-    const exam = examShelf ? (() => { let n = 0, d = 0; for (const t of examIds) { n += cTotal(t); d += cDue(t); } return { id: examShelf.id, name: '가져온 기출', shared: false, n, due: d, ...kidInfo(examShelf.id) }; })() : null;
+    const sumTree = (ids: Iterable<string>) => { let n = 0, due = 0, known = 0; for (const t of ids) { n += cTotal(t); due += cDue(t); known += cKnown(t); } return { n, due, known }; };
+    const list = tops.map(f => ({ id: f.id, name: f.name, shared: f.user_id !== myId, ...sumTree(tree(f.id)), ...kidInfo(f.id) }));
+    const none = cTotal(NONE) > 0 ? { id: NONE, name: '미분류', shared: false, ...sumTree([NONE]), kids: 0, label: '폴더' } : null;
+    const exam = examShelf ? { id: examShelf.id, name: '가져온 기출', shared: false, ...sumTree(examIds), ...kidInfo(examShelf.id) } : null;
     const folderName = (id: string | null) => (id ? folders.find((f) => f.id === id)?.name ?? '' : '');
-    return { total, due, allDue, list, none, exam, recent, folderName, hasFolders: tops.length > 0 };
+    return { total, known, due, allDue, list, none, exam, recent, folderName, hasFolders: tops.length > 0 };
   }, [data, myId]);
 
   const openFolder = (id: string) => { setFocus({ id, n: Date.now() }); setScreen('browse'); };
@@ -159,28 +162,28 @@ export function VocabHub({ notes, onGoWrite, initialView = 'mine', initialFolder
               <p className="text-section font-bold text-neutral-900">폴더</p>
               <button onClick={() => { setEditKey((k) => k + 1); setFocus({ id: 'all', n: Date.now() }); setScreen('browse'); }} className="ml-auto min-h-[36px] px-1 text-body font-bold text-primary-600">편집</button>
             </div>
-            <div className="rounded-card bg-paper overflow-hidden">
+            <div className="space-y-2">
               {[
-                { id: 'all', name: '전체 단어', shared: false, n: summary.total, due: summary.allDue, kids: 0, label: '폴더', all: true },
+                { id: 'all', name: '전체 단어', shared: false, n: summary.total, known: summary.known, due: summary.allDue, kids: 0, label: '폴더', all: true },
                 ...summary.list.map((f) => ({ ...f, all: false })),
                 ...(summary.none ? [{ ...summary.none, all: false }] : []),
                 ...(summary.exam ? [{ ...summary.exam, all: false }] : []),
-              ].map((f, i) => (
-                <div key={f.id}>
-                  {i > 0 && <Divider inset={52} />}
-                  <button onClick={() => openFolder(f.id)} className="w-full px-[18px] min-h-[60px] py-3 flex items-center gap-3.5 text-left">
+              ].map(f => {
+                const pct = f.n > 0 ? Math.min(100, Math.round(f.known / f.n * 100)) : 0;
+                return <button key={f.id} onClick={() => openFolder(f.id)} className="kk-card flex w-full items-center gap-3 text-left hover:border-primary-300">
                     {f.all ? <Library size={20} strokeWidth={1.8} className="shrink-0 text-primary-700" /> : <Folder size={20} strokeWidth={1.8} className="shrink-0 text-primary-700" />}
                     <span className="flex-1 min-w-0">
                       <span className="flex items-center gap-1.5">
-                        <span className="text-section font-bold text-neutral-900 truncate">{f.name}</span>
+                        <span className="text-section font-bold text-neutral-900">{f.name}</span>
                         {f.shared && <span className="shrink-0 text-micro font-bold text-neutral-500">멘토</span>}
                       </span>
-                      <span className="block text-caption text-neutral-500 mt-0.5">{f.n}단어{f.kids > 0 ? ` · ${f.label} ${f.kids}개` : f.due ? ` · 오늘 복습 ${f.due}` : ''}</span>
+                      <span className="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-caption text-neutral-600"><span className="kk-number">{f.n}단어</span><span className="kk-number">외운 단어 {pct}%</span></span>
+                      <span aria-hidden="true" className="mt-2 block h-1.5 overflow-hidden rounded-pill bg-primary-100"><span className="block h-full rounded-pill bg-primary-600" style={{ width: `${pct}%` }} /></span>
+                      {(f.kids > 0 || f.due > 0) && <span className="mt-1 block text-caption text-neutral-600">{f.kids > 0 ? `${f.label} ${f.kids}개` : `오늘 복습 ${f.due}개`}</span>}
                     </span>
                     <ChevronRight size={18} className="text-neutral-500 shrink-0" />
-                  </button>
-                </div>
-              ))}
+                  </button>;
+              })}
             </div>
 
             {/* 최근 추가한 단어 */}

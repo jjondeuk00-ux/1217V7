@@ -15,6 +15,8 @@ import { ExamPaper, EXAM_FONT } from '@/components/ExamPaper';
 import { NoteHeader, ThoughtForm, CorrectionStep, SavedDone, NOTE_CAUSES, type SavedSummary } from '@/components/NoteSteps';
 import { PhotoFail } from '@/components/PhotoFail';
 import { isBlurry } from '@/lib/photoQuality';
+import { ActionDock, AppButton } from '@/components/CommonControls';
+import { scrollAppTop } from '@/lib/appViewport';
 
 // 기출 문항 크롭 등에서 WriteTab을 열 때 미리 채워 넣는 값(사진·출처 자동기입 → 사진/타이핑 단계 생략).
 export interface WriteInitial {
@@ -72,6 +74,8 @@ function parseVocab(raw: string): { en: string; ko: string }[] {
 }
 
 export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoReview, onFocusChange }: WriteTabProps) {
+  const [writeStep, setWriteStep] = useState(1);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const [subject] = useState<Subject>(initial?.subject ?? 'english');
   const [area, setArea] = useState<Area>(initial?.area ?? '독해');
   const [mathUnit, setMathUnit] = useState<string>(MATH_UNITS[0].unit);
@@ -88,7 +92,6 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
   const ansLabel = (n: string) => (quiz ? n : circ(n));
   const [qtype, setQtype] = useState(quiz?.qtype ?? '');
   const [editMeta, setEditMeta] = useState(false); // 과목·영역·유형 고치기 펼침
-  const [editAns, setEditAns] = useState(!quiz); // 내 답·정답 고치기 펼침 (처음엔 골라야 하므로 열려 있어요. 퀴즈는 이미 채워져 있어 접어 둬요)
   const [myPick, setMyPick] = useState(quiz?.myPick ?? ''); // 내가 고른 오답 번호 '1'~'5' (퀴즈는 O·X)
   const [answerNo, setAnswerNo] = useState(quiz?.answer ?? ''); // 정답 번호
   const [thought, setThought] = useState(''); // 오답을 고른 이유(사고)
@@ -238,26 +241,27 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
   // 임시저장: 적던 오답노트(글·선택값, 사진 제외)를 이 기기에 저장해요. 몇 초마다, 그리고 연결이 끊길 때.
   const draftKey = `ggozip.noteDraft.${userId}`;
   const [draftRestored, setDraftRestored] = useState(false);
-  const draftSnap = { area, mathUnit, mathTopic, sourceType, examSchool, examYear, qtype, myPick, answerNo, thought, retryPick, retryReason, source, sourcePage, pageNo, material, materialId, prob, fields, vocabText, causes, oneLine, syntaxText };
+  const draftSnap = { area, mathUnit, mathTopic, sourceType, examSchool, examYear, qtype, myPick, answerNo, thought, retryPick, retryReason, source, sourcePage, pageNo, material, materialId, prob, fields, vocabText, causes, oneLine, syntaxText, clues, writeStep };
+  const [draftOffer, setDraftOffer] = useState<Partial<typeof draftSnap> | null>(() => {
+    if (initial) return null;
+    try { return JSON.parse(localStorage.getItem(draftKey) || 'null'); } catch { return null; }
+  });
   const draftRef = useRef(draftSnap);
   draftRef.current = draftSnap;
-  const draftOn = useRef(!quiz); // 저장 직후·지운 직후엔 다시 쓰지 않아요
+  const draftOn = useRef(!initial && !draftOffer);
   function writeDraft() {
     if (!draftOn.current || step !== 1) return;
     try {
       const d = draftRef.current;
-      const any = d.prob.trim() || d.thought.trim() || d.retryReason.trim() || d.oneLine.trim() || d.vocabText.trim() || d.syntaxText.trim() || d.sourcePage.trim() || d.material.trim() || d.causes.length || Object.values(d.fields).some(v => v && v.trim());
+      const any = d.sourceType || d.myPick || d.answerNo || d.qtype || d.prob.trim() || d.thought.trim() || d.retryReason.trim() || d.oneLine.trim() || d.vocabText.trim() || d.syntaxText.trim() || d.sourcePage.trim() || d.material.trim() || d.causes.length || Object.values(d.fields).some(v => v && v.trim());
       if (!any) { localStorage.removeItem(draftKey); return; }
       localStorage.setItem(draftKey, JSON.stringify({ ...d, savedAt: Date.now() }));
     } catch { /* 저장 공간 부족 등은 무시 */ }
   }
   function clearDraft() { draftOn.current = false; try { localStorage.removeItem(draftKey); } catch { /* ignore */ } setDraftRestored(false); }
-  useEffect(() => { // 처음 열 때 복원 (기출 등에서 미리 채워 넘어온 경우는 건드리지 않아요)
-    if (initial) return;
-    try {
-      const raw = localStorage.getItem(draftKey);
-      if (!raw) return;
-      const d = JSON.parse(raw) as Partial<typeof draftSnap>;
+  function resumeDraft() {
+      const d = draftOffer;
+      if (!d) return;
       if (d.area) setArea(d.area);
       if (d.mathUnit) setMathUnit(d.mathUnit);
       if (d.mathTopic) setMathTopic(d.mathTopic);
@@ -281,17 +285,27 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
       if (Array.isArray(d.causes)) setCauses(d.causes);
       if (d.oneLine) setOneLine(d.oneLine);
       if (d.syntaxText) setSyntaxText(d.syntaxText);
+      if (Array.isArray(d.clues)) setClues(d.clues);
+      // 첨부 파일을 다시 선택해야 하는 초안은 첫 단계에서 시작해요.
+      setWriteStep(d.prob && d.writeStep ? Math.max(1, Math.min(5, d.writeStep)) : 1);
+      setDraftOffer(null);
+      draftOn.current = true;
       setDraftRestored(true);
-    } catch { /* 깨진 임시저장은 무시 */ }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }
   useEffect(() => {
     const id = window.setInterval(writeDraft, 4000);
     const onOff = () => writeDraft();
     window.addEventListener('offline', onOff);
-    return () => { window.clearInterval(id); window.removeEventListener('offline', onOff); };
+    window.addEventListener('pagehide', onOff);
+    return () => { writeDraft(); window.clearInterval(id); window.removeEventListener('offline', onOff); window.removeEventListener('pagehide', onOff); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, userId]);
+  useEffect(() => { writeDraft(); });
+  const changeWriteStep = (n: number) => {
+    setWriteStep(n); setMsg('');
+    scrollAppTop();
+    requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: true }));
+  };
 
   // 1 내 생각 쓰기 → 교정 받기: 노트를 먼저 저장하고 2 사고 교정·정리로 넘어가요
   async function handleSave() {
@@ -411,7 +425,7 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
     setSourceType(''); setExamSchool(''); setExamYear(''); setQtype(''); setMyPick(''); setAnswerNo('');
     setThought(''); setRetryPick(''); setRetryReason(''); setClues([]); setVocabText(''); setSource(''); setSourcePage(''); setPageNo(''); setMaterial(''); setMaterialId(''); setProb(''); clearImg(); setFieldImg({});
     setFields({}); setCauses([]); setOneLine(''); setSyntaxText(''); setMathTopic(''); setMsg('');
-    setExplainNoteId(null); setSummary(null); setProbMode(null); setStep(1);
+    setExplainNoteId(null); setSummary(null); setProbMode(null); setStep(1); setWriteStep(1); setDraftOffer(null);
   }
 
   const inputCls = 'w-full border border-transparent rounded-control px-3.5 py-3 text-sm text-neutral-800 outline-none focus:border-primary-400 bg-neutral-100';
@@ -555,11 +569,35 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
     );
   }
 
+  const stepTitle = ['어떤 문제를 틀렸나요?', '내 답과 정답은 무엇인가요?', '왜 틀렸나요?', '풀 때 어떻게 생각했나요?', '지금 다시 풀면 어떤 답인가요?'][writeStep - 1];
+  const blockers: Record<number, string> = {
+    1: quiz ? '' : !sourceType ? '문제 출처를 골라 주세요.' : (sourceType === '인강' || sourceType === '교재') && !material.trim() ? `${sourceType} 이름을 적어 주세요.` : !sourcePage.trim() ? '문항 번호를 적어 주세요.' : !prob.trim() && !images.length ? '사진을 첨부하거나 문제를 입력해 주세요.' : '',
+    2: !myPick || !answerNo ? '내 답과 정답을 모두 골라 주세요.' : '',
+    3: '',
+    4: thought.trim() ? '' : '풀 때 어떤 생각을 했는지 적어 주세요.',
+    5: !retryPick ? '다시 풀고 답을 골라 주세요.' : !retryReason.trim() ? '그 답을 고른 이유를 적어 주세요.' : '',
+  };
+  if (draftOffer && step === 1) return <section className="kk-card kk-mount space-y-4">
+    <h2 className="text-screen">작성하던 오답노트가 있어요</h2>
+    <p className="text-caption text-neutral-600">이 브라우저에 저장한 입력에서 이어서 쓸 수 있어요. 사진은 필요한 경우 다시 첨부해 주세요.</p>
+    <AppButton onClick={resumeDraft}>이어서 쓰기</AppButton>
+    <AppButton variant="text" onClick={() => { clearDraft(); resetForm(); }}>새로 쓰기</AppButton>
+  </section>;
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
+      {step === 1 && <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          {writeStep > 1 ? <AppButton variant="text" onClick={() => changeWriteStep(writeStep - 1)}>이전 단계</AppButton> : <span className="text-caption font-bold text-primary-700">오답노트 작성</span>}
+          <span className="whitespace-nowrap text-caption font-bold tabular-nums text-primary-700">{writeStep}/5</span>
+        </div>
+        <div role="progressbar" aria-label="오답노트 작성 단계" aria-valuemin={0} aria-valuemax={5} aria-valuenow={writeStep} className="grid grid-cols-5 gap-1">
+          {[1, 2, 3, 4, 5].map(n => <span key={n} className={`h-1.5 rounded-pill ${n <= writeStep ? 'bg-primary-600' : 'bg-primary-100'}`} />)}
+        </div>
+        <h2 key={writeStep} ref={headingRef} tabIndex={-1} className="kk-mount pt-2 text-screen text-neutral-900">{stepTitle}</h2>
+      </div>}
       {/* 기출: 문제를 맨 위에 시험지처럼 띄워두고(보면서) 아래 폼에서 오답노트 작성 — 스크롤해도 상단 고정 */}
-      {step === 1 && sourceType === '기출' && (images.length > 0 ? !!examId : !!initial?.problem && !!prob.trim()) && (
-        <div className="sticky top-0 z-20 -mx-1 px-1 pt-1 pb-2 bg-primary-50 border-b border-primary-200">
+      {step === 1 && [1, 4, 5].includes(writeStep) && sourceType === '기출' && (images.length > 0 ? !!examId : !!initial?.problem && !!prob.trim()) && (
+        <div className="rounded-card bg-primary-50 px-3 py-2">
           <p className="text-caption font-bold text-primary-600 mb-1 px-0.5">이 문제를 보면서 아래에 오답노트를 써 주세요</p>
           {images.length > 0 ? (
             <div className="max-h-[42vh] overflow-y-auto overscroll-contain rounded-control bg-paper [-webkit-overflow-scrolling:touch]">
@@ -574,23 +612,23 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
           )}
         </div>
       )}
-      {step === 1 && quiz && (
-        <div className="sticky top-0 z-20 -mx-1 px-1 pt-1 pb-2 bg-primary-50">
+      {step === 1 && writeStep !== 3 && quiz && (
+        <div className="rounded-card bg-primary-50">
           <div className="rounded-card bg-paper p-[18px]">
             <p className="text-micro font-bold text-primary-600">{quiz.label} · 어법상 맞을까요?</p>
-            <p className="mt-2 text-section leading-[1.7] text-neutral-900" style={{ fontFamily: EXAM_FONT }}>{quiz.sentence}</p>
+            <p className="mt-2 text-section leading-relaxed text-neutral-900">{quiz.sentence}</p>
             <p className="mt-2.5 text-caption text-neutral-600">내 답 <b className="text-danger">{quiz.myPick}</b> · 정답 <b className="text-success">{quiz.answer}</b></p>
           </div>
         </div>
       )}
-      {step === 1 && !quiz && <OnboardingGuide />}
-      <NoteHeader step={step === 1 ? 1 : 2} sub={quiz ? [quiz.label, ['문법', qtype].filter(Boolean).join(' ')].join(' · ') : [
+      {step === 1 && writeStep === 1 && !quiz && <OnboardingGuide />}
+      {step === 2 && <NoteHeader step={2} sub={quiz ? [quiz.label, ['문법', qtype].filter(Boolean).join(' ')].join(' · ') : [
           sourceType === '기출' ? [examSchool, examYear].filter(Boolean).join(' ') || '기출'
             : [material.trim() || sourceType, pageNo.trim() && `p.${pageNo.trim().replace(/^p\.?\s*/i, '')}`].filter(Boolean).join(' '),
           [subject === 'math' ? mathUnit : area, qtype].filter(Boolean).join(' '), '직접 추가한 문제'].filter(Boolean).join(' · ')}
-        onBack={step === 2 ? () => setStep(1) : undefined} />
+        onBack={() => setStep(1)} />}
       {step === 1 && (<>
-      {draftRestored && (
+      {draftRestored && writeStep === 1 && (
         <div className="mb-3 flex items-center gap-2 rounded-control bg-primary-100 px-3 py-2.5 text-caption text-primary-800">
           <span className="flex-1">작성 중이던 오답노트를 불러왔어요</span>
           <button type="button" onClick={() => { clearDraft(); resetForm(); }} className="font-bold underline underline-offset-2">지우기</button>
@@ -598,14 +636,14 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
       )}
 
       {/* 01 출처·교재·문항 번호 (문법 퀴즈 오답은 출처가 정해져 있어 숨겨요) */}
-      {!quiz && (<div className="rounded-card bg-paper p-[18px] space-y-4">
+      {!quiz && writeStep === 1 && (<div className="kk-card space-y-4">
         {/* 출처 · 하나 선택 */}
         <div>
           <label className="block text-caption font-bold text-neutral-600 mb-2">출처 · 하나 선택</label>
           <div className="grid grid-cols-4 gap-1 p-1 rounded-control bg-primary-200">
             {SOURCE_TYPES.map(st => (
               <button key={st} onClick={() => setSourceType(st === sourceType ? '' : st)}
-                className={`text-caption font-bold py-2 rounded-[11px] transition-colors ${sourceType === st ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{st}</button>
+                aria-pressed={sourceType === st} className={`min-h-touch text-caption font-bold rounded-control transition-colors ${sourceType === st ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{st}</button>
             ))}
           </div>
           {(sourceType === '인강' || sourceType === '교재') && (
@@ -656,7 +694,8 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
       </div>)}
 
       {/* 02 문제 (영역·유형 태그 → 눌러서 고치기 / 문제 넣기 / 내 답·정답 한 줄 → 눌러서 고치기) */}
-      <div className="rounded-card bg-paper p-[18px] space-y-4">
+      {writeStep <= 2 && <div className="kk-card space-y-4">
+        {writeStep === 1 && <>
         <div className="flex items-center gap-2 flex-wrap">
           <p className="text-body font-bold text-neutral-800">문제</p>
           <button type="button" onClick={() => setEditMeta(v => !v)} aria-expanded={editMeta}
@@ -772,44 +811,43 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
         )}
 
         {/* 내 답 · 정답 한 줄 */}
-        <div className="rounded-control bg-neutral-100 px-3.5 py-2.5">
-          <div className="flex items-center gap-2">
-            <p className="text-body font-bold text-neutral-800 flex-1">
-              {myPick || answerNo ? `내 답 ${myPick ? ansLabel(myPick) : '선택 전'} · 정답 ${answerNo ? ansLabel(answerNo) : '선택 전'}` : '내 답과 정답을 골라 주세요'}
-              <span className="text-danger text-micro font-medium"> (필수)</span>
-            </p>
-            <button type="button" onClick={() => setEditAns(v => !v)} aria-expanded={editAns} className="text-caption font-bold text-primary-600">{editAns ? '접기' : '고치기'}</button>
-          </div>
-          {editAns && (
-            <div className="mt-3 space-y-3">
+        </>}
+        {writeStep === 2 && (
+            <div className="space-y-4">
               <div>
                 <p className="text-caption font-bold text-neutral-600 mb-1.5">내 답</p>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {choiceOpts.map(n => (
                     <button key={n} type="button" onClick={() => setMyPick(n === myPick ? '' : n)} aria-label={quiz ? `내 답 ${n}` : `내 답 ${n}번`}
-                      className={`${quiz ? 'w-14' : 'w-10'} h-10 rounded-full text-body font-bold ${myPick === n ? 'bg-danger text-white' : 'bg-paper text-primary-800'}`}>{ansLabel(n)}</button>
+                      aria-pressed={myPick === n} className={`size-touch rounded-pill text-body font-bold ${myPick === n ? 'bg-danger text-white' : 'bg-neutral-100 text-primary-800'}`}>{ansLabel(n)}</button>
                   ))}
                 </div>
               </div>
               <div>
                 <p className="text-caption font-bold text-neutral-600 mb-1.5">정답</p>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {choiceOpts.map(n => (
                     <button key={n} type="button" onClick={() => setAnswerNo(n === answerNo ? '' : n)} aria-label={quiz ? `정답 ${n}` : `정답 ${n}번`}
-                      className={`${quiz ? 'w-14' : 'w-10'} h-10 rounded-full text-body font-bold ${answerNo === n ? 'bg-success text-white' : 'bg-paper text-primary-800'}`}>{ansLabel(n)}</button>
+                      aria-pressed={answerNo === n} className={`size-touch rounded-pill text-body font-bold ${answerNo === n ? 'bg-success text-white' : 'bg-neutral-100 text-primary-800'}`}>{ansLabel(n)}</button>
                   ))}
                 </div>
               </div>
             </div>
-          )}
-        </div>
-      </div>
+        )}
+      </div>}
 
-      <ThoughtForm area={subject === 'math' ? '수학' : area} thought={thought} onThought={setThought} causes={causes} onCauses={setCauses}
+      {writeStep >= 3 && <ThoughtForm part={writeStep === 3 ? 'causes' : writeStep === 4 ? 'thought' : 'retry'} area={subject === 'math' ? '수학' : area} thought={thought} onThought={setThought} causes={causes} onCauses={setCauses}
         causeOptions={subject === 'math' ? cfg.causes : NOTE_CAUSES[area] || cfg.causes} busy={saving}
         myPick={myPick} retryPick={retryPick} onRetryPick={setRetryPick} retryReason={retryReason} onRetryReason={setRetryReason} choices={quiz ? choiceOpts : undefined}
         clues={clues} onClues={setClues} clueText={examPrefilled ? undefined : prob}
-        err={msg && msgKind === 'err' ? msg : ''} onSubmit={handleSave} />
+        onSubmit={handleSave} />}
+      {writeStep === 3 && <p className="text-caption text-neutral-600">여러 개 골라도 돼요. 해당하는 항목이 없으면 넘어가세요.</p>}
+      <div className="h-6" aria-hidden="true" />
+      <ActionDock>
+        {(blockers[writeStep] || (msgKind === 'err' && msg)) && <p id="note-next-hint" role="status" className="mb-2 text-caption font-medium text-neutral-700">{blockers[writeStep] || msg}</p>}
+        <AppButton disabled={!!blockers[writeStep]} busy={saving} aria-describedby={blockers[writeStep] || (msgKind === 'err' && msg) ? 'note-next-hint' : undefined}
+          onClick={() => writeStep === 5 ? void handleSave() : changeWriteStep(writeStep + 1)}>{writeStep === 5 ? '교정 받기' : '다음'}</AppButton>
+      </ActionDock>
       </>)}
 
       {step === 2 && explainNoteId && (

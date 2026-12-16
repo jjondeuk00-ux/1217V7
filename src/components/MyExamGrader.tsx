@@ -130,6 +130,10 @@ export function MyExamGrader({ subject = 'english', onSubject, startWith }: { su
   const [school, setSchool] = useState('');
   const [year, setYear] = useState('');
   const [schoolOpen, setSchoolOpen] = useState(false);
+  const [schoolSearch, setSchoolSearch] = useState('');
+  const [recentSchools, setRecentSchools] = useState<string[]>(() => {
+    try { const rows: unknown = JSON.parse(localStorage.getItem('kkojip_exam_recent_schools') || '[]'); return Array.isArray(rows) ? rows.filter((s): s is string => typeof s === 'string').slice(0, 3) : []; } catch { return []; }
+  });
   const [bankIdx, setBankIdx] = useState<{ school: string; year: string; subject?: string | null; n?: number; pdf?: string | null; src?: AnsSrc }[]>([]);
   useEffect(() => {
     supabase.from('exam_bank').select('school, year, subject, uploader_id, answer_key, pdf_url, answer_source').not('answer_key', 'is', null)
@@ -196,7 +200,7 @@ export function MyExamGrader({ subject = 'english', onSubject, startWith }: { su
   const openExam = open ? exams.find(e => e.id === open.id) : undefined;
   if (openExam) return <ExamDetail key={openExam.id} ex={openExam} initialQ={open?.q} initialView={open?.tab} onBack={() => setOpen(null)} onDeleted={() => { setOpen(null); load(); }} onAreaMap={(tags) => setExams(list => list.map(e => e.id === openExam.id ? { ...e, area_map: tags } : e))} />;
 
-  const years = Array.from({ length: isEwha(school) ? 12 : 8 }, (_, i) => String(new Date().getFullYear() - i));
+  const years = [...new Set([...Array.from({ length: isEwha(school) ? 12 : 8 }, (_, i) => String(new Date().getFullYear() - i)), ...bankIdx.filter(r => sameSchool(r.school, school)).map(r => r.year)])].sort((a, b) => Number(b) - Number(a));
   const keyYears = new Set(bankIdx.filter(b => sameSchool(b.school, school)).map(b => b.year));
   const tenYears = new Set(isEwha(school) ? tenIdx : []);
   // 연도별 정답 출처(공식 우선) — 드롭다운에 공식/검수 전을 분명히 표시 (공식/AI 혼동 방지)
@@ -209,7 +213,17 @@ export function MyExamGrader({ subject = 'english', onSubject, startWith }: { su
   const yearTag = (y: string) => keyYears.has(y)
     ? (srcByYear.get(y) === 'official' ? ' · 공식정답' : srcByYear.get(y) === 'ai_unverified' ? ' · 정답(검수 전)' : ' · 정답 있음')
     : tenYears.has(y) ? ' · 텐블랭크 정답 있음' : '';
-  const schoolList = [...new Set([...SCHOOLS, ...exams.map(e => e.school).filter(Boolean)])];
+  const schoolList = [...new Set([...SCHOOLS, ...bankIdx.map(b => b.school), ...exams.map(e => e.school).filter(Boolean)])];
+  const recent = [...new Set([...recentSchools, ...exams.map(e => e.school).filter(Boolean)])].slice(0, 3);
+  const query = schoolSearch.trim();
+  const matchingSchools = schoolList.filter(s => s.replace(/\s/g, '').toLowerCase().includes(query.replace(/\s/g, '').toLowerCase()));
+  const chooseSchool = (s: string) => {
+    if (!sameSchool(s, school)) setYear('');
+    setSchool(s); setSchoolSearch(''); setSchoolOpen(false);
+    const next = [s, ...recentSchools.filter(r => !sameSchool(s, r))].slice(0, 3);
+    setRecentSchools(next);
+    try { localStorage.setItem('kkojip_exam_recent_schools', JSON.stringify(next)); } catch { /* optional history */ }
+  };
   const pdfByYear = new Map<string, string>();
   for (const b of bankIdx) if (sameSchool(b.school, school) && (!b.subject || b.subject === subject) && b.pdf && !pdfByYear.has(b.year)) pdfByYear.set(b.year, b.pdf);
   const downloadPaper = async (y: string) => {
@@ -230,12 +244,19 @@ export function MyExamGrader({ subject = 'english', onSubject, startWith }: { su
 
   return (
     <div className="space-y-3">
-      <p className="px-1 text-caption text-neutral-600">학교와 연도를 골라 풀어 보세요</p>
-      <div className="rounded-2xl bg-paper p-4 space-y-3">
+      <div className="kk-card space-y-3">
+        <h2 className="text-section text-neutral-900">학교와 연도 선택</h2>
+        <input aria-label="학교 검색" placeholder="학교 검색" value={schoolSearch} onFocus={() => setSchoolOpen(true)} onChange={e => { setSchoolSearch(e.target.value); setSchoolOpen(true); }}
+          onKeyDown={e => { if (e.key === 'Enter' && query) chooseSchool(matchingSchools[0] || query); if (e.key === 'Escape') setSchoolOpen(false); }}
+          className="w-full rounded-control bg-neutral-100 px-3 text-body text-neutral-900" />
+        {!!recent.length && !query && <div className="flex flex-wrap items-center gap-1" aria-label="최근 본 학교">
+          <span className="mr-1 text-caption font-bold text-neutral-600">최근</span>
+          {recent.map(s => <button key={s} onClick={() => chooseSchool(s)} aria-pressed={sameSchool(s, school)} className="kk-chip bg-primary-50 text-primary-800">{s}</button>)}
+        </div>}
         <div className="grid grid-cols-2 gap-2">
           <div className="relative">
             <p className="text-micro font-bold text-neutral-600 mb-1">학교</p>
-            <button onClick={() => setSchoolOpen(o => !o)} className="w-full flex items-center rounded-control bg-neutral-100 px-3.5 py-3 text-body font-bold text-neutral-800">
+            <button onClick={() => setSchoolOpen(o => !o)} aria-expanded={schoolOpen} className="flex min-h-touch w-full items-center rounded-control bg-neutral-100 px-3 py-2 text-body font-bold text-neutral-800">
               <span className="truncate">{school || '학교 선택'}</span><ChevronRight size={15} className={`ml-auto text-primary-600 transition-transform ${schoolOpen ? '-rotate-90' : 'rotate-90'}`} />
             </button>
           </div>
@@ -248,22 +269,22 @@ export function MyExamGrader({ subject = 'english', onSubject, startWith }: { su
           </label>
         </div>
         {schoolOpen && (
-          <div className="rounded-control bg-neutral-100 p-2.5">
-            <div className="grid grid-cols-3 gap-1.5">
-              {schoolList.map(s => (
-                <button key={s} onClick={() => { setSchool(s); setSchoolOpen(false); }} className={`rounded-[12px] px-2 py-2.5 text-caption font-bold truncate ${school === s ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-800'}`}>
+          <div className="max-h-52 overflow-y-auto overscroll-contain rounded-control bg-neutral-100 px-2" aria-label="학교 목록">
+            <div className="divide-y divide-line">
+              {matchingSchools.map(s => (
+                <button key={s} onClick={() => chooseSchool(s)} aria-pressed={sameSchool(s, school)} className={`flex min-h-touch w-full items-center justify-between gap-2 px-2 text-left text-caption font-bold ${sameSchool(s, school) ? 'text-primary-800' : 'text-neutral-800'}`}>
                   {s}
+                  {sameSchool(s, school) ? <Check size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
                 </button>
               ))}
+              {!matchingSchools.length && <button className="kk-text text-left" onClick={() => chooseSchool(query)}>‘{query}’ 직접 입력</button>}
             </div>
-            <input placeholder="목록에 없으면 직접 입력하고 Enter" onKeyDown={e => { const v = (e.target as HTMLInputElement).value.trim(); if (e.key === 'Enter' && v) { setSchool(v); setSchoolOpen(false); } }}
-              className="mt-2 w-full rounded-[12px] bg-paper px-3 py-2.5 text-caption outline-none" />
           </div>
         )}
-        <button onClick={() => start(school, year)} disabled={!school} className="w-full py-[15px] rounded-card bg-primary-600 text-white text-section font-bold disabled:opacity-40">
+        <AppButton onClick={() => { chooseSchool(school); start(school, year); }} disabled={!school}>
           {school ? `${school}${year ? ` ${year}` : ''} 채점하기` : '학교를 먼저 골라 주세요'}
-        </button>
-        <button onClick={() => setView('register')} className="w-full py-3 rounded-control bg-primary-100 text-caption font-bold text-primary-800">꼬집에 없는 기출인가요? 시험지 직접 등록하기</button>
+        </AppButton>
+        <AppButton variant="text" onClick={() => setView('register')}>시험지 직접 등록하기</AppButton>
         <p className="text-micro text-neutral-500">{school && year && keyYears.has(year) ? '꼬집에 이 시험 정답이 있어요. 내 답만 OMR에 마킹하면 바로 채점해요.' : '푼 시험지의 답을 OMR에 마킹하고, 정답지나 해설지(사진·PDF)를 올리면 채점해요. 꼬집에 정답이 있는 기출은 내 답만 마킹하면 돼요.'}</p>
       </div>
 
@@ -521,24 +542,21 @@ function NewExam({ initial, prev, onBack, onDone }: { initial: { school: string;
     return (
       <div className="space-y-3">
         <SubHeader title="채점 결과" onBack={() => onDone(saved.id)} sub={`${school} ${year}${hasSolve(solve) && solve.minutes != null ? ` · ${solve.minutes}분 (직접 입력)` : ''}`} className="" />
-        <div className="rounded-2xl p-5 text-white bg-primary-600">
-          <div className="flex items-start">
+        <div className="kk-card kk-mount border-primary-200 bg-primary-50 text-primary-900">
+          <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <p className="leading-none"><span className="text-hero font-bold"><CountUp value={pct} /></span><span className="ml-1 text-section font-bold">점</span></p>
-              <p className="text-caption mt-1.5 opacity-90">정답 {saved.correct} / {saved.total}</p>
+              <p className="kk-number leading-none"><span className="text-hero font-bold"><CountUp value={pct} /></span><span className="ml-1 text-section font-bold">점</span></p>
+              <p className="kk-number mt-1.5 text-caption text-neutral-700">정답 {saved.correct}/{saved.total}</p>
             </div>
             {diff != null && <span className="ml-auto text-caption font-bold bg-paper text-primary-800 rounded-full px-3 py-1">지난 회차 {diff >= 0 ? `+${diff}` : diff}</span>}
           </div>
           {bank && srcMeta(bank.answer_source) && (
-            <span className={`mt-3 inline-block px-2 py-0.5 rounded-full text-micro font-bold ${srcMeta(bank.answer_source)!.ok ? 'bg-[#d8f0e1] text-[#2f7a50]' : 'bg-[#fbe6c4] text-[#9a6a16]'}`}>
+            <span className={`mt-3 inline-block rounded-pill px-2 py-0.5 text-micro font-bold ${srcMeta(bank.answer_source)!.ok ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning'}`}>
               {srcMeta(bank.answer_source)!.ok ? '공식 정답 기준으로 채점' : 'AI풀이·검수 전 정답 기준 (참고용)'}
             </span>
           )}
           {saved.wrong.length > 0 && (
-            <div className="mt-4 rounded-[12px] bg-paper px-3.5 py-2.5 flex items-center gap-2">
-              <span className="text-caption text-neutral-800">놓친 {100 - pct}점 = 틀린 {saved.wrong.length}문항</span>
-              <span className="ml-auto text-caption font-bold text-primary-600">복습으로 되찾을 수 있어요</span>
-            </div>
+            <p className="mt-3 text-caption text-neutral-700">틀린 <span className="kk-number font-bold">{saved.wrong.length}문항</span>을 아래에서 복습해 보세요.</p>
           )}
         </div>
 
@@ -554,7 +572,7 @@ function NewExam({ initial, prev, onBack, onDone }: { initial: { school: string;
                     <span className="ml-1.5 text-micro text-neutral-500">{c}/{t}문항</span>
                     <span className={`ml-auto font-bold ${i === 0 ? 'text-danger' : 'text-primary-600'}`}>{p}%</span>
                   </div>
-                  <div className="h-2 rounded-full bg-primary-100 mt-1 overflow-hidden"><div className="h-full rounded-full" style={{ width: `${p}%`, background: i === 0 ? '#d65454' : '#734db8' }} /></div>
+                  <div className="mt-1 h-2 overflow-hidden rounded-pill bg-primary-100"><div className={`h-full rounded-pill ${i === 0 ? 'bg-danger' : 'bg-primary-600'}`} style={{ width: `${p}%` }} /></div>
                 </div>
               ))}
             </div>
@@ -567,9 +585,9 @@ function NewExam({ initial, prev, onBack, onDone }: { initial: { school: string;
             <div className="divide-y divide-primary-50">
               {wrongShown.map(n => (
                 <button key={n} onClick={() => onDone(saved.id, 'report', n)} className="w-full flex items-center gap-3 py-2.5">
-                  <span className="w-9 h-9 rounded-[10px] bg-[#fdeeee] text-danger text-body font-bold flex items-center justify-center">{n}</span>
+                  <span className="grid size-tile shrink-0 place-items-center rounded-control bg-danger-soft text-body font-bold text-danger">{n}</span>
                   <span className="text-body text-neutral-600">{tagOf.get(n) || `${n}번`}</span>
-                  <span className="ml-auto text-body"><span className="text-danger">{isTenQ(school, n) ? tenWord(ten, my[n - 1]) : circ(my[n - 1])}</span><span className="text-neutral-500 mx-1.5">·</span><span className="text-success">{isTenQ(school, n) ? tenWord(ten, key[n - 1]) : circ(key[n - 1])}</span></span>
+                  <span className="ml-auto text-caption font-bold text-primary-700">오답노트</span><ChevronRight size={16} className="shrink-0 text-neutral-500" aria-hidden="true" />
                 </button>
               ))}
             </div>
@@ -609,11 +627,12 @@ function NewExam({ initial, prev, onBack, onDone }: { initial: { school: string;
   const arr = tab === 'my' ? my : key;
   return (
     <div className="space-y-3">
-      {head(title, '답안을 마킹하면 바로 채점해요')}
-
-      <div className="rounded-2xl bg-paper p-4">
-        <p className="text-body font-bold text-neutral-800">입력 진행 <span className="ml-1.5 text-primary-600">{answered} / {numQ}</span></p>
-        <div className="h-2.5 rounded-full bg-primary-100 mt-2 overflow-hidden"><div className="h-full rounded-full bg-primary-600" style={{ width: `${Math.round((answered / Math.max(1, numQ)) * 100)}%` }} /></div>
+      <div className="sticky top-[var(--chrome-top)] z-20 bg-canvas pb-2">
+        {head(title, '답안을 마킹하면 바로 채점해요')}
+        <div className="rounded-control border border-line bg-paper px-3 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 text-caption font-bold"><span>OMR 입력</span><span className="kk-number text-primary-800">{answered}/{numQ} 입력</span></div>
+          <div role="progressbar" aria-label="내 답안 입력" aria-valuenow={answered} aria-valuemin={0} aria-valuemax={numQ} className="mt-1 h-1.5 overflow-hidden rounded-pill bg-primary-100"><div className="h-full rounded-pill bg-primary-600" style={{ width: `${Math.round((answered / Math.max(1, numQ)) * 100)}%` }} /></div>
+        </div>
       </div>
 
       <div className="rounded-2xl bg-paper p-4">
@@ -681,20 +700,25 @@ function NewExam({ initial, prev, onBack, onDone }: { initial: { school: string;
         <button onClick={() => setUseBank(true)} className="w-full text-left rounded-2xl bg-paper px-4 py-3 text-caption text-primary-800 font-bold">꼬집 정답으로 다시 채점하기</button>
       )}
 
-      <div className="rounded-card bg-paper px-4 pb-4">
-        {/* 스크롤하면 위 카드들은 올라가고, OMR 머리(내 답안·정답)만 위에 붙어 있어요 */}
-        <div className="sticky top-0 z-10 -mx-4 px-4 pt-4 pb-2 mb-1 bg-paper rounded-t-[20px] flex items-center">
+      <div data-omr className="rounded-card bg-paper px-3 pb-4">
+        <div className="flex flex-wrap items-center gap-1 pb-2 pt-4">
           <p className="text-body font-bold text-neutral-800">OMR 답안{bank ? ' · 내 답' : ''}</p>
           {!bank && <div className="ml-auto inline-flex gap-1 p-0.5 rounded-full bg-primary-100">
             {([['my', '내 답안'], ['key', `정답${keyCount ? ` ${keyCount}` : ''}`]] as ['my' | 'key', string][]).map(([t, l]) => (
-              <button key={t} onClick={() => setTab(t)} className={`text-micro font-bold px-3 py-1 rounded-full ${tab === t ? 'bg-paper text-primary-600' : 'text-neutral-600'}`}>{l}</button>
+              <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className={`kk-chip ${tab === t ? 'bg-paper text-primary-700' : 'text-neutral-600'}`}>{l}</button>
             ))}
           </div>}
         </div>
         {tab === 'key' && <p className="text-micro text-primary-600 mb-1.5">정답지·해설지에서 읽은 정답이에요. 틀린 곳이 있으면 눌러서 고쳐 주세요.</p>}
-        <div className="-mx-1 px-1">
+        <div className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(var(--touch),1fr))] gap-1" aria-label="문항으로 이동">
+          {Array.from({ length: numQ }, (_, i) => <button key={i} type="button"
+            aria-label={`${i + 1}번 문항 · ${arr[i] ? `보기 ${arr[i]} 입력` : '미입력'}`}
+            onClick={e => { const row = e.currentTarget.closest('[data-omr]')?.querySelector<HTMLElement>(`[data-q="${i}"]`); row?.scrollIntoView({ block: 'center' }); row?.focus({ preventScroll: true }); }}
+            className={`min-h-touch rounded-pill text-caption font-bold tabular-nums ${arr[i] ? 'bg-primary-100 text-primary-900' : 'border border-line bg-paper text-neutral-700'}`}>{i + 1}</button>)}
+        </div>
+        <div className="divide-y divide-line">
           {Array.from({ length: numQ }).map((_, i) => isTenQ(school, i + 1) ? (
-            <div key={i}>
+            <div key={i} data-q={i} tabIndex={-1}>
               {i + 1 === 41 && <p className="text-caption font-bold text-neutral-800 pt-3 pb-1.5">41~50번 텐블랭크 · 보기 20개 중에서 골라요{tab === 'key' && tenKeyed ? ' · 정답은 꼬집에 있어요' : ''}</p>}
               <div className="flex items-center gap-2 py-1">
                 <span className="w-7 text-caption font-bold text-neutral-800 shrink-0">{i + 1}</span>
@@ -717,15 +741,15 @@ function NewExam({ initial, prev, onBack, onDone }: { initial: { school: string;
               )}
             </div>
           ) : (
-            <div key={i} className="flex items-center gap-1 py-1">
+            <div key={i} data-q={i} tabIndex={-1} className="flex items-center gap-1 py-1">
               <span className="w-7 text-caption font-bold text-neutral-800 shrink-0">{i + 1}</span>
-              <div className="flex-1 flex justify-between">
+              <div className="flex min-w-0 flex-1 flex-wrap justify-between">
                 {Array.from({ length: choices }).map((_, c) => {
                   const v = c + 1; const on = arr[i] === v;
                   const fill = tab === 'my' ? 'bg-primary-600 text-white border-transparent' : 'bg-primary-600 text-white border-transparent';
                   return (
-                    <button key={c} onClick={() => mark(i, v)} aria-label={`${i + 1}번 ${v}`}
-                      className={`w-[30px] h-[30px] rounded-full border text-micro font-bold flex items-center justify-center ${on ? fill : 'border-[#c9c2d8] text-neutral-500 bg-paper'}`}>{v}</button>
+                    <button key={c} onClick={() => mark(i, v)} aria-label={`${i + 1}번 ${v}`} aria-pressed={on}
+                      className="grid size-touch place-items-center rounded-pill"><span className={`grid size-8 place-items-center rounded-pill border text-caption font-bold ${on ? fill : 'border-line bg-paper text-neutral-700'}`}>{v}</span></button>
                   );
                 })}
               </div>

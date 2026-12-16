@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { EXAM_FONT } from '@/components/ExamPaper';
 import type { Note } from '@/types';
 import { ListTab } from '@/components/ListTab';
 import { ProblemReview, isReviewableNote } from '@/components/ProblemReview';
@@ -7,6 +6,7 @@ import { ImageGallery } from '@/components/ImageViewer';
 import { EmptyState } from '@/components/EmptyState';
 import { DrillHeader, PrimaryButton, CIRCLED } from '@/components/ReviewUI';
 import { ChevronDown, ChevronRight } from 'lucide-react';
+import { AppButton } from '@/components/CommonControls';
 
 // 오답노트 · 모아보기 (피그마 WF 03b 목록 / 03c 노트 펼침)
 
@@ -45,7 +45,7 @@ function Pill({ label, value, options, onChange }: { label: string; value: strin
   const cur = options.find(o => o.id === value);
   const active = value !== options[0]?.id;
   return (
-    <label className={`relative inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-caption font-semibold ${active ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`}>
+    <label className={`kk-chip relative focus-within:ring-2 focus-within:ring-primary-600 ${active ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`}>
       <span>{active ? cur?.label : label}</span>
       <ChevronDown size={13} />
       <select value={value} onChange={e => onChange(e.target.value)} className="absolute inset-0 opacity-0 w-full h-full cursor-pointer" aria-label={label}>
@@ -86,7 +86,7 @@ function NoteDetail({ note, onBack, onRedo, onRefresh }: { note: Note; onBack: (
 
   const Card = ({ label, tone, children }: { label: string; tone?: 'violet'; children: React.ReactNode }) => (
     <div className={`rounded-2xl p-4 ${tone === 'violet' ? 'bg-primary-50' : 'bg-paper'}`}>
-      <p className={`text-micro font-bold mb-1 ${tone === 'violet' ? 'text-primary-600' : 'text-neutral-600'}`}>{label}</p>
+      <h3 className={`mb-1 text-caption ${tone === 'violet' ? 'text-primary-700' : 'text-neutral-700'}`}>{label}</h3>
       <div className="text-body text-neutral-800 leading-relaxed whitespace-pre-wrap break-words">{children}</div>
     </div>
   );
@@ -96,7 +96,8 @@ function NoteDetail({ note, onBack, onRedo, onRefresh }: { note: Note; onBack: (
       <DrillHeader title={meta || '오답노트'} onBack={onBack}
         right={<button onClick={() => setEdit(true)} className="text-micro font-bold text-primary-600">수정·삭제</button>} />
       <div className="rounded-2xl bg-paper p-4 space-y-3">
-        <p className="text-section text-neutral-900 leading-[1.8] whitespace-pre-wrap break-words" style={{ fontFamily: EXAM_FONT }}>{body}</p>
+        <h3 className="text-caption text-primary-800">문제</h3>
+        <p className="whitespace-pre-wrap break-words text-body leading-relaxed text-neutral-900">{body || '사진으로 올린 문제예요.'}</p>
         {choices.length > 0 && (
           <ul className="space-y-1.5">
             {choices.map((c, i) => (
@@ -123,8 +124,8 @@ function NoteDetail({ note, onBack, onRedo, onRefresh }: { note: Note; onBack: (
         )}
       </div>
 
-      {(thought || causes) && <Card label={`그때 내 생각${causes ? ' · ' + causes : ''}`}>{thought || causes}</Card>}
-      {fix && <Card label="내 교정 한 줄" tone="violet"><span className="font-bold">{fix}</span></Card>}
+      <Card label="내 생각">{thought || '아직 기록한 생각이 없어요.'}{causes && <p className="mt-2 text-caption text-neutral-600">틀린 이유 · {causes}</p>}</Card>
+      <Card label="교정" tone="violet">{fix ? <span className="font-bold">{fix}</span> : '아직 기록한 교정이 없어요.'}</Card>
       {reason && <Card label="정답 근거">{reason}</Card>}
       {cn.length > 0 && (
         <Card label="선지 정리">
@@ -155,7 +156,9 @@ function NoteDetail({ note, onBack, onRedo, onRefresh }: { note: Note; onBack: (
       <p className="text-micro text-neutral-500 px-1">
         복습 {note.review_count || 0}회 · 복습 오답 {wrongReviews(note)}회{log?.at ? ` · 마지막 ${md(log.at)} ${lastMark}` : ''}
       </p>
-      <PrimaryButton className="!rounded-card !py-[15px]" onClick={onRedo}>이 문제 다시 풀기</PrimaryButton>
+      <section aria-label="다시 풀기">
+        <PrimaryButton onClick={onRedo}>이 문제 다시 풀기</PrimaryButton>
+      </section>
     </div>
   );
 }
@@ -165,6 +168,7 @@ export function NoteCollect({ notes, onRefresh, focusId }: { notes: Note[]; onRe
   const [area, setArea] = useState('all');
   const [sort, setSort] = useState('new');
   const [period, setPeriod] = useState('all');
+  const [needsReview, setNeedsReview] = useState(false);
   const [openId, setOpenId] = useState<string | null>(focusId || null);
   const [redo, setRedo] = useState<Note[] | null>(null);
   const [mathView, setMathView] = useState(false);
@@ -190,6 +194,7 @@ export function NoteCollect({ notes, onRefresh, focusId }: { notes: Note[]; onRe
     else if (src === '__book') l = l.filter(n => !isExam(n));
     else if (src.startsWith('s:')) l = l.filter(n => (n.source || '').trim() === src.slice(2));
     if (area !== 'all') l = l.filter(n => n.area === area);
+    if (needsReview) l = l.filter(isReviewableNote);
     if (period !== 'all') {
       const now = new Date();
       const from = period === 'week' ? Date.now() - 7 * 864e5 : new Date(now.getFullYear(), now.getMonth(), 1).getTime();
@@ -198,7 +203,7 @@ export function NoteCollect({ notes, onRefresh, focusId }: { notes: Note[]; onRe
     const t = (n: Note) => new Date(n.created_at).getTime();
     l.sort(sort === 'old' ? (a, b) => t(a) - t(b) : sort === 'wrong' ? (a, b) => wrongReviews(b) - wrongReviews(a) || t(b) - t(a) : (a, b) => t(b) - t(a));
     return l;
-  }, [eng, src, area, sort, period]);
+  }, [eng, src, area, sort, period, needsReview]);
 
   if (redo) {
     return <ProblemReview notes={redo} onBack={() => setRedo(null)} onFinish={() => { setRedo(null); onRefresh(); }} onChanged={onRefresh} finishLabel="모아보기로 돌아가기" />;
@@ -218,13 +223,19 @@ export function NoteCollect({ notes, onRefresh, focusId }: { notes: Note[]; onRe
 
   return (
     <div className="pb-2">
-      <p className="text-caption text-neutral-500 mb-2.5">총 {eng.length}개 · <span className="text-success font-bold">PASS {passCount}</span> · <span className="text-primary-600 font-bold">복습 필요 {eng.length - passCount}</span></p>
+      <p className="mb-2.5 text-caption text-neutral-700">기록 <span className="kk-number font-bold">{eng.length}개</span> · 복습 완료 <span className="kk-number font-bold">{passCount}개</span></p>
       <div className="flex gap-1.5 flex-wrap mb-3">
-        <Pill label="출처" value={src} options={srcOptions} onChange={setSrc} />
         <Pill label="영역" value={area} options={areaOptions} onChange={setArea} />
+        <button type="button" aria-pressed={needsReview} onClick={() => setNeedsReview(v => !v)} className={`kk-chip ${needsReview ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-700'}`}>복습 필요</button>
+      </div>
+      <details className="mb-3">
+        <summary className="min-h-touch cursor-pointer py-2 text-caption font-bold text-neutral-600">상세 필터</summary>
+        <div className="flex flex-wrap gap-1.5">
+        <Pill label="출처" value={src} options={srcOptions} onChange={setSrc} />
         <Pill label="정렬" value={sort} options={[{ id: 'new', label: '최신순' }, { id: 'old', label: '오래된순' }, { id: 'wrong', label: '복습 많이 틀린 순' }]} onChange={setSort} />
         <Pill label="기간" value={period} options={[{ id: 'all', label: '전체' }, { id: 'week', label: '이번 주' }, { id: 'month', label: '이번 달' }]} onChange={setPeriod} />
-      </div>
+        </div>
+      </details>
 
       {eng.length === 0 ? (
         <EmptyState emoji="" title="아직 오답노트가 없어요" desc="작성하기에서 틀린 문제를 기록하면 여기에 모여요." />
@@ -235,21 +246,21 @@ export function NoteCollect({ notes, onRefresh, focusId }: { notes: Note[]; onRe
           {list.map(n => {
             const fix = fixLineOf(n);
             const log = parseLog(n);
-            const head = [n.area, n.fields?.qtype, srcLabel(n)].filter(Boolean).join(' · ');
+            const head = [n.fields?.qtype, srcLabel(n)].filter(Boolean).join(' · ');
             const rc = n.review_count || 0;
             const sub = n.pass
               ? `복습 ${rc}회${log?.at ? ` · ${md(log.at)} 통과` : ''}`
               : rc > 0 ? `복습 ${rc}회 · 복습 오답 ${wrongReviews(n)}회` : '복습 0회';
             return (
-              <button key={n.id} onClick={() => setOpenId(n.id)} className="w-full text-left rounded-2xl bg-paper p-4 block">
+              <button key={n.id} onClick={() => setOpenId(n.id)} className="kk-card block w-full text-left">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-micro font-bold text-primary-600 break-words min-w-0">{head}</p>
-                  <span className="text-micro text-neutral-500 shrink-0">{md(n.created_at)}</span>
+                  <span className="rounded-pill bg-primary-100 px-2 py-0.5 text-micro font-bold text-primary-800">{n.area}</span>
+                  <span className="kk-number shrink-0 text-micro text-neutral-600">{md(n.created_at)}</span>
                 </div>
-                <p className="text-body text-neutral-800 leading-snug mt-1.5 line-clamp-2" style={{ fontFamily: EXAM_FONT }}>{(n.problem_text || '').trim() || (n.exam_sheet?.question || '사진으로 올린 문제예요')}</p>
-                {fix && <p className="text-caption text-neutral-600 mt-1.5 line-clamp-1">교정 · {fix}</p>}
+                <p className="mt-2 line-clamp-1 text-body font-bold text-neutral-900">{fix || (n.problem_text || '').trim() || (n.exam_sheet?.question || '사진으로 올린 문제예요')}</p>
+                {head && <p className="mt-1 text-caption text-neutral-600">{head}</p>}
                 <div className="flex items-center justify-between mt-2.5">
-                  <span className={`text-micro font-bold rounded-[8px] px-2 py-[3px] ${n.pass ? 'bg-success-soft text-success' : 'bg-primary-100 text-primary-600'}`}>{n.pass ? 'PASS' : '복습 필요'}</span>
+                  <span className={`text-micro font-bold rounded-pill px-2 py-0.5 ${n.pass ? 'bg-success-soft text-success' : 'bg-primary-100 text-primary-700'}`}>{n.pass ? '복습 완료' : isReviewableNote(n) ? '복습 필요' : '복습 대기'}</span>
                   <span className="text-micro text-neutral-500">{sub}</span>
                 </div>
               </button>
@@ -264,9 +275,9 @@ export function NoteCollect({ notes, onRefresh, focusId }: { notes: Note[]; onRe
 
       {needList.length > 0 && (
         <div className="sticky bottom-3 mt-4">
-          <PrimaryButton className="!rounded-card !py-[15px]" onClick={() => setRedo(needList.filter(n => list.some(x => x.id === n.id)).length ? needList.filter(n => list.some(x => x.id === n.id)) : needList)}>
+          <AppButton variant="secondary" className="w-full" onClick={() => setRedo(needList.filter(n => list.some(x => x.id === n.id)).length ? needList.filter(n => list.some(x => x.id === n.id)) : needList)}>
             복습 필요 {needList.length}개 · 다시 풀기
-          </PrimaryButton>
+          </AppButton>
         </div>
       )}
     </div>

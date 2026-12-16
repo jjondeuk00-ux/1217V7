@@ -67,6 +67,8 @@
     background: linear-gradient(transparent, rgb(var(--canvas)) 32%);
   }
   .kk-action-dock > * { pointer-events: auto; }
+  .kk-plan-fab { @apply pointer-events-none fixed inset-x-0 z-20 mx-auto flex max-w-xl justify-end px-page; bottom: calc(var(--tab-bar) + var(--space-card) + env(safe-area-inset-bottom, 0px)); }
+  .kk-plan-fab > * { pointer-events: auto; }
   .kk-header { @apply sticky z-20 -mx-page flex items-center gap-2 bg-canvas/95 px-page pb-2 pt-3 backdrop-blur-md; top: var(--chrome-top); }
   .kk-header-title { @apply min-w-0 text-left text-display font-bold text-neutral-900; transition: font-size .18s ease; }
   .kk-scrolled .kk-header-title { font-size: var(--type-screen); }
@@ -111,7 +113,10 @@
   }
   @media (max-width: 767px) {
     .kk-preview-scroll { padding-top: var(--chrome-top); }
-    .kk-preview-shell:has(.kk-action-dock) .kk-preview-controls { bottom: calc(var(--tab-bar) + var(--action) + 20px + env(safe-area-inset-bottom, 0px)); }
+    .kk-preview-shell > aside { @apply relative z-40 flex justify-end border-b border-line bg-paper px-page; }
+    .kk-preview-controls { @apply relative inset-auto; }
+    .kk-preview-controls summary { @apply size-touch rounded-control border-0 shadow-none; }
+    .kk-preview-menu { @apply bottom-auto top-full; }
   }
 }
 
@@ -121,6 +126,7 @@
   .shadow-sm, .shadow, .shadow-md { box-shadow: var(--shadow-card); }
   .shadow-lg, .shadow-xl, .shadow-2xl { box-shadow: var(--shadow-floating); }
   .tabular-nums, table, .font-mono { font-variant-numeric: tabular-nums; }
+  .kk-number { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .kk-mount { animation: kk-slide .22s cubic-bezier(.2,.75,.3,1) both; }
   .kk-stagger > :nth-child(-n+6) { animation: kk-rise .25s ease-out both; animation-delay: calc(var(--kk-order, 0) * 30ms); }
   .kk-stagger > :nth-child(2) { --kk-order: 1; }

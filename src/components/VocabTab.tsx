@@ -14,6 +14,7 @@ import { EmptyState } from '@/components/EmptyState';
 import * as XLSX from 'xlsx';
 import { toast } from '@/lib/toast';
 import { LoadingCards } from '@/components/LoadingCards';
+import { AppButton, CountUp } from '@/components/CommonControls';
 
 interface VocabRow {
   id: string;
@@ -1415,35 +1416,25 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
       ) : (
         /* ── 세트 ── */
         <div>
-          {!selectMode && cardWord && (
-            <div className="mt-4">
-              <div role="button" tabIndex={0}
-                onPointerDown={e => { swipeX.current = e.clientX; }}
-                onPointerUp={e => { const dx = e.clientX - (swipeX.current ?? e.clientX); swipeX.current = null; if (Math.abs(dx) > 50) moveCard(dx < 0 ? 1 : -1); else setCardFlip(f => !f); }}
-                onPointerCancel={() => { swipeX.current = null; }}
-                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setCardFlip(f => !f); if (e.key === 'ArrowRight') moveCard(1); if (e.key === 'ArrowLeft') moveCard(-1); }}
-                style={{ touchAction: 'pan-y' }}
-                className="relative h-[200px] rounded-[24px] bg-paper shadow-[0_8px_28px_rgba(75,44,131,0.10)] flex items-center justify-center px-14 text-center cursor-pointer select-none">
-                <div><p className={`break-words max-w-full font-bold ${cardFlip ? 'text-screen text-primary-800 leading-snug' : 'text-display text-neutral-900'}`}>{cardFlip ? (cardWord.ko || '뜻 없음') : cardWord.en}</p>{!cardFlip && <p className="text-micro text-neutral-500 mt-2">눌러서 뜻 보기</p>}</div>
-                <button onPointerDown={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()} onClick={() => moveCard(-1)} disabled={ci === 0} aria-label="이전" className="absolute left-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-[#c3b8db] disabled:opacity-30"><ChevronLeft size={22} /></button>
-                <button onPointerDown={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()} onClick={() => moveCard(1)} disabled={ci >= deck.length - 1} aria-label="다음" className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-[#c3b8db] disabled:opacity-30"><ChevronRight size={22} /></button>
-              </div>
-              <p className="text-center text-caption text-neutral-500 mt-2.5 tabular-nums">{ci + 1} / {deck.length}</p>
-
-              <div className="grid grid-cols-2 gap-3 mt-4">
+          {!selectMode && deck.length > 0 && (
+            <div className="mt-4 space-y-2">
+              <AppButton onClick={() => launchQuiz(deck, true, 'meaning')}><Shuffle size={18} aria-hidden="true" /> 섞어서 시험</AppButton>
+              <details className="rounded-control border border-line bg-paper px-card">
+                <summary className="flex min-h-touch cursor-pointer items-center justify-between text-caption font-bold text-neutral-800">다른 시험 방법 <ChevronDown size={16} aria-hidden="true" /></summary>
+                <div className="divide-y divide-line">
                 {([
                   { icon: <Layers size={22} />, t: '낱말카드', s: '넘기면서 알아요 · 몰라요', go: () => launchQuiz(deck, false, 'meaning') },
-                  { icon: <Shuffle size={22} />, t: '섞어서 시험', s: '순서를 섞어 뜻 떠올리기', go: () => launchQuiz(deck, true, 'meaning') },
                   { icon: <PenLine size={22} />, t: '예문 밑줄', s: '예문 속 밑줄 단어 뜻 맞히기', go: () => launchQuiz(deck, false, 'example') },
                   { icon: <ListChecks size={22} />, t: '골라서 시험', s: '원하는 단어만', go: () => setSelectMode(true) },
                 ]).map(t => (
-                  <button key={t.t} onClick={t.go} className="rounded-[18px] bg-paper p-4 text-left min-h-[88px]">
-                    <span className="block text-primary-600">{t.icon}</span>
-                    <span className="block text-body font-bold text-neutral-900 mt-2">{t.t}</span>
-                    <span className="block text-micro text-neutral-500 mt-0.5">{t.s}</span>
+                  <button key={t.t} onClick={t.go} className="flex min-h-touch w-full items-center gap-2 py-2 text-left">
+                    <span className="text-primary-700" aria-hidden="true">{t.icon}</span>
+                    <span><span className="block text-caption font-bold text-neutral-900">{t.t}</span>
+                    <span className="block text-caption text-neutral-600">{t.s}</span></span>
                   </button>
                 ))}
-              </div>
+                </div>
+              </details>
             </div>
           )}
 
@@ -1853,19 +1844,19 @@ function QuizView({ words, shuffle, onExit, record, mode }: {
       {done ? (
         <div>
           <div className="bg-paper border border-line rounded-card p-5 text-center">
-            <p className="text-display font-bold text-primary-600">{correctCnt} / {order.length}</p>
+            <p className="kk-number text-hero font-bold text-primary-800"><CountUp value={correctCnt} /> / {order.length}</p>
             <p className="text-caption text-neutral-600 mt-1">맞힌 개수</p>
             {wrongWords.length > 0 && (
-              <div className="mt-4 text-left">
-                <p className="text-micro font-bold text-danger mb-1.5">틀린 단어 ({wrongWords.length})</p>
-                <div className="space-y-1">
+              <details className="mt-3 text-left">
+                <summary className="min-h-touch cursor-pointer py-2 text-caption font-bold text-primary-800">틀린 단어 다시 보기 ({wrongWords.length})</summary>
+                <div className="divide-y divide-line">
                   {wrongWords.map(w => (
-                    <div key={w.id} className="text-body bg-[#fdf4f4] rounded-[10px] px-3 py-2"><b className="text-neutral-800">{w.en}</b> <span className="text-[#8b7a7a]">— {w.ko}</span></div>
+                    <div key={w.id} className="py-2 text-body"><b className="text-neutral-800">{w.en}</b> <span className="text-neutral-700">— {w.ko || '뜻 없음'}</span></div>
                   ))}
                 </div>
-              </div>
+              </details>
             )}
-            <button onClick={onExit} className="mt-4 w-full py-3 rounded-[12px] bg-primary-600 text-white text-body font-bold hover:bg-primary-800">단어장으로 돌아가기</button>
+            <AppButton onClick={onExit} className="mt-4">단어장으로 돌아가기</AppButton>
           </div>
         </div>
       ) : cur ? (
@@ -1886,17 +1877,20 @@ function QuizView({ words, shuffle, onExit, record, mode }: {
             )}
             <div
               className="[perspective:1200px]"
+              role="button" tabIndex={0} aria-pressed={flipped}
+              aria-label={flipped ? `${cur.en} · ${cur.ko || '뜻 없음'} · 단어 보기` : `${cur.en} · 뜻 보기`}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setFlipped(f => !f); } }}
               onPointerDown={onDown}
               onPointerMove={onMove}
               onPointerUp={onUp}
-              onPointerCancel={onUp}
+              onPointerCancel={() => { startX.current = null; dragRef.current = 0; setDrag(0); }}
               style={{ transform: `translateX(${drag}px) rotate(${drag * 0.03}deg)`, transition: startX.current == null ? 'transform .18s ease' : 'none', touchAction: 'pan-y' }}
             >
               <div
-                className="relative w-full min-h-[300px] cursor-grab active:cursor-grabbing"
+                className="grid min-h-64 w-full cursor-grab active:cursor-grabbing"
                 style={{ transformStyle: 'preserve-3d', transition: 'transform 0.5s', transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
               >
-                <div className="absolute inset-0 flex flex-col items-center justify-center rounded-card border border-line bg-paper px-14 py-5 shadow-[0_8px_24px_rgba(107,77,158,0.08)]" style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}>
+                <div aria-hidden={flipped} className="col-start-1 row-start-1 flex flex-col items-center justify-center rounded-card border border-line bg-paper px-card py-5 shadow-card" style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}>
                   {mode === 'example' && cur.example ? (
                     <>
                       <p className="text-lg font-semibold text-neutral-800 text-center leading-relaxed whitespace-pre-wrap">{underlineWord(cur.example, cur.en)}</p>
@@ -1909,7 +1903,7 @@ function QuizView({ words, shuffle, onExit, record, mode }: {
                     </>
                   )}
                 </div>
-                <div className="absolute inset-0 flex flex-col items-center justify-center rounded-card border border-primary-200 bg-primary-100 px-14 py-5 shadow-[0_8px_24px_rgba(107,77,158,0.08)]" style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>
+                <div aria-hidden={!flipped} className="col-start-1 row-start-1 flex flex-col items-center justify-center rounded-card border border-primary-200 bg-primary-100 px-card py-5 shadow-card" style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>
                   {mode === 'example' ? (
                     <>
                       <p className="text-2xl font-bold text-primary-600 text-center">{cur.en}</p>
@@ -1926,13 +1920,12 @@ function QuizView({ words, shuffle, onExit, record, mode }: {
               </div>
             </div>
 
-            <button onPointerDown={e => { e.preventDefault(); e.stopPropagation(); mark(false); }} onClick={e => { if (e.detail === 0) mark(false); }} className="absolute left-2 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center rounded-full bg-paper border border-[#f3c4c4] text-[#e07a7a] w-11 h-11 shadow-sm hover:bg-[#fdf4f4] transition-colors" aria-label="못 외움" style={{ transform: "translateY(-50%) translateZ(200px)" }}><X size={20} /></button>
-            <span className="absolute left-2 top-1/2 mt-[30px] w-11 text-center text-micro font-bold text-[#e07a7a] z-10 pointer-events-none">못 외움</span>
-            <button onPointerDown={e => { e.preventDefault(); e.stopPropagation(); mark(true); }} onClick={e => { if (e.detail === 0) mark(true); }} className="absolute right-2 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center rounded-full bg-paper border border-primary-200 text-primary-600 w-11 h-11 shadow-sm hover:bg-primary-100 transition-colors" aria-label="외움" style={{ transform: "translateY(-50%) translateZ(200px)" }}><Check size={20} /></button>
-            <span className="absolute right-2 top-1/2 mt-[30px] w-11 text-center text-micro font-bold text-primary-600 z-10 pointer-events-none">외움</span>
           </div>
-
-          <p className="text-center text-micro text-neutral-500 mt-5">카드 <b className="text-[#e07a7a]">왼쪽=모르는</b> · <b className="text-primary-600">오른쪽=아는</b> 단어로 밀기 · 탭=뒤집기</p>
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <AppButton variant="secondary" onClick={() => mark(false)}><X size={18} aria-hidden="true" /> 못 외움</AppButton>
+            <AppButton variant="secondary" onClick={() => mark(true)}><Check size={18} aria-hidden="true" /> 외움</AppButton>
+          </div>
+          <p className="mt-3 text-center text-caption text-neutral-600">누르면 뒤집혀요. 왼쪽으로 밀면 못 외움, 오른쪽은 외움이에요.</p>
         </div>
       ) : null}
     </div>

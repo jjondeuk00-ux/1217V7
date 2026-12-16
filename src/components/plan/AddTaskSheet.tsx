@@ -1,6 +1,8 @@
 // 할 일 추가 (피그마 WF 47) + 인강 수강 배정 (WF 35) + 기출 풀기 배정 (WF 37)
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { supabase } from '@/lib/supabase';
+import { BottomSheet } from '@/components/vocab/Sheet';
+import { AppButton } from '@/components/CommonControls';
 import { X, ArrowRight, Monitor, FileText, PencilLine, Check, Plus, Minus, CalendarDays, ChevronDown, ChevronLeft } from 'lucide-react';
 import {
   type Assignment, type Course, type PlanProfile, type Kind,
@@ -126,8 +128,7 @@ export function AddTaskSheet({ today, date, profile, courses, tasks, onClose, on
     </button>
   );
   return (
-    <PlanSheet onClose={onClose}>
-      <SheetHead title="할 일 추가" sub={`${whenLabel} 플랜에 추가`} onBack={onClose} close />
+    <BottomSheet title="할 일 추가" sub={`${whenLabel} 플랜에 추가`} onClose={onClose}>
       <p className="text-caption font-bold text-neutral-600 mb-2">유형</p>
       <div className="rounded-card bg-paper overflow-hidden divide-y divide-line">
         {typeCard(<Monitor size={20} className="text-primary-600" />, '#f1ecfa', '인강 수강', '커리큘럼에서 강 범위 배정',
@@ -159,10 +160,10 @@ export function AddTaskSheet({ today, date, profile, courses, tasks, onClose, on
       </div>
       {repeat !== 'none' && <p className="text-micro text-neutral-600 mt-2">{mdOf(when)}부터 {REPEAT_WEEKS}주 동안 {dates.length}번 넣어요.</p>}
       {err && <p className="text-caption text-danger mt-3">{err}</p>}
-      <BottomBar><button onClick={save} disabled={saving || !title.trim()} className={primaryBtn}>
+      <AppButton onClick={save} busy={saving} disabled={!title.trim()} className="mt-4">
         <Plus size={18} /> {saving ? '추가하는 중...' : when === today ? '오늘 할 일에 추가' : '할 일에 추가'}
-      </button></BottomBar>
-    </PlanSheet>
+      </AppButton>
+    </BottomSheet>
   );
 }
 

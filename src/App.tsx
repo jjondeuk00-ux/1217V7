@@ -148,7 +148,7 @@ function CollectView({ notes, onRefresh, focusId }: { notes: Note[]; onRefresh: 
 }
 
 // 오답노트 탭: 하위탭(작성하기 / 모아보기)
-function NoteHub({ userId, notes, onRefresh, focusId, collectNonce, onGoReview, onFinished }: { userId: string; notes: Note[]; onRefresh: () => void; focusId?: string; collectNonce?: number; onGoReview?: () => void; onFinished?: () => void }) {
+function NoteHub({ active, userId, notes, onRefresh, focusId, collectNonce, onGoReview, onFinished }: { active: boolean; userId: string; notes: Note[]; onRefresh: () => void; focusId?: string; collectNonce?: number; onGoReview?: () => void; onFinished?: () => void }) {
   const [sub, setSub] = useState<'write' | 'collect'>(focusId ? 'collect' : 'write');
   const [focus, setFocus] = useState(false);
   useEffect(() => { if (focusId) setSub('collect'); }, [focusId]);
@@ -162,7 +162,7 @@ function NoteHub({ userId, notes, onRefresh, focusId, collectNonce, onGoReview, 
           onChange={setSub}
         />}
         <div className="flex-1 min-w-0">
-          {sub === 'write' && <WriteTab userId={userId} notes={notes} onSaved={onRefresh} onGoReview={onGoReview} onFinished={onFinished} onFocusChange={setFocus} />}
+          {sub === 'write' && (active || focus) && <WriteTab userId={userId} notes={notes} onSaved={onRefresh} onGoReview={onGoReview} onFinished={onFinished} onFocusChange={setFocus} />}
           {sub === 'collect' && <CollectView notes={notes} onRefresh={onRefresh} focusId={focusId} />}
         </div>
       </div>
@@ -292,8 +292,10 @@ function StudentApp() {
     setConsultOpen({ seg: goIntent === 'consult' ? 'consult' : 'market', nonce: Date.now() }); setTab('consult');
   }, [goIntent, goLearn]);
   const [reviewReq, setReviewReq] = useState(0);
+  const [targetReq, setTargetReq] = useState(0);
   const openReview = useCallback(() => { setReviewReq(Date.now()); setTab('home'); }, []);
-  const onGoHome = useCallback((t: 'write' | 'notes' | 'list' | 'memo' | 'board' | 'plan' | 'profile') => {
+  const onGoHome = useCallback((t: 'write' | 'notes' | 'list' | 'memo' | 'board' | 'plan' | 'profile' | 'target') => {
+    if (t === 'target') { setTargetReq(n => n + 1); setTab('plan'); return; }
     if (t === 'plan') { setTab('plan'); return; }
     if (t === 'profile') { setShowProfile(true); return; }
     if (t === 'write') { goLearn('note'); return; }
@@ -390,13 +392,13 @@ function StudentApp() {
 
       {tab === 'home' && <HomeTab onGo={onGoHome} notes={notes} right={homeRight} onOpenPoints={() => setShowGrapes(true)} openReview={reviewReq} />}
 
-      {tab === 'plan' && <PlanTab notes={notes} onOpenReview={openReview} onOpenExam={(title) => { const m = (title || '').match(/^(.+?)\s+(\d{4})\s+기출/); if (m) setExamStart({ school: m[1], year: m[2], nonce: Date.now() }); goLearn('exam'); }} />}
+      {tab === 'plan' && <PlanTab targetReq={targetReq} onTargetOpened={() => setTargetReq(0)} notes={notes} onOpenReview={openReview} onOpenExam={(title) => { const m = (title || '').match(/^(.+?)\s+(\d{4})\s+기출/); if (m) setExamStart({ school: m[1], year: m[2], nonce: Date.now() }); goLearn('exam'); }} />}
 
       {/* 학습 섹션 — 단어·구문·문법·기출·질문 (방문 뷰는 숨김 유지로 AI 생성 보존) */}
       {tab === 'learn' && learnView === 'hub' && <LearnHub onOpen={goLearn} notes={notes} />}
       {loading && tab === 'learn' && learnView !== 'hub' && <LoadingCards />}
       {!loading && session && learnMounted.has('note') && (
-        <div style={lShow('note')}><NoteHub onGoReview={() => goLearn('review')} onFinished={() => setLearnView('hub')} userId={session.user.id} notes={notes} onRefresh={loadNotes} focusId={tab === 'learn' && learnView === 'note' ? noteFocusId : undefined} collectNonce={noteCollectNonce} /></div>
+        <div style={lShow('note')}><NoteHub active={tab === 'learn' && learnView === 'note'} onGoReview={() => goLearn('review')} onFinished={() => setLearnView('hub')} userId={session.user.id} notes={notes} onRefresh={loadNotes} focusId={tab === 'learn' && learnView === 'note' ? noteFocusId : undefined} collectNonce={noteCollectNonce} /></div>
       )}
       {!loading && learnMounted.has('review') && (
         <div style={lShow('review')}><ReviewNote notes={notes} onRefresh={loadNotes} /></div>

@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Helps users refine user experiences and interfaces based on existing designs, making it easier to create clearer, more intuitive digital products.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

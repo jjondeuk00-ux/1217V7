@@ -53,39 +53,42 @@ export function LearnHub({ onOpen, notes }: { onOpen: (v: LearnView) => void; no
     { view: 'board', icon: MessageCircleQuestion, title: '질문게시판', desc: '모르는 문제를 올리면 AI와 멘토가 답해요', badge: newAnswers ? `새 답변 ${newAnswers}` : undefined, badgeCls: 'bg-danger-soft text-danger', tint: '#f1ecfa', fg: '#734db8' },
   ];
 
-  const Stat = ({ v, l }: { v: string; l: string; c?: string }) => (
-    <div className="flex-1 text-center">
-      <p className="text-display font-bold tabular-nums text-neutral-900 leading-none">{/^\d+$/.test(v) ? <CountUp value={Number(v)} /> : v}</p>
-      <p className="text-micro text-neutral-600 mt-1.5">{l}</p>
-    </div>
-  );
+  const stats: { view: LearnView; label: string; value: number | null; suffix?: string }[] = [
+    { view: 'note', label: '미복습 오답', value: unreviewed },
+    { view: 'word', label: '오늘 단어', value: vocabDue },
+    { view: 'exam', label: '최근 기출', value: lastExam, suffix: '점' },
+  ];
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-card bg-paper py-4 flex">
-        <Stat v={String(unreviewed)} l="미복습 오답" />
-        <Stat v={vocabDue != null ? String(vocabDue) : '–'} l="오늘 단어" />
-        <Stat v={lastExam != null ? `${lastExam}점` : '–'} l="최근 기출" />
+    <div className="space-y-5">
+      <div className="grid grid-cols-3 divide-x divide-primary-200 rounded-card border border-primary-200 bg-primary-50">
+        {stats.map(s => <button key={s.view} onClick={() => onOpen(s.view)} className="min-w-0 rounded-control px-1 py-3 text-center hover:bg-primary-100">
+          <span className="kk-number block text-screen font-bold text-primary-900">{s.value == null ? '—' : <><CountUp value={s.value} />{s.suffix}</>}</span>
+          <span className="mt-1 block text-caption font-medium text-neutral-700">{s.label}</span>
+        </button>)}
       </div>
-      <p className="text-caption text-neutral-500 px-1 -mb-1">추천 순서는 기출풀이, 오답노트, 복습이에요</p>
-      <div className="kk-stagger rounded-card border border-line bg-paper px-card shadow-card">
-        {items.map((it, i) => {
+      {[{ name: '오늘 할 것', keys: ['review', 'note'] }, { name: '도구', keys: ['exam', 'word', 'formula', 'board'] }].map(group => <section key={group.name}>
+      <h2 className="mb-2 text-section text-neutral-900">{group.name}</h2>
+      <div className="kk-stagger divide-y divide-line rounded-card border border-line bg-paper px-card shadow-card">
+        {group.keys.map(key => {
+          const it = items.find(row => row.view === key)!;
           const Icon = it.icon;
           return (
-            <button key={it.view} onClick={() => onOpen(it.view)} className={`w-full flex items-center gap-3.5 py-4 text-left ${i < items.length - 1 ? 'border-b border-line' : ''}`}>
+            <button key={it.view} onClick={() => onOpen(it.view)} className="flex min-h-touch w-full items-center gap-3 py-3 text-left">
               <span className="grid size-tile shrink-0 place-items-center rounded-control bg-primary-100 text-primary-700"><Icon size={20} strokeWidth={2} /></span>
               <span className="flex-1 min-w-0">
-                <span className="flex items-center gap-2">
+                <span className="flex flex-wrap items-center gap-2">
                   <span className="text-section font-bold text-neutral-900">{it.title}</span>
-                  {it.badge && <span className={`px-2 py-[3px] rounded-lg text-micro font-bold ${it.badgeCls}`}>{it.badge}</span>}
+                  {it.badge && <span className={`kk-number rounded-pill px-2 py-0.5 text-micro font-bold ${it.badgeCls}`}>{it.badge}</span>}
                 </span>
-                <span className="block text-caption text-neutral-600 mt-1 truncate">{it.desc}</span>
+                <span className="mt-0.5 block text-caption text-neutral-600">{it.desc}</span>
               </span>
               <ChevronRight size={18} className="text-neutral-500 shrink-0" />
             </button>
           );
         })}
       </div>
+      </section>)}
     </div>
   );
 }

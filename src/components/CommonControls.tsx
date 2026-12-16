@@ -11,6 +11,16 @@ export function ActionDock({ children }: { children: ReactNode }) {
   return <div className="h-action"><div className="kk-action-dock">{children}</div></div>;
 }
 
+export function ProgressRing({ value, total, label }: { value: number; total: number; label: string }) {
+  return <span role="img" aria-label={`${label}: ${total}개 중 ${value}개 완료`} className="relative grid size-14 shrink-0 place-items-center whitespace-nowrap text-micro font-bold tabular-nums text-primary-800">
+    <svg viewBox="0 0 48 48" aria-hidden="true" className="absolute inset-0 size-full -rotate-90 fill-none stroke-[4]">
+      <circle cx="24" cy="24" r="20" className="stroke-primary-100" />
+      <circle cx="24" cy="24" r="20" pathLength="100" strokeDasharray={`${total ? (value / total) * 100 : 0} 100`} strokeLinecap="round" className="stroke-primary-600 transition-all motion-reduce:transition-none" />
+    </svg>
+    <span aria-hidden="true">{value}/{total}</span>
+  </span>;
+}
+
 export function CountUp({ value }: { value: number }) {
   const [count, setCount] = useState(value);
   useEffect(() => {

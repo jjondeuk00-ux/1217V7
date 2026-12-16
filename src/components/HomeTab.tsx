@@ -3,13 +3,13 @@ import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import type { Note } from '@/types';
 import { TodayReview } from '@/components/TodayReview';
-import { CountUp } from '@/components/CommonControls';
+import { AppButton, ProgressRing } from '@/components/CommonControls';
 import { pickReviewNotes } from '@/components/ProblemReview';
 import { normSchool } from '@/components/plan/planShared';
 import { GrammarQuiz, grammarQuizStatus, prefetchGrammarQuiz } from '@/components/GrammarQuiz';
-import { ChevronLeft, ChevronRight, Check, RefreshCw, HelpCircle, BookOpen } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Check, RefreshCw, HelpCircle, BookOpen, Sparkles } from 'lucide-react';
 
-type GoTab = 'write' | 'notes' | 'list' | 'memo' | 'board' | 'plan' | 'profile';
+type GoTab = 'write' | 'notes' | 'list' | 'memo' | 'board' | 'plan' | 'profile' | 'target';
 type Mission = 'review';
 
 const DAILY_GRAPE_GOAL = 7;
@@ -28,7 +28,7 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
   const [reviewDrill, setReviewDrill] = useState(false); // 오늘의 복습 안에서 문제·단어·구문·문법 복습 중이면 위 '‹ 오늘의 복습'을 숨겨 뒤로가기를 한 겹으로
 
   const [points, setPoints] = useState<number | null>(null);
-  const [todayGrapes, setTodayGrapes] = useState(0);
+  const [activity, setActivity] = useState<Record<string, number>>({});
   const [vocabDue, setVocabDue] = useState(0);
   const [sentDue, setSentDue] = useState(0);
   const [grammarDue, setGrammarDue] = useState(0);
@@ -38,13 +38,13 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
   const [guideHidden, setGuideHidden] = useState(() => { try { return localStorage.getItem('kkojib_start_guide_hidden') === '1'; } catch { return false; } });
   const [tasks, setTasks] = useState<Assignment[]>([]);
 
-  const wrongTodo = notes.filter((n) => !(n as { understood_at?: string | null }).understood_at).length;
 
   const load = useCallback(async () => {
     if (!profile?.id) return;
     const now = kstNow();
     const today = now.toISOString().slice(0, 10);
-    const dayStartUtc = new Date(today + 'T00:00:00+09:00').toISOString();
+    const monday = new Date(now.getTime() - ((now.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+    const weekStart = new Date(monday + 'T00:00:00+09:00').toISOString();
     const start = new Date(); start.setHours(0, 0, 0, 0);
     const todayMs = start.getTime();
     const due = (r: string | null) => !r || new Date(r).getTime() < todayMs;
@@ -54,7 +54,7 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
       supabase.from('sentences').select('reviewed_at').eq('user_id', profile.id).eq('learned', false).limit(400),
       supabase.rpc('grammar_for_me'),
       supabase.from('user_points').select('points').eq('user_id', profile.id).maybeSingle(),
-      supabase.from('point_events').select('id', { count: 'exact', head: true }).eq('user_id', profile.id).gt('delta', 0).gte('created_at', dayStartUtc),
+      supabase.from('point_events').select('created_at').eq('user_id', profile.id).gt('delta', 0).gte('created_at', weekStart),
       supabase.from('assignments').select('id, title, detail, due_date, done, kind, status, progress').eq('owner_id', profile.id).eq('due_date', today),
       profile.target_school
         ? supabase.from('admissions').select('exam_date').eq('school', profile.target_school).eq('confirmed', true).not('exam_date', 'is', null).gte('exam_date', today).order('exam_date', { ascending: true }).limit(1)
@@ -82,10 +82,17 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
       setGrammarDue(gWrong); // 문법 복습 = 틀린 문법 문제 속 개념 요약
     }
     setPoints((pts.data as { points?: number } | null)?.points ?? 0);
-    setTodayGrapes(Math.min(DAILY_GRAPE_GOAL, evs.count || 0));
+    const days: Record<string, number> = {};
+    for (const event of (evs.data || []) as { created_at: string }[]) {
+      const time = new Date(event.created_at).getTime();
+      if (!Number.isFinite(time)) continue;
+      const key = new Date(time + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      days[key] = (days[key] || 0) + 1;
+    }
+    setActivity(days);
     setTasks((asg.data as Assignment[]) || []);
     const exam = (adm.data as { exam_date: string }[] | null)?.[0]?.exam_date;
-    if (exam) setDday(Math.ceil((new Date(exam + 'T00:00:00+09:00').getTime() - new Date(today + 'T00:00:00+09:00').getTime()) / 86400000));
+    setDday(exam ? Math.ceil((new Date(exam + 'T00:00:00+09:00').getTime() - new Date(today + 'T00:00:00+09:00').getTime()) / 86400000) : null);
   }, [profile?.id, profile?.target_school, notes]);
   useEffect(() => { load(); }, [load]);
 
@@ -117,15 +124,18 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
   const reviewDue = problemDue + vocabDue + sentShown + grammarDue;
   const tasksLeft = tasks.filter((t) => !t.done).length;
   const rows = [
-    { id: 'review' as const, done: reviewDue === 0, title: '오늘의 복습', grape: true, icon: RefreshCw, tint: '#f1ecfa', fg: '#734db8',
+    { id: 'review' as const, done: reviewDue === 0, title: '오늘의 복습', icon: RefreshCw,
       sub: reviewDue === 0 ? '오늘 복습할 건 다 했어요' : [vocabDue ? `단어 ${vocabDue}` : '', sentShown ? `구문 ${sentShown}` : '', grammarDue ? `문법 ${grammarDue}` : '', problemDue ? `오답 ${problemDue}` : ''].filter(Boolean).join(' · '), act: reviewDue === 0 ? '완료' : '시작' },
-    { id: 'quiz' as const, done: quiz.done, title: '오늘의 문법 퀴즈', grape: true, icon: HelpCircle, tint: '#f1ecfa', fg: '#734db8',
+    { id: 'quiz' as const, done: quiz.done, title: '오늘의 문법 퀴즈', icon: HelpCircle,
       sub: quiz.done ? `5문제 중 ${quiz.correct}문제 맞혔어요` : quiz.answered ? `${quiz.answered}/5 풀었어요 · 이어서 풀기` : '매일 새 5문제 · 약 2분', act: quiz.done ? '결과' : quiz.answered ? '이어서' : '시작' },
-    { id: 'plan' as const, done: tasks.length > 0 && tasksLeft === 0, title: '오늘의 학습계획', grape: false, icon: BookOpen, tint: '#f1ecfa', fg: '#734db8',
+    { id: 'plan' as const, done: tasks.length > 0 && tasksLeft === 0, title: '오늘의 학습계획', icon: BookOpen,
       sub: tasks.length === 0 ? '오늘 계획이 없어요 · 플랜에서 추가해요' : `${tasks[0].title}${tasks.length > 1 ? ` 외 ${tasks.length - 1}개` : ''}`, act: '보기' },
   ];
   const doneN = rows.filter((r) => r.done).length;
-  const left3 = rows.length - doneN;
+  const next = rows.find(row => !row.done);
+  const estimate = next?.id === 'review' ? `약 ${Math.max(2, Math.ceil(reviewDue / 4))}분` : next?.id === 'quiz' ? '약 2분' : `남은 할 일 ${tasksLeft}개`;
+  const targetD = dday ?? nextEvent?.d;
+  const week = Array.from({ length: 7 }, (_, i) => new Date(now.getTime() + (i - (now.getUTCDay() + 6) % 7) * 864e5));
 
   const openRow = (id: 'review' | 'quiz' | 'plan') => {
     if (id === 'quiz') { setQuizOpen(true); return; }
@@ -145,7 +155,6 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
   ] : [];
   const guideDone = guide.filter((g) => g.done).length;
   const showGuide = !guideHidden && guide.length > 0 && guideDone < guide.length;
-  const isNew = showGuide && guideDone <= 1 && notes.length === 0;
 
   // 하위 화면: 오늘의 복습 / 오늘의 학습계획
   if (active === 'review' || view === 'plan') {
@@ -191,150 +200,70 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
   }
 
   return (
-    <div className="mt-4 space-y-3.5">
-      {/* 인사 */}
-      <div className="px-0.5 pt-1">
-        <div className="flex items-center gap-3 min-h-[44px]">
-          <p className="flex-1 min-w-0 text-body font-bold text-primary-600 truncate">{profile?.name ? `${profile.name}님` : ''}</p>
-          {right}
+    <div className="space-y-5 pt-4">
+      <header className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
+          <h1 className="text-section text-neutral-900">{profile?.name ? `${profile.name}님` : '오늘의 공부'}</h1>
+          <button onClick={() => onGo(targetD != null ? 'target' : 'profile')} title={profile?.target_school || '목표 학교 설정'} className="kk-chip whitespace-nowrap bg-primary-100 px-2.5 text-primary-800">
+            {targetD != null ? targetD === 0 ? 'D-Day' : `D-${targetD}` : '목표 설정'}
+          </button>
         </div>
-        <h2 className="mt-1 text-display font-bold text-neutral-900 max-[390px]:text-screen">
-          {isNew ? '꼬집에 오신 걸 환영해요' : left3 === 0 ? '오늘 할 일을 다 했어요' : `오늘 할 일 ${left3}개 남았어요`}
-        </h2>
-        <p className="text-caption text-neutral-500 mt-1">{dateLabel}{dday != null && profile?.target_school ? ` · ${profile.target_school}까지 D-${dday}` : ''}</p>
-      </div>
-
-      {showGuide && (
-        <div className={`${card} px-4 pt-4 pb-2`}>
-          <div className="flex items-center">
-            <p className="text-body font-bold text-neutral-800">꼬집 시작하기</p>
-            <p className="ml-auto text-caption text-neutral-500 tabular-nums">{guideDone} / {guide.length} 완료</p>
-          </div>
-          <p className="text-caption text-neutral-600 mt-0.5">하나씩 해 보면 꼬집이 내 공부에 맞춰져요</p>
-          <div className="mt-1.5">
-            {guide.map((g) => (
-              <button key={g.k} onClick={g.go} disabled={g.done} className="w-full flex items-center gap-3 py-2.5 text-left">
-                <span className={`w-[22px] h-[22px] rounded-full shrink-0 flex items-center justify-center ${g.done ? 'bg-primary-600 text-white' : 'border-[1.5px] border-primary-300'}`}>{g.done && <Check size={13} strokeWidth={3} />}</span>
-                <span className="flex-1 min-w-0">
-                  <span className={`block text-body font-bold ${g.done ? 'text-neutral-500' : 'text-neutral-900'}`}>{g.title}</span>
-                  <span className="block text-micro text-neutral-600">{g.desc}</span>
-                </span>
-                <span className={`text-caption font-bold ${g.done ? 'text-neutral-500' : 'text-primary-600'}`}>{g.done ? '완료' : '시작'}</span>
-              </button>
-            ))}
-          </div>
-          <button onClick={() => { setGuideHidden(true); try { localStorage.setItem('kkojib_start_guide_hidden', '1'); } catch { /* ignore */ } }} className="w-full py-2 text-micro font-medium text-neutral-500">다음에 할게요 · 숨기기</button>
+        {right}
+      </header>
+      <section className="kk-card kk-mount space-y-3 border-primary-200 bg-primary-50">
+        <div className="flex flex-wrap items-center justify-between gap-1 text-caption">
+          <p className="font-bold text-primary-800">{next ? '지금 할 일' : '오늘의 공부 완료'}</p>
+          <p className="text-neutral-600">{dateLabel}</p>
         </div>
-      )}
-
-      {/* 피그마 WF28b(꼬집 시작하기가 보일 때): 포도알 → 오늘 미션 / WF28: 오늘 미션 → 포도알 */}
-      {showGuide ? <>
-      {/* 포도알 */}
-      <div className={`${card} px-[18px] py-[18px]`}>
-        <div className="flex items-center">
-          <p className="text-body font-bold text-neutral-800">포도알</p>
-          <button onClick={onOpenPoints} className="kk-text ml-auto">모은 포도 <CountUp value={bunches} />송이 <ChevronRight size={14} /></button>
+        <h2 className="text-display text-neutral-900">{next?.title || '오늘 미션을 다 했어요!'}</h2>
+        <p className="text-caption text-neutral-600">{next ? <><strong className="whitespace-nowrap font-bold text-primary-800">{estimate}</strong>{next.id === 'review' && ` · ${reviewDue}개 복습`}</> : '오늘 쌓은 한 걸음이 내일의 실력이 돼요.'}</p>
+        {next ? <AppButton onClick={() => openRow(next.id)}>{next.id === 'plan' ? '학습계획 보기' : next.id === 'review' ? '복습 시작하기' : '문법 퀴즈 시작하기'}<ChevronRight size={18} aria-hidden="true" /></AppButton> : <Sparkles className="kk-check text-primary-700" size={26} aria-hidden="true" />}
+      </section>
+      <section aria-labelledby="home-missions">
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <h2 id="home-missions" className="text-screen text-neutral-900">오늘 미션</h2>
+          <ProgressRing value={doneN} total={rows.length} label="오늘 미션" />
         </div>
-        <div className="flex items-center mt-3.5">
-          <div className="flex gap-[7px]" aria-label={`포도알 ${inBunch}개 / 7개`}>
-            {Array.from({ length: DAILY_GRAPE_GOAL }, (_, i) => (
-              <span key={i} className={`relative w-[26px] h-[26px] rounded-full ${i < inBunch ? 'bg-[#8c66cf]' : i === inBunch ? 'bg-[#fbf9fe] border border-dashed border-primary-400' : 'bg-primary-100'}`}>
-                
-              </span>
-            ))}
-          </div>
-          <p className="ml-auto leading-none"><span className="text-screen font-bold text-primary-600 tabular-nums">{inBunch}</span><span className="text-caption text-neutral-500">/7</span></p>
-        </div>
-        <p className="text-caption text-neutral-600 mt-3">{left > 0 && inBunch > 0 ? `${left}알 더 모으면 한 송이 완성` : inBunch === 0 && bunches > 0 ? '새 송이를 시작했어요' : `미션을 끝낼 때마다 한 알씩 모여요`}</p>
-      </div>
-
-      {/* 오늘 미션 */}
-      <div className="flex items-center px-0.5 pt-1.5">
-        <p className="text-body font-bold text-neutral-800">오늘 미션</p>
-        <p className="ml-auto text-caption text-neutral-500 tabular-nums">{doneN} / {rows.length} 완료</p>
-      </div>
-      <div className={`${card} px-4`}>
-        {rows.map((r, i) => {
-          const Icon = r.icon;
-          return (
-            <button key={r.id} onClick={() => openRow(r.id)}
-              className={`w-full flex items-center gap-3 py-3.5 text-left ${i < rows.length - 1 ? 'border-b border-line' : ''}`}>
-              <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: r.tint, color: r.fg }}>
-                {r.done ? <Check size={20} strokeWidth={2.6} /> : <Icon size={20} strokeWidth={2} />}
-              </span>
-              <span className="flex-1 min-w-0">
-                <span className="flex items-center gap-1.5">
-                  <span className={`text-section font-bold ${r.done ? 'text-neutral-500' : 'text-neutral-800'}`}>{r.title}</span>
-                  {r.grape && !r.done && <span className="px-2 py-[3px] rounded-lg bg-primary-100 text-micro font-bold text-primary-600">+1알</span>}
-                </span>
-                <span className="block text-micro text-neutral-600 mt-0.5 truncate">{r.sub}</span>
-              </span>
-              <span className={`shrink-0 px-3.5 py-2 rounded-full text-caption font-bold ${r.done || r.id === 'plan' ? 'bg-primary-100 text-primary-800' : 'bg-primary-600 text-white'}`}>{r.act}</span>
+        <ul className="kk-stagger divide-y divide-line rounded-card border border-line bg-paper px-card">
+          {rows.map(r => <li key={r.id}>
+            <button onClick={() => openRow(r.id)} className="flex min-h-touch w-full items-center gap-3 py-3 text-left">
+              <span className={`grid size-tile shrink-0 place-items-center rounded-control ${r.done ? 'bg-success-soft text-success' : 'bg-primary-100 text-primary-700'}`}>{r.done ? <Check size={20} aria-hidden="true" /> : <r.icon size={20} aria-hidden="true" />}</span>
+              <span className="min-w-0 flex-1"><span className="block text-body font-bold text-neutral-900">{r.title}{r.done && <span className="sr-only"> 완료</span>}</span><span className="mt-0.5 block text-caption text-neutral-600">{r.sub}</span></span>
+              <ChevronRight size={17} className="shrink-0 text-neutral-500" aria-hidden="true" />
             </button>
-          );
-        })}
-      </div>
-
-      </> : <>
-      {/* 오늘 미션 */}
-      <div className="flex items-center px-0.5 pt-1.5">
-        <p className="text-body font-bold text-neutral-800">오늘 미션</p>
-        <p className="ml-auto text-caption text-neutral-500 tabular-nums">{doneN} / {rows.length} 완료</p>
-      </div>
-      <div className={`${card} px-4`}>
-        {rows.map((r, i) => {
-          const Icon = r.icon;
-          return (
-            <button key={r.id} onClick={() => openRow(r.id)}
-              className={`w-full flex items-center gap-3 py-3.5 text-left ${i < rows.length - 1 ? 'border-b border-line' : ''}`}>
-              <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: r.tint, color: r.fg }}>
-                {r.done ? <Check size={20} strokeWidth={2.6} /> : <Icon size={20} strokeWidth={2} />}
-              </span>
-              <span className="flex-1 min-w-0">
-                <span className="flex items-center gap-1.5">
-                  <span className={`text-section font-bold ${r.done ? 'text-neutral-500' : 'text-neutral-800'}`}>{r.title}</span>
-                  {r.grape && !r.done && <span className="px-2 py-[3px] rounded-lg bg-primary-100 text-micro font-bold text-primary-600">+1알</span>}
-                </span>
-                <span className="block text-micro text-neutral-600 mt-0.5 truncate">{r.sub}</span>
-              </span>
-              <span className={`shrink-0 px-3.5 py-2 rounded-full text-caption font-bold ${r.done || r.id === 'plan' ? 'bg-primary-100 text-primary-800' : 'bg-primary-600 text-white'}`}>{r.act}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* 포도알 */}
-      <div className={`${card} px-[18px] py-[18px]`}>
-        <div className="flex items-center">
-          <p className="text-body font-bold text-neutral-800">포도알</p>
-          <button onClick={onOpenPoints} className="kk-text ml-auto">모은 포도 <CountUp value={bunches} />송이 <ChevronRight size={14} /></button>
+          </li>)}
+        </ul>
+      </section>
+      <section className="kk-card flex items-center gap-4" aria-label="포도알">
+        <svg viewBox="0 0 88 96" className="h-24 w-20 shrink-0" role="img" aria-label={`포도알 7개 중 ${inBunch}개`}>
+          <path d="M44 27Q42 14 53 8M45 17Q26 18 25 6Q40 4 45 17Z" className="fill-primary-200 stroke-primary-600 stroke-2" />
+          {[[22,33],[44,34],[66,33],[32,54],[55,54],[44,74],[56,84]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i === 6 ? 9 : 12} className={i < inBunch ? 'kk-check fill-primary-600 stroke-paper stroke-2 [transform-box:fill-box] [transform-origin:center]' : 'fill-primary-100 stroke-primary-300 stroke-2'} />)}
+        </svg>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-section text-neutral-900">포도알</h2>
+          <p className="whitespace-nowrap text-display font-bold tabular-nums text-primary-800">{inBunch}<span className="text-caption text-neutral-600"> / 7알</span></p>
+          <p className="mt-1 text-caption text-neutral-600">{left}알 더 모으면 한 송이예요</p>
+          <AppButton variant="text" onClick={onOpenPoints} className="-ml-3 text-left">모은 포도 <span className="whitespace-nowrap">{bunches.toLocaleString('ko-KR')}송이</span><ChevronRight size={15} aria-hidden="true" /></AppButton>
         </div>
-        <div className="flex items-center mt-3.5">
-          <div className="flex gap-[7px]" aria-label={`포도알 ${inBunch}개 / 7개`}>
-            {Array.from({ length: DAILY_GRAPE_GOAL }, (_, i) => (
-              <span key={i} className={`relative w-[26px] h-[26px] rounded-full ${i < inBunch ? 'bg-[#8c66cf]' : i === inBunch ? 'bg-[#fbf9fe] border border-dashed border-primary-400' : 'bg-primary-100'}`}>
-                
-              </span>
-            ))}
-          </div>
-          <p className="ml-auto leading-none"><span className="text-screen font-bold text-primary-600 tabular-nums">{inBunch}</span><span className="text-caption text-neutral-500">/7</span></p>
-        </div>
-        <p className="text-caption text-neutral-600 mt-3">{left > 0 && inBunch > 0 ? `${left}알 더 모으면 한 송이 완성` : inBunch === 0 && bunches > 0 ? '새 송이를 시작했어요' : `미션을 끝낼 때마다 한 알씩 모여요`}</p>
-      </div>
-
-      </>}
-
-      {/* 다가오는 일정: 목표 학교의 가장 가까운 공식 일정 (없으면 확정 시험일) */}
-      {profile?.target_school && (nextEvent || dday != null) && (
-        <button onClick={() => onGo('plan')} className={`${card} w-full px-4 py-3.5 flex items-center gap-3 text-left`}>
-          <span className="px-2 py-[3px] rounded-lg bg-danger-soft text-micro font-bold text-danger tabular-nums shrink-0">D-{nextEvent ? nextEvent.d : dday}</span>
-          <span className="flex-1 min-w-0">
-            <span className="block text-body font-bold text-neutral-800 truncate">{profile.target_school} {nextEvent ? nextEvent.label : '편입시험'}</span>
-            <span className="block text-micro text-neutral-600">{nextEvent ? (nextEvent.sub ?? nextEvent.date.replace(/-/g, '.')) : '다가오는 목표 시험일'}</span>
-          </span>
-          <ChevronRight size={18} className="text-neutral-500 shrink-0" />
-        </button>
-      )}
+      </section>
+      <section className="kk-card" aria-labelledby="home-week">
+        <h2 id="home-week" className="text-section text-neutral-900">이번 주 공부 기록</h2>
+        <ul className="mt-3 grid grid-cols-7 gap-2">
+          {week.map(d => {
+            const key = d.toISOString().slice(0, 10), n = activity[key] || 0;
+            const day = WD[d.getUTCDay()];
+            return <li key={key} aria-label={`${day}요일 · ${n ? `공부 기록 ${n}건` : '기록 없음'}`} aria-current={key === now.toISOString().slice(0, 10) ? 'date' : undefined} className="grid justify-items-center gap-1">
+              <span aria-hidden="true" className="flex h-9 w-full items-end overflow-hidden rounded-control bg-neutral-100"><span className="w-full rounded-control bg-primary-600" style={{ height: `${Math.min(100, n * 25)}%` }} /></span>
+              <span aria-hidden="true" className="text-micro font-bold text-neutral-600">{day}</span>
+            </li>;
+          })}
+        </ul>
+      </section>
+      {showGuide && <details className="rounded-card border border-line bg-paper px-card">
+        <summary className="min-h-touch cursor-pointer py-3 text-caption font-bold text-neutral-800">꼬집 시작하기 · <span className="whitespace-nowrap">{guideDone}/{guide.length}</span></summary>
+        <ul className="divide-y divide-line">{guide.map(g => <li key={g.k}><button onClick={g.go} disabled={g.done} className="flex min-h-touch w-full items-center gap-2 py-2 text-left text-caption"><span className="flex-1">{g.title}</span>{g.done ? <Check size={16} className="text-success" aria-label="완료" /> : <ChevronRight size={16} aria-hidden="true" />}</button></li>)}</ul>
+        <AppButton variant="text" onClick={() => { setGuideHidden(true); try { localStorage.setItem('kkojib_start_guide_hidden', '1'); } catch { /* ignore */ } }}>다음에 할게요 · 숨기기</AppButton>
+      </details>}
 
       {quizOpen && (
         <GrammarQuiz
