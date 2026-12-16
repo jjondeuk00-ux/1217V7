@@ -1,0 +1,274 @@
+import { useEffect, useMemo, useState } from 'react';
+import { EXAM_FONT } from '@/components/ExamPaper';
+import type { Note } from '@/types';
+import { ListTab } from '@/components/ListTab';
+import { ProblemReview, isReviewableNote } from '@/components/ProblemReview';
+import { ImageGallery } from '@/components/ImageViewer';
+import { EmptyState } from '@/components/EmptyState';
+import { DrillHeader, PrimaryButton, CIRCLED } from '@/components/ReviewUI';
+import { ChevronDown, ChevronRight } from 'lucide-react';
+
+// 오답노트 · 모아보기 (피그마 WF 03b 목록 / 03c 노트 펼침)
+
+const md = (ts: string) => { const d = new Date(ts); return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`; };
+const toNo = (v?: string) => {
+  if (!v) return '';
+  const c = CIRCLED.indexOf(v.trim());
+  if (c >= 0) return String(c + 1);
+  const m = v.match(/\d+/);
+  return m ? m[0] : '';
+};
+const circ = (no: string) => CIRCLED[Number(no) - 1] || no;
+const isExam = (n: Note) => !!n.exam_id || (n.source || '').startsWith('기출');
+const srcLabel = (n: Note) => [n.source, n.source_page ? (/^\d+$/.test(String(n.source_page)) ? `p.${n.source_page}` : n.source_page) : ''].filter(Boolean).join(' ');
+const fixLineOf = (n: Note) => (n.one_line || n.fields?.a3 || '').trim();
+
+interface ReviewLog { at?: string; ok?: boolean; qa?: { q: string; a: string }[]; why?: { no: number; text: string }[]; pick?: string; ai?: string | { good?: string; careful?: string; check?: string } }
+function parseLog(n: Note): ReviewLog | null {
+  const raw = n.fields?.review_log;
+  if (!raw) return null;
+  try { const j = JSON.parse(raw); return j && typeof j === 'object' ? j : null; } catch { return null; }
+}
+// 선지 정리(있으면): fields.choice_notes = JSON [{no, text}] 또는 { "1": "..." }
+function parseChoiceNotes(n: Note): { no: number; text: string }[] {
+  const raw = n.fields?.choice_notes;
+  if (!raw) return [];
+  try {
+    const j = JSON.parse(raw);
+    if (Array.isArray(j)) return j.map((x: { no: number; text: string }) => ({ no: Number(x.no), text: String(x.text || '') })).filter(x => x.text.trim());
+    return Object.entries(j).map(([k, v]) => ({ no: Number(k), text: String(v || '') })).filter(x => x.text.trim());
+  } catch { return []; }
+}
+const wrongReviews = (n: Note) => n.wrong_count || 0;
+
+function Pill({ label, value, options, onChange }: { label: string; value: string; options: { id: string; label: string }[]; onChange: (v: string) => void }) {
+  const cur = options.find(o => o.id === value);
+  const active = value !== options[0]?.id;
+  return (
+    <label className={`relative inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-semibold ${active ? 'bg-[#734db8] text-white' : 'bg-white text-[#6f6a80]'}`}>
+      <span>{active ? cur?.label : label}</span>
+      <ChevronDown size={13} />
+      <select value={value} onChange={e => onChange(e.target.value)} className="absolute inset-0 opacity-0 w-full h-full cursor-pointer" aria-label={label}>
+        {options.map(o => <option key={o.id} value={o.id}>{label} · {o.label}</option>)}
+      </select>
+    </label>
+  );
+}
+
+function NoteDetail({ note, onBack, onRedo, onRefresh }: { note: Note; onBack: () => void; onRedo: () => void; onRefresh: () => void }) {
+  const [showImg, setShowImg] = useState(false);
+  const [edit, setEdit] = useState(false);
+  const sheet = note.exam_sheet || null;
+  const choices = (sheet?.choices && sheet.choices.length ? sheet.choices : sheet?.questions?.[0]?.choices) || [];
+  const passage = sheet?.passage || '';
+  const question = sheet?.question || sheet?.questions?.[0]?.question || '';
+  const body = passage || question ? [passage, question].filter(Boolean).join('\n\n') : (note.problem_text || '');
+  const images = [...new Set([...(note.image_urls || []), ...(note.image_url ? [note.image_url] : [])].filter(Boolean))] as string[];
+  const myPick = toNo(note.fields?.my_pick);
+  const ans = toNo(note.fields?.answer_no);
+  const thought = (note.fields?.thought || note.fields?.a1 || '').trim();
+  const causes = (note.causes || []).filter(Boolean).join(', ');
+  const fix = fixLineOf(note);
+  const reason = (note.fields?.a2 || '').trim();
+  const cn = parseChoiceNotes(note);
+  const log = parseLog(note);
+  const meta = [note.area, note.fields?.qtype, isExam(note) && !(note.source || '').startsWith('기출') ? '기출' : '', srcLabel(note)].filter(Boolean).join(' · ');
+  const lastMark = log ? (log.ok ? '통과' : '오답') : '';
+
+  if (edit) {
+    return (
+      <div>
+        <DrillHeader title="노트 수정·삭제" onBack={() => { setEdit(false); onRefresh(); }} />
+        <ListTab notes={[note]} onRefresh={onRefresh} focusNoteId={note.id} />
+      </div>
+    );
+  }
+
+  const Card = ({ label, tone, children }: { label: string; tone?: 'violet'; children: React.ReactNode }) => (
+    <div className={`rounded-2xl p-4 ${tone === 'violet' ? 'bg-[#f4f0fb]' : 'bg-white'}`}>
+      <p className={`text-[12px] font-bold mb-1 ${tone === 'violet' ? 'text-[#734db8]' : 'text-[#6f6a80]'}`}>{label}</p>
+      <div className="text-[14px] text-[#30253f] leading-relaxed whitespace-pre-wrap break-words">{children}</div>
+    </div>
+  );
+
+  return (
+    <div className="space-y-3 pb-2">
+      <DrillHeader title={meta || '오답노트'} onBack={onBack}
+        right={<button onClick={() => setEdit(true)} className="text-[12px] font-bold text-[#734db8]">수정·삭제</button>} />
+      <div className="rounded-2xl bg-white p-4 space-y-3">
+        <p className="text-[16px] text-[#1a1721] leading-[1.8] whitespace-pre-wrap break-words" style={{ fontFamily: EXAM_FONT }}>{body}</p>
+        {choices.length > 0 && (
+          <ul className="space-y-1.5">
+            {choices.map((c, i) => (
+              <li key={i} className={`text-[14px] rounded-[10px] px-2.5 py-1.5 ${String(i + 1) === ans ? 'bg-[#e9f5ee] text-[#3d8f61] font-bold' : String(i + 1) === myPick ? 'bg-[#fdf0f0] text-[#d65454]' : 'text-[#30253f]'}`}>
+                {CIRCLED[i]} {c.text}
+              </li>
+            ))}
+          </ul>
+        )}
+        {(myPick || ans) && (
+          <p className="text-[13px] font-bold">
+            {myPick && <span className="text-[#d65454]">내 오답 {circ(myPick)}</span>}
+            {myPick && ans && <span className="text-[#6f6a80]">  ·  </span>}
+            {ans && <span className="text-[#3d8f61]">정답 {circ(ans)}</span>}
+          </p>
+        )}
+        {images.length > 0 && (
+          <div>
+            <button onClick={() => setShowImg(v => !v)} className="text-[13px] font-bold text-[#734db8] inline-flex items-center gap-0.5">
+              {showImg ? '원본 사진 접기' : '원본 사진 보기'} <ChevronRight size={14} className={showImg ? 'rotate-90' : ''} />
+            </button>
+            {showImg && <div className="mt-2"><ImageGallery urls={images} alt="문제" className="w-full max-h-[70vh] object-contain rounded-[14px] bg-white" /></div>}
+          </div>
+        )}
+      </div>
+
+      {(thought || causes) && <Card label={`그때 내 생각${causes ? ' · ' + causes : ''}`}>{thought || causes}</Card>}
+      {fix && <Card label="내 교정 한 줄" tone="violet"><span className="font-bold">{fix}</span></Card>}
+      {reason && <Card label="정답 근거">{reason}</Card>}
+      {cn.length > 0 && (
+        <Card label="선지 정리">
+          <div className="space-y-2">
+            {cn.map(c => (
+              <div key={c.no}>
+                <p className="text-[13px] font-bold text-[#6f6a80]">{circ(String(c.no))}{String(c.no) === ans ? ' 정답' : String(c.no) === myPick ? ' 내가 고른 답 · 오답' : ' 오답'}</p>
+                <p>{c.text}</p>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+      {log && ((log.qa || []).some(x => x.a) || (log.why || []).some(x => x.text)) && (
+        <Card label="지난 복습 때 내가 적은 답변">
+          <div className="space-y-2">
+            {log.at && <p className="text-[12px] font-bold text-[#8b859b]">{md(log.at)}</p>}
+            {(log.qa || []).filter(x => x.a).map((x, i) => (
+              <div key={i}><p className="text-[13px] font-bold text-[#6f6a80]">{x.q}</p><p>{x.a}</p></div>
+            ))}
+            {(log.why || []).filter(x => x.text).map(x => (
+              <div key={x.no}><p className="text-[13px] font-bold text-[#6f6a80]">{circ(String(x.no))}</p><p>{x.text}</p></div>
+            ))}
+            {log.ai && (() => { const a = log.ai; const parts = typeof a === 'string' ? [a] : [a.good && `잘했어요 · ${a.good}`, a.careful && `조심해요 · ${a.careful}`, a.check && `점검해요 · ${a.check}`].filter(Boolean) as string[]; return parts.length ? <div className="rounded-[14px] bg-[#f6f3fb] px-3 py-2.5 text-[13px] space-y-1"><p className="font-bold text-[#734db8]">AI 점검</p>{parts.map((t, k) => <p key={k} className="leading-relaxed">{t}</p>)}</div> : null; })()}
+          </div>
+        </Card>
+      )}
+      <p className="text-[12px] text-[#8b859b] px-1">
+        복습 {note.review_count || 0}회 · 복습 오답 {wrongReviews(note)}회{log?.at ? ` · 마지막 ${md(log.at)} ${lastMark}` : ''}
+      </p>
+      <PrimaryButton className="!rounded-[16px] !py-[15px]" onClick={onRedo}>이 문제 다시 풀기</PrimaryButton>
+    </div>
+  );
+}
+
+export function NoteCollect({ notes, onRefresh, focusId }: { notes: Note[]; onRefresh: () => void; focusId?: string }) {
+  const [src, setSrc] = useState('all');
+  const [area, setArea] = useState('all');
+  const [sort, setSort] = useState('new');
+  const [period, setPeriod] = useState('all');
+  const [openId, setOpenId] = useState<string | null>(focusId || null);
+  const [redo, setRedo] = useState<Note[] | null>(null);
+  const [mathView, setMathView] = useState(false);
+  useEffect(() => { if (focusId) setOpenId(focusId); }, [focusId]);
+
+  const eng = useMemo(() => notes.filter(n => n.subject !== 'math'), [notes]);
+  const mathCount = notes.length - eng.length;
+  const passCount = eng.filter(n => n.pass).length;
+  const needList = eng.filter(isReviewableNote);
+
+  const srcOptions = useMemo(() => {
+    const names = [...new Set(eng.map(n => (n.source || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
+    return [{ id: 'all', label: '전체' }, { id: '__exam', label: '기출' }, { id: '__book', label: '교재·인강' }, ...names.map(s => ({ id: 's:' + s, label: s }))];
+  }, [eng]);
+  const areaOptions = useMemo(() => {
+    const names = [...new Set(eng.map(n => n.area).filter(Boolean))];
+    return [{ id: 'all', label: '전체' }, ...names.map(a => ({ id: a, label: a }))];
+  }, [eng]);
+
+  const list = useMemo(() => {
+    let l = eng.slice();
+    if (src === '__exam') l = l.filter(isExam);
+    else if (src === '__book') l = l.filter(n => !isExam(n));
+    else if (src.startsWith('s:')) l = l.filter(n => (n.source || '').trim() === src.slice(2));
+    if (area !== 'all') l = l.filter(n => n.area === area);
+    if (period !== 'all') {
+      const now = new Date();
+      const from = period === 'week' ? Date.now() - 7 * 864e5 : new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+      l = l.filter(n => new Date(n.created_at).getTime() >= from);
+    }
+    const t = (n: Note) => new Date(n.created_at).getTime();
+    l.sort(sort === 'old' ? (a, b) => t(a) - t(b) : sort === 'wrong' ? (a, b) => wrongReviews(b) - wrongReviews(a) || t(b) - t(a) : (a, b) => t(b) - t(a));
+    return l;
+  }, [eng, src, area, sort, period]);
+
+  if (redo) {
+    return <ProblemReview notes={redo} onBack={() => setRedo(null)} onFinish={() => { setRedo(null); onRefresh(); }} onChanged={onRefresh} finishLabel="모아보기로 돌아가기" />;
+  }
+  if (mathView) {
+    return (
+      <div>
+        <button onClick={() => setMathView(false)} className="text-[13px] font-bold text-[#734db8] mb-1">영어 오답노트로 돌아가기</button>
+        <ListTab notes={notes.filter(n => n.subject === 'math')} onRefresh={onRefresh} focusNoteId={focusId} />
+      </div>
+    );
+  }
+  const open = openId ? notes.find(n => n.id === openId) : null;
+  if (open && open.subject !== 'math') {
+    return <NoteDetail note={open} onBack={() => setOpenId(null)} onRefresh={onRefresh} onRedo={() => setRedo([open])} />;
+  }
+
+  return (
+    <div className="pb-2">
+      <p className="text-[13px] text-[#8b859b] mb-2.5">총 {eng.length}개 · <span className="text-[#3d8f61] font-bold">PASS {passCount}</span> · <span className="text-[#734db8] font-bold">복습 필요 {eng.length - passCount}</span></p>
+      <div className="flex gap-1.5 flex-wrap mb-3">
+        <Pill label="출처" value={src} options={srcOptions} onChange={setSrc} />
+        <Pill label="영역" value={area} options={areaOptions} onChange={setArea} />
+        <Pill label="정렬" value={sort} options={[{ id: 'new', label: '최신순' }, { id: 'old', label: '오래된순' }, { id: 'wrong', label: '복습 많이 틀린 순' }]} onChange={setSort} />
+        <Pill label="기간" value={period} options={[{ id: 'all', label: '전체' }, { id: 'week', label: '이번 주' }, { id: 'month', label: '이번 달' }]} onChange={setPeriod} />
+      </div>
+
+      {eng.length === 0 ? (
+        <EmptyState emoji="" title="아직 오답노트가 없어요" desc="작성하기에서 틀린 문제를 기록하면 여기에 모여요." />
+      ) : list.length === 0 ? (
+        <EmptyState emoji="" title="조건에 맞는 오답노트가 없어요" desc="필터를 바꿔 보세요." />
+      ) : (
+        <div className="space-y-3">
+          {list.map(n => {
+            const fix = fixLineOf(n);
+            const log = parseLog(n);
+            const head = [n.area, n.fields?.qtype, srcLabel(n)].filter(Boolean).join(' · ');
+            const rc = n.review_count || 0;
+            const sub = n.pass
+              ? `복습 ${rc}회${log?.at ? ` · ${md(log.at)} 통과` : ''}`
+              : rc > 0 ? `복습 ${rc}회 · 복습 오답 ${wrongReviews(n)}회` : '복습 0회';
+            return (
+              <button key={n.id} onClick={() => setOpenId(n.id)} className="w-full text-left rounded-2xl bg-white p-4 block">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-[12px] font-bold text-[#734db8] break-words min-w-0">{head}</p>
+                  <span className="text-[12px] text-[#8b859b] shrink-0">{md(n.created_at)}</span>
+                </div>
+                <p className="text-[14px] text-[#30253f] leading-snug mt-1.5 line-clamp-2" style={{ fontFamily: EXAM_FONT }}>{(n.problem_text || '').trim() || (n.exam_sheet?.question || '사진으로 올린 문제예요')}</p>
+                {fix && <p className="text-[13px] text-[#6f6a80] mt-1.5 line-clamp-1">교정 · {fix}</p>}
+                <div className="flex items-center justify-between mt-2.5">
+                  <span className={`text-[11px] font-bold rounded-[8px] px-2 py-[3px] ${n.pass ? 'bg-[#e9f5ee] text-[#3d8f61]' : 'bg-[#f1ecfa] text-[#734db8]'}`}>{n.pass ? 'PASS' : '복습 필요'}</span>
+                  <span className="text-[12px] text-[#8b859b]">{sub}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {mathCount > 0 && (
+        <button onClick={() => setMathView(true)} className="mt-3 w-full text-center text-[13px] font-bold text-[#734db8]">수학 오답노트 {mathCount}개 보기</button>
+      )}
+
+      {needList.length > 0 && (
+        <div className="sticky bottom-3 mt-4">
+          <PrimaryButton className="!rounded-[16px] !py-[15px]" onClick={() => setRedo(needList.filter(n => list.some(x => x.id === n.id)).length ? needList.filter(n => list.some(x => x.id === n.id)) : needList)}>
+            복습 필요 {needList.length}개 · 다시 풀기
+          </PrimaryButton>
+        </div>
+      )}
+    </div>
+  );
+}

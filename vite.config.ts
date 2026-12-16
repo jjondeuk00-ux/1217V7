@@ -1,6 +1,5 @@
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -9,18 +8,28 @@ import siteConfiguration from './.figma/make/site.json'
 
 // Vite config — https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
-  // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
-  const emitSourcemaps = mode === 'development'
-
   return {
     base: process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}/` : '/',
+    envPrefix: 'KKOJIP_PREVIEW_PUBLIC_',
     build: {
-      sourcemap: emitSourcemaps ? 'inline' : false,
-      minify: !emitSourcemaps,
+      sourcemap: false,
+      minify: 'esbuild',
+      reportCompressedSize: mode !== 'development',
+      rollupOptions: { output: { manualChunks: { spreadsheet: ['xlsx'] } } },
     },
     plugins: [
-react(),
-      tailwindcss(),
+      react(),
+      {
+        name: 'kkojip-local-preview',
+        enforce: 'pre',
+        transform(code, id) {
+          if (!id.endsWith('/src/lib/pricing.ts')) return;
+          return code.replace(/export const BANK = \{[^\n]+\};/, "export const BANK = { bank: '미리보기 예시 (송금하지 마세요)', number: '실제 계좌 없음', raw: '미리보기 예시 · 송금하지 마세요', holder: '' };");
+        },
+        transformIndexHtml: { order: 'pre', handler: (html) => html
+          .replace('/src/main.tsx', '/preview-harness/app.tsx')
+          .replace(/<script\b[^>]*src="https:\/\/pagead2\.googlesyndication\.com\/[^"]+"[^>]*><\/script>/g, '') },
+      },
       figmaSiteConfiguration(siteConfiguration),
       figmaPublicDirSync(),
       figmaErrorOverlayReplay(),
@@ -32,9 +41,15 @@ react(),
       figmaLinkedPackageSourcemaps(),
     ],
     resolve: {
-      alias: {
-        '@': path.resolve(__dirname, './src'),
-      },
+      alias: [
+        { find: /^(?:@\/lib\/|\.\.?\/)supabase(?:\.ts)?$/, replacement: path.resolve(__dirname, 'preview-harness/mockSupabase.ts') },
+        { find: '@/lib/auth', replacement: path.resolve(__dirname, 'preview-harness/mockAuth.tsx') },
+        { find: '@', replacement: path.resolve(__dirname, './src') },
+      ],
+    },
+    define: {
+      'import.meta.env.VITE_SUPABASE_URL': '""',
+      'import.meta.env.VITE_SUPABASE_ANON_KEY': '""',
     },
     server: {
       host: process.env.FIGMA_DEV_SERVER_HOST || '0.0.0.0',

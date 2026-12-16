@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jjondeuk00-ux.vercel.app/sitemap.xml

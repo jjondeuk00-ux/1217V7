@@ -1,0 +1,210 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useAuth } from '@/lib/auth';
+import { supabase } from '@/lib/supabase';
+import type { Note } from '@/types';
+import { EmptyState } from '@/components/EmptyState';
+import { WordDrill } from '@/components/WordDrill';
+import { VocabReview } from '@/components/VocabReview';
+import { VocabHub } from '@/components/VocabHub';
+import { SyntaxDrill } from '@/components/SyntaxDrill';
+import { GrammarReview } from '@/components/GrammarReview';
+import { nextReviewLabel } from '@/lib/vocabDue';
+import { SentenceBook } from '@/components/SentenceBook';
+import { GrammarBook } from '@/components/GrammarBook';
+import { DrillHeader } from '@/components/ReviewUI';
+import { loadReviewStreak, awardReviewOnce, dueToday } from '@/lib/reviewStats';
+import { ChevronRight, RefreshCw, Layers, FolderOpen } from 'lucide-react';
+import { SubHeader } from '@/components/SubHeader';
+
+// 복습노트 (피그마 학습 허브 → 복습노트 · WF 19 / 23 / 24)
+//  탭: 단어 · 구문 · 문법 (프로토타입 WF19/23/24). '틀린문제'는 프로토타입처럼 오늘의 복습 ① 문제 복습(홈 미션)에서 다시 풀어요.
+//   - 단어: 오늘 단어 복습(뜻 입력, WordDrill) · 폴더별 복습(단어장 폴더 + 기출단어장) · 최근 단어
+//   - 구문: SentenceBook + 오늘 구문 복습(해석 입력, SyntaxDrill)
+//   - 문법: GrammarBook + 오늘 문법 복습(GrammarReview)
+export type ReviewNoteTab = 'wrong' | 'vocab' | 'syntax' | 'grammar'; // 'wrong'은 옛 호출 호환용(단어 탭으로 열려요)
+type Sub = null | { kind: 'word' } | { kind: 'cards' } | { kind: 'syntax' } | { kind: 'grammar' } | { kind: 'vocabhub'; view: 'mine' | 'pack'; folder?: string };
+
+const TABS: { id: ReviewNoteTab; label: string }[] = [
+  { id: 'vocab', label: '단어' },
+  { id: 'syntax', label: '구문' },
+  { id: 'grammar', label: '문법' },
+];
+const TONES = [
+  { bg: '#f1ecfa', fg: '#734db8' },
+  { bg: '#f1ecfa', fg: '#734db8' },
+  { bg: '#f1ecfa', fg: '#734db8' },
+];
+
+interface VRow { id: string; en: string; ko: string; wrong_count: number; reviewed_at: string | null; learned: boolean; created_at?: string; synonyms?: string | null }
+
+export function ReviewNote({ notes, onBack, initialTab = 'vocab', onRefresh }: {
+  notes: Note[];
+  onBack?: () => void;              // 학습 허브로 돌아가기 (없으면 뒤로 버튼 숨김)
+  initialTab?: ReviewNoteTab;
+  onRefresh?: () => void;           // 노트가 바뀌면(PASS 등) 부모의 notes 새로고침
+}) {
+  const { profile } = useAuth();
+  const uid = profile?.id;
+  const [tab, setTab] = useState<ReviewNoteTab>(initialTab === 'wrong' ? 'vocab' : initialTab);
+  const [sub, setSub] = useState<Sub>(null);
+  const [streak, setStreak] = useState<number | null>(null);
+  const [vocabTotal, setVocabTotal] = useState<number | null>(null);
+  const [vocabDue, setVocabDue] = useState(0);
+  const [folders, setFolders] = useState<{ id: string; name: string; n: number; due: number }[]>([]);
+  const [recentWords, setRecentWords] = useState<VRow[]>([]);
+  const [bookKey, setBookKey] = useState(0);   // 복습 후 목록 새로고침용
+  const [changed, setChanged] = useState(false);
+
+  const english = useMemo(() => notes.filter(n => n.subject !== 'math'), [notes]);
+  const areaCount = (list: Note[], a: string) => list.filter(n => n.area === a).length;
+
+  const loadStats = useCallback(async () => {
+    if (!uid) return;
+    const [st, cnt, due, recent, fo, vf] = await Promise.all([
+      loadReviewStreak(uid),
+      supabase.from('vocabulary').select('id', { count: 'exact', head: true }).eq('user_id', uid),
+      supabase.from('vocabulary').select('reviewed_at').eq('user_id', uid).eq('learned', false).limit(1000),
+      supabase.from('vocabulary').select('id, en, ko, wrong_count, reviewed_at, learned, created_at, synonyms').eq('user_id', uid).order('created_at', { ascending: false }).limit(5),
+      supabase.from('vocab_folders').select('id, name, parent_id, sort_order').eq('user_id', uid).order('sort_order', { ascending: true }).limit(200),
+      supabase.from('vocabulary').select('folder_id, learned, reviewed_at').eq('user_id', uid).not('folder_id', 'is', null).limit(3000),
+    ]);
+    setStreak(st.streak);
+    setVocabTotal(cnt.count ?? null);
+    setVocabDue(((due.data || []) as { reviewed_at: string | null }[]).filter(r => dueToday(r.reviewed_at)).length);
+    // 폴더별 복습: 내 최상위 폴더(하위 폴더 단어 포함). 기출단어장 책장은 따로 한 줄로 보여요.
+    const fl = (fo.data || []) as { id: string; name: string; parent_id: string | null }[];
+    const vr = (vf.data || []) as { folder_id: string; learned: boolean; reviewed_at: string | null }[];
+    const tree = (id: string) => { const out = [id]; for (let i = 0; i < out.length; i++) for (const f of fl) if (f.parent_id === out[i] && !out.includes(f.id)) out.push(f.id); return out; };
+    setFolders(fl.filter(f => !f.parent_id && !f.name.includes('기출 단어장')).map(f => {
+      const ids = new Set(tree(f.id));
+      const inF = vr.filter(r => ids.has(r.folder_id));
+      return { id: f.id, name: f.name, n: inF.length, due: inF.filter(r => !r.learned && dueToday(r.reviewed_at)).length };
+    }));
+    setRecentWords(((recent.data || []) as VRow[]).filter(r => r.en));
+  }, [uid]);
+  useEffect(() => { loadStats(); }, [loadStats]);
+
+  async function done(didSomething: boolean) {
+    if (didSomething && uid) await awardReviewOnce(uid);
+    if (changed) { onRefresh?.(); setChanged(false); }
+    setSub(null); setBookKey(k => k + 1); loadStats();
+  }
+  const back = () => done(false);
+
+  // ── 하위 복습 화면
+  if (sub) {
+    if (sub.kind === 'vocabhub') {
+      return (
+        <div className="space-y-3">
+          <DrillHeader title="단어장" onBack={back} />
+          <VocabHub notes={notes} initialView={sub.view} initialFolder={sub.folder} />
+        </div>
+      );
+    }
+    if (sub.kind === 'word') return <WordDrill onBack={back} onFinish={s => done(s.done > 0)} />;
+    if (sub.kind === 'cards') {
+      return (
+        <div className="space-y-3">
+          <DrillHeader title="카드로 단어 복습" onBack={back} sub="등록하고 3일 지난 단어를 카드로 넘기며 외워요" />
+          <VocabReview />
+        </div>
+      );
+    }
+    if (sub.kind === 'syntax') return <SyntaxDrill onBack={back} onFinish={s => done(s.done > 0)} />;
+    if (sub.kind === 'grammar') {
+      return <GrammarReview notes={english.filter(n => n.area === '문법')} onBack={back} onDone={back} doneLabel="복습노트로 돌아가기" />;
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="px-0.5">
+        {onBack ? (
+          <SubHeader title="복습노트" onBack={onBack} className="" />
+        ) : null}
+        <p className="text-[13px] text-[#8b859b] mt-0.5">잊기 전에 다시 꺼내 볼게요</p>
+      </div>
+
+      <div className="grid grid-cols-3 gap-1 p-1 rounded-[14px] bg-[#ebe4f8]">
+        {TABS.map(t => (
+          <button key={t.id} onClick={() => setTab(t.id)}
+            className={`rounded-[11px] py-2 text-[14px] font-bold transition-colors ${tab === t.id ? 'bg-white text-[#4b2c83]' : 'text-[#6f6a80]'}`}>{t.label}</button>
+        ))}
+      </div>
+
+      {tab === 'vocab' && (
+        <>
+          <div className="rounded-[20px] bg-white py-4 grid grid-cols-3 text-center">
+            {[
+              { value: `${vocabDue}개`, label: '오늘 복습' },
+              { value: vocabTotal != null ? `${vocabTotal}개` : '-', label: '보관 단어' },
+              { value: `${streak ?? 0}일`, label: '연속' },
+            ].map(x => (
+              <div key={x.label}>
+                <p className="text-[24px] font-bold text-[#1a1721] leading-tight">{x.value}</p>
+                <p className="text-[12px] text-[#8b859b] mt-0.5">{x.label}</p>
+              </div>
+            ))}
+          </div>
+          <button onClick={() => setSub({ kind: 'word' })}
+            className="w-full rounded-2xl py-[15px] bg-[#734db8] text-white text-[16px] font-bold inline-flex items-center justify-center gap-2">
+            <RefreshCw size={16} /> 오늘 단어 복습 (뜻 입력)
+          </button>
+          <p className="text-[14px] font-bold text-[#30253f] pt-1 px-0.5">폴더별 복습</p>
+          <div className="rounded-[20px] bg-white overflow-hidden">
+            {folders.map((f, i) => (
+              <FolderRow key={f.id} tone={TONES[i % TONES.length]} icon={<FolderOpen size={19} />} title={f.name}
+                sub={`단어 ${f.n}${f.due ? ` · 복습 ${f.due}` : ''}`} onClick={() => setSub({ kind: 'vocabhub', view: 'mine', folder: f.id })} />
+            ))}
+            <FolderRow tone={TONES[0]} icon={<Layers size={19} />} title="기출단어장" sub="학교별 기출 어휘" onClick={() => setSub({ kind: 'vocabhub', view: 'pack' })} />
+            <FolderRow tone={TONES[0]} icon={<Layers size={19} />} title="카드로 넘기며 복습" sub="등록하고 3일 지난 단어 · 좌우로 밀어서 채점" onClick={() => setSub({ kind: 'cards' })} />
+          </div>
+          <p className="text-[14px] font-bold text-[#30253f] pt-1 px-0.5">최근 단어</p>
+          {recentWords.length === 0 ? (
+            <div className="rounded-[20px] bg-white"><EmptyState title="아직 단어가 없어요" desc="오답노트의 '몰랐던 단어'나 단어장에 넣은 단어가 여기에 모여요." /></div>
+          ) : (
+            <div className="rounded-[20px] bg-white overflow-hidden">
+              {recentWords.map((w, wi) => {
+                const info = [
+                  w.learned ? '외운 단어' : `다음 복습 ${nextReviewLabel(w)}`,
+                  (w.synonyms || '').trim() ? `유의어 ${(w.synonyms || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean).slice(0, 3).join(', ')}` : '',
+                  w.wrong_count > 0 ? `틀린 적 ${w.wrong_count}회` : '',
+                ].filter(Boolean).join(' · ');
+                return (
+                  <div key={w.id} className={`px-4 py-3.5 ${wi > 0 ? 'border-t border-[#f0ebf7]' : ''}`}>
+                    <p className="text-[16px] font-bold text-[#1a1721] break-words">{w.en}<span className="text-[14px] font-medium text-[#6f6a80]">  ·  {w.ko}</span></p>
+                    <p className="text-[13px] text-[#6f6a80] mt-0.5 truncate">{info}</p>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </>
+      )}
+
+      {tab === 'syntax' && <SentenceBook key={`s${bookKey}`} onStartReview={() => setSub({ kind: 'syntax' })} streak={streak ?? 0} />}
+
+      {tab === 'grammar' && (
+        <>
+          {english.some(n => n.area === '문법') && (
+            <p className="text-[12px] text-[#8b859b] px-0.5">틀린 문법 문제 {areaCount(english, '문법')}개도 오늘 문법 복습(O/X)에 함께 나와요.</p>
+          )}
+          <GrammarBook key={`g${bookKey}`} embedded onStartReview={() => setSub({ kind: 'grammar' })} streak={streak ?? 0} />
+        </>
+      )}
+    </div>
+  );
+}
+
+function FolderRow({ tone, icon, title, sub, onClick }: { tone: { bg: string; fg: string }; icon: React.ReactNode; title: string; sub: string; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="w-full flex items-center gap-3 bg-white px-4 py-3.5 text-left [&:not(:first-child)]:border-t border-[#f0ebf7]">
+      <span className="shrink-0 w-10 h-10 rounded-[12px] flex items-center justify-center" style={{ background: tone.bg, color: tone.fg }}>{icon}</span>
+      <span className="flex-1 min-w-0">
+        <span className="block text-[16px] font-bold text-[#1a1721] truncate">{title}</span>
+        <span className="block text-[13px] text-[#6f6a80] truncate">{sub}</span>
+      </span>
+      <ChevronRight size={17} className="shrink-0 text-[#c9bce6]" />
+    </button>
+  );
+}

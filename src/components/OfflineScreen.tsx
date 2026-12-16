@@ -1,0 +1,38 @@
+import { useEffect, useState } from 'react';
+import { WifiOff } from 'lucide-react';
+
+// 상태·오프라인 — 인터넷 끊김 전체 화면 (프로토 그대로). navigator.onLine 기준, 연결되면 자동 해제.
+export function OfflineGate() {
+  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
+
+  useEffect(() => {
+    const up = () => setOnline(true);
+    const down = () => setOnline(false);
+    window.addEventListener('online', up);
+    window.addEventListener('offline', down);
+    return () => { window.removeEventListener('online', up); window.removeEventListener('offline', down); };
+  }, []);
+
+  if (online) return null;
+
+  return (
+    <div className="fixed inset-0 z-[90] bg-[#f4f0fb] flex flex-col max-w-[460px] mx-auto">
+      <div className="px-4 pt-4">
+        <span className="text-[16px] font-bold text-[#1a1721]">꼬집</span>
+      </div>
+      <div className="flex-1 flex flex-col items-center justify-center px-8 -mt-16">
+        <WifiOff size={56} className="text-[#734db8] mb-5" strokeWidth={1.8} />
+        <p className="text-[20px] font-bold text-[#1a1721] text-center">인터넷 연결이 끊겼어요</p>
+        <p className="text-[13px] text-[#6f6a80] text-center mt-2 leading-relaxed">
+          와이파이나 데이터 연결을 확인해 주세요.<br />연결되면 이 화면은 자동으로 닫혀요.<br />적던 내용은 이 기기에 임시로 저장해 뒀어요. 연결되면 이어서 저장할 수 있어요.
+        </p>
+      </div>
+      <div className="bg-white/95 border-t border-[#ebe4f8] px-5 pt-3 pb-[30px]">
+        <button onClick={() => setOnline(navigator.onLine)}
+          className="w-full py-[15px] rounded-[16px] bg-[#734db8] text-white text-[16px] font-bold">
+          다시 시도
+        </button>
+      </div>
+    </div>
+  );
+}

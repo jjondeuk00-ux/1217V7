@@ -1,0 +1,279 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Check, Copy, Download, FileText, Loader2, BarChart3, BookOpen, MessagesSquare, ChevronRight } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
+import { won, BANK } from '@/lib/pricing';
+import { trackVisit, setGoIntent, type GoIntent } from '@/lib/track';
+
+// 비회원 자료 구매 화면 (?item=<자료 id>)
+//  - 무료 자료: 로그인 없이 바로 받기
+//  - 유료 자료: 입금자명 입력 → 계좌 안내 → 운영진이 입금 확인하면 받기 버튼이 열려요(입금 알림 자동 매칭을 연결하면 자동)
+//  - 주문은 이 기기에 저장되고, 주소(?order=&code=)로도 다시 열 수 있어요.
+
+interface GFile { path: string; name: string; size: number }
+interface GItem { id: string; title: string; description: string; price: number; school: string | null; category: string; files: GFile[] | null; file_path: string | null; file_name: string | null; file_size: number | null; sales_count: number }
+interface GOrder { order: string; code: string; item: string; depositor: string; price: number; t: number }
+interface DFile { name: string; size: number; url: string }
+
+const ORDERS_KEY = 'guest_orders';
+const KAKAO_ROOM = 'https://open.kakao.com/o/pz3kBBEi';
+
+function loadOrders(): GOrder[] {
+  try { return (JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]') as GOrder[]).filter((o) => Date.now() - o.t < 90 * 86400_000); } catch { return []; }
+}
+function saveOrder(o: GOrder) {
+  try { localStorage.setItem(ORDERS_KEY, JSON.stringify([o, ...loadOrders().filter((x) => x.order !== o.order)].slice(0, 20))); } catch { /* ignore */ }
+}
+const filesOf = (it: GItem): GFile[] => (it.files && it.files.length ? it.files : it.file_path ? [{ path: it.file_path, name: it.file_name || '자료', size: it.file_size || 0 }] : []);
+const mb = (n: number) => (n > 0 ? `${(n / 1024 / 1024).toFixed(1)}MB` : '');
+const card = 'rounded-[20px] bg-white p-[18px]';
+const btn = 'w-full py-3.5 rounded-2xl bg-[#734db8] text-white text-[15px] font-bold disabled:opacity-50';
+
+export function GuestMarket({ onLogin, onSignup }: { onLogin: () => void; onSignup: () => void }) {
+  const params = new URLSearchParams(window.location.search);
+  const itemId = params.get('item') || '';
+  const urlOrder = params.get('order') || '';
+  const urlCode = params.get('code') || '';
+  const [item, setItem] = useState<GItem | null | undefined>(undefined);
+  const [order, setOrder] = useState<GOrder | null>(() => {
+    const all = loadOrders();
+    if (urlOrder && urlCode) return all.find((o) => o.order === urlOrder) || { order: urlOrder, code: urlCode, item: itemId, depositor: '', price: 0, t: Date.now() };
+    return all.find((o) => o.item === itemId) || null;
+  });
+
+  useEffect(() => { trackVisit(); }, []);
+  useEffect(() => {
+    const id = itemId || order?.item;
+    if (!id) { setItem(null); return; }
+    supabase.rpc('market_guest_item', { p_item: id }).then(({ data }) => setItem(((data as GItem[]) || [])[0] || null), () => setItem(null));
+  }, [itemId, order?.item]);
+
+  return (
+    <div className="min-h-screen bg-[#f1ecfa]">
+      <div className="max-w-[480px] mx-auto px-4 pt-5 pb-16">
+        <div className="flex items-center mb-4">
+          <span className="text-[18px] font-black text-[#1a1721]">꼬집 <span className="text-[#734db8]">자료 마켓</span></span>
+          <button onClick={onLogin} className="ml-auto text-[13px] font-bold text-[#734db8]">로그인</button>
+        </div>
+        {item === undefined ? (
+          <div className="py-24 flex justify-center"><Loader2 className="animate-spin text-[#734db8]" /></div>
+        ) : item === null && !order ? (
+          <div className={card}>
+            <p className="text-[15px] font-bold text-[#1a1721]">자료를 찾을 수 없어요</p>
+            <p className="text-[13px] text-[#6f6a80] mt-1">판매가 끝났거나 주소가 잘못됐어요.</p>
+          </div>
+        ) : order ? (
+          <OrderView order={order} item={item || null} />
+        ) : item ? (
+          item.price === 0 ? <FreeView item={item} /> : <BuyView item={item} onOrdered={(o) => { saveOrder(o); setOrder(o); history.replaceState(null, '', `?item=${o.item}&order=${o.order}&code=${o.code}`); }} />
+        ) : null}
+        {item !== undefined ? <MoreInKkojib onGo={(to) => { setGoIntent(to); onSignup(); }} /> : null}
+      </div>
+    </div>
+  );
+}
+
+function ItemHead({ item }: { item: GItem }) {
+  const fs = filesOf(item);
+  return (
+    <div className={card}>
+      {item.school ? <span className="inline-block text-[11px] font-bold text-[#734db8] bg-[#f1ecfa] rounded-full px-2.5 py-1 mb-2">{item.school}</span> : null}
+      <p className="text-[18px] font-black text-[#1a1721] leading-snug">{item.title}</p>
+      <p className="text-[20px] font-black text-[#734db8] mt-2">{item.price === 0 ? '무료' : won(item.price)}</p>
+      {item.description ? <p className="text-[13px] text-[#4a4458] mt-3 whitespace-pre-line leading-[1.65]">{item.description}</p> : null}
+      {fs.length ? (
+        <div className="mt-3 space-y-1.5">
+          {fs.map((f) => (
+            <div key={f.path} className="flex items-center gap-2 rounded-xl bg-[#f7f4fc] px-3 py-2.5">
+              <FileText size={16} className="text-[#734db8] shrink-0" />
+              <span className="text-[13px] text-[#30253f] truncate">{f.name}</span>
+              <span className="ml-auto text-[11px] text-[#8b859b] shrink-0">{mb(f.size)}</span>
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function FreeView({ item }: { item: GItem }) {
+  const [busy, setBusy] = useState('');
+  async function open(f: GFile) {
+    setBusy(f.path);
+    const viewable = /\.(pdf|jpe?g|png|webp|gif|txt)$/i.test(f.name);
+    const win = viewable ? window.open('', '_blank') : null;
+    const { data } = await supabase.functions.invoke('market-guest', { body: { action: 'free', item: item.id } });
+    const url = ((data as { files?: DFile[] })?.files || []).find((x) => x.name === f.name)?.url;
+    setBusy('');
+    if (!url) { win?.close(); alert('파일을 열지 못했어요. 잠시 후 다시 해 주세요.'); return; }
+    if (win) win.location.href = url; else window.location.href = url;
+  }
+  return (
+    <div className="space-y-3">
+      <ItemHead item={item} />
+      <div className="space-y-2">
+        {filesOf(item).map((f) => (
+          <button key={f.path} disabled={busy === f.path} onClick={() => open(f)} className={btn + ' flex items-center justify-center gap-2'}>
+            {busy === f.path ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />} {filesOf(item).length > 1 ? `${f.name} 받기` : '무료로 받기'}
+          </button>
+        ))}
+      </div>
+      <p className="text-[12px] text-[#8b859b] text-center">로그인 없이 바로 받을 수 있어요</p>
+    </div>
+  );
+}
+
+function BuyView({ item, onOrdered }: { item: GItem; onOrdered: (o: GOrder) => void }) {
+  const [name, setName] = useState('');
+  const [contact, setContact] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  async function submit() {
+    const n = name.trim();
+    if (n.length < 2) { setErr('입금하실 때 쓰는 이름을 적어 주세요.'); return; }
+    setBusy(true); setErr('');
+    const { data, error } = await supabase.rpc('market_guest_order', { p_item: item.id, p_depositor: n, p_contact: contact.trim() });
+    setBusy(false);
+    const row = ((data as { order_id: string; code: string }[]) || [])[0];
+    if (error || !row) { setErr(error?.message.includes('too_many') ? '지금 주문이 몰렸어요. 잠시 후 다시 해 주세요.' : '주문을 만들지 못했어요. 잠시 후 다시 해 주세요.'); return; }
+    onOrdered({ order: row.order_id, code: row.code, item: item.id, depositor: n, price: item.price, t: Date.now() });
+  }
+  return (
+    <div className="space-y-3">
+      <ItemHead item={item} />
+      <div className={card}>
+        <p className="text-[15px] font-bold text-[#1a1721]">로그인 없이 계좌이체로 구매</p>
+        <p className="text-[12px] text-[#6f6a80] mt-1 leading-[1.6]">입금이 확인되면 이 화면에 받기 버튼이 열려요.</p>
+        <label className="block text-[13px] font-bold text-[#30253f] mt-4 mb-1.5">입금자명</label>
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={20} placeholder="통장에 찍힐 이름 (예: 홍길동)" className="w-full rounded-xl border border-[#e4ddf0] px-3.5 py-3 text-[15px] outline-none focus:border-[#734db8]" />
+        <label className="block text-[13px] font-bold text-[#30253f] mt-3 mb-1.5">연락처 <span className="font-normal text-[#8b859b]">(선택, 문제 생길 때만 연락드려요)</span></label>
+        <input value={contact} onChange={(e) => setContact(e.target.value)} maxLength={60} placeholder="전화번호 또는 이메일" className="w-full rounded-xl border border-[#e4ddf0] px-3.5 py-3 text-[15px] outline-none focus:border-[#734db8]" />
+        {err ? <p className="text-[12px] text-[#d14b4b] mt-2">{err}</p> : null}
+        <button disabled={busy} onClick={submit} className={btn + ' mt-4'}>{busy ? '잠시만요...' : `${won(item.price)} 구매하기`}</button>
+      </div>
+    </div>
+  );
+}
+
+function OrderView({ order, item }: { order: GOrder; item: GItem | null }) {
+  const [status, setStatus] = useState<string>('pending');
+  const [info, setInfo] = useState<{ title: string; price: number; depositor: string } | null>(item ? { title: item.title, price: order.price || item.price, depositor: order.depositor } : null);
+  const [files, setFiles] = useState<DFile[] | null>(null);
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number | null>(null);
+
+  const check = useCallback(async () => {
+    const { data } = await supabase.rpc('market_guest_order_status', { p_order: order.order, p_code: order.code });
+    const row = ((data as { status: string; item_title: string; price: number; depositor: string }[]) || [])[0];
+    if (!row) { setStatus('not_found'); return 'not_found'; }
+    setInfo({ title: row.item_title, price: row.price, depositor: row.depositor });
+    setStatus(row.status);
+    if (row.status === 'active') {
+      const { data: d } = await supabase.functions.invoke('market-guest', { body: { action: 'files', order: order.order, code: order.code } });
+      setFiles(((d as { files?: DFile[] })?.files) || []);
+    }
+    return row.status;
+  }, [order.order, order.code]);
+
+  useEffect(() => {
+    let stop = false;
+    const loop = async () => {
+      const s = await check();
+      if (stop || s !== 'pending') return;
+      timer.current = window.setTimeout(loop, 4000);
+    };
+    loop();
+    return () => { stop = true; if (timer.current) clearTimeout(timer.current); };
+  }, [check]);
+
+  async function copy() {
+    try { await navigator.clipboard.writeText(BANK.raw); } catch { /* ignore */ }
+    setCopied(true); setTimeout(() => setCopied(false), 1500);
+  }
+  async function reopen(f: DFile) {
+    // 받기 링크는 30분짜리라 오래되면 새로 받아요
+    const { data: d } = await supabase.functions.invoke('market-guest', { body: { action: 'files', order: order.order, code: order.code } });
+    const fresh = ((d as { files?: DFile[] })?.files || []).find((x) => x.name === f.name);
+    window.location.href = (fresh || f).url;
+  }
+
+  if (status === 'not_found') return (
+    <div className={card}><p className="text-[15px] font-bold text-[#1a1721]">주문을 찾을 수 없어요</p><p className="text-[13px] text-[#6f6a80] mt-1">주소가 잘렸을 수 있어요. 카톡방으로 문의해 주세요.</p></div>
+  );
+  if (status === 'canceled') return (
+    <div className={card}><p className="text-[15px] font-bold text-[#1a1721]">취소된 주문이에요</p><p className="text-[13px] text-[#6f6a80] mt-1">입금하셨는데 취소로 보이면 카톡방으로 알려 주세요.</p></div>
+  );
+
+  if (status === 'active') return (
+    <div className="space-y-3">
+      <div className={card + ' text-center'}>
+        <span className="inline-flex items-center justify-center size-12 rounded-full bg-[#734db8] text-white"><Check size={24} /></span>
+        <p className="text-[17px] font-black text-[#1a1721] mt-3">입금이 확인됐어요</p>
+        <p className="text-[13px] text-[#6f6a80] mt-1">{info?.title}</p>
+      </div>
+      <div className="space-y-2">
+        {files === null ? <div className="py-6 flex justify-center"><Loader2 className="animate-spin text-[#734db8]" /></div>
+          : files.length === 0 ? <p className="text-[13px] text-[#6f6a80] text-center">파일을 준비하고 있어요. 잠시 후 새로고침해 주세요.</p>
+          : files.map((f) => (
+            <button key={f.name} onClick={() => reopen(f)} className={btn + ' flex items-center justify-center gap-2'}><Download size={18} /> {f.name} 받기</button>
+          ))}
+      </div>
+      <p className="text-[12px] text-[#8b859b] text-center leading-[1.6]">이 화면 주소를 저장해 두면 나중에도 다시 받을 수 있어요.<br />확인코드 <b className="text-[#30253f]">{order.code}</b></p>
+    </div>
+  );
+
+  return (
+    <div className="space-y-3">
+      <div className={card}>
+        <p className="text-[13px] text-[#6f6a80]">{info?.title}</p>
+        <p className="text-[18px] font-black text-[#1a1721] mt-1 leading-snug"><span className="text-[#734db8]">{info?.depositor || order.depositor}</span> 이름으로<br />{won(info?.price || order.price)}을 보내 주세요</p>
+        <div className="mt-4 rounded-2xl bg-[#f7f4fc] p-4">
+          <p className="text-[12px] text-[#6f6a80]">{BANK.bank} · 예금주 {BANK.holder}</p>
+          <div className="flex items-center mt-1">
+            <span className="text-[19px] font-black text-[#1a1721] tracking-tight">{BANK.number}</span>
+            <button onClick={copy} className="ml-auto inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[12px] font-bold text-[#734db8]">{copied ? <Check size={14} /> : <Copy size={14} />}{copied ? '복사됨' : '복사'}</button>
+          </div>
+        </div>
+        <ul className="mt-3 space-y-1 text-[12px] text-[#6f6a80] leading-[1.6]">
+          <li>· 입금자명과 금액을 정확히 맞춰 보내 주세요. 확인되는 대로 받기 버튼이 열려요.</li>
+          <li>· 다른 이름으로 보내셨거나 오래 걸리면 카톡방으로 확인코드를 알려 주세요.</li>
+        </ul>
+      </div>
+      <div className={card + ' flex items-center gap-3'}>
+        <Loader2 size={20} className="animate-spin text-[#734db8] shrink-0" />
+        <div>
+          <p className="text-[14px] font-bold text-[#1a1721]">입금을 기다리고 있어요</p>
+          <p className="text-[12px] text-[#6f6a80]">확인되면 이 화면에 받기 버튼이 나타나요. 창을 닫았다면 같은 링크를 다시 열어 주세요.</p>
+        </div>
+      </div>
+      <p className="text-[12px] text-[#8b859b] text-center leading-[1.6]">확인코드 <b className="text-[#30253f]">{order.code}</b> · 창을 닫아도 같은 기기에서 링크를 다시 열면 이어져요.<br /><a href={KAKAO_ROOM} target="_blank" rel="noreferrer" className="underline">카톡방 문의</a></p>
+    </div>
+  );
+}
+
+// 자료 화면 아래 · 꼬집에서 더 할 수 있는 것 (누르면 가입/로그인 후 그 화면으로 바로 이동)
+function MoreInKkojib({ onGo }: { onGo: (to: GoIntent) => void }) {
+  const tiles: { to: GoIntent; icon: typeof BarChart3; t: string; d: string }[] = [
+    { to: 'exam', icon: BarChart3, t: '기출분석', d: 'OMR 자동채점 · 학교별 분석' },
+    { to: 'word', icon: BookOpen, t: '단어장', d: '기출 어휘 외우고 복습하기' },
+    { to: 'consult', icon: MessagesSquare, t: '합격자 상담', d: '먼저 붙은 선배에게 물어보기' },
+  ];
+  return (
+    <div className="mt-6">
+      <p className="text-[15px] font-bold text-[#1a1721] px-1">꼬집에서 이어서 준비해요</p>
+      <div className="grid grid-cols-3 gap-2 mt-2.5">
+        {tiles.map(({ to, icon: Icon, t, d }) => (
+          <button key={to} onClick={() => onGo(to)} className="rounded-[18px] bg-white p-3 text-left">
+            <span className="inline-flex items-center justify-center size-9 rounded-[12px] bg-[#f1ecfa] text-[#734db8]"><Icon size={18} /></span>
+            <p className="text-[14px] font-bold text-[#1a1721] mt-2">{t}</p>
+            <p className="text-[11px] text-[#6f6a80] mt-0.5 leading-[1.4]">{d}</p>
+          </button>
+        ))}
+      </div>
+      <button onClick={() => onGo('market')} className="mt-2 w-full flex items-center rounded-[18px] bg-[#734db8] px-4 py-3.5 text-white">
+        <span className="text-[14px] font-bold">더 많은 자료 보러가기</span>
+        <ChevronRight size={18} className="ml-auto" />
+      </button>
+      <p className="text-[11px] text-[#8b859b] text-center mt-2">누르면 가입·로그인 후 바로 그 화면으로 이어져요</p>
+    </div>
+  );
+}

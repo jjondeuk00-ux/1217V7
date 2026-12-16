@@ -1,148 +1,102 @@
-@import 'tailwindcss';
-@import '@figma/astraui/styles.css';
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
 
-@font-face {
-  font-family: 'Noto Sans KR:Regular';
-  src: url('https://static.figma.com/font/NotoSansKR-VF_2') format('woff2');
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  background: #f0ebf9; /* 라벤더 베이스 */
 }
 
-@font-face {
-  font-family: 'Noto Sans KR:Medium';
-  src: url('https://static.figma.com/font/NotoSansKR-VF_2') format('woff2');
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
+
+body {
+  /* 피그마 v2와 같은 글꼴(Noto Sans KR). 못 불러오면 Pretendard로 */
+  font-family: 'Noto Sans KR', 'Pretendard Variable', sans-serif;
+  /* V6: 한국어는 단어 중간에서 줄이 꺾이지 않게 (긴 영어·URL은 넘치면 꺾기) */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'ss03', 'cv01', 'cv03', 'tnum' 0;
+  color: #30253f;
+  letter-spacing: -0.011em;
+  line-height: 1.5;
+  min-height: 100vh;
+  /* 라벤더 그라데이션 배경(흰 카드가 떠 보이게) */
+  background: linear-gradient(168deg, #f3eefb 0%, #efe7f8 55%, #f1ecfa 100%);
+  background-attachment: fixed;
+}
+/* 숫자는 표·통계에서 정렬 잘 되게 균등폭 */
+.tabular-nums, table, .font-mono { font-variant-numeric: tabular-nums; }
+
+/* 타이포 위계: 제목은 자간 조금 좁게·굵게 / 본문 가독성 라인하이트 */
+h1, h2, h3 { letter-spacing: -0.02em; line-height: 1.3; }
+h1 { font-weight: 800; }
+h2, h3 { font-weight: 700; }
+p { line-height: 1.55; }
+
+/* 전체 배경은 흰색으로 통일 (기존 회색 컨테이너 배경 제거) */
+.min-h-screen {
+  background: transparent !important; /* 파스텔 body 배경이 비치도록 */
 }
 
-@font-face {
-  font-family: 'Noto Sans KR:Bold';
-  src: url('https://static.figma.com/font/NotoSansKR-VF_2') format('woff2');
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Tinos:Bold';
-  src: url('https://static.figma.com/font/Tinos-Bold_2') format('woff2');
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Tinos:Regular';
-  src: url('https://static.figma.com/font/Tinos-Regular_1') format('woff2');
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@theme {
-  --font-passage: 'Tinos:Regular', 'Noto Sans KR:Regular';
-  --font-question: 'Tinos:Bold', 'Noto Sans KR:Bold';
-  --color-brand: #734db8;
-  --color-action-hover: #503480;
-  --color-muted: #6f6a80;
-  --color-ink: #30253f;
-  --color-title-ink: #1a1721;
-  --color-lavender: #f1ecfa;
-  --color-track: #e6def4;
-  --color-canvas: #f0ebf9;
-  --color-gradient-start: #f3eefb;
-  --color-gradient-middle: #efe7f8;
-  --color-gradient-end: #f1ecfa;
-  --color-paper: #fff;
-  --color-line: #e9e4ef;
-  --color-field-edge: #90849f;
-  --color-reward: #8c66cf;
-  --color-deadline: #963d49;
-  --color-deadline-tint: #f9edf0;
-  --radius-panel: 1.25rem;
-  --radius-control: .75rem;
-  --spacing-gutter: 1rem;
-  --spacing-panel: 1rem;
-  --spacing-section: 1rem;
-  --spacing-touch: 2.75rem;
-  --spacing-action: 3rem;
-  --spacing-answer: 3.375rem;
-  --spacing-screen-top: 1rem;
-  --spacing-home-top: 1.375rem;
-  --spacing-screen-inset: 1.5rem;
-  --spacing-nav: 3.75rem;
-  --spacing-grape: 1.625rem;
-  --spacing-review-action: 3.25rem;
-  --spacing-empty: 4.5rem;
-  --spacing-quiz-choice: 6.375rem;
-  --text-page: 1.5rem;
-  --text-page--line-height: 1.25;
-  --text-note: .8125rem;
-  --text-note--line-height: 1.5;
-  --text-word: 2rem;
-  --text-word--line-height: 1.25;
-  --animate-screen-dissolve: screen-dissolve 200ms ease-out both;
-
-  @keyframes screen-dissolve {
-    from { opacity: 0; }
-    to { opacity: 1; }
+@layer components {
+  button {
+    transition: transform 0.06s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  button:active:not(:disabled) {
+    transform: translateY(0.5px) scale(0.995);
+  }
+  input, textarea, select {
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  /* 라벤더 포커스 링 */
+  input:focus, textarea:focus, select:focus {
+    box-shadow: 0 0 0 3px rgba(120, 84, 186, 0.18);
   }
 }
 
-@layer base {
-  .kkojip {
-    --font-sans: 'Noto Sans KR:Regular', sans-serif;
-    --font-display: var(--font-sans);
-    --brand-primary: var(--color-brand);
-    --brand-hover: var(--color-action-hover);
-    --brand-dark: var(--color-action-hover);
-    --brand-tertiary: var(--color-canvas);
-    --surface-bg: var(--color-paper);
-    --surface-hover: var(--color-lavender);
-    --bg-hover: var(--color-lavender);
-    --text-primary: var(--color-ink);
-    --text-secondary: var(--color-muted);
-    --text-tertiary: var(--color-muted);
-    --on-brand: var(--color-paper);
-    --border-primary: var(--color-field-edge);
-    --border-selected: var(--color-brand);
-    --input-bg: var(--color-canvas);
-    --corner-md: var(--radius-control);
-    font-family: var(--font-sans);
-  }
-
-  .kkojip :where(button, input) {
-    font-family: inherit;
-  }
+/* 카드 그림자 — 다층으로 은은하게(고급스러운 입체감) */
+.shadow-sm {
+  box-shadow: 0 1px 2px rgba(46, 30, 78, 0.05), 0 10px 24px -18px rgba(46, 30, 78, 0.14) !important;
 }
-
-@layer base {
-  html {
-    font-family: 'Noto Sans KR:Regular', sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
-  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      scroll-behavior: auto !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
+.shadow, .shadow-md {
+  box-shadow: 0 1px 2px rgba(46, 30, 78, 0.05), 0 4px 10px -4px rgba(46, 30, 78, 0.08), 0 18px 40px -24px rgba(46, 30, 78, 0.18) !important;
 }
+.shadow-lg, .shadow-xl {
+  box-shadow: 0 2px 6px rgba(46, 30, 78, 0.06), 0 12px 28px -10px rgba(46, 30, 78, 0.14), 0 30px 60px -30px rgba(46, 30, 78, 0.22) !important;
+}
+/* 소프트 파스텔: 흰 카드가 배경 위에 은은히 뜨도록 공통 카드 패턴에 미세 그림자 */
+/* 피그마 v2: 카드 그림자 없이 흰 카드 + 연한 테두리로 */
+.bg-white.rounded-2xl, .bg-white.rounded-xl { box-shadow: none; }
 
-@layer utilities {
-  .font-bold { font-family: 'Noto Sans KR:Bold', sans-serif; }
-  .font-medium { font-family: 'Noto Sans KR:Medium', sans-serif; }
+/* 모서리를 더 둥글고 부드럽게(전역) — 밋밋·하드한 느낌 완화 */
+.rounded-2xl { border-radius: 1rem !important; }   /* 피그마 v2 카드 모서리 16 */
+.rounded-xl { border-radius: 0.75rem !important; }  /* 버튼·입력칸 12 */
+
+/* 파스텔 세이지 그린 — 쨍한 초록을 부드럽게 (흰 배경·흰 글자 모두 가독성 유지) */
+.bg-green-700 { background-color: #734db8 !important; }
+.bg-green-800, .hover\:bg-green-800:hover { background-color: #5f3fa0 !important; }
+.bg-green-600 { background-color: #8a63c9 !important; }
+.hover\:bg-green-800:hover { background-color: #5f3fa0 !important; }
+.text-green-700 { color: #734db8 !important; }
+.text-green-600 { color: #8a63c9 !important; }
+.text-green-800 { color: #5f3fa0 !important; }
+.border-green-700 { border-color: #734db8 !important; }
+.border-green-600 { border-color: #734db8 !important; }
+.border-green-500 { border-color: #a98bd8 !important; }
+.border-green-400 { border-color: #c2a9e6 !important; }
+.border-green-200 { border-color: #d6c9ef !important; }
+.accent-green-600 { accent-color: #734db8 !important; }
+
+/* 스크롤바 정돈 */
+* { scrollbar-width: thin; scrollbar-color: #e0d5f3 transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: #e0d5f3; border-radius: 999px; }
+*::-webkit-scrollbar-thumb:hover { background: #cbbce8; }
+
+/* 누르는 영역 (UX 개선 12.06): 손가락으로 쓰는 기기에서 칩·알약 버튼은 높이 36px 이상 */
+@media (pointer: coarse) {
+  button[class*="rounded-full"]:not([class*=" w-"]):not([class^="w-"]):not([class*="h-"]) { min-height: 36px; }
 }

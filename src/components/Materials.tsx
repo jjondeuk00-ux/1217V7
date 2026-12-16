@@ -1,0 +1,27 @@
+import { useState } from 'react';
+import { AdmissionsView } from '@/components/AdmissionsView';
+import { ExamCalendar } from '@/components/ExamCalendar';
+
+// 일정정리해요: 모집요강 / 시험일정(캘린더) 하위 탭
+export function Materials() {
+  const [tab, setTab] = useState<'admissions' | 'calendar'>('admissions');
+  return (
+    <div>
+      <div className="flex gap-2 mt-4">
+        {([['admissions', '🎓 모집요강'], ['calendar', '📅 캘린더']] as ['admissions' | 'calendar', string][]).map(([id, label]) => (
+          <button
+            key={id}
+            onClick={() => setTab(id)}
+            className={`flex-1 text-sm font-bold py-2.5 rounded-xl border transition-colors ${
+              tab === id ? 'bg-[#734db8] text-white border-[#734db8]' : 'bg-white text-[#6f6a80] border-[#eee7f8]'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'admissions' ? <AdmissionsView /> : <ExamCalendar />}
+    </div>
+  );
+}

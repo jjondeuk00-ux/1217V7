@@ -1,296 +1,538 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Button, IconButton, InputField, ThemeProvider } from '@figma/astraui'
-import { PrototypePages, Reminder, targetDay, type PrototypePage } from './PrototypePages'
+import { useEffect, useLayoutEffect, useState, useCallback } from 'react';
+import { onSubHeaderChange, anySubHeaderVisible } from '@/lib/topbar';
+import type { CSSProperties } from 'react';
+import { AuthProvider, useAuth } from '@/lib/auth';
+import type { Note } from '@/types';
+import { supabase } from '@/lib/supabase';
+import { AuthScreen } from '@/components/AuthScreen';
+import { LandingPage } from '@/components/LandingPage';
+import { PageTitle } from '@/components/PageTitle';
+import { GuestMarket } from '@/components/GuestMarket';
+import { recordSourceOnce, captureDeepItem, takeDeepItem, takeGoIntent } from '@/lib/track';
 
-const assets = '/assets'
-const icons = {
-  bell: 'e53eb83fd1d4b5e1', review: '76c8095c7a51b9ed', quiz: '66cebc4b8213964a',
-  book: 'e827a09d22752527', smallArrow: '2a0bf717e234d8f4', arrow: '32a52f0b1e44c759',
-  home: 'e8f66c85638206a8', study: 'd327d55e9a6b8298', plan: 'c45256b9c633c8f5',
-  mentor: '9289bf1744ae5421', back: '870f0c3e68cca780', sound: '6455b22fcad4b876',
-  reminder: '27c5471bab650f6f', words: '096e08033a9dc319',
-  syntax: '935c1aabd6f7c33f', grammar: '8a7050e094173df5',
-}
+// ?item=<마켓 자료 id> 링크는 첫 로드에 저장(로그인 화면을 거쳐도 유지)
+captureDeepItem();
+import { CompleteProfileScreen } from '@/components/CompleteProfileScreen';
+import { OnboardingWizard } from '@/components/OnboardingWizard';
+import { WriteTab } from '@/components/WriteTab';
+import { NoteCollect } from '@/components/NoteCollect';
+import { CustomLearnTab } from '@/components/CustomLearnTab';
+import { CoachTab } from '@/components/CoachTab';
+import { CoreReview } from '@/components/CoreReview';
+import { VocabHub } from '@/components/VocabHub';
+import { StudySessionBar } from '@/components/StudySessionBar';
+import { FormulaBook } from '@/components/FormulaBook';
+import { GrammarBook } from '@/components/GrammarBook';
+import { SentenceBook } from '@/components/SentenceBook';
+import { AdmissionsView } from '@/components/AdmissionsView';
+import { ExamCalendar } from '@/components/ExamCalendar';
+import { Board } from '@/components/Board';
+import { NoticeBoard } from '@/components/NoticeBoard';
+import { MethodBoard } from '@/components/MethodBoard';
+import { SubTabs } from '@/components/SubTabs';
+import { MessagesTab } from '@/components/MessagesTab';
+import { ConsultHub } from '@/components/ConsultHub';
+import type { NotiTarget } from '@/components/MessagesTab';
+import { ProfileModal } from '@/components/ProfileModal';
+import { MyPage } from '@/components/MyPage';
+import { GroupSwitcher } from '@/components/GroupSwitcher';
+import { NotificationBell } from '@/components/NotificationBell';
+import { AdsController } from '@/components/AdsController';
+import { OfflineGate } from '@/components/OfflineScreen';
+import { Toaster } from '@/components/Toaster';
+import { LoadingCards } from '@/components/LoadingCards';
+import { HomeTab } from '@/components/HomeTab';
+import { LearnHub } from '@/components/LearnHub';
+import type { LearnView } from '@/components/LearnHub';
+import { PlanTab } from '@/components/PlanTab';
+import { TransferCalendar } from '@/components/TransferCalendar';
+import { Home, BookOpen, CalendarDays, MessageCircle, ChevronLeft } from 'lucide-react';
+import { ProfilePage, type ProfileGo } from '@/components/ProfilePage';
+import { ReviewNote } from '@/components/ReviewNote';
+import { MentorApply } from '@/components/MentorMode';
+import { GrapePoints, GrapeToast } from '@/components/GrapePoints';
+import { onGrape, type GrapeEvent } from '@/lib/grapeEvents';
+import { LearnStatus } from '@/components/LearnStatus';
 
-type IconName = keyof typeof icons
-export type View = 'home' | 'hub' | 'review' | PrototypePage
-const card = 'rounded-panel bg-paper p-panel'
-const primary = 'min-h-review-action w-full rounded-control font-bold disabled:opacity-100 disabled:bg-track disabled:text-ink'
-const secondary = 'inline-flex min-h-touch items-center justify-center gap-1 rounded-control px-2 text-sm font-medium text-brand hover:bg-lavender'
-const progressStyle = 'block h-1.5 w-full appearance-none overflow-hidden rounded-full bg-track [&::-moz-progress-bar]:bg-brand [&::-webkit-progress-bar]:bg-track [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-brand'
+type Section = 'home' | 'learn' | 'plan' | 'consult';
+type BoardSub = 'notice' | 'board' | 'qna' | 'method' | 'study' | 'consult' | 'materials' | 'resource' | 'chat';
 
-const groups = [
-  { name: '단어', items: [
-    ['candid', '솔직한|진솔한|숨김없는'], ['abrupt', '갑작스러운|돌연한'], ['retain', '유지하다|보유하다'],
-    ['reluctant', '꺼리는|마지못한'], ['obscure', '모호한|불분명한'], ['sustain', '지속하다|유지하다'],
-    ['scarce', '부족한|희소한'], ['inevitable', '불가피한|피할 수 없는'], ['coherent', '일관된|조리 있는'],
-    ['diminish', '줄어들다|감소하다'], ['plausible', '그럴듯한|타당한'], ['subtle', '미묘한|섬세한'],
-    ['resilient', '회복력 있는|탄력 있는'], ['allocate', '할당하다|배분하다'], ['verify', '확인하다|검증하다'],
-    ['tentative', '잠정적인|임시의'], ['prevalent', '널리 퍼진|보편적인'], ['compelling', '설득력 있는|강력한'],
-  ] },
-  { name: '구문', items: [
-    ['Not until dawn did the rain stop.', '새벽이 되어서야 비가 그쳤다'],
-    ['He is far from being careless.', '그는 결코 부주의하지 않다'],
-    ['She cannot help laughing.', '그녀는 웃지 않을 수 없다'],
-    ['The more you read, the more you learn.', '더 많이 읽을수록 더 많이 배운다'],
-    ['I would rather stay home.', '나는 차라리 집에 있고 싶다'],
-    ['It goes without saying that practice matters.', '연습이 중요하다는 것은 두말할 필요가 없다'],
-    ['No sooner had I arrived than it began to rain.', '내가 도착하자마자 비가 오기 시작했다'],
-    ['He took it for granted that she would agree.', '그는 그녀가 동의할 것을 당연하게 여겼다'],
-    ['Whatever happens, stay calm.', '무슨 일이 있어도 침착해라'],
-    ['What matters is how you respond.', '중요한 것은 어떻게 대응하느냐이다'],
-  ] },
-  { name: '문법', items: [['Neither of the answers ___ correct. (is / are)', 'is']] },
-  { name: '오답', items: [
-    ['She suggested ___ a break. (taking / to take)', 'taking'],
-    ['If I ___ you, I would wait. (were / am)', 'were'],
-    ['The book, ___ I bought yesterday, is on the desk. (which / what)', 'which'],
-  ] },
-]
-const questions = groups[0].items.slice(0, 17).map(([prompt, answers]) => ({ prompt, answers: answers.split('|') }))
-const total = questions.length
-const today = new Date()
-const dayLabel = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' }).format(today)
-const storageKey = `kkojip-wireframe-words-${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`
-const normalize = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+// 피그마 v2: 하단 탭 4개(홈·학습·플랜·멘토). 오답노트는 학습 허브 안으로.
+const TABS: { id: Section; label: string; icon: typeof Home }[] = [
+  { id: 'home', label: '홈', icon: Home },
+  { id: 'learn', label: '학습', icon: BookOpen },
+  { id: 'plan', label: '플랜', icon: CalendarDays },
+  { id: 'consult', label: '멘토', icon: MessageCircle },
+];
+const LEARN_TITLE: Partial<Record<LearnView, string>> = { exam: '기출분석', note: '오답노트', review: '복습노트', word: '단어장', formula: '공식', board: '질문게시판', syntax: '구문', grammar: '문법', status: '맞춤 학습 리포트' };
 
-function restore(): number {
-  try {
-    const value = Number(sessionStorage.getItem(storageKey))
-    return Number.isInteger(value) && value >= 0 && value <= total ? value : 0
-  } catch { return 0 }
-}
-
-function Icon({ name }: { name: IconName }) {
-  const [failed, setFailed] = useState(false)
-  return failed
-    ? <span aria-hidden="true" className="inline-grid size-5 place-items-center text-brand">·</span>
-    : <img src={`${assets}/${icons[name]}.svg`} alt="" className="shrink-0" onError={() => setFailed(true)} />
-}
-
-function Tile({ name }: { name: IconName }) {
-  return <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-lavender"><Icon name={name} /></span>
-}
-
-function Nav({ go, view }: { go: (view: View) => void; view: View }) {
-  const style = 'flex min-h-nav flex-col items-center justify-center gap-1 rounded-control px-1 text-xs font-bold hover:bg-canvas'
-  const active = ['study', 'problem', 'omr', 'notes', 'words', 'formulas', 'questions'].includes(view) ? 'study' : ['plan', 'exams'].includes(view) ? 'plan' : ['mentor', 'market', 'community', 'library', 'mentorMode'].includes(view) ? 'mentor' : 'home'
-  return <nav aria-label="하단 메뉴" className="sticky bottom-0 z-10 mt-auto border-t border-line bg-paper pb-[env(safe-area-inset-bottom)]">
-    <div className="mx-auto grid max-w-2xl grid-cols-4 px-2">
-      {([
-        ['홈', 'home', 'e8f66c85638206a8', '09b380b5f8aa86cf'],
-        ['학습', 'study', 'a81b6b3f1f4915e3', 'd327d55e9a6b8298'],
-        ['플랜', 'plan', '06570dfc4673d8dc', 'c45256b9c633c8f5'],
-        ['멘토', 'mentor', '8d7ba8ab084d974e', '9289bf1744ae5421'],
-      ] as const).map(([name, target, selected, idle]) => <Button key={target} variant="subtle" className={`${style} ${active === target ? 'text-brand' : 'text-muted'}`} aria-current={active === target ? 'page' : undefined} onClick={() => go(target)}><img alt="" src={`/assets/${active === target ? selected : idle}.svg`} />{name}</Button>)}
+// 문제복습(영어·수학 공용): 🎯 핵심복습(핵심만 빠르게) / 💬 다시풀기(코치와 대화) 코너로 나뉨
+function ProblemReviewHub({ notes, subject }: { notes: Note[]; subject: 'english' | 'math' }) {
+  const [corner, setCorner] = useState<'core' | 'redo'>('redo');
+  const [redoTarget, setRedoTarget] = useState<Note | null>(null);
+  const onCls = subject === 'math' ? 'bg-[#f1ecfa] text-[#734db8] border-[#e0d5f3]' : 'bg-[#f1ecfa] text-[#4b2c83] border-[#e0d5f3]';
+  return (
+    <div>
+      <div className="flex gap-2 mb-3">
+        {([['core', '🎯 핵심복습'], ['redo', '💬 다시풀기']] as ['core' | 'redo', string][]).map(([c, l]) => (
+          <button
+            key={c}
+            onClick={() => setCorner(c)}
+            className={`flex-1 text-[13px] font-bold py-2 rounded-xl border transition-colors ${
+              corner === c ? onCls : 'bg-white text-[#6f6a80] border-[#eee7f8]'
+            }`}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+      {corner === 'core'
+        ? <CoreReview notes={notes} subject={subject} onGoRedo={(n) => { setRedoTarget(n); setCorner('redo'); }} />
+        : <CoachTab notes={notes} subject={subject} initialNote={redoTarget} onConsumeInitial={() => setRedoTarget(null)} />}
     </div>
-  </nav>
+  );
+}
+
+// 과목(영어/수학) 토글 공통 UI
+function SubjectToggle({ subject, onChange, mathLabel = '📐 수학', engLabel = '📘 영어' }: {
+  subject: 'english' | 'math'; onChange: (s: 'english' | 'math') => void; mathLabel?: string; engLabel?: string;
+}) {
+  return (
+    <div className="inline-flex gap-1 mb-3 p-0.5 rounded-lg bg-[#f1ecfa] border border-[#eee7f8]">
+      {([['english', engLabel], ['math', mathLabel]] as ['english' | 'math', string][]).map(([s, l]) => (
+        <button
+          key={s}
+          onClick={() => onChange(s)}
+          className={`text-[13px] font-bold px-3.5 py-1 rounded-md transition-colors ${
+            subject === s
+              ? (s === 'math' ? 'bg-white text-[#734db8] shadow-sm' : 'bg-white text-[#4b2c83] shadow-sm')
+              : 'text-[#8b859b] hover:text-[#6f6a80]'
+          }`}
+        >
+          {l}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// 복습노트(피그마): 단어 · 구문 · 문법 3탭 · 시험지별 폴더 · SRS 복습
+export function MemoHub({ notes }: { notes: Note[] }) {
+  const [kind, setKind] = useState<'vocab' | 'syntax' | 'grammar'>('vocab');
+  const TABS: { id: 'vocab' | 'syntax' | 'grammar'; label: string }[] = [
+    { id: 'vocab', label: '단어' },
+    { id: 'syntax', label: '구문' },
+    { id: 'grammar', label: '문법' },
+  ];
+  return (
+    <div className="mt-4">
+      <div className="inline-flex bg-[#f1ecfa] rounded-xl p-1 mb-3 w-full">
+        {TABS.map(t => (
+          <button
+            key={t.id}
+            onClick={() => setKind(t.id)}
+            className={`flex-1 text-[14px] font-bold px-3 py-2 rounded-lg transition-colors ${kind === t.id ? 'bg-white text-[#4b2c83] shadow-sm' : 'text-[#8b859b]'}`}
+          >{t.label}</button>
+        ))}
+      </div>
+      <StudySessionBar key={kind} activity={`복습노트 · ${TABS.find(t => t.id === kind)?.label ?? ''}`} mode={kind === 'syntax' ? 'stopwatch' : 'pomodoro'} />
+      {kind === 'vocab' ? <VocabHub notes={notes} /> : kind === 'syntax' ? <SentenceBook /> : <GrammarBook />}
+    </div>
+  );
+}
+
+// 모아보기: 피그마 WF 03b/03c (NoteCollect)
+function CollectView({ notes, onRefresh, focusId }: { notes: Note[]; onRefresh: () => void; focusId?: string }) {
+  return <NoteCollect notes={notes} onRefresh={onRefresh} focusId={focusId} />;
+}
+
+// 오답노트 탭: 하위탭(작성하기 / 모아보기)
+function NoteHub({ userId, notes, onRefresh, focusId, collectNonce, onGoReview, onFinished }: { userId: string; notes: Note[]; onRefresh: () => void; focusId?: string; collectNonce?: number; onGoReview?: () => void; onFinished?: () => void }) {
+  const [sub, setSub] = useState<'write' | 'collect'>(focusId ? 'collect' : 'write');
+  const [focus, setFocus] = useState(false);
+  useEffect(() => { if (focusId) setSub('collect'); }, [focusId]);
+  useEffect(() => { if (collectNonce) setSub('collect'); }, [collectNonce]);
+  return (
+    <div className="mt-4">
+      <div className="flex flex-col sm:flex-row gap-3">
+        {!(focus && sub === 'write') && <SubTabs
+          tabs={[{ id: 'write', label: '작성하기' }, { id: 'collect', label: '모아보기' }]}
+          value={sub}
+          onChange={setSub}
+        />}
+        <div className="flex-1 min-w-0">
+          {sub === 'write' && <WriteTab userId={userId} notes={notes} onSaved={onRefresh} onGoReview={onGoReview} onFinished={onFinished} onFocusChange={setFocus} />}
+          {sub === 'collect' && <CollectView notes={notes} onRefresh={onRefresh} focusId={focusId} />}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 커뮤니티 탭: 세로 서브탭(공지사항 / 게시판[문제질문·학습고민] / 멘토스터디 / 랭킹 / 자료 / 채팅)
+// 공지사항 = 공지사항 / 모집요강 / 캘린더 / 편입 Q&A 4탭
+function NoticeHub({ focusId }: { focusId?: string }) {
+  const [tab, setTab] = useState<'notice' | 'schedule'>('notice');
+  const [sched, setSched] = useState<'official' | 'calendar' | 'admissions'>('official');
+  return (
+    <div>
+      <div className="inline-flex bg-[#f1ecfa] rounded-xl p-1 mb-3 flex-wrap">
+        {([['notice', '공지사항'], ['schedule', '일정']] as ['notice' | 'schedule', string][]).map(([id, label]) => (
+          <button key={id} onClick={() => setTab(id)}
+            className={`text-[13px] font-bold px-3 py-1.5 rounded-lg transition-colors ${tab === id ? 'bg-white text-[#30253f] shadow-sm' : 'text-[#8b859b]'}`}>{label}</button>
+        ))}
+      </div>
+      {tab === 'notice' ? <NoticeBoard focusId={focusId} /> : (
+        <div>
+          {/* 일정 = 편입달력(공식 원서·필기) + 시험일정(토익·내 일정) + 모집요강 */}
+          <div className="inline-flex bg-[#f1ecfa] rounded-xl p-1 mb-3 flex-wrap">
+            {([['official', '편입달력'], ['calendar', '시험일정'], ['admissions', '모집요강']] as ['official' | 'calendar' | 'admissions', string][]).map(([id, label]) => (
+              <button key={id} onClick={() => setSched(id)}
+                className={`text-[12px] font-bold px-3 py-1.5 rounded-lg transition-colors ${sched === id ? 'bg-white text-[#4b2c83] shadow-sm' : 'text-[#8b859b]'}`}>{label}</button>
+            ))}
+          </div>
+          {sched === 'official' ? <TransferCalendar /> : sched === 'calendar' ? <ExamCalendar /> : <AdmissionsView />}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BoardHub({ focus, onNavigate, initialSub = 'notice' }: { focus?: { id: string; sub: BoardSub } | null; onNavigate: (t: NotiTarget) => void; initialSub?: BoardSub }) {
+  const [sub, setSub] = useState<BoardSub>(initialSub);
+  const [boardInner, setBoardInner] = useState<'qna' | 'method' | 'resource'>('qna');
+  useEffect(() => {
+    if (!focus?.sub) return;
+    if (focus.sub === 'qna' || focus.sub === 'method' || focus.sub === 'resource') { setSub('board'); setBoardInner(focus.sub); }
+    else setSub(focus.sub);
+  }, [focus?.sub, focus?.id]);
+  const fid = (s: BoardSub) => (focus && focus.sub === s ? focus.id : undefined);
+  return (
+    <div className="mt-4">
+      {sub !== 'chat' && (
+        <div className="flex justify-end mb-2">
+          <GroupSwitcher />
+        </div>
+      )}
+      <div className="flex flex-col sm:flex-row gap-3">
+      <SubTabs
+        collapsible
+        tabs={[{ id: 'notice', label: '공지사항' }, { id: 'board', label: '게시판' }, { id: 'consult', label: '멘토 상담' }, { id: 'chat', label: '채팅' }]}
+        value={sub}
+        onChange={setSub}
+      />
+      <div className="flex-1 min-w-0">
+        {sub === 'notice' ? <NoticeHub focusId={fid('notice')} />
+          : sub === 'board' ? (
+            <div>
+              <div className="inline-flex bg-[#f1ecfa] rounded-xl p-1 mb-3">
+                {([['qna', '질문있어요'], ['method', '고민있어요']] as ['qna' | 'method' | 'resource', string][]).map(([id, label]) => (
+                  <button
+                    key={id}
+                    onClick={() => setBoardInner(id)}
+                    className={`text-[13px] font-bold px-3 py-1.5 rounded-lg transition-colors ${boardInner === id ? 'bg-white text-[#30253f] shadow-sm' : 'text-[#8b859b]'}`}
+                  >{label}</button>
+                ))}
+              </div>
+              {boardInner === 'qna' ? <Board focusId={fid('qna')} />
+                : <MethodBoard focusId={fid('method')} />}
+            </div>
+          )
+          : sub === 'consult' ? <ConsultHub />
+          : sub === 'chat' ? <MessagesTab onNavigate={onNavigate} />
+          : <NoticeHub focusId={fid('notice')} />}
+      </div>
+      </div>
+    </div>
+  );
+}
+
+function StudentApp() {
+  const { session, profile } = useAuth();
+  const [tab, setTab] = useState<Section>('home');
+  const [learnView, setLearnView] = useState<LearnView>('hub');
+  const [showProfile, setShowProfile] = useState(false);
+  const [showMyPage, setShowMyPage] = useState(false);
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [noteFocusId, setNoteFocusId] = useState<string | undefined>(undefined);
+  const [noteCollectNonce, setNoteCollectNonce] = useState(0);
+  const [boardFocusId, setBoardFocusId] = useState<string | undefined>(undefined);
+  const [consultChatNonce, setConsultChatNonce] = useState(0);
+  const [marketNonce, setMarketNonce] = useState(0);
+  const [deepItem, setDeepItem] = useState<{ id: string; nonce: number } | null>(null);
+  // 로그인 후 첫 화면: 링크로 온 마켓 자료가 있으면 마켓 > 자료 상세로 바로 이동
+  // 비회원 자료 화면에서 '기출분석·단어장·합격자 상담·더 많은 자료'를 누르고 들어왔으면 그 화면이 먼저
+  const [goIntent] = useState(() => takeGoIntent());
+  useEffect(() => { const id = takeDeepItem(); if (id && !goIntent) { setDeepItem({ id, nonce: Date.now() }); setTab('consult'); } }, [goIntent]);
+  const [showGrapes, setShowGrapes] = useState(false);
+  const [vocabNav, setVocabNav] = useState(0);
+  // 하위 화면이 자기 머리(SubHeader)를 그리면 상단 바를 숨겨 뒤로가기를 한 겹으로 (UX 개선 12.06)
+  const [subTick, setSubTick] = useState(0);
+  const [subHeaderShown, setSubHeaderShown] = useState(false);
+  useEffect(() => onSubHeaderChange(() => setSubTick((t) => t + 1)), []);
+  useLayoutEffect(() => { setSubHeaderShown(anySubHeaderVisible()); }, [subTick, tab, learnView]);
+  const [grapeToast, setGrapeToast] = useState<GrapeEvent | null>(null);
+  useEffect(() => onGrape(setGrapeToast), []);
+  const [consultOpen, setConsultOpen] = useState<{ seg: 'consult' | 'market' | 'community'; library?: boolean; sales?: boolean; nonce: number } | null>(null);
+  // 다른 화면에서 '마켓 보기' 등으로 이동 요청 (예: 학교 분석의 추천 자료)
+  useEffect(() => { const h = (e: Event) => { const to = (e as CustomEvent<{ to?: string }>).detail?.to; if (to === 'market') { setConsultOpen({ seg: 'market', nonce: Date.now() }); setTab('consult'); } if (to === 'sales') { setConsultOpen({ seg: 'market', sales: true, nonce: Date.now() }); setTab('consult'); } if (to === 'consult') { setConsultOpen({ seg: 'consult', nonce: Date.now() }); setTab('consult'); } if (to === 'profile') setShowProfile(true); if (to === 'vocab-pack') { setVocabNav(n => n + 1); goLearn('word'); } }; window.addEventListener('kkojib:go', h); return () => window.removeEventListener('kkojib:go', h); }, []);
+  // 방문한 학습 뷰·상담은 언마운트하지 않고 숨김만 → AI 생성(문제/단어 등)이 이동해도 계속 진행/보존됨
+  const [learnMounted, setLearnMounted] = useState<Set<LearnView>>(() => new Set<LearnView>());
+  const [consultMounted, setConsultMounted] = useState(false);
+  useEffect(() => { if (tab === 'learn' && learnView !== 'hub') setLearnMounted(m => (m.has(learnView) ? m : new Set(m).add(learnView))); }, [tab, learnView]);
+  useEffect(() => { if (tab === 'consult') setConsultMounted(true); }, [tab]);
+  const lShow = (v: LearnView): CSSProperties => (tab === 'learn' && learnView === v ? {} : { display: 'none' });
+  const [examStart, setExamStart] = useState<{ school: string; year: string; nonce: number } | null>(null);
+  const goLearn = useCallback((v: LearnView) => { setLearnView(v); setTab('learn'); }, []);
+  useEffect(() => {
+    if (!goIntent) return;
+    if (goIntent === 'exam' || goIntent === 'word') { goLearn(goIntent); return; }
+    setConsultOpen({ seg: goIntent === 'consult' ? 'consult' : 'market', nonce: Date.now() }); setTab('consult');
+  }, [goIntent, goLearn]);
+  const [reviewReq, setReviewReq] = useState(0);
+  const openReview = useCallback(() => { setReviewReq(Date.now()); setTab('home'); }, []);
+  const onGoHome = useCallback((t: 'write' | 'notes' | 'list' | 'memo' | 'board' | 'plan' | 'profile') => {
+    if (t === 'plan') { setTab('plan'); return; }
+    if (t === 'profile') { setShowProfile(true); return; }
+    if (t === 'write') { goLearn('note'); return; }
+    if (t === 'notes') { setNoteCollectNonce(n => n + 1); goLearn('note'); return; }
+    goLearn(t === 'list' ? 'exam' : t === 'memo' ? 'word' : 'board');
+  }, [goLearn]);
+
+  const openNoti = useCallback(async (t: NotiTarget) => {
+    if (t.type === 'message') { setConsultChatNonce(n => n + 1); setTab('consult'); return; }
+    if (t.type.startsWith('market')) { setMarketNonce(n => n + 1); setTab('consult'); return; }
+    if (t.type === 'review_remind') { openReview(); return; }
+    if (t.type === 'consult_transfer') { setShowProfile(true); return; }
+    if (t.type.startsWith('mentor') || t.type.startsWith('consult')) { setConsultOpen({ seg: 'consult', nonce: Date.now() }); setTab('consult'); return; }
+    if (!t.postId) return;
+    if (t.type === 'note_comment') {
+      setNoteFocusId(t.postId);
+      setLearnView('note'); setTab('learn');
+      return;
+    }
+    // 게시판(질문) 댓글 알림 → 학습 질문게시판으로 이동
+    setBoardFocusId(t.postId);
+    setLearnView('board');
+    setTab('learn');
+  }, [openReview]);
+
+  const onProfileGo = useCallback((g: ProfileGo) => {
+    if (g === 'report') { goLearn('status'); return; }
+    if (g === 'learn') { setLearnView('hub'); setTab('learn'); return; }
+    if (g === 'plan') { setTab('plan'); return; }
+    setConsultOpen({ seg: g === 'consult' ? 'consult' : g === 'community' ? 'community' : 'market', library: g === 'library', nonce: Date.now() });
+    setTab('consult');
+  }, [goLearn]);
+
+  const loadNotes = useCallback(async () => {
+    if (!session) return;
+    const { data, error } = await supabase
+      .from('notes')
+      .select('*')
+      .eq('user_id', session.user.id)
+      .order('created_at', { ascending: false });
+    if (!error && data) setNotes(data as Note[]);
+    setLoading(false);
+  }, [session]);
+
+  useEffect(() => {
+    loadNotes();
+  }, [loadNotes]);
+
+  const initial = (profile?.name || '?').trim().slice(0, 1);
+  const avatar = (
+    <button onClick={() => setShowMyPage(true)} aria-label="프로필"
+      className="w-10 h-10 rounded-full bg-[#734db8] text-white text-[16px] font-bold flex items-center justify-center shrink-0">{initial}</button>
+  );
+  const homeRight = (<div className="flex items-center gap-2 shrink-0"><NotificationBell onNavigate={openNoti} />{avatar}</div>);
+  const inLearnSub = tab === 'learn' && learnView !== 'hub';
+  const showTopBar = tab !== 'home' && !subHeaderShown;
+  return (
+    <div className={`max-w-[660px] mx-auto px-4 pb-28 ${tab !== 'home' && !showTopBar ? 'pt-4' : 'pt-0'}`}>
+      {/* 상단 바 (피그마 v2): 홈은 인사말 옆에 알림·프로필, 다른 탭은 큰 제목 + 프로필, 학습 하위 화면은 ‹ 뒤로 */}
+      {showTopBar && (
+        <div className="sticky top-0 z-30 -mx-4 px-4 pt-4 pb-2.5 mb-3 flex items-center gap-3 bg-[rgba(244,240,251,0.94)] backdrop-blur-md">
+          {inLearnSub ? (
+            <button onClick={() => setLearnView('hub')} className="inline-flex items-center gap-2.5 text-[24px] font-bold text-[#1a1721] min-w-0">
+              <ChevronLeft size={24} className="shrink-0" /><span className="truncate">{LEARN_TITLE[learnView] || '학습'}</span>
+            </button>
+          ) : (
+            <h1 className="text-[24px] font-bold text-[#1a1721] tracking-[-0.02em]">{TABS.find((t) => t.id === tab)?.label}</h1>
+          )}
+          <span className="ml-auto">{avatar}</span>
+        </div>
+      )}
+
+      {showMyPage && <ProfilePage notes={notes} onClose={() => setShowMyPage(false)} onEdit={() => setShowProfile(true)} onGo={onProfileGo} onOpenPoints={() => { setShowMyPage(false); setShowGrapes(true); }} />}
+      {showProfile && <ProfileModal onClose={() => setShowProfile(false)} />}
+      {showGrapes && <GrapePoints onClose={() => setShowGrapes(false)} />}
+      {grapeToast && <GrapeToast total={grapeToast.total} reason={grapeToast.reason} onClose={() => setGrapeToast(null)} onHistory={() => { setGrapeToast(null); setShowGrapes(true); }} />}
+
+      {!profile?.group_code && (
+        <button
+          onClick={() => setShowProfile(true)}
+          className="w-full flex items-center justify-between gap-2 rounded-[20px] bg-white px-4 py-3 mb-3 text-left"
+        >
+          <span className="text-[12px] font-medium text-[#6f6a80]">아직 연결된 스터디그룹이 없어요. 그룹장에게 받은 스터디그룹 코드를 입력해 주세요</span>
+          <span className="text-[12px] font-bold text-[#734db8] shrink-0">추가</span>
+        </button>
+      )}
+
+      {tab === 'home' && <HomeTab onGo={onGoHome} notes={notes} right={homeRight} onOpenPoints={() => setShowGrapes(true)} openReview={reviewReq} />}
+
+      {tab === 'plan' && <PlanTab notes={notes} onOpenReview={openReview} onOpenExam={(title) => { const m = (title || '').match(/^(.+?)\s+(\d{4})\s+기출/); if (m) setExamStart({ school: m[1], year: m[2], nonce: Date.now() }); goLearn('exam'); }} />}
+
+      {/* 학습 섹션 — 단어·구문·문법·기출·질문 (방문 뷰는 숨김 유지로 AI 생성 보존) */}
+      {tab === 'learn' && learnView === 'hub' && <LearnHub onOpen={goLearn} notes={notes} />}
+      {loading && tab === 'learn' && learnView !== 'hub' && <LoadingCards />}
+      {!loading && session && learnMounted.has('note') && (
+        <div style={lShow('note')}><NoteHub onGoReview={() => goLearn('review')} onFinished={() => setLearnView('hub')} userId={session.user.id} notes={notes} onRefresh={loadNotes} focusId={tab === 'learn' && learnView === 'note' ? noteFocusId : undefined} collectNonce={noteCollectNonce} /></div>
+      )}
+      {!loading && learnMounted.has('review') && (
+        <div style={lShow('review')}><ReviewNote notes={notes} onRefresh={loadNotes} /></div>
+      )}
+      {learnMounted.has('formula') && (
+        <div style={lShow('formula')}><FormulaBook /></div>
+      )}
+      {tab === 'learn' && learnView === 'status' && <LearnStatus notes={notes} />}
+      {!loading && learnMounted.has('word') && (
+        <div style={lShow('word')}><VocabHub notes={notes} onGoWrite={() => goLearn('note')} initialView={vocabNav ? 'pack' : 'mine'} navNonce={vocabNav} /></div>
+      )}
+      {learnMounted.has('syntax') && (
+        <div style={lShow('syntax')}><SentenceBook /></div>
+      )}
+      {learnMounted.has('grammar') && (
+        <div style={lShow('grammar')}><GrammarBook /></div>
+      )}
+      {!loading && learnMounted.has('exam') && (
+        <div style={lShow('exam')}><CustomLearnTab startWith={examStart} /></div>
+      )}
+      {learnMounted.has('board') && (
+        <div style={lShow('board')}><Board focusId={learnView === 'board' ? boardFocusId : undefined} /></div>
+      )}
+
+      {/* 상담 섹션 — 멘토 상담 + 채팅 상담(채팅상담 신청 시 대화) */}
+      {consultMounted && (
+        <div style={{ display: tab === 'consult' ? undefined : 'none' }}>
+          <ConsultHub chatNonce={consultChatNonce} marketNonce={marketNonce} open={consultOpen} openItem={deepItem} />
+        </div>
+      )}
+
+      {/* 하단 탭바 — 진짜 앱 느낌의 아이콘 내비게이션 */}
+      <nav className="fixed bottom-0 inset-x-0 z-30 backdrop-blur-md bg-white/95 border-t border-[#ebe4f8]" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        <div className="max-w-[660px] mx-auto px-2 flex">
+          {TABS.map(t => {
+            const on = tab === t.id;
+            const Icon = t.icon;
+            return (
+              <button key={t.id} onClick={() => setTab(t.id)} className="flex-1 flex flex-col items-center gap-0.5 pt-2 pb-1.5" aria-label={t.label}>
+                <span className={`inline-flex items-center justify-center w-12 h-7 rounded-full transition-all ${on ? 'text-[#734db8]' : 'text-[#8b859b]'}`}>
+                  <Icon size={19} strokeWidth={on ? 2.5 : 2} />
+                </span>
+                <span className={`text-[11px] font-bold transition-colors ${on ? 'text-[#734db8]' : 'text-[#8b859b]'}`}>{t.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}
+
+function ProfileRetry() {
+  const { session, refreshProfile, signOut } = useAuth();
+  return (
+    <div className="min-h-screen bg-[#f1ecfa] flex items-center justify-center px-5">
+      <div className="text-center max-w-sm">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#f1ecfa] text-[#4b2c83] text-xl font-bold mb-3">
+          !
+        </div>
+        <h2 className="text-base font-bold text-[#30253f] mb-1">프로필을 불러오지 못했어</h2>
+        <p className="text-sm text-[#6f6a80] mb-4 leading-relaxed">
+          가입 처리가 아직 끝나지 않았을 수 있어. 잠시 후 다시 시도해봐.
+        </p>
+        <div className="flex gap-2">
+          <button
+            onClick={refreshProfile}
+            className="flex-1 py-2.5 rounded-xl bg-[#734db8] text-white text-sm font-bold hover:bg-[#734db8] transition-colors"
+          >
+            다시 시도
+          </button>
+          <button
+            onClick={signOut}
+            className="flex-1 py-2.5 rounded-xl bg-white text-[#6f6a80] border border-[#eee7f8] text-sm font-bold hover:bg-[#f1ecfa] transition-colors"
+          >
+            다시 로그인
+          </button>
+        </div>
+        <p className="text-[11px] text-[#a39bb5] mt-3 break-all">{session?.user?.email}</p>
+      </div>
+    </div>
+  );
+}
+
+function Shell() {
+  const { session, profile, loading, profileMissing, needsCompletion } = useAuth();
+  // 자료 링크(?item= / ?order=)로 들어온 비로그인 사용자는 로그인 없이 바로 자료 화면(무료 받기·계좌이체 구매)으로
+  const [guestLink] = useState(() => { try { const q = new URLSearchParams(window.location.search); return !!(q.get('item') || (q.get('order') && q.get('code'))); } catch { return false; } });
+  const [showAuth, setShowAuth] = useState(false);
+  const [authInitial, setAuthInitial] = useState<'login' | 'signup'>('login');
+  const [mentorIntent, setMentorIntent] = useState<boolean>(() => { try { return (JSON.parse(sessionStorage.getItem('oauth_pending_profile') || 'null') as { role?: string } | null)?.role === 'mentor'; } catch { return false; } });
+  const [onbDone, setOnbDone] = useState<boolean>(() => { try { return localStorage.getItem('kkojib_onb_done') === '1'; } catch { return false; } });
+  useEffect(() => { if (session && profile) recordSourceOnce(); }, [session, profile]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#f1ecfa] flex items-center justify-center">
+        <p className="text-sm text-[#8b859b]">불러오는 중...</p>
+      </div>
+    );
+  }
+
+  if (!session) {
+    if (showAuth) return <AuthScreen initial={authInitial} />;
+    if (guestLink) return <GuestMarket onLogin={() => { setAuthInitial('login'); setShowAuth(true); }} onSignup={() => { setAuthInitial('signup'); setShowAuth(true); }} />;
+    // 로그인 전 입구 = 피그마 WF39 온보딩 환영(LandingPage). 레벨테스트 미끼 없음.
+    return <LandingPage
+      onStart={() => { setAuthInitial('signup'); setShowAuth(true); }}
+      onLogin={() => { setAuthInitial('login'); setShowAuth(true); }} />;
+  }
+  if (needsCompletion) return <CompleteProfileScreen />;
+  if (!profile) {
+    if (profileMissing) return <ProfileRetry />;
+    return (
+      <div className="min-h-screen bg-[#f1ecfa] flex items-center justify-center">
+        <p className="text-sm text-[#8b859b]">프로필 불러오는 중...</p>
+      </div>
+    );
+  }
+  // 구글로 가입하면서 '합격자'를 골랐는데 준비생 계정으로 만들어진 경우 → 합격자 인증부터 (승인되면 멘토 계정으로 바뀌어요)
+  if (profile.role !== 'mentor' && mentorIntent) {
+    const done = () => { try { sessionStorage.removeItem('oauth_pending_profile'); } catch { /* ignore */ } setMentorIntent(false); };
+    return <MentorApply onClose={done} />;
+  }
+  // 학생 첫 진입 온보딩(피그마 WF40~42) — 학습형태 미설정 & 아직 안 끝냈을 때만 1회.
+  if (profile.role !== 'mentor' && !onbDone && !(profile as unknown as { study_mode?: string | null }).study_mode) {
+    const finish = () => { try { localStorage.setItem('kkojib_onb_done', '1'); } catch { /* ignore */ } setOnbDone(true); };
+    return <OnboardingWizard onDone={finish} />;
+  }
+  // 합격자 멘토도 멘티와 같은 화면(홈·학습·플랜·멘토)을 써요. 다른 점은 멘토 탭: 상담 = 멘토 홈(내 스터디그룹 포함), 커뮤니티 = 멘토 커뮤니티 열림 (피그마 M10~M12)
+  return (
+    <div className="min-h-screen bg-[#f1ecfa]">
+      <StudentApp />
+    </div>
+  );
 }
 
 export default function App() {
-  return <ThemeProvider><StudyApp /></ThemeProvider>
-}
-
-function StudyApp() {
-  const [view, setView] = useState<View>('home')
-  const trail = useRef<View[]>([])
-  const [reminderOpen, showReminder] = useState(false)
-  const [reminder, setReminder] = useState('')
-  const [quizDone, setQuizDone] = useState(false)
-  const [planSeen, setPlanSeen] = useState(false)
-  const [name, setName] = useState('신혜')
-  const [taskChanges, setTaskChanges] = useState<Record<string, number>>({ grammar: 1 })
-  const [extraTasks, setExtraTasks] = useState<string[]>([])
-  function go(nextView: View) {
-    if (nextView === view) return
-    trail.current.push(view)
-    if (nextView === 'plan') setPlanSeen(true)
-    setView(nextView)
-  }
-  function back() { setView(trail.current.pop() ?? 'home') }
-  const [completed, setCompleted] = useState(restore)
-  const [speakingMode, setSpeakingMode] = useState(false)
-  const [index, setIndex] = useState(0)
-  const [answer, setAnswer] = useState('')
-  const [result, setResult] = useState<'correct' | 'compare' | null>(null)
-  const [audioMessage, setAudioMessage] = useState('')
-  const heading = useRef<HTMLHeadingElement>(null)
-  const previousView = useRef<View>('home')
-  const question = questions[index]
-  const finished = completed === total
-  const earned = Number(finished) + Number(quizDone)
-  const grapes = 2 + earned
-  const missionsDone = earned + Number(planSeen)
-
-  useEffect(() => {
-    if (previousView.current === view) return
-    previousView.current = view
-    window.scrollTo(0, 0)
-    heading.current?.focus()
-  }, [view])
-
-  function start() {
-    if (finished) return
-    setIndex(0)
-    setAnswer('')
-    setResult(null)
-    setSpeakingMode(false)
-    setAudioMessage('')
-    go('review')
-  }
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!normalize(answer) || result) return
-    setResult(question.answers.some((expected) => normalize(expected) === normalize(answer)) ? 'correct' : 'compare')
-    markChecked()
-  }
-
-  function markChecked() {
-    const count = Math.max(completed, index + 1)
-    setCompleted(count)
-    try { sessionStorage.setItem(storageKey, String(count)) } catch { /* Available in memory. */ }
-    requestAnimationFrame(() => document.getElementById('answer-result')?.focus())
-  }
-
-  function next() {
-    if (index + 1 === total) { back(); return }
-    setIndex(index + 1)
-    setAnswer('')
-    setResult(null)
-    setAudioMessage('')
-    requestAnimationFrame(() => heading.current?.focus())
-  }
-
-  function speak() {
-    if (!('speechSynthesis' in window)) { setAudioMessage('이 브라우저에서는 발음을 재생할 수 없어요.'); return }
-    const audio = new SpeechSynthesisUtterance(question.prompt)
-    audio.lang = 'en-US'
-    audio.onerror = () => setAudioMessage('발음을 재생할 수 없어요.')
-    setAudioMessage('')
-    window.speechSynthesis.cancel()
-    window.speechSynthesis.speak(audio)
-  }
-
-  return <div lang="ko" className="kkojip flex min-h-dvh w-full flex-col bg-canvas bg-[linear-gradient(134deg,var(--color-gradient-start)_6.4456%,var(--color-gradient-middle)_54.355%,var(--color-gradient-end)_93.554%)] text-ink">
-    <main key={view} className={`mx-auto flex w-full grow flex-col animate-screen-dissolve px-gutter pb-8 sm:px-8 ${view === 'home' ? 'max-w-5xl pt-[max(var(--spacing-home-top),env(safe-area-inset-top))]' : 'max-w-xl pt-[max(var(--spacing-screen-top),env(safe-area-inset-top))]'}`}>
-      {view === 'home' ? <>
-        <header className="mb-1 flex items-center gap-1 px-0.5">
-          <p className="mr-auto text-sm font-bold text-brand">{name}님</p>
-          <IconButton type="button" variant="subtle" aria-label="알림" className="size-touch rounded-full bg-paper p-0 hover:bg-lavender" icon={<Icon name="bell" />} onClick={() => go('notifications')} />
-          <Button type="button" aria-label={`${name}님 프로필`} className="size-touch rounded-full p-0 font-bold" onClick={() => go('profile')}>{name[0]}</Button>
-        </header>
-        <div className="mb-4 px-0.5">
-          <h1 ref={heading} tabIndex={-1} className="text-page font-bold tracking-tight text-title-ink">{missionsDone === 3 ? '오늘 미션을 모두 끝냈어요' : `오늘 할 일 ${3 - missionsDone}개 남았어요`}</h1>
-          <p className="mt-2 text-note text-muted">{dayLabel} · 한양대학교 영어영문학과까지 {targetDay}</p>
-        </div>
-        <div className="grid items-start gap-section md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-          <section aria-labelledby="missions">
-            <div className="mb-3 flex justify-between gap-2 px-0.5 text-sm">
-              <h2 id="missions" className="font-bold">오늘 미션</h2>
-              <p className="text-note text-muted">{missionsDone} / 3 완료</p>
-            </div>
-            <ul className="divide-y divide-line rounded-panel bg-paper px-panel">
-              {([
-                { icon: 'review', title: '오늘의 복습', detail: groups.map(({ name, items }) => `${name} ${items.length}`).join(' · '), reward: true, action: finished ? '완료' : '시작', route: 'hub' },
-                { icon: 'quiz', title: '오늘의 문법 퀴즈', detail: '매일 새 5문제 · 약 2분', reward: true, action: quizDone ? '다시 보기' : '시작', route: 'quiz' },
-                { icon: 'book', title: '오늘의 학습계획', detail: '독해 인강 Day 12 · 3강 외 2개', reward: false, action: '보기', route: 'plan' },
-              ] as const).map((item) => {
-                const label = <><Tile name={item.icon} /><span className="min-w-0 grow"><span className="flex flex-wrap items-center gap-x-1.5 font-bold">{item.title}{item.reward && <span className="rounded-lg bg-lavender px-2 py-0.5 text-xs text-brand">+1알</span>}</span><span className="block text-note text-muted">{item.detail}</span></span><span className={`shrink-0 rounded-full px-3.5 py-2 text-note font-bold ${item.reward ? 'bg-brand text-paper' : 'bg-lavender text-brand'}`}>{item.action}</span></>
-                const row = 'flex w-full items-center gap-3 py-3.5 text-left'
-                return <li key={item.icon}><Button type="button" variant="subtle" className={`${row} h-auto justify-start rounded-none px-0 normal-case text-ink hover:bg-transparent`} onClick={() => go(item.route)}>{label}</Button></li>
-              })}
-            </ul>
-          </section>
-          <div className="grid gap-section">
-            <section className={card} aria-labelledby="grapes">
-              <div className="flex items-center justify-between gap-2">
-                <h2 id="grapes" className="text-sm font-bold">포도알</h2>
-                <Button variant="subtle" onClick={() => go('grapes')} className={`${secondary} text-muted`}>모은 포도 214송이 <Icon name="smallArrow" /></Button>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <div aria-hidden="true" className="grid min-w-0 grow grid-cols-7 gap-1.5">{Array.from({ length: 7 }, (_, i) => <span key={i} className={`aspect-square w-full max-w-grape rounded-full ${i < grapes ? 'bg-reward' : i === grapes ? 'border border-dashed border-field-edge bg-canvas' : 'bg-lavender'}`} />)}</div>
-                <p className="shrink-0 text-sm text-muted"><strong className="text-2xl text-brand">{grapes}</strong>/7</p>
-              </div>
-              <p className="mt-2 text-note text-muted">{7 - grapes}알 더 모으면 한 송이 완성</p>
-            </section>
-            <Button variant="subtle" onClick={() => go('exams')} aria-label="목표 시험일" className={`${card} flex h-auto w-full justify-start items-center gap-3 text-left text-ink hover:bg-lavender`}>
-              <span className="shrink-0 rounded-control bg-deadline-tint px-2 py-1 text-xs font-bold text-deadline">{targetDay}</span>
-              <span className="mr-auto min-w-0"><span className="block text-sm font-bold">한양대학교 영어영문학과 편입시험</span><span className="mt-0.5 block text-note text-muted">다가오는 목표 시험일</span></span>
-              <Icon name="arrow" />
-            </Button>
-          </div>
-        </div>
-      </> : view === 'hub' || view === 'review' ? <>
-        <header className="mb-3 flex items-start">
-          <IconButton type="button" variant="subtle" onClick={back} className="size-touch -ml-2 shrink-0 p-0" aria-label="뒤로" icon={<Icon name="back" />} />
-          <div className="min-w-0">
-            <h1 ref={heading} tabIndex={-1} className="text-page font-bold tracking-tight text-title-ink">{view === 'hub' ? '오늘의 복습' : '단어 복습'}</h1>
-            {view === 'review' && <p className="mt-0.5 text-note text-muted">{index + 1} / {total} · 뜻을 떠올려 보고 입력해요.</p>}
-          </div>
-        </header>
-        {view === 'hub' ? <div className="grid gap-4">
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-note text-muted">맞힌 건 졸업하고, 틀린 건 맞힐 때까지 다음 날 다시 보여 드려요</p>
-            <Button variant="subtle" onClick={() => showReminder(true)} className={`${secondary} shrink-0 border border-line bg-paper px-3`}><Icon name="reminder" />{reminder || '알림'}</Button>
-          </div>
-          <div className="grid gap-1">
-            <p className="text-note font-bold">이번 주 복습 {finished ? 1 : 0}일 / 7일</p>
-            <progress className={progressStyle} value={finished ? 1 : 0} max={7} aria-label="이번 주 복습 일수" />
-          </div>
-          <section className="grid gap-2" aria-labelledby="problem-review">
-            <h2 id="problem-review" className="text-sm font-bold">문제 복습 · 3문항</h2>
-            <div className={`${card} grid gap-3`}>
-              <p className="text-note text-muted">틀렸던 문제를 다시 풀고, 생각이 바로잡혔는지 확인해요</p>
-              <p className="flex gap-7 rounded-control bg-track px-4 py-2.5 text-xs font-medium text-muted"><span>독해 1</span><span>논리 1</span></p>
-              <Button className={primary} onClick={() => go('problem')}>문제 복습 시작</Button>
-            </div>
-          </section>
-          <section className="grid gap-2" aria-labelledby="type-review">
-            <h2 id="type-review" className="text-sm font-bold">단어 · 구문 · 문법 복습 · 28개</h2>
-            <ul className="divide-y divide-line rounded-panel bg-paper">
-              {([
-                { icon: 'words', title: '단어 18', detail: '뜻 입력 · 말하기 · 틀렸던 단어 2개', done: finished },
-                { icon: 'syntax', title: '구문 10', detail: '해석을 쓰면 구조를 짚어 드려요', done: false },
-                { icon: 'grammar', title: '문법 0', detail: '오늘은 복습할 게 없어요', done: true },
-              ] as const).map((item) => {
-                const label = <><Tile name={item.icon} /><span className="min-w-0 grow"><span className="block font-bold">{item.title}</span><span className="block text-note text-muted">{item.detail}</span></span><span className={`text-note font-bold ${item.done ? 'text-muted' : 'text-brand'}`}>{item.done ? '완료' : '시작'}</span></>
-                const row = 'flex w-full items-center gap-3 px-panel py-3.5 text-left'
-                return <li key={item.icon}>{item.done ? <div className={row}>{label}</div>
-                  : <Button variant="subtle" type="button" className={`${row} h-auto justify-start rounded-none text-ink hover:bg-transparent`} onClick={item.icon === 'syntax' ? () => go('syntax') : start}>{label}</Button>}</li>
-              })}
-            </ul>
-          </section>
-          <p className="text-note text-muted">채점 기준: 단어는 핵심 뜻만 맞으면 정답</p>
-        </div> : <>
-          <progress value={index + 1} max={total} aria-label="현재 문제 순서" className={`${progressStyle} mb-3`} />
-          <section className={`${card} mb-4`} aria-label="복습 문제">
-            <p className="mb-1 text-xs font-bold text-brand">틀렸던 단어 · 어휘</p>
-            <p lang="en" className="break-words text-word font-bold">{question.prompt}</p>
-            <Button type="button" variant="subtle" className={`${secondary} -ml-2 text-muted`} onClick={speak} iconStart={<Icon name="sound" />}>발음 듣기</Button>
-            {audioMessage && <p role="status" className="text-sm text-muted">{audioMessage}</p>}
-          </section>
-          {!result ? <div className="grid gap-1">
-            <form className="grid gap-3" onSubmit={submit}>
-              <div className={`${card} grid gap-2`}>
-                {speakingMode ? <p className="text-sm font-bold">뜻을 소리 내어 말한 뒤 정답을 확인해요.</p> : <InputField id="review-answer" autoComplete="off" value={answer} onChange={setAnswer} label="단어의 뜻" placeholder="뜻을 입력하세요" className="[&_input]:min-h-answer [&_input]:placeholder:text-muted [&_input:focus-visible]:outline-brand" />}
-                <p className="text-note text-muted">핵심 단어가 맞으면 정답으로 처리해요.</p>
-              </div>
-              {speakingMode ? <Button type="button" className={primary} onClick={() => { setAnswer(''); setResult('compare'); markChecked() }}>정답 확인</Button> : <Button type="submit" disabled={!normalize(answer)} className={primary}>정답 확인</Button>}
-            </form>
-            <Button type="button" variant="subtle" className={`${secondary} justify-self-center text-note text-muted underline`} onClick={() => setSpeakingMode((mode) => !mode)}>{speakingMode ? '뜻 입력으로 돌아가기' : '소리 내어 말하며 복습하기'}</Button>
-          </div> : <section className="grid gap-3">
-            <div id="answer-result" tabIndex={-1} className={card}>
-              <h2 className="font-bold text-brand">{result === 'correct' ? '맞았어요!' : '예시 정답과 비교해 보세요'}</h2>
-              {answer && <p className="mt-2 text-sm text-muted">내 답: {answer}</p>}
-              <p className="mt-1 font-bold">예시 정답: {question.answers.join(' · ')}</p>
-            </div>
-            <Button type="button" className={primary} onClick={next}>{index + 1 === total ? '복습 완료' : '다음 문제'}</Button>
-          </section>}
-        </>}
-      </> : <PrototypePages page={view} go={go} back={back} name={name} setName={setName} earned={earned} onQuizDone={() => setQuizDone(true)} seenReview={finished} taskChanges={taskChanges} setTaskChanges={setTaskChanges} extraTasks={extraTasks} setExtraTasks={setExtraTasks} />}
-    </main>
-    {!['notifications', 'profile', 'quiz', 'grapes', 'entry'].includes(view) && <Nav go={go} view={view} />}
-    {reminderOpen && <Reminder initial={reminder} close={() => showReminder(false)} save={(value) => { setReminder(value); showReminder(false) }} />}
-  </div>
+  return (
+    <AuthProvider>
+      <AdsController />
+      <Shell />
+      <OfflineGate />
+      <Toaster />
+    </AuthProvider>
+  );
 }

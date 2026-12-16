@@ -1,0 +1,588 @@
+import { useEffect, useState } from 'react';
+import { useAuth } from '@/lib/auth';
+import { supabase } from '@/lib/supabase';
+import { uploadNoteImage } from '@/lib/storage';
+import { CameraCapture } from '@/components/CameraCapture';
+import { DrawingPad } from '@/components/DrawingPad';
+import { PhotoPickButton } from '@/components/PhotoPickButton';
+import { ZoomableImage, PreviewThumb } from '@/components/ImageViewer';
+import { MathText } from '@/components/MathText';
+import { Reactions } from '@/components/Reactions';
+import { enhancePhoto } from '@/lib/imageProcess';
+import { MessageSquare, Send, Sparkles, Loader2, Camera, PenLine, X, BookmarkPlus, BookmarkCheck, CornerDownRight } from 'lucide-react';
+
+interface CommentRow {
+  id: string;
+  author_id: string;
+  author_name: string;
+  author_role: string;
+  body: string;
+  image_url: string | null;
+  ai_generated: boolean;
+  created_at: string;
+  parent_id: string | null;
+}
+
+const MATH_SYMBOLS = ['√', '∫', '∑', 'π', 'θ', '≤', '≥', '≠', '≈', '∞', '±', '×', '÷', '²', '³', '^', '→', '∂', '∇', '∈', '∴'];
+
+function fmt(ts: string) {
+  const d = new Date(ts);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+export function NoteComments({ noteId, subject }: { noteId: string; subject?: string }) {
+  const { profile } = useAuth();
+  const isMath = subject === 'math';
+  // 과목별 색: 영어=초록, 수학=보라
+  const acc = {
+    t6: isMath ? 'text-[#734db8]' : 'text-[#4b2c83]',
+    t7: isMath ? 'text-[#734db8]' : 'text-[#4b2c83]',
+    t5: isMath ? 'text-[#734db8]' : 'text-[#4b2c83]',
+    th8: isMath ? 'hover:text-[#734db8]' : 'hover:text-[#4b2c83]',
+    b2: isMath ? 'border-[#f1ecfa]' : 'border-[#e0d5f3]',
+    bg50: isMath ? 'bg-[#f1ecfa]' : 'bg-[#f1ecfa]',
+    bh100: isMath ? 'hover:bg-[#f1ecfa]' : 'hover:bg-[#e9f4ee]',
+    s: isMath ? 'bg-[#8f6bd0]' : 'bg-[#734db8]',
+    sh: isMath ? 'hover:bg-[#8f6bd0]' : 'hover:bg-[#734db8]',
+    f4: isMath ? 'focus:border-[#e0d5f3]' : 'focus:border-[#8f6bd0]',
+    panel: isMath ? 'bg-[#f1ecfa]' : 'bg-[#f1ecfa]',
+    draw: isMath ? 'bg-[#f1ecfa] text-[#734db8] border border-[#e0d5f3] hover:bg-[#f1ecfa]' : 'bg-[#f1ecfa] text-[#4b2c83] border border-[#e0d5f3] hover:bg-[#f1ecfa]',
+  };
+  const [comments, setComments] = useState<CommentRow[]>([]);
+  const [body, setBody] = useState('');
+  const [img, setImg] = useState<{ file: File; preview: string } | null>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [drawOpen, setDrawOpen] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [aiError, setAiError] = useState('');
+  const [isAiDraft, setIsAiDraft] = useState(false);
+
+  async function load() {
+    const { data } = await supabase
+      .from('comments')
+      .select('id, author_id, author_name, author_role, body, image_url, ai_generated, created_at, parent_id')
+      .eq('note_id', noteId)
+      .order('created_at', { ascending: true });
+    setComments((data || []) as CommentRow[]);
+    setLoaded(true);
+  }
+
+  useEffect(() => {
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [noteId]);
+
+  function applyImage(file: File) {
+    const reader = new FileReader();
+    reader.onload = () => setImg({ file, preview: reader.result as string });
+    reader.readAsDataURL(file);
+  }
+  async function attachPhoto(file: File) {
+    applyImage(await enhancePhoto(file));
+  }
+
+  async function generateAI() {
+    if (generating) return;
+    setAiError('');
+    setGenerating(true);
+    const { data, error } = await supabase.functions.invoke('ai-mentor-comment', {
+      body: { note_id: noteId },
+    });
+    setGenerating(false);
+    if (error) {
+      let msg = 'AI 답변 생성에 실패했어. 잠시 후 다시 시도해.';
+      try {
+        const ctx = (error as { context?: Response }).context;
+        if (ctx && typeof ctx.json === 'function') {
+          const j = await ctx.json();
+          if (j?.error) msg = j.error;
+        }
+      } catch {
+        // ignore parse errors — keep generic message
+      }
+      setAiError(msg);
+      return;
+    }
+    if (!data?.text) {
+      setAiError('AI가 빈 답변을 냈어. 다시 시도해.');
+      return;
+    }
+    setBody(data.text);
+    setIsAiDraft(true);
+  }
+
+  // ── AI 진단 (diagnose-error): 학생이 쓴 자가진단(체크 원인·정답근거·교정) 검증 + 사고/지식 판정 ──
+  const [diag, setDiag] = useState<{ answer?: string; verdict?: string; subtype?: string; confidence?: number; cause_check?: { ok?: boolean; say?: string }; evidence_check?: { ok?: boolean; say?: string }; correction_check?: { ok?: boolean; say?: string }; solution?: string } | null>(null);
+  const [diagLoading, setDiagLoading] = useState(false);
+  const [diagErr, setDiagErr] = useState('');
+  const [diagEventId, setDiagEventId] = useState<string | null>(null);
+  const [diagConfirmed, setDiagConfirmed] = useState<boolean | null>(null);
+
+  async function runDiagnose() {
+    if (diagLoading) return;
+    setDiagErr(''); setDiagLoading(true); setDiag(null); setDiagConfirmed(null); setDiagEventId(null);
+    const { data, error } = await supabase.functions.invoke('diagnose-error', { body: { note_id: noteId } });
+    setDiagLoading(false);
+    if (error || !data?.diagnosis) {
+      let msg = 'AI 진단에 실패했어. 잠시 후 다시 시도해.';
+      try { const ctx = (error as { context?: Response })?.context; if (ctx && typeof ctx.json === 'function') { const j = await ctx.json(); if (j?.error) msg = j.error; } } catch { /* keep generic */ }
+      setDiagErr(msg); return;
+    }
+    setDiag(data.diagnosis);
+    const { data: ev } = await supabase.from('error_events').select('id').eq('note_id', noteId).order('created_at', { ascending: false }).limit(1).maybeSingle();
+    setDiagEventId((ev as { id?: string } | null)?.id ?? null);
+  }
+  async function confirmDiag(agree: boolean) {
+    setDiagConfirmed(agree);
+    if (diagEventId) await supabase.from('error_events').update({ corrected: true }).eq('id', diagEventId);
+  }
+
+  async function send() {
+    const text = body.trim();
+    if ((!text && !img) || sending) return;
+    setSending(true);
+
+    let imagePath: string | null = null;
+    if (img && profile) {
+      const { path, error: upErr } = await uploadNoteImage(img.file, profile.id);
+      if (upErr) { setSending(false); setAiError('사진 업로드에 실패했어. 다시 시도해.'); return; }
+      imagePath = path;
+    }
+
+    const { error } = await supabase.from('comments').insert({
+      note_id: noteId,
+      body: text,
+      image_url: imagePath,
+      author_name: profile?.name || '',
+      author_role: profile?.role || '',
+      ai_generated: isAiDraft,
+    });
+    setSending(false);
+    if (!error) {
+      // 멘토가 코멘트를 달면 학생에게 이메일 알림 (앱 알림은 DB 트리거로 자동)
+      if (profile?.role === 'mentor') {
+        supabase.functions.invoke('notify-comment-email', { body: { note_id: noteId, body: text } }).catch(() => {});
+      }
+      setBody('');
+      setImg(null);
+      setIsAiDraft(false);
+      load();
+    }
+  }
+
+  // 답글: 해당 댓글(parentId) 밑에 달림 (텍스트 전용 간단 입력)
+  const [replyTo, setReplyTo] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState('');
+  const [replySending, setReplySending] = useState(false);
+  async function sendReply(parentId: string) {
+    const text = replyText.trim();
+    if (!text || replySending || !profile) return;
+    setReplySending(true);
+    const { error } = await supabase.from('comments').insert({
+      note_id: noteId,
+      parent_id: parentId,
+      body: text,
+      author_name: profile.name || '',
+      author_role: profile.role || '',
+    });
+    setReplySending(false);
+    if (!error) {
+      if (profile.role === 'mentor') {
+        supabase.functions.invoke('notify-comment-email', { body: { note_id: noteId, body: text } }).catch(() => {});
+      }
+      setReplyTo(null); setReplyText(''); load();
+    }
+  }
+
+  async function remove(id: string) {
+    await supabase.from('comments').delete().eq('id', id);
+    load();
+  }
+
+  const isMentor = profile?.role === 'mentor';
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editText, setEditText] = useState('');
+
+  // 멘토: 부적절한 AI 답변을 지시(프롬프트) 입력해 다시 생성
+  const [fixId, setFixId] = useState<string | null>(null);
+  const [fixText, setFixText] = useState('');
+  const [fixing, setFixing] = useState(false);
+  const [fixErr, setFixErr] = useState('');
+  async function regenerate(commentId: string) {
+    const instruction = fixText.trim();
+    if (!instruction || fixing) return;
+    setFixing(true); setFixErr('');
+    const { data, error } = await supabase.functions.invoke('ai-mentor-comment', {
+      body: { note_id: noteId, instruction },
+    });
+    if (error || !data?.text) {
+      let msg = 'AI 재생성에 실패했어. 잠시 후 다시 시도해.';
+      try {
+        const ctx = (error as { context?: Response })?.context;
+        if (ctx && typeof ctx.json === 'function') { const j = await ctx.json(); if (j?.error) msg = j.error; }
+      } catch { /* keep generic */ }
+      setFixing(false); setFixErr(msg);
+      return;
+    }
+    await supabase.from('comments').update({ body: data.text, ai_generated: true }).eq('id', commentId);
+    setFixing(false); setFixId(null); setFixText('');
+    load();
+  }
+
+  async function saveEdit(id: string) {
+    const t = editText.trim();
+    if (!t) return;
+    await supabase.from('comments').update({ body: t }).eq('id', id);
+    setEditId(null); setEditText(''); load();
+  }
+
+  // 멘토: 검증된 답변을 편입영어/편입수학 AI 지식베이스에 저장 (RAG)
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [knowErrId, setKnowErrId] = useState<string | null>(null);
+  const [knowErrMsg, setKnowErrMsg] = useState('');
+
+  // 멘토: 기존 답변을 AI가 첨삭(교정) → 편집창에 결과를 넣어 검토 후 저장
+  const [proofId, setProofId] = useState<string | null>(null);
+  const [proofErrId, setProofErrId] = useState<string | null>(null);
+  const [proofErrMsg, setProofErrMsg] = useState('');
+  async function proofread(c: CommentRow) {
+    if (proofId) return;
+    setProofId(c.id); setProofErrId(null); setProofErrMsg('');
+    const { data, error } = await supabase.functions.invoke('ai-proofread', {
+      body: { text: c.body, subject },
+    });
+    setProofId(null);
+    if (error || !data?.text) {
+      let msg = 'AI 교정에 실패했어. 잠시 후 다시 시도해.';
+      try {
+        const ctx = (error as { context?: Response })?.context;
+        if (ctx && typeof ctx.json === 'function') { const j = await ctx.json(); if (j?.error) msg = j.error; }
+      } catch { /* keep generic */ }
+      setProofErrId(c.id); setProofErrMsg(msg);
+      return;
+    }
+    // 교정본을 편집창에 넣어 멘토가 검토 후 저장하게
+    setEditId(c.id); setEditText(data.text);
+  }
+  async function saveToKnowledge(c: CommentRow) {
+    if (savingId) return;
+    setSavingId(c.id); setKnowErrId(null); setKnowErrMsg('');
+    const { data, error } = await supabase.functions.invoke('save-knowledge', {
+      body: { source_type: 'note', source_id: noteId, solution_text: c.body },
+    });
+    setSavingId(null);
+    if (error || !data?.ok) {
+      let msg = '지식베이스 저장에 실패했어.';
+      try {
+        const ctx = (error as { context?: Response })?.context;
+        if (ctx && typeof ctx.json === 'function') { const j = await ctx.json(); if (j?.error) msg = j.error; }
+      } catch { /* keep generic */ }
+      setKnowErrId(c.id); setKnowErrMsg(msg);
+      return;
+    }
+    setSavedIds(prev => new Set(prev).add(c.id));
+  }
+
+  const childrenOf = (id: string) => comments.filter(c => c.parent_id === id);
+  const topLevel = comments.filter(c => !c.parent_id);
+
+  function renderComment(c: CommentRow, depth: number) {
+    const kids = childrenOf(c.id);
+    return (
+      <div key={c.id} className={depth > 0 ? 'mt-1.5 pl-3.5 border-l-2 border-[#eee7f8]' : ''}>
+        <div
+          className={`rounded-lg px-3 py-2 text-sm ${
+            c.author_role === 'mentor' ? 'bg-[#eef5fb] border border-[#d5e6f5]' : 'bg-[#f1ecfa]'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-[#6f6a80]">
+              {c.author_name || '익명'}
+              {c.author_role === 'mentor' && <span className="ml-1 text-[#4b2c83]">· 멘토</span>}
+              {c.ai_generated && (
+                <span className={`ml-1 inline-flex items-center gap-0.5 ${acc.t6}`}>
+                  <Sparkles size={10} /> AI
+                </span>
+              )}
+            </span>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="text-[10px] text-[#a39bb5]">{fmt(c.created_at)}</span>
+              {(c.author_id === profile?.id || isMentor) && editId !== c.id && fixId !== c.id && (
+                <>
+                  {isMentor && c.ai_generated && (
+                    <button onClick={() => { setFixId(c.id); setFixText(''); setFixErr(''); }} className={`text-[10px] font-semibold ${acc.t6} ${acc.th8}`}>AI로 고치기</button>
+                  )}
+                  {isMentor && c.body && (
+                    <button
+                      onClick={() => proofread(c)}
+                      disabled={proofId === c.id}
+                      className={`flex items-center gap-0.5 text-[10px] font-semibold disabled:opacity-50 ${acc.t6} ${acc.th8}`}
+                    >
+                      {proofId === c.id ? <Loader2 size={11} className="animate-spin" /> : <Sparkles size={11} />}
+                      AI 교정
+                    </button>
+                  )}
+                  {isMentor && c.body && (
+                    savedIds.has(c.id) ? (
+                      <span className="flex items-center gap-0.5 text-[10px] font-semibold text-[#4b2c83]"><BookmarkCheck size={11} /> 저장됨</span>
+                    ) : (
+                      <button
+                        onClick={() => saveToKnowledge(c)}
+                        disabled={savingId === c.id}
+                        className={`flex items-center gap-0.5 text-[10px] font-semibold ${acc.t6} ${acc.th8} disabled:opacity-50`}
+                      >
+                        {savingId === c.id ? <Loader2 size={11} className="animate-spin" /> : <BookmarkPlus size={11} />}
+                        지식베이스 저장
+                      </button>
+                    )
+                  )}
+                  <button onClick={() => { setEditId(c.id); setEditText(c.body); }} className="text-[10px] text-[#8b859b] hover:text-[#4b2c83]">편집</button>
+                  {isMentor && (
+                    <button onClick={() => remove(c.id)} className="text-[10px] text-red-400 hover:text-red-600">삭제</button>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+          {editId === c.id ? (
+            <div className="mt-1">
+              <textarea value={editText} onChange={e => setEditText(e.target.value)} rows={3} className="w-full border border-[#8f6bd0] rounded-lg px-2 py-1 text-sm outline-none resize-y bg-white" />
+              <div className="flex gap-2 mt-1">
+                <button onClick={() => saveEdit(c.id)} className="text-[11px] font-bold text-[#4b2c83]">저장</button>
+                <button onClick={() => { setEditId(null); setEditText(''); }} className="text-[11px] text-[#8b859b]">취소</button>
+              </div>
+            </div>
+          ) : (
+            <>
+              {c.body && <MathText text={c.body} className={`text-[#30253f] mt-0.5 ${c.ai_generated ? '' : ''}`} />}
+              {c.image_url && (
+                <div className="mt-1.5">
+                  <ZoomableImage src={c.image_url} alt="첨부" className="max-h-[70vh] rounded-lg border border-[#eee7f8] bg-[#f1ecfa]" />
+                </div>
+              )}
+              {knowErrId === c.id && <p className="mt-1 text-[11px] text-red-500">{knowErrMsg}</p>}
+              {proofErrId === c.id && <p className="mt-1 text-[11px] text-red-500">{proofErrMsg}</p>}
+              {/* 멘토: 이 AI 답변이 부적절하면 지시를 입력해 다시 생성 */}
+              {fixId === c.id && (
+                <div className={`mt-2 rounded-lg border ${acc.b2} ${acc.panel} p-2`}>
+                  <p className={`text-[11px] font-bold ${acc.t7} mb-1`}>AI에게 줄 지시 — 이대로 다시 첨삭해요</p>
+                  <textarea
+                    value={fixText}
+                    onChange={e => setFixText(e.target.value)}
+                    rows={2}
+                    placeholder="예: 정답은 ②가 맞아. 밑줄의 that of를 근거로 비교대상 단복수로 다시 설명해줘."
+                    className={`w-full border ${acc.b2} rounded-lg px-2 py-1.5 text-sm outline-none ${acc.f4} resize-y bg-white`}
+                  />
+                  <div className="flex gap-2 mt-1.5">
+                    <button onClick={() => regenerate(c.id)} disabled={fixing || !fixText.trim()} className={`flex items-center gap-1 text-xs font-bold text-white ${acc.s} rounded-lg px-3 py-1.5 ${acc.sh} transition-colors disabled:opacity-50`}>
+                      {fixing ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
+                      {fixing ? '다시 생성 중…' : '이 지시로 다시 생성'}
+                    </button>
+                    <button onClick={() => { setFixId(null); setFixText(''); setFixErr(''); }} disabled={fixing} className="text-xs font-bold text-[#8b859b] px-2 py-1.5">취소</button>
+                  </div>
+                  {fixErr && <p className="text-[11px] text-red-500 mt-1">{fixErr}</p>}
+                  <p className="text-[11px] text-[#a39bb5] mt-1">생성되면 이 답변이 새 내용으로 교체돼요. (이후 '편집'으로 더 다듬을 수 있어요)</p>
+                </div>
+              )}
+            </>
+          )}
+
+          {editId !== c.id && (
+            <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
+              <Reactions targetType="note_comment" targetId={c.id} accent={isMath ? 'violet' : 'green'} />
+              <button
+                onClick={() => { setReplyTo(v => v === c.id ? null : c.id); setReplyText(''); }}
+                className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#8b859b] hover:text-[#4b2c83] ml-auto"
+              >
+                <CornerDownRight size={12} /> 답글
+              </button>
+            </div>
+          )}
+        </div>
+
+        {replyTo === c.id && (
+          <div className="flex items-end gap-1.5 mt-1.5 pl-1">
+            <textarea
+              rows={1}
+              autoFocus
+              value={replyText}
+              onChange={e => setReplyText(e.target.value)}
+              placeholder="답글 달기"
+              className={`flex-1 border border-[#eee7f8] rounded-xl px-3 py-1.5 text-sm text-[#30253f] outline-none resize-y bg-white ${acc.f4}`}
+            />
+            <button
+              onClick={() => sendReply(c.id)}
+              disabled={replySending || !replyText.trim()}
+              className={`shrink-0 flex items-center justify-center w-8 h-8 rounded-xl text-white transition-colors disabled:opacity-50 ${acc.s} ${acc.sh}`}
+              aria-label="답글 등록"
+            >
+              <Send size={13} />
+            </button>
+          </div>
+        )}
+
+        {kids.map(k => renderComment(k, Math.min(depth + 1, 3)))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-3 pt-2.5 border-t border-dashed border-[#eee7f8]">
+      {/* AI 진단 — 내가 쓴 분석(원인·정답근거·교정)을 AI가 검증하고 사고/지식 판정 */}
+      <div className="mb-3">
+        <button
+          onClick={runDiagnose}
+          disabled={diagLoading}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-white transition-colors disabled:opacity-50 ${acc.s} ${acc.sh}`}
+        >
+          {diagLoading ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
+          {diagLoading ? 'AI가 네 분석 검증 중…' : '🔎 AI 진단 (내 분석 검증)'}
+        </button>
+        {diagErr && <p className="mt-1 text-[11px] text-red-500">{diagErr}</p>}
+
+        {diag && (
+          <div className={`mt-2 rounded-xl border ${acc.b2} ${acc.panel} p-3 space-y-2`}>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {diag.subtype && <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-[#f1ecfa] text-[#4b2c83]">{diag.subtype}</span>}
+              {typeof diag.confidence === 'number' && <span className="text-[10px] text-[#a39bb5]">확신 {Math.round(diag.confidence * 100)}%</span>}
+            </div>
+            {diag.answer && <p className="text-[13px] text-[#30253f]"><span className="font-bold">🎯 정답</span> {diag.answer}</p>}
+            {diag.cause_check?.say && (
+              <p className="text-[13px] text-[#30253f]"><span className="font-bold">{diag.cause_check.ok ? '✅' : '❌'} 체크한 원인</span> {diag.cause_check.say}</p>
+            )}
+            {diag.evidence_check?.say && (
+              <p className="text-[13px] text-[#30253f]"><span className="font-bold">{diag.evidence_check.ok ? '✅' : '📝'} 정답근거</span> {diag.evidence_check.say}</p>
+            )}
+            {diag.correction_check?.say && (
+              <p className="text-[13px] text-[#30253f]"><span className="font-bold">{diag.correction_check.ok ? '✅' : '🔧'} 네 교정</span> {diag.correction_check.say}</p>
+            )}
+            {diag.solution && <p className="text-[13px] text-[#4b2c83] font-semibold"><span className="font-bold">💡 </span>{diag.solution}</p>}
+
+            {diagConfirmed === null ? (
+              <div className="flex items-center gap-2 pt-1">
+                <span className="text-[11px] font-bold text-[#6f6a80]">이 진단 맞아?</span>
+                <button onClick={() => confirmDiag(true)} className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#f1ecfa] text-[#4b2c83] border border-[#e0d5f3]">⭕ 맞아</button>
+                <button onClick={() => confirmDiag(false)} className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white text-[#8b859b] border border-[#eee7f8]">❌ 아니야</button>
+              </div>
+            ) : (
+              <p className="text-[11px] text-[#4b2c83] font-semibold pt-1">{diagConfirmed ? '좋아 — 같은 유형 또 틀리나 복습 때 확인할게.' : '알겠어 — 네 생각을 아래 코멘트로 남겨봐. 다시 봐줄게.'}</p>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="flex items-center gap-1 text-xs font-bold text-[#6f6a80] mb-2">
+        <MessageSquare size={13} /> 멘토 코멘트{comments.length > 0 ? ` (${comments.length})` : ''}
+      </div>
+
+      {loaded && comments.length === 0 && (
+        <p className="text-xs text-[#a39bb5] mb-2">
+          {isMentor ? '아직 코멘트가 없어. 첫 피드백을 남겨줘.' : '아직 멘토 코멘트가 없어.'}
+        </p>
+      )}
+
+      <div className="space-y-1.5">
+        {topLevel.map(c => renderComment(c, 0))}
+      </div>
+
+      {/* 멘토 전용: AI 자동답변 초안 생성 */}
+      {isMentor && (
+        <div className="mt-2.5">
+          <button
+            onClick={generateAI}
+            disabled={generating}
+            className={`inline-flex items-center gap-1.5 rounded-xl border ${acc.b2} ${acc.bg50} px-3 py-1.5 text-xs font-bold ${acc.t7} ${acc.bh100} transition-colors disabled:opacity-50`}
+          >
+            {generating ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
+            {generating ? 'AI가 오답 분석 중…' : 'AI 자동답변 생성'}
+          </button>
+          {isAiDraft && !generating && (
+            <p className={`mt-1 text-[11px] ${acc.t5}`}>
+              AI 초안이야. 검토·수정한 뒤 등록해. 등록하면 코멘트에 AI 표시가 붙어.
+            </p>
+          )}
+          {aiError && <p className="mt-1 text-[11px] text-red-500">{aiError}</p>}
+        </div>
+      )}
+
+      {/* 입력칸: 타이핑 + (수학이면 기호 팔레트) + 손글씨/카메라/사진이 한 박스 안에 */}
+      <div className="mt-2 border border-[#eee7f8] rounded-xl bg-white overflow-hidden focus-within:border-[#8f6bd0] transition-colors">
+        {isMath && (
+          <div className="flex flex-wrap gap-1 px-2 pt-2">
+            {MATH_SYMBOLS.map(s => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setBody(b => b + s)}
+                className={`w-7 h-7 text-sm rounded-md border border-[#eee7f8] bg-[#faf9fc] text-[#5b4b7a] hover:border-[#e0d5f3] hover:${acc.bg50} transition-colors`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
+        <textarea
+          rows={isAiDraft ? 6 : 2}
+          value={body}
+          onChange={e => {
+            setBody(e.target.value);
+            if (!e.target.value.trim()) setIsAiDraft(false);
+          }}
+          placeholder={isMentor ? '학생에게 코멘트 남기기 (수식은 $...$ 로 쓰면 예쁘게 나와요)' : '멘토에게 질문·답글'}
+          className="w-full px-3 py-2 text-sm text-[#30253f] outline-none resize-y bg-transparent border-0"
+        />
+        {body.includes('$') && (
+          <div className="px-3 py-2 border-t border-dashed border-[#eee7f8] bg-[#f1ecfa]">
+            <p className="text-[10px] font-bold text-[#a39bb5] mb-1">미리보기</p>
+            <MathText text={body} className="text-sm text-[#30253f]" />
+          </div>
+        )}
+        {img && (
+          <div className="px-2 pb-2 relative inline-block">
+            <PreviewThumb src={img.preview} alt="첨부한 손글씨/사진" className="max-h-56 rounded-lg border border-[#eee7f8] bg-[#f1ecfa]" />
+            <button
+              type="button"
+              onClick={() => setImg(null)}
+              className="absolute top-1 right-3 w-6 h-6 rounded-full bg-black/55 text-white flex items-center justify-center hover:bg-black/70"
+              aria-label="첨부 제거"
+            >
+              <X size={13} />
+            </button>
+          </div>
+        )}
+        <div className="flex items-center gap-2 flex-wrap px-2 py-2 border-t border-[#f1ecfa] bg-[#fffaf4]">
+          <button type="button" onClick={() => setDrawOpen(true)} className={`flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#f1ecfa] ${acc.t7} border border-[#e0d5f3] text-xs font-bold hover:bg-[#f1ecfa] transition-colors`}>
+            <PenLine size={13} /> 손글씨
+          </button>
+          <button type="button" onClick={() => setCameraOpen(true)} className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white text-[#6f6a80] border border-[#eee7f8] text-xs font-bold hover:border-[#8f6bd0] transition-colors">
+            <Camera size={13} /> 카메라
+          </button>
+          <PhotoPickButton onPick={attachPhoto} />
+          <button
+            onClick={send}
+            disabled={sending || (!body.trim() && !img)}
+            className="ml-auto shrink-0 flex items-center justify-center gap-1 px-3.5 h-9 rounded-xl bg-[#734db8] text-white text-sm font-bold hover:bg-[#734db8] transition-colors disabled:opacity-50"
+          >
+            <Send size={15} /> 등록
+          </button>
+        </div>
+      </div>
+
+      {cameraOpen && (
+        <CameraCapture onCapture={f => { setCameraOpen(false); attachPhoto(f); }} onClose={() => setCameraOpen(false)} />
+      )}
+      {drawOpen && (
+        <DrawingPad
+          targets={[{ key: 'comment', label: '코멘트' }]}
+          initialTarget="comment"
+          onCapture={f => { setDrawOpen(false); applyImage(f); }}
+          onClose={() => setDrawOpen(false)}
+        />
+      )}
+    </div>
+  );
+}
