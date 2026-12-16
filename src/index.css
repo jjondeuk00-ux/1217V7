@@ -25,10 +25,13 @@
 }
 
 @theme {
-  --color-brand: #734db8;
-  --color-muted: #6f6a80;
-  --color-ink: #30253f;
-  --color-lavender: #f1ecfa;
+  --color-brand: #5d39a1;
+  --color-muted: #625a70;
+  --color-ink: #211a2d;
+  --color-lavender: #f0eafb;
+  --color-canvas: #f8f7fa;
+  --color-line: #e9e4ef;
+  --color-night: #2c1d47;
 }
 
 @layer base {
