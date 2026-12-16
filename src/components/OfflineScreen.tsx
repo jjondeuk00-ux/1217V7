@@ -16,20 +16,20 @@ export function OfflineGate() {
   if (online) return null;
 
   return (
-    <div className="fixed inset-0 z-[90] bg-[#f4f0fb] flex flex-col max-w-[460px] mx-auto">
+    <div className="fixed inset-0 z-[90] bg-primary-50 flex flex-col max-w-[460px] mx-auto">
       <div className="px-4 pt-4">
-        <span className="text-[16px] font-bold text-[#1a1721]">꼬집</span>
+        <span className="text-section font-bold text-neutral-900">꼬집</span>
       </div>
       <div className="flex-1 flex flex-col items-center justify-center px-8 -mt-16">
-        <WifiOff size={56} className="text-[#734db8] mb-5" strokeWidth={1.8} />
-        <p className="text-[20px] font-bold text-[#1a1721] text-center">인터넷 연결이 끊겼어요</p>
-        <p className="text-[13px] text-[#6f6a80] text-center mt-2 leading-relaxed">
+        <WifiOff size={56} className="text-primary-600 mb-5" strokeWidth={1.8} />
+        <p className="text-screen font-bold text-neutral-900 text-center">인터넷 연결이 끊겼어요</p>
+        <p className="text-caption text-neutral-600 text-center mt-2 leading-relaxed">
           와이파이나 데이터 연결을 확인해 주세요.<br />연결되면 이 화면은 자동으로 닫혀요.<br />적던 내용은 이 기기에 임시로 저장해 뒀어요. 연결되면 이어서 저장할 수 있어요.
         </p>
       </div>
-      <div className="bg-white/95 border-t border-[#ebe4f8] px-5 pt-3 pb-[30px]">
+      <div className="bg-paper/95 border-t border-primary-200 px-5 pt-3 pb-[30px]">
         <button onClick={() => setOnline(navigator.onLine)}
-          className="w-full py-[15px] rounded-[16px] bg-[#734db8] text-white text-[16px] font-bold">
+          className="w-full py-[15px] rounded-card bg-primary-600 text-white text-section font-bold">
           다시 시도
         </button>
       </div>

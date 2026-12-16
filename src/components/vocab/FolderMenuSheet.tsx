@@ -39,9 +39,9 @@ export function FolderMenuSheet({ name, meta, kind, isMentor, note, quizzes, mov
     <>
       {!first && <Divider inset={32} />}
       <button onClick={onClick} className="w-full flex items-center gap-3 min-h-[52px] text-left">
-        <span className={`shrink-0 ${danger ? 'text-[#d65454]' : 'text-[#4b2c83]'}`}>{icon}</span>
-        <span className={`text-[16px] ${danger ? 'text-[#d65454]' : 'text-[#1a1721]'}`}>{label}</span>
-        {!danger && <ChevronRight size={16} className="ml-auto text-[#c9bce6]" />}
+        <span className={`shrink-0 ${danger ? 'text-danger' : 'text-primary-800'}`}>{icon}</span>
+        <span className={`text-section ${danger ? 'text-danger' : 'text-neutral-900'}`}>{label}</span>
+        {!danger && <ChevronRight size={16} className="ml-auto text-neutral-500" />}
       </button>
     </>
   );
@@ -49,15 +49,15 @@ export function FolderMenuSheet({ name, meta, kind, isMentor, note, quizzes, mov
     <div className="pb-1">
       {multiline ? (
         <textarea autoFocus value={text} maxLength={200} rows={3} onChange={e => setText(e.target.value)} placeholder={placeholder}
-          className="w-full bg-[#f6f3fb] rounded-[14px] px-4 py-3 text-[16px] outline-none resize-none" />
+          className="w-full bg-neutral-100 rounded-control px-4 py-3 text-section outline-none resize-none" />
       ) : (
         <input autoFocus value={text} onChange={e => setText(e.target.value)} placeholder={placeholder}
           onKeyDown={e => { if (e.key === 'Enter' && text.trim()) submit(text); }}
-          className="w-full h-12 bg-[#f6f3fb] rounded-[14px] px-4 text-[16px] outline-none" />
+          className="w-full h-12 bg-neutral-100 rounded-control px-4 text-section outline-none" />
       )}
       <div className="flex gap-2 mt-3">
-        <button onClick={() => setMode(null)} className="flex-1 min-h-[46px] rounded-[14px] bg-[#f1ecfa] text-[#4b2c83] text-[14px] font-bold">취소</button>
-        <button onClick={() => (multiline || text.trim()) && submit(text)} disabled={!multiline && !text.trim()} className="flex-1 min-h-[46px] rounded-[14px] bg-[#734db8] text-white text-[14px] font-bold disabled:opacity-40">{okLabel}</button>
+        <button onClick={() => setMode(null)} className="flex-1 min-h-[46px] rounded-control bg-primary-100 text-primary-800 text-body font-bold">취소</button>
+        <button onClick={() => (multiline || text.trim()) && submit(text)} disabled={!multiline && !text.trim()} className="flex-1 min-h-[46px] rounded-control bg-primary-600 text-white text-body font-bold disabled:opacity-40">{okLabel}</button>
       </div>
     </div>
   );
@@ -69,7 +69,7 @@ export function FolderMenuSheet({ name, meta, kind, isMentor, note, quizzes, mov
       {mode === 'note' && inline('이 폴더에 남길 짧은 코멘트 (학생들에게 보여요)', note ?? '', true, onSaveNote, '저장')}
       {mode === 'history' && (
         <div className="max-h-[50vh] overflow-y-auto">
-          {quizzes.length === 0 && <p className="text-[13px] text-[#8b859b] py-4 text-center">아직 본 시험이 없어요.</p>}
+          {quizzes.length === 0 && <p className="text-caption text-neutral-500 py-4 text-center">아직 본 시험이 없어요.</p>}
           {quizzes.map((s, i) => {
             const done = Object.keys(s.results || {}).length;
             const correct = Object.values(s.results || {}).filter(Boolean).length;
@@ -77,10 +77,10 @@ export function FolderMenuSheet({ name, meta, kind, isMentor, note, quizzes, mov
               <div key={s.id}>
                 {i > 0 && <Divider inset={0} />}
                 <button onClick={() => onOpenQuiz(s)} className="w-full flex items-center gap-3 min-h-[52px] text-left">
-                  <span className="text-[16px] font-bold text-[#1a1721]">{s.total}문항</span>
-                  <span className="text-[13px] text-[#6f6a80]">{done > 0 ? `${correct}/${done} 정답` : '미완료'}</span>
-                  <span className="ml-auto text-[12px] text-[#a39bb5]">{new Date(s.created_at).toLocaleDateString('ko-KR')}</span>
-                  <ChevronRight size={16} className="text-[#c9bce6]" />
+                  <span className="text-section font-bold text-neutral-900">{s.total}문항</span>
+                  <span className="text-caption text-neutral-600">{done > 0 ? `${correct}/${done} 정답` : '미완료'}</span>
+                  <span className="ml-auto text-micro text-neutral-500">{new Date(s.created_at).toLocaleDateString('ko-KR')}</span>
+                  <ChevronRight size={16} className="text-neutral-500" />
                 </button>
               </div>
             );

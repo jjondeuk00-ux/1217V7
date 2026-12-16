@@ -52,39 +52,39 @@ async function copyCode(code: string) {
 
 const openProfile = () => window.dispatchEvent(new CustomEvent('kkojib:go', { detail: { to: 'profile' } }));
 
-const CARD = 'rounded-[20px] bg-white p-4';
-const DIV = 'divide-y divide-[#f0ebf7]';
-const BTN = 'w-full py-[15px] rounded-[16px] bg-[#734db8] text-white text-[16px] font-bold inline-flex items-center justify-center gap-1.5';
-const BTN2 = 'w-full py-[15px] rounded-[16px] bg-[#f1ecfa] text-[#4b2c83] text-[16px] font-bold inline-flex items-center justify-center gap-1.5';
-const Loading = () => <p className="text-[13px] text-[#6f6a80] px-1 inline-flex items-center gap-1.5"><Loader2 size={13} className="animate-spin" /> 불러오는 중</p>;
-const Stat = ({ v, l }: { v: string; l: string }) => <div className="min-w-0"><p className="text-[28px] font-bold leading-tight text-[#1a1721]">{v}</p><p className="text-[12px] text-[#6f6a80] mt-0.5">{l}</p></div>;
+const CARD = 'rounded-card bg-paper p-4';
+const DIV = 'divide-y divide-line';
+const BTN = 'w-full py-[15px] rounded-card bg-primary-600 text-white text-section font-bold inline-flex items-center justify-center gap-1.5';
+const BTN2 = 'w-full py-[15px] rounded-card bg-primary-100 text-primary-800 text-section font-bold inline-flex items-center justify-center gap-1.5';
+const Loading = () => <p className="text-caption text-neutral-600 px-1 inline-flex items-center gap-1.5"><Loader2 size={13} className="animate-spin" /> 불러오는 중</p>;
+const Stat = ({ v, l }: { v: string; l: string }) => <div className="min-w-0"><p className="text-display font-bold leading-tight text-neutral-900">{v}</p><p className="text-micro text-neutral-600 mt-0.5">{l}</p></div>;
 
 // 멘토 탭(멘토 홈) 안 카드 — 피그마 M10
 export function MyStudyGroupsCard({ groups, onOpen, all }: { groups: StudyGroup[] | null; onOpen: (code?: string) => void; all?: boolean }) {
   return (
     <div className={CARD}>
       <div className="flex items-center mb-1">
-        <p className="text-[16px] font-bold text-[#1a1721]">{all ? '스터디그룹 전체' : '내가 운영하는 스터디그룹'}</p>{all && <span className="ml-2 text-[11px] font-bold text-[#734db8] bg-[#f1ecfa] rounded-lg px-2 py-[3px]">운영진</span>}
-        {!!groups?.length && <button onClick={() => onOpen()} className="ml-auto text-[13px] font-bold text-[#734db8]">전체 보기</button>}
+        <p className="text-section font-bold text-neutral-900">{all ? '스터디그룹 전체' : '내가 운영하는 스터디그룹'}</p>{all && <span className="ml-2 text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-[3px]">운영진</span>}
+        {!!groups?.length && <button onClick={() => onOpen()} className="ml-auto text-caption font-bold text-primary-600">전체 보기</button>}
       </div>
       {groups === null ? (
-        <p className="text-[13px] text-[#6f6a80] inline-flex items-center gap-1.5 pt-2"><Loader2 size={13} className="animate-spin" /> 불러오는 중</p>
+        <p className="text-caption text-neutral-600 inline-flex items-center gap-1.5 pt-2"><Loader2 size={13} className="animate-spin" /> 불러오는 중</p>
       ) : groups.length === 0 ? (
         <>
-          <p className="text-[13px] text-[#6f6a80] pt-1">아직 운영하는 스터디그룹이 없어요. 내 정보에서 스터디그룹 코드를 추가하고 학생에게 알려 주면, 학생이 그 코드로 들어와요.</p>
-          <button onClick={openProfile} className="mt-3 text-[13px] font-bold text-[#734db8]">스터디그룹 코드 추가하기</button>
+          <p className="text-caption text-neutral-600 pt-1">아직 운영하는 스터디그룹이 없어요. 내 정보에서 스터디그룹 코드를 추가하고 학생에게 알려 주면, 학생이 그 코드로 들어와요.</p>
+          <button onClick={openProfile} className="mt-3 text-caption font-bold text-primary-600">스터디그룹 코드 추가하기</button>
         </>
       ) : (
         <>
           <div className={DIV}>
             {groups.map(g => (
               <button key={g.code} onClick={() => onOpen(g.code)} className="w-full flex items-center gap-2 py-3.5 text-left">
-                <span className="flex-1 min-w-0 text-[14px] font-bold text-[#1a1721] truncate">{g.code} · 멤버 {g.members.length}명 · 이번 주 오답노트 {g.weekNotes}개</span>
-                <ChevronRight size={16} className="text-[#c9bce6] shrink-0" />
+                <span className="flex-1 min-w-0 text-body font-bold text-neutral-900 truncate">{g.code} · 멤버 {g.members.length}명 · 이번 주 오답노트 {g.weekNotes}개</span>
+                <ChevronRight size={16} className="text-neutral-500 shrink-0" />
               </button>
             ))}
           </div>
-          <p className="text-[12px] text-[#8b859b] pt-1">그룹을 누르면 멤버와 이번 주 활동을 볼 수 있어요.</p>
+          <p className="text-micro text-neutral-500 pt-1">그룹을 누르면 멤버와 이번 주 활동을 볼 수 있어요.</p>
         </>
       )}
     </div>
@@ -104,7 +104,7 @@ export function MyStudyGroupsScreen({ groups, initialCode, onBack, all }: { grou
       <div className="space-y-4 pb-4">
         <ScreenHeader title={group.code} sub={`멤버 ${group.members.length}명`} onBack={() => (initialCode ? onBack() : setCode(undefined))} />
         <div className={CARD}>
-          <p className="text-[14px] font-bold text-[#30253f] mb-3">이번 주 활동</p>
+          <p className="text-body font-bold text-neutral-800 mb-3">이번 주 활동</p>
           <div className="grid grid-cols-2 gap-3">
             <Stat v={`${group.weekNotes}개`} l="오답노트" />
             <Stat v={`${group.activeMembers}명`} l="활동한 멤버" />
@@ -112,28 +112,28 @@ export function MyStudyGroupsScreen({ groups, initialCode, onBack, all }: { grou
         </div>
         <div className={CARD}>
           <div className="flex items-center gap-2 mb-1">
-            <p className="text-[14px] font-bold text-[#30253f]">멤버</p>
-            <span className="text-[11px] font-bold text-[#734db8] bg-[#f1ecfa] rounded-lg px-2 py-[3px]">{group.members.length}명</span>
+            <p className="text-body font-bold text-neutral-800">멤버</p>
+            <span className="text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-[3px]">{group.members.length}명</span>
           </div>
           {group.members.length === 0 ? (
-            <p className="text-[13px] text-[#6f6a80] pt-1">아직 들어온 학생이 없어요. 아래 코드를 학생에게 알려 주세요.</p>
+            <p className="text-caption text-neutral-600 pt-1">아직 들어온 학생이 없어요. 아래 코드를 학생에게 알려 주세요.</p>
           ) : (
             <>
               <div className={DIV}>
                 {group.members.map(m => (
                   <button key={m.id} onClick={() => setMember(m)} className="w-full flex items-center gap-3 py-3.5 text-left">
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[16px] font-bold text-[#1a1721] truncate">{m.name}</span>
-                      <span className="block text-[13px] text-[#6f6a80] truncate">{m.target ? `목표 ${m.target} · ` : ''}이번 주 오답노트 {m.weekNotes}개</span>
+                      <span className="block text-section font-bold text-neutral-900 truncate">{m.name}</span>
+                      <span className="block text-caption text-neutral-600 truncate">{m.target ? `목표 ${m.target} · ` : ''}이번 주 오답노트 {m.weekNotes}개</span>
                     </span>
                     <span className="shrink-0 flex flex-col items-end gap-1.5">
-                      <span className="text-[12px] text-[#a39bb5]">{ago(m.lastAt)}</span>
-                      <span className="px-3 py-1.5 rounded-xl bg-[#f1ecfa] text-[#4b2c83] text-[13px] font-bold">학습현황</span>
+                      <span className="text-micro text-neutral-500">{ago(m.lastAt)}</span>
+                      <span className="px-3 py-1.5 rounded-xl bg-primary-100 text-primary-800 text-caption font-bold">학습현황</span>
                     </span>
                   </button>
                 ))}
               </div>
-              <p className="text-[12px] text-[#8b859b] pt-1">멤버를 누르면 이번 주 활동과 학습현황을 볼 수 있어요.</p>
+              <p className="text-micro text-neutral-500 pt-1">멤버를 누르면 이번 주 활동과 학습현황을 볼 수 있어요.</p>
             </>
           )}
         </div>
@@ -149,19 +149,19 @@ export function MyStudyGroupsScreen({ groups, initialCode, onBack, all }: { grou
         : groups.map(g => (
           <div key={g.code} className={CARD}>
             <div className="flex items-center mb-3">
-              <p className="text-[16px] font-bold text-[#1a1721]">{g.code}</p>
-              <button onClick={() => void copyCode(g.code)} className="ml-auto inline-flex items-center gap-1 text-[13px] font-bold text-[#734db8]"><Copy size={13} /> 코드 복사</button>
+              <p className="text-section font-bold text-neutral-900">{g.code}</p>
+              <button onClick={() => void copyCode(g.code)} className="ml-auto inline-flex items-center gap-1 text-caption font-bold text-primary-600"><Copy size={13} /> 코드 복사</button>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <Stat v={`${g.members.length}명`} l="멤버" />
               <Stat v={`${g.weekNotes}개`} l="이번 주 오답노트" />
             </div>
-            <button onClick={() => setCode(g.code)} className="mt-3 pt-3 border-t border-[#f0ebf7] w-full flex items-center text-[14px] font-bold text-[#734db8]">멤버 보기<ChevronRight size={16} className="ml-auto text-[#c9bce6]" /></button>
+            <button onClick={() => setCode(g.code)} className="mt-3 pt-3 border-t border-line w-full flex items-center text-body font-bold text-primary-600">멤버 보기<ChevronRight size={16} className="ml-auto text-neutral-500" /></button>
           </div>
         ))}
       <div className={CARD}>
-        <p className="text-[16px] font-bold text-[#1a1721]">스터디그룹 코드 알려 주기</p>
-        <p className="text-[13px] text-[#6f6a80] mt-1">학생은 가입할 때나 내 정보에서 스터디그룹 코드를 입력하면 들어와요.</p>
+        <p className="text-section font-bold text-neutral-900">스터디그룹 코드 알려 주기</p>
+        <p className="text-caption text-neutral-600 mt-1">학생은 가입할 때나 내 정보에서 스터디그룹 코드를 입력하면 들어와요.</p>
       </div>
       <button onClick={openProfile} className={BTN}>스터디그룹 코드 추가하기</button>
     </div>
@@ -196,30 +196,30 @@ function MemberStatus({ member, code, onBack }: { member: GroupMember; code: str
     <div className="space-y-4 pb-4">
       <ScreenHeader title={`${member.name} 학습현황`} sub={`${code}${member.target ? ` · 목표 ${member.target}` : ''}`} onBack={onBack} />
       {st === undefined ? <Loading />
-        : st === null ? <div className={CARD}><p className="text-[13px] text-[#6f6a80]">이 멤버의 학습현황을 볼 수 없어요. 같은 스터디그룹 학생만 볼 수 있어요.</p></div>
+        : st === null ? <div className={CARD}><p className="text-caption text-neutral-600">이 멤버의 학습현황을 볼 수 없어요. 같은 스터디그룹 학생만 볼 수 있어요.</p></div>
         : (
           <>
             <div className={CARD}>
-              <p className="text-[14px] font-bold text-[#30253f] mb-3">이번 주</p>
+              <p className="text-body font-bold text-neutral-800 mb-3">이번 주</p>
               <div className="grid grid-cols-3 gap-2">
                 <Stat v={`${st.week_notes}개`} l="오답노트" />
                 <Stat v={st.week_minutes >= 60 ? `${Math.floor(st.week_minutes / 60)}시간${st.week_minutes % 60 ? ` ${st.week_minutes % 60}분` : ''}` : `${st.week_minutes}분`} l="공부 시간" />
                 <Stat v={rate == null ? '–' : `${rate}%`} l="복습 완료율" />
               </div>
-              <p className="text-[12px] text-[#8b859b] mt-3">마지막 활동 {ago(st.last_at)} · 공부 시간은 앱 집중 타이머 기록이에요</p>
+              <p className="text-micro text-neutral-500 mt-3">마지막 활동 {ago(st.last_at)} · 공부 시간은 앱 집중 타이머 기록이에요</p>
             </div>
             <LearnStatus notes={notes} counts={counts} heading="누적 학습" sub={`단어 ${st.vocab_total}개 중 ${st.vocab_learned}개 암기 · 오답노트 ${st.notes}개`} />
             <div className={CARD}>
-              <p className="text-[14px] font-bold text-[#30253f] mb-1">최근 채점</p>
-              {st.recent_exams.length === 0 ? <p className="text-[13px] text-[#6f6a80] pt-1">아직 채점한 기출이 없어요.</p> : (
+              <p className="text-body font-bold text-neutral-800 mb-1">최근 채점</p>
+              {st.recent_exams.length === 0 ? <p className="text-caption text-neutral-600 pt-1">아직 채점한 기출이 없어요.</p> : (
                 <div className={DIV}>
                   {st.recent_exams.map((e, i) => (
                     <div key={i} className="flex items-center py-3.5">
                       <span className="min-w-0">
-                        <span className="block text-[16px] font-bold text-[#1a1721]">{e.school} {e.year} {e.subject === 'math' ? '수학' : '영어'}</span>
-                        <span className="block text-[13px] text-[#6f6a80]">{e.correct != null && e.total ? `정답 ${e.correct}/${e.total}` : '–'}</span>
+                        <span className="block text-section font-bold text-neutral-900">{e.school} {e.year} {e.subject === 'math' ? '수학' : '영어'}</span>
+                        <span className="block text-caption text-neutral-600">{e.correct != null && e.total ? `정답 ${e.correct}/${e.total}` : '–'}</span>
                       </span>
-                      <span className="ml-auto text-[12px] text-[#a39bb5] text-right">{ago(e.created_at)}</span>
+                      <span className="ml-auto text-micro text-neutral-500 text-right">{ago(e.created_at)}</span>
                     </div>
                   ))}
                 </div>
@@ -227,18 +227,18 @@ function MemberStatus({ member, code, onBack }: { member: GroupMember; code: str
             </div>
             <div className={CARD}>
               <button onClick={() => setShowNotes(v => !v)} className="w-full flex items-center">
-                <span className="text-[14px] font-bold text-[#30253f]">{showNotes ? '최근 오답노트' : '최근 오답노트 보기'}</span>
-                <span className="ml-auto text-[13px] font-bold text-[#734db8]">{showNotes ? '접기' : `${Math.min(notes.length, 20)}개`}</span>
+                <span className="text-body font-bold text-neutral-800">{showNotes ? '최근 오답노트' : '최근 오답노트 보기'}</span>
+                <span className="ml-auto text-caption font-bold text-primary-600">{showNotes ? '접기' : `${Math.min(notes.length, 20)}개`}</span>
               </button>
               {showNotes && (
                 <div className={`${DIV} mt-1`}>
                   {notes.slice(0, 20).map(n => (
                     <div key={n.id} className="py-3">
-                      <p className="text-[12px] font-bold text-[#734db8]">{[n.area, new Date(n.created_at).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })].filter(Boolean).join(' · ')}</p>
-                      <p className="text-[14px] text-[#1a1721] mt-0.5 line-clamp-2">{(n.one_line || n.problem_text || '내용 없음').trim()}</p>
+                      <p className="text-micro font-bold text-primary-600">{[n.area, new Date(n.created_at).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })].filter(Boolean).join(' · ')}</p>
+                      <p className="text-body text-neutral-900 mt-0.5 line-clamp-2">{(n.one_line || n.problem_text || '내용 없음').trim()}</p>
                     </div>
                   ))}
-                  {notes.length === 0 && <p className="text-[13px] text-[#6f6a80] pt-2">아직 오답노트가 없어요.</p>}
+                  {notes.length === 0 && <p className="text-caption text-neutral-600 pt-2">아직 오답노트가 없어요.</p>}
                 </div>
               )}
             </div>

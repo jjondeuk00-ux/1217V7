@@ -90,15 +90,15 @@ export function MiniQuiz() {
   useEffect(() => { setMyText(''); setRevealed(false); }, [i]);
 
   if (loading) return (
-    <div className="rounded-3xl border border-[#eee7f8] bg-white p-5 shadow-sm">
-      <p className="text-[13px] font-extrabold text-[#30253f] mb-2">오늘의 편입퀴즈</p>
-      <p className="text-[12px] text-[#8b859b] inline-flex items-center gap-1.5"><Loader2 size={14} className="animate-spin" /> 오늘의 문제 준비 중…</p>
+    <div className="rounded-3xl border border-line bg-paper p-5 shadow-sm">
+      <p className="text-caption font-extrabold text-neutral-800 mb-2">오늘의 편입퀴즈</p>
+      <p className="text-micro text-neutral-500 inline-flex items-center gap-1.5"><Loader2 size={14} className="animate-spin" /> 오늘의 문제 준비 중…</p>
     </div>
   );
   if (err || !qs.length) return (
-    <div className="rounded-3xl border border-[#eee7f8] bg-white p-5 shadow-sm">
-      <p className="text-[13px] font-extrabold text-[#30253f] mb-1">오늘의 편입퀴즈</p>
-      <p className="text-[12px] text-red-500">{err || '오늘 퀴즈가 아직 없어.'}</p>
+    <div className="rounded-3xl border border-line bg-paper p-5 shadow-sm">
+      <p className="text-caption font-extrabold text-neutral-800 mb-1">오늘의 편입퀴즈</p>
+      <p className="text-micro text-red-500">{err || '오늘 퀴즈가 아직 없어.'}</p>
     </div>
   );
 
@@ -109,54 +109,54 @@ export function MiniQuiz() {
   const curInput = isInput(cur);
 
   return (
-    <div className="rounded-3xl border border-[#eee7f8] bg-white p-5 shadow-sm">
+    <div className="rounded-3xl border border-line bg-paper p-5 shadow-sm">
       <div className="flex items-baseline justify-between mb-2.5">
-        <p className="text-[13px] font-extrabold text-[#30253f]">오늘의 편입퀴즈 <span className="text-[11px] font-medium text-[#a39bb5]">섞어서 {qs.length}문제</span></p>
-        {!done && <span className="text-[11px] font-bold text-[#8b859b]">{i + 1} / {qs.length}</span>}
+        <p className="text-caption font-extrabold text-neutral-800">오늘의 편입퀴즈 <span className="text-micro font-medium text-neutral-500">섞어서 {qs.length}문제</span></p>
+        {!done && <span className="text-micro font-bold text-neutral-500">{i + 1} / {qs.length}</span>}
       </div>
       {!done && <ProblemTimer count={qs.length} />}
 
       {done ? (
         <div className="text-center py-2">
-          <p className="text-[16px] font-extrabold text-[#4b2c83]">{correct} / {qs.length} 정답</p>
+          <p className="text-section font-extrabold text-primary-800">{correct} / {qs.length} 정답</p>
           <div className="mt-3 space-y-1.5 text-left">
             {qs.map((q, k) => (
-              <div key={k} className="rounded-lg border border-[#eee7f8] bg-[#f8faf6] px-2.5 py-1.5">
-                <p className="text-[12px]"><span className="font-bold text-[#6f6a80]">{q.area || '문제'}</span> · {(isInput(q) ? picks[k] === 'correct' : picks[k] === q.answer) ? <span className="text-[#4b2c83] font-bold">정답</span> : <span className="text-red-500 font-bold">{picks[k] ? '오답' : '미응답'}</span>} <span className="text-[#8b859b]">({isInput(q) ? '모범: ' : '정답 '}{q.answer.length > 30 ? q.answer.slice(0, 30) + '…' : q.answer})</span></p>
+              <div key={k} className="rounded-lg border border-line bg-[#f8faf6] px-2.5 py-1.5">
+                <p className="text-micro"><span className="font-bold text-neutral-600">{q.area || '문제'}</span> · {(isInput(q) ? picks[k] === 'correct' : picks[k] === q.answer) ? <span className="text-primary-800 font-bold">정답</span> : <span className="text-red-500 font-bold">{picks[k] ? '오답' : '미응답'}</span>} <span className="text-neutral-500">({isInput(q) ? '모범: ' : '정답 '}{q.answer.length > 30 ? q.answer.slice(0, 30) + '…' : q.answer})</span></p>
               </div>
             ))}
           </div>
-          <button onClick={() => { setI(0); setPicks({}); setDone(false); setSavedWrong({}); if (profile?.id) supabase.from('daily_quiz_progress').delete().eq('user_id', profile.id).eq('quiz_date', kstDate()); }} className="mt-3 inline-flex items-center gap-1 text-[12px] font-bold text-[#4b2c83] hover:text-[#4b2c83]"><RotateCcw size={13} /> 다시 풀기</button>
-          <p className="text-[11px] text-[#a39bb5] mt-2">푼 문제는 저장돼서 다음에 안 나와요 · 내일 새로운 7문제로 바뀌어요.</p>
+          <button onClick={() => { setI(0); setPicks({}); setDone(false); setSavedWrong({}); if (profile?.id) supabase.from('daily_quiz_progress').delete().eq('user_id', profile.id).eq('quiz_date', kstDate()); }} className="mt-3 inline-flex items-center gap-1 text-micro font-bold text-primary-800 hover:text-primary-800"><RotateCcw size={13} /> 다시 풀기</button>
+          <p className="text-micro text-neutral-500 mt-2">푼 문제는 저장돼서 다음에 안 나와요 · 내일 새로운 7문제로 바뀌어요.</p>
         </div>
       ) : (
         <>
           <div className="flex items-center gap-1.5 mb-1.5">
-            <span className="text-[10px] font-bold text-white bg-[#734db8] rounded px-1.5 py-0.5">{cur.area || '문제'}</span>
+            <span className="text-micro font-bold text-white bg-primary-600 rounded px-1.5 py-0.5">{cur.area || '문제'}</span>
           </div>
           <ProblemScribble>
           <div style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>
-            {cur.passage && <p className="text-[13px] text-[#30253f] whitespace-pre-wrap leading-[1.7] mb-2 bg-[#faf9f4] rounded-lg p-3 border border-[#f1ecfa]">{cur.passage}</p>}
+            {cur.passage && <p className="text-caption text-neutral-800 whitespace-pre-wrap leading-[1.7] mb-2 bg-[#faf9f4] rounded-lg p-3 border border-primary-100">{cur.passage}</p>}
             {cur.source && (
-              <p className="text-[11px] text-[#a39bb5] mb-2" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>
+              <p className="text-micro text-neutral-500 mb-2" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>
                 출처 · {cur.sourceUrl
-                  ? <a href={cur.sourceUrl} target="_blank" rel="noreferrer" className="underline hover:text-[#8b859b]">{cur.source}</a>
+                  ? <a href={cur.sourceUrl} target="_blank" rel="noreferrer" className="underline hover:text-neutral-500">{cur.source}</a>
                   : cur.source}
               </p>
             )}
-            <p className="text-[14px] text-[#30253f] whitespace-pre-wrap leading-[1.7] mb-2 font-semibold">{cur.question}</p>
+            <p className="text-body text-neutral-800 whitespace-pre-wrap leading-[1.7] mb-2 font-semibold">{cur.question}</p>
             {curInput ? (
               // 구문해석: 직접 입력 → 모범 해석과 대조 자가채점
               <div>
                 <textarea value={myText} onChange={e => setMyText(e.target.value)} disabled={revealed} rows={3}
-                  placeholder="이 문장을 직접 해석해서 써보세요" className="w-full border border-[#eee7f8] rounded-lg px-2.5 py-2 text-[13px] outline-none focus:border-[#8f6bd0] resize-y bg-white disabled:bg-[#f7f7f4]" style={{ fontFamily: "'Noto Sans KR', sans-serif" }} />
+                  placeholder="이 문장을 직접 해석해서 써보세요" className="w-full border border-line rounded-lg px-2.5 py-2 text-caption outline-none focus:border-primary-500 resize-y bg-paper disabled:bg-[#f7f7f4]" style={{ fontFamily: "'Noto Sans KR', sans-serif" }} />
                 {!revealed ? (
                   <button onClick={() => setRevealed(true)} disabled={!myText.trim()}
-                    className="mt-2 w-full py-2 rounded-lg bg-[#734db8] text-white text-[13px] font-bold hover:bg-[#734db8] disabled:opacity-50">모범 해석 확인</button>
+                    className="mt-2 w-full py-2 rounded-lg bg-primary-600 text-white text-caption font-bold hover:bg-primary-600 disabled:opacity-50">모범 해석 확인</button>
                 ) : (
-                  <div className="mt-2 rounded-lg border border-[#e0d5f3] bg-[#f1ecfa] p-2.5" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>
-                    <p className="text-[11px] font-bold text-[#4b2c83] mb-0.5">모범 해석</p>
-                    <p className="text-[13px] text-[#30253f] leading-relaxed whitespace-pre-wrap">{cur.answer}</p>
+                  <div className="mt-2 rounded-lg border border-primary-200 bg-primary-100 p-2.5" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>
+                    <p className="text-micro font-bold text-primary-800 mb-0.5">모범 해석</p>
+                    <p className="text-caption text-neutral-800 leading-relaxed whitespace-pre-wrap">{cur.answer}</p>
                   </div>
                 )}
               </div>
@@ -168,11 +168,11 @@ export function MiniQuiz() {
                   const isWrong = graded && on && c.label !== cur.answer;
                   return (
                     <button key={c.label} disabled={graded} onClick={() => { record(i, c.label); if (c.label !== cur.answer) saveWrong(i, cur, c.label); }}
-                      className={`w-full text-left flex gap-1.5 rounded-lg border px-2.5 py-2 text-[13px] transition-colors ${
-                        isAns ? 'border-[#734db8] bg-[#f1ecfa] text-[#4b2c83] font-bold'
+                      className={`w-full text-left flex gap-1.5 rounded-lg border px-2.5 py-2 text-caption transition-colors ${
+                        isAns ? 'border-primary-600 bg-primary-100 text-primary-800 font-bold'
                         : isWrong ? 'border-red-300 bg-red-50 text-red-600'
-                        : on ? 'border-[#8f6bd0] bg-[#f0f7f3]'
-                        : 'border-[#eee7f8] bg-white text-[#6f6a80] hover:border-[#e0d5f3]'}`}>
+                        : on ? 'border-primary-500 bg-[#f0f7f3]'
+                        : 'border-line bg-paper text-neutral-600 hover:border-primary-200'}`}>
                       <span className="shrink-0 font-bold">{c.label}</span>
                       <span className="whitespace-pre-wrap">{c.text}</span>
                     </button>
@@ -183,21 +183,21 @@ export function MiniQuiz() {
           </div>
           </ProblemScribble>
           {(graded || (curInput && revealed)) && cur.explanation && (
-            <p className="text-[12px] text-[#6f6a80] mt-2 leading-relaxed bg-[#f1ecfa] rounded-lg p-2 border border-[#eee7f8]"><b className="text-[#4b2c83]">해설</b> · {cur.explanation}</p>
+            <p className="text-micro text-neutral-600 mt-2 leading-relaxed bg-primary-100 rounded-lg p-2 border border-line"><b className="text-primary-800">해설</b> · {cur.explanation}</p>
           )}
           {savedWrong[i] && (
-            <p className="text-[11px] font-bold text-[#4b2c83] mt-1.5 inline-flex items-center gap-1"><Check size={12} /> 틀린 문제를 오답노트에 담았어요</p>
+            <p className="text-micro font-bold text-primary-800 mt-1.5 inline-flex items-center gap-1"><Check size={12} /> 틀린 문제를 오답노트에 담았어요</p>
           )}
           {/* 구문해석: 모범 해석 본 뒤 자가 채점 */}
           {curInput && revealed && !graded && (
             <div className="flex gap-2 mt-2">
-              <button onClick={() => { record(i, 'wrong'); saveWrong(i, cur, myText); }} className="flex-1 py-2 rounded-lg border border-[#f3d3d3] bg-[#fdf3f3] text-red-600 text-[13px] font-bold hover:bg-[#fbe9e9]">틀렸어</button>
-              <button onClick={() => record(i, 'correct')} className="flex-1 py-2 rounded-lg bg-[#734db8] text-white text-[13px] font-bold hover:bg-[#734db8]">맞았어</button>
+              <button onClick={() => { record(i, 'wrong'); saveWrong(i, cur, myText); }} className="flex-1 py-2 rounded-lg border border-danger-soft bg-danger-soft text-red-600 text-caption font-bold hover:bg-[#fbe9e9]">틀렸어</button>
+              <button onClick={() => record(i, 'correct')} className="flex-1 py-2 rounded-lg bg-primary-600 text-white text-caption font-bold hover:bg-primary-600">맞았어</button>
             </div>
           )}
           {graded && (
             <button onClick={() => { if (i + 1 >= qs.length) setDone(true); else setI(i + 1); }}
-              className="w-full mt-3 py-2.5 rounded-xl bg-[#734db8] text-white text-[13px] font-bold hover:bg-[#734db8] inline-flex items-center justify-center gap-1">
+              className="w-full mt-3 py-2.5 rounded-xl bg-primary-600 text-white text-caption font-bold hover:bg-primary-600 inline-flex items-center justify-center gap-1">
               {i + 1 >= qs.length ? <><Check size={15} /> 결과 보기</> : '다음 문제'}
             </button>
           )}

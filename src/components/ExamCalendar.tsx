@@ -66,10 +66,10 @@ function StatusControl({ a, editable, onSet }: { a: Assignment; editable: boolea
   const cur = statusOf(a);
   if (!editable) {
     const o = STATUS_OPTS.find(x => x[0] === cur);
-    const color = cur === 'done' ? 'text-[#4b2c83]' : cur === 'partial' ? 'text-[#734db8]' : 'text-[#c05555]';
+    const color = cur === 'done' ? 'text-primary-800' : cur === 'partial' ? 'text-primary-600' : 'text-[#c05555]';
     return (
       <span className={`shrink-0 text-base font-extrabold ${color}`} title={o?.[2]}>
-        {o?.[1]}{cur === 'partial' && a.progress ? <span className="ml-1 text-[11px] font-bold text-[#734db8]">{a.progress}</span> : null}
+        {o?.[1]}{cur === 'partial' && a.progress ? <span className="ml-1 text-micro font-bold text-primary-600">{a.progress}</span> : null}
       </span>
     );
   }
@@ -78,10 +78,10 @@ function StatusControl({ a, editable, onSet }: { a: Assignment; editable: boolea
       <div className="flex gap-0.5">
         {STATUS_OPTS.map(([v, sym, lbl]) => {
           const on = cur === v;
-          const color = v === 'done' ? 'text-[#4b2c83]' : v === 'partial' ? 'text-[#734db8]' : 'text-[#c05555]';
+          const color = v === 'done' ? 'text-primary-800' : v === 'partial' ? 'text-primary-600' : 'text-[#c05555]';
           return (
             <button key={v} type="button" onClick={() => onSet(v)} title={lbl}
-              className={`w-6 h-6 rounded-md text-sm font-extrabold border transition-colors ${on ? `bg-[#f1ecfa] border-[#e0d5f3] ${color}` : 'bg-white border-[#eee7f8] text-[#a39bb5] hover:border-[#e0d5f3]'}`}>
+              className={`w-6 h-6 rounded-md text-sm font-extrabold border transition-colors ${on ? `bg-primary-100 border-primary-200 ${color}` : 'bg-paper border-line text-neutral-500 hover:border-primary-200'}`}>
               {sym}
             </button>
           );
@@ -94,7 +94,7 @@ function StatusControl({ a, editable, onSet }: { a: Assignment; editable: boolea
           onBlur={() => { if ((prog || '') !== (a.progress ?? '')) onSet('partial', prog); }}
           onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
           placeholder="어디까지 했는지 (예: 3/5 · 절반)"
-          className="w-36 border border-transparent bg-white rounded-[10px] px-2 py-1 text-[11px] outline-none focus:border-[#734db8] bg-[#f6f3fb]"
+          className="w-36 border border-transparent bg-paper rounded-[10px] px-2 py-1 text-micro outline-none focus:border-primary-600 bg-neutral-100"
         />
       )}
     </div>
@@ -362,30 +362,30 @@ export function ExamCalendar() {
   const selAssign = sel ? assignOnDay(selDay) : [];
 
   return (
-    <div className="bg-white rounded-[20px] p-4 mt-4">
+    <div className="bg-paper rounded-card p-4 mt-4">
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-1.5">
-          <CalendarDays size={17} className="text-[#4b2c83]" />
-          <h2 className="text-[14px] font-bold text-[#30253f]">{isMentor && viewMentee ? `${students.find(s => s.id === viewMentee)?.name || '멘티'} 캘린더` : '내 학습 캘린더'}</h2>
+          <CalendarDays size={17} className="text-primary-800" />
+          <h2 className="text-body font-bold text-neutral-800">{isMentor && viewMentee ? `${students.find(s => s.id === viewMentee)?.name || '멘티'} 캘린더` : '내 학습 캘린더'}</h2>
         </div>
         <div className="flex items-center gap-1.5">
-          <button onClick={() => setShowFilter(v => !v)} className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-[10px] bg-[#f1ecfa] text-[#4b2c83]">
+          <button onClick={() => setShowFilter(v => !v)} className="flex items-center gap-1 text-micro font-bold px-2.5 py-1.5 rounded-[10px] bg-primary-100 text-primary-800">
             <SlidersHorizontal size={12} /> 학교{picked.size > 0 ? ` ${picked.size}` : ''}
           </button>
-          <button onClick={openSubscribe} className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-[#734db8] text-white">
+          <button onClick={openSubscribe} className="flex items-center gap-1 text-micro font-bold px-2.5 py-1.5 rounded-lg bg-primary-600 text-white">
             <Smartphone size={12} /> 핸드폰 연동
           </button>
         </div>
       </div>
-      <p className="text-[11px] text-[#8b859b] mb-2">토익 시험·학교별 편입 일정·멘토 과제를 한 곳에.</p>
-      <button onClick={openSubscribe} className="w-full flex items-center justify-center gap-1.5 mb-3 py-2.5 rounded-[14px] bg-[#f1ecfa] text-[12px] font-bold text-[#4b2c83] hover:bg-[#ebe4f8]">
+      <p className="text-micro text-neutral-500 mb-2">토익 시험·학교별 편입 일정·멘토 과제를 한 곳에.</p>
+      <button onClick={openSubscribe} className="w-full flex items-center justify-center gap-1.5 mb-3 py-2.5 rounded-control bg-primary-100 text-micro font-bold text-primary-800 hover:bg-primary-200">
         <Smartphone size={13} /> 한 번 연동하면 → 여기 추가한 일정이 폰 캘린더에 자동으로 떠
       </button>
 
       {isMentor && students.length > 0 && (
-        <div className="flex items-center gap-2 mb-3 p-2 rounded-[14px] bg-[#f1ecfa]">
-          <span className="text-[11px] font-bold text-[#6f6a80] shrink-0">볼 캘린더</span>
-          <select value={viewMentee ?? ''} onChange={e => setViewMentee(e.target.value || null)} className="flex-1 min-w-0 rounded-[10px] px-2 py-1.5 text-[14px] bg-white outline-none">
+        <div className="flex items-center gap-2 mb-3 p-2 rounded-control bg-primary-100">
+          <span className="text-micro font-bold text-neutral-600 shrink-0">볼 캘린더</span>
+          <select value={viewMentee ?? ''} onChange={e => setViewMentee(e.target.value || null)} className="flex-1 min-w-0 rounded-[10px] px-2 py-1.5 text-body bg-paper outline-none">
             <option value="">내 캘린더</option>
             {students.map(s => <option key={s.id} value={s.id}>{s.name || '이름없음'} 멘티</option>)}
           </select>
@@ -394,43 +394,43 @@ export function ExamCalendar() {
 
       {/* 핸드폰 캘린더 구독 연동 */}
       {subOpen && (
-        <div className="rounded-[14px] p-3 mb-3 bg-[#f6f3fb]">
+        <div className="rounded-control p-3 mb-3 bg-neutral-100">
           <div className="flex items-center justify-between mb-1">
-            <p className="text-xs font-bold text-[#6f6a80]">핸드폰 캘린더에 자동 연동</p>
-            <button onClick={() => setSubOpen(false)} className="text-[#8b859b] hover:text-[#4b2c83]" aria-label="닫기"><X size={15} /></button>
+            <p className="text-xs font-bold text-neutral-600">핸드폰 캘린더에 자동 연동</p>
+            <button onClick={() => setSubOpen(false)} className="text-neutral-500 hover:text-primary-800" aria-label="닫기"><X size={15} /></button>
           </div>
-          <p className="text-[11px] text-[#6f6a80] mb-2">한 번 구독하면 <b>지금 일정은 물론, 앞으로 여기서 추가하는 새 일정·과제도 버튼 없이 자동으로</b> 폰 캘린더에 들어와. (폰 캘린더가 주기적으로 알아서 새로고침 — 보통 몇 시간 내)</p>
+          <p className="text-micro text-neutral-600 mb-2">한 번 구독하면 <b>지금 일정은 물론, 앞으로 여기서 추가하는 새 일정·과제도 버튼 없이 자동으로</b> 폰 캘린더에 들어와. (폰 캘린더가 주기적으로 알아서 새로고침 — 보통 몇 시간 내)</p>
           {feedUrl ? (
             <>
-              <a href={webcalUrl} className="block w-full text-center py-2.5 rounded-lg bg-[#734db8] text-white text-sm font-bold mb-2">캘린더에 구독 추가 (탭)</a>
+              <a href={webcalUrl} className="block w-full text-center py-2.5 rounded-lg bg-primary-600 text-white text-sm font-bold mb-2">캘린더에 구독 추가 (탭)</a>
               <div className="flex gap-1.5">
-                <input readOnly value={feedUrl} onFocus={e => e.currentTarget.select()} className="flex-1 min-w-0 border border-transparent bg-white rounded-[10px] px-2 py-1.5 text-[11px] text-[#6f6a80] bg-white" />
-                <button onClick={() => { navigator.clipboard?.writeText(feedUrl); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="shrink-0 px-3 py-1.5 rounded-lg border border-[#e0d5f3] text-xs font-bold text-[#4b2c83]">{copied ? '복사됨' : '복사'}</button>
+                <input readOnly value={feedUrl} onFocus={e => e.currentTarget.select()} className="flex-1 min-w-0 border border-transparent bg-paper rounded-[10px] px-2 py-1.5 text-micro text-neutral-600 bg-paper" />
+                <button onClick={() => { navigator.clipboard?.writeText(feedUrl); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="shrink-0 px-3 py-1.5 rounded-lg border border-primary-200 text-xs font-bold text-primary-800">{copied ? '복사됨' : '복사'}</button>
               </div>
-              <p className="text-[11px] text-[#8b859b] mt-2 leading-relaxed">
+              <p className="text-micro text-neutral-500 mt-2 leading-relaxed">
                 <b>아이폰</b>: 위 '구독 추가' 탭 → "구독".<br />
                 <b>삼성/안드로이드</b>: 링크 복사 → PC/웹 Google 캘린더 → '다른 캘린더 +' → 'URL로 추가'에 붙여넣기 (삼성 캘린더가 구글 계정과 동기화됨).
               </p>
-              <button onClick={addAllToCalendar} className="mt-2 text-[11px] font-bold text-[#4b2c83] underline">또는 지금 일정만 한 번 내보내기(.ics)</button>
+              <button onClick={addAllToCalendar} className="mt-2 text-micro font-bold text-primary-800 underline">또는 지금 일정만 한 번 내보내기(.ics)</button>
             </>
-          ) : <p className="text-xs text-[#8b859b] py-2">구독 링크 생성 중…</p>}
+          ) : <p className="text-xs text-neutral-500 py-2">구독 링크 생성 중…</p>}
         </div>
       )}
 
       {/* 학교 필터 */}
       {showFilter && (
-        <div className="rounded-[14px] p-2.5 mb-3 bg-[#f1ecfa]">
+        <div className="rounded-control p-2.5 mb-3 bg-primary-100">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[11px] font-bold text-[#6f6a80]">보고 싶은 학교만 선택 (없으면 전체)</span>
-            {picked.size > 0 && <button onClick={() => setPicked(new Set())} className="text-[11px] font-bold text-[#4b2c83]">전체 보기</button>}
+            <span className="text-micro font-bold text-neutral-600">보고 싶은 학교만 선택 (없으면 전체)</span>
+            {picked.size > 0 && <button onClick={() => setPicked(new Set())} className="text-micro font-bold text-primary-800">전체 보기</button>}
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {allSchools.length === 0 && <span className="text-[11px] text-[#a39bb5]">등록된 학교 일정이 아직 없어.</span>}
+            {allSchools.length === 0 && <span className="text-micro text-neutral-500">등록된 학교 일정이 아직 없어.</span>}
             {allSchools.map(s => {
               const on = picked.has(s);
               return (
                 <button key={s} onClick={() => setPicked(prev => { const n = new Set(prev); n.has(s) ? n.delete(s) : n.add(s); return n; })}
-                  className={`text-[12px] font-semibold px-2.5 py-1 rounded-full transition-colors ${on ? 'bg-[#734db8] text-white' : 'bg-white text-[#6f6a80]'}`}>
+                  className={`text-micro font-semibold px-2.5 py-1 rounded-full transition-colors ${on ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`}>
                   {s}
                 </button>
               );
@@ -440,21 +440,21 @@ export function ExamCalendar() {
       )}
 
       {/* 범례 */}
-      <div className="flex items-center gap-3 mb-2 text-[11px] flex-wrap">
-        <span className="inline-flex items-center gap-1 text-[#2c6fb0]"><span className="w-2 h-2 rounded-full bg-[#2c6fb0]" /> 토익</span>
-        <span className="inline-flex items-center gap-1 text-[#4b2c83]"><span className="w-2 h-2 rounded-full bg-[#734db8]" /> 편입 시험일</span>
-        <span className="inline-flex items-center gap-1 text-[#734db8]"><span className="w-2 h-2 rounded-full bg-[#8f6bd0]" /> 과제·내 일정</span>
+      <div className="flex items-center gap-3 mb-2 text-micro flex-wrap">
+        <span className="inline-flex items-center gap-1 text-info"><span className="w-2 h-2 rounded-full bg-info" /> 토익</span>
+        <span className="inline-flex items-center gap-1 text-primary-800"><span className="w-2 h-2 rounded-full bg-primary-600" /> 편입 시험일</span>
+        <span className="inline-flex items-center gap-1 text-primary-600"><span className="w-2 h-2 rounded-full bg-primary-600" /> 과제·내 일정</span>
       </div>
 
       {/* 월 네비 */}
       <div className="flex items-center justify-between mb-2">
-        <button onClick={() => move(-1)} className="p-1.5 rounded-lg hover:bg-[#f1ecfa] text-[#6f6a80]" aria-label="이전 달"><ChevronLeft size={18} /></button>
-        <span className="text-sm font-bold text-[#30253f]">{cur.y}년 {cur.m + 1}월</span>
-        <button onClick={() => move(1)} className="p-1.5 rounded-lg hover:bg-[#f1ecfa] text-[#6f6a80]" aria-label="다음 달"><ChevronRight size={18} /></button>
+        <button onClick={() => move(-1)} className="p-1.5 rounded-lg hover:bg-primary-100 text-neutral-600" aria-label="이전 달"><ChevronLeft size={18} /></button>
+        <span className="text-sm font-bold text-neutral-800">{cur.y}년 {cur.m + 1}월</span>
+        <button onClick={() => move(1)} className="p-1.5 rounded-lg hover:bg-primary-100 text-neutral-600" aria-label="다음 달"><ChevronRight size={18} /></button>
       </div>
 
-      <div className="grid grid-cols-7 text-center text-[11px] font-bold text-[#a39bb5] mb-1">
-        {WEEK.map((w, i) => <div key={w} className={i === 0 ? 'text-[#d65454]' : i === 6 ? 'text-[#2c6fb0]' : ''}>{w}</div>)}
+      <div className="grid grid-cols-7 text-center text-micro font-bold text-neutral-500 mb-1">
+        {WEEK.map((w, i) => <div key={w} className={i === 0 ? 'text-danger' : i === 6 ? 'text-info' : ''}>{w}</div>)}
       </div>
 
       <div className="grid grid-cols-7 gap-0.5">
@@ -470,13 +470,13 @@ export function ExamCalendar() {
           return (
             <button key={i} onClick={() => setSel(isSel ? null : dateIso)}
               className={`aspect-square flex flex-col items-center justify-center rounded-lg text-sm transition-colors ${
-                isSel ? 'bg-[#734db8] text-white' : isToday ? 'bg-[#f1ecfa] text-[#4b2c83] font-bold' : 'hover:bg-[#f1ecfa]'
-              } ${!isSel && dow === 0 ? 'text-[#d65454]' : !isSel && dow === 6 ? 'text-[#2c6fb0]' : !isSel ? 'text-[#30253f]' : ''}`}>
+                isSel ? 'bg-primary-600 text-white' : isToday ? 'bg-primary-100 text-primary-800 font-bold' : 'hover:bg-primary-100'
+              } ${!isSel && dow === 0 ? 'text-danger' : !isSel && dow === 6 ? 'text-info' : !isSel ? 'text-neutral-800' : ''}`}>
               <span>{d}</span>
               <span className="flex gap-0.5 h-1.5 mt-0.5">
-                {hasT && <span className={`w-1.5 h-1.5 rounded-full ${isSel ? 'bg-white' : 'bg-[#2c6fb0]'}`} />}
-                {hasS && <span className={`w-1.5 h-1.5 rounded-full ${isSel ? 'bg-[#3d8f61]' : 'bg-[#734db8]'}`} />}
-                {hasA && <span className={`w-1.5 h-1.5 rounded-full ${isSel ? 'bg-[#f1ecfa]' : 'bg-[#8f6bd0]'}`} />}
+                {hasT && <span className={`w-1.5 h-1.5 rounded-full ${isSel ? 'bg-paper' : 'bg-info'}`} />}
+                {hasS && <span className={`w-1.5 h-1.5 rounded-full ${isSel ? 'bg-success' : 'bg-primary-600'}`} />}
+                {hasA && <span className={`w-1.5 h-1.5 rounded-full ${isSel ? 'bg-primary-100' : 'bg-primary-600'}`} />}
               </span>
             </button>
           );
@@ -485,21 +485,21 @@ export function ExamCalendar() {
 
       {/* 선택 날짜 상세 */}
       {sel && (
-        <div className="mt-3 rounded-[14px] p-3 bg-[#f6f3fb] space-y-2">
-          <p className="text-xs font-bold text-[#6f6a80]">{cur.m + 1}월 {selDay}일 {sel === todayIso && <span className="text-[#4b2c83]">· 오늘</span>}</p>
+        <div className="mt-3 rounded-control p-3 bg-neutral-100 space-y-2">
+          <p className="text-xs font-bold text-neutral-600">{cur.m + 1}월 {selDay}일 {sel === todayIso && <span className="text-primary-800">· 오늘</span>}</p>
 
           {selToeic.map(t => (
             <div key={t.id}>
-              <p className="text-sm font-bold text-[#2c6fb0]">TOEIC {t.round || '정기시험'}</p>
-              {(t.reg_start || t.reg_end) && <p className="text-xs text-[#6f6a80]">접수 {t.reg_start ? fmtMD(t.reg_start) : ''}~{t.reg_end ? fmtMD(t.reg_end) : ''}{t.late_end ? ` (추가 ~${fmtMD(t.late_end)})` : ''}</p>}
-              {t.result_date && <p className="text-xs text-[#6f6a80]">성적발표 {fmtMD(t.result_date)}</p>}
+              <p className="text-sm font-bold text-info">TOEIC {t.round || '정기시험'}</p>
+              {(t.reg_start || t.reg_end) && <p className="text-xs text-neutral-600">접수 {t.reg_start ? fmtMD(t.reg_start) : ''}~{t.reg_end ? fmtMD(t.reg_end) : ''}{t.late_end ? ` (추가 ~${fmtMD(t.late_end)})` : ''}</p>}
+              {t.result_date && <p className="text-xs text-neutral-600">성적발표 {fmtMD(t.result_date)}</p>}
               <div className="flex gap-1.5 mt-1">
-                <a href={t.apply_url || OFFICIAL_TOEIC} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-[#2c6fb0] text-white hover:bg-[#245c93]"><ExternalLink size={12} /> 응시 신청</a>
+                <a href={t.apply_url || OFFICIAL_TOEIC} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-lg bg-info text-white hover:bg-[#245c93]"><ExternalLink size={12} /> 응시 신청</a>
               </div>
             </div>
           ))}
           {selSchool.map((s, i) => (
-            <p key={`s${i}`} className="text-sm text-[#4b2c83]"><b>{s.school}</b> 편입 시험 {s.confirmed ? <span className="text-[11px] font-bold text-[#4b2c83]">(확정)</span> : <span className="text-[11px] text-[#8b859b]">(작년 기준)</span>}</p>
+            <p key={`s${i}`} className="text-sm text-primary-800"><b>{s.school}</b> 편입 시험 {s.confirmed ? <span className="text-micro font-bold text-primary-800">(확정)</span> : <span className="text-micro text-neutral-500">(작년 기준)</span>}</p>
           ))}
 
           {/* 그날 플랜 — 시간순 정렬, 할 일은 체크 가능 */}
@@ -513,13 +513,13 @@ export function ExamCalendar() {
               <div key={a.id} className="flex items-start gap-2">
                 {a.kind === 'todo'
                   ? <StatusControl a={a} editable={!viewMentee} onSet={(s, p) => setStatus(a, s, p)} />
-                  : <span className="mt-1 shrink-0 w-1.5 h-1.5 rounded-full bg-[#734db8]" />}
+                  : <span className="mt-1 shrink-0 w-1.5 h-1.5 rounded-full bg-primary-600" />}
                 <div className="flex-1 min-w-0">
-                  <p className={`text-sm font-semibold ${statusOf(a) === 'done' ? 'line-through text-[#a39bb5]' : a.kind === 'todo' ? 'text-[#30253f]' : 'text-[#734db8]'}`}>
-                    {a.title}{tag && <span className="ml-1 text-[10px] font-bold text-[#8b859b]">· {tag}</span>}
+                  <p className={`text-sm font-semibold ${statusOf(a) === 'done' ? 'line-through text-neutral-500' : a.kind === 'todo' ? 'text-neutral-800' : 'text-primary-600'}`}>
+                    {a.title}{tag && <span className="ml-1 text-micro font-bold text-neutral-500">· {tag}</span>}
                   </p>
-                  {a.detail && <p className="text-xs text-[#6f6a80] whitespace-pre-wrap">{a.detail}</p>}
-                  <p className="text-[11px] text-[#8b859b]">
+                  {a.detail && <p className="text-xs text-neutral-600 whitespace-pre-wrap">{a.detail}</p>}
+                  <p className="text-micro text-neutral-500">
                     {a.all_day
                       ? `${a.start_date ? `${fmtMD(a.start_date)}~` : ''}${fmtMD(a.due_date)}${a.owner_id === null ? ' 마감' : ''}`
                       : `${a.start_time?.slice(0, 5)}${a.end_time ? `~${a.end_time.slice(0, 5)}` : ''}`}
@@ -533,7 +533,7 @@ export function ExamCalendar() {
           })}
 
           {selToeic.length === 0 && selSchool.length === 0 && selAssign.length === 0 && (
-            <p className="text-[11px] text-[#a39bb5]">이 날 등록된 일정이 없어. 아래에서 추가해봐.</p>
+            <p className="text-micro text-neutral-500">이 날 등록된 일정이 없어. 아래에서 추가해봐.</p>
           )}
         </div>
       )}
@@ -541,40 +541,40 @@ export function ExamCalendar() {
       {/* 일정 추가 */}
       <div className="mt-3">
         {adding ? (
-          <div className="rounded-[14px] p-3 bg-[#f6f3fb]">
-            <p className="text-xs font-bold text-[#6f6a80] mb-2">{isMentor && form.target !== 'self' ? '과제 내기' : '내 학습 일정 추가'}</p>
+          <div className="rounded-control p-3 bg-neutral-100">
+            <p className="text-xs font-bold text-neutral-600 mb-2">{isMentor && form.target !== 'self' ? '과제 내기' : '내 학습 일정 추가'}</p>
             {isMentor && (
               <div className="mb-2">
                 <div className="flex gap-1.5">
                   {([['self', '내 일정'], ['group', '그룹 전체'], ['student', '특정 멘티']] as ['self' | 'group' | 'student', string][]).map(([v, l]) => (
                     <button key={v} type="button" onClick={() => setForm(f => ({ ...f, target: v }))}
-                      className={`flex-1 text-[11px] font-bold py-1.5 rounded-[10px] transition-colors ${form.target === v ? 'bg-[#734db8] text-white' : 'bg-white text-[#6f6a80]'}`}>{l}</button>
+                      className={`flex-1 text-micro font-bold py-1.5 rounded-[10px] transition-colors ${form.target === v ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`}>{l}</button>
                   ))}
                 </div>
                 {form.target === 'student' && (
-                  <select value={form.targetStudent} onChange={e => setForm(f => ({ ...f, targetStudent: e.target.value }))} className="w-full mt-2 border border-transparent bg-white rounded-[10px] px-2 py-2 text-sm outline-none focus:border-[#a58ad6] bg-white">
+                  <select value={form.targetStudent} onChange={e => setForm(f => ({ ...f, targetStudent: e.target.value }))} className="w-full mt-2 border border-transparent bg-paper rounded-[10px] px-2 py-2 text-sm outline-none focus:border-primary-400 bg-paper">
                     <option value="">과제 낼 멘티 선택…</option>
                     {students.map(s => <option key={s.id} value={s.id}>{s.name || '이름없음'}</option>)}
                   </select>
                 )}
-                {form.target === 'student' && <p className="text-[11px] text-[#8b859b] mt-1">이 과제는 선택한 멘티의 캘린더에만 떠.</p>}
+                {form.target === 'student' && <p className="text-micro text-neutral-500 mt-1">이 과제는 선택한 멘티의 캘린더에만 떠.</p>}
               </div>
             )}
             <div className="flex gap-2 mb-2">
               {([['todo', '할 일'], ['event', '일정']] as ['todo' | 'event', string][]).map(([v, l]) => (
                 <button key={v} type="button" onClick={() => setForm(f => ({ ...f, kind: v }))}
-                  className={`flex-1 text-xs font-bold py-2 rounded-[10px] transition-colors ${form.kind === v ? 'bg-[#734db8] text-white' : 'bg-white text-[#6f6a80]'}`}>{l}</button>
+                  className={`flex-1 text-xs font-bold py-2 rounded-[10px] transition-colors ${form.kind === v ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`}>{l}</button>
               ))}
             </div>
-            <input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder={form.kind === 'todo' ? '할 일 (예: 어휘 Day1~5 복습)' : '일정 (예: 학원 모의고사)'} className="w-full border border-transparent bg-white rounded-[10px] px-2.5 py-2 text-sm outline-none focus:border-[#a58ad6] bg-white mb-2" />
-            <textarea value={form.detail} onChange={e => setForm(f => ({ ...f, detail: e.target.value }))} rows={2} placeholder="상세 내용 (선택)" className="w-full border border-transparent bg-white rounded-[10px] px-2.5 py-2 text-sm outline-none focus:border-[#a58ad6] resize-y bg-white mb-2" />
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-[#6f6a80] mb-2">
-              <input type="checkbox" checked={form.split} onChange={e => setForm(f => ({ ...f, split: e.target.checked }))} className="w-4 h-4 accent-[#734db8]" />
+            <input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder={form.kind === 'todo' ? '할 일 (예: 어휘 Day1~5 복습)' : '일정 (예: 학원 모의고사)'} className="w-full border border-transparent bg-paper rounded-[10px] px-2.5 py-2 text-sm outline-none focus:border-primary-400 bg-paper mb-2" />
+            <textarea value={form.detail} onChange={e => setForm(f => ({ ...f, detail: e.target.value }))} rows={2} placeholder="상세 내용 (선택)" className="w-full border border-transparent bg-paper rounded-[10px] px-2.5 py-2 text-sm outline-none focus:border-primary-400 resize-y bg-paper mb-2" />
+            <label className="flex items-center gap-1.5 text-xs font-semibold text-neutral-600 mb-2">
+              <input type="checkbox" checked={form.split} onChange={e => setForm(f => ({ ...f, split: e.target.checked }))} className="w-4 h-4 accent-primary-600" />
               기간 동안 요일별로 나눠서 등록 (하루 분량 자동 분할)
             </label>
             <div className="flex gap-2 mb-2">
-              <label className="flex-1 text-[11px] font-bold text-[#6f6a80]">{form.split ? '시작일 *' : form.all_day ? '시작일' : '날짜'}<input type="date" value={form.start_date} onChange={e => setForm(f => ({ ...f, start_date: e.target.value }))} className="w-full border border-transparent bg-white rounded-[10px] px-2 py-1.5 text-sm outline-none focus:border-[#a58ad6] bg-white mt-0.5" /></label>
-              <label className="flex-1 text-[11px] font-bold text-[#6f6a80]">{form.split ? '종료일 *' : form.all_day ? '마감일 *' : '날짜(마감) *'}<input type="date" value={form.due_date} onChange={e => setForm(f => ({ ...f, due_date: e.target.value }))} className="w-full border border-transparent bg-white rounded-[10px] px-2 py-1.5 text-sm outline-none focus:border-[#a58ad6] bg-white mt-0.5" /></label>
+              <label className="flex-1 text-micro font-bold text-neutral-600">{form.split ? '시작일 *' : form.all_day ? '시작일' : '날짜'}<input type="date" value={form.start_date} onChange={e => setForm(f => ({ ...f, start_date: e.target.value }))} className="w-full border border-transparent bg-paper rounded-[10px] px-2 py-1.5 text-sm outline-none focus:border-primary-400 bg-paper mt-0.5" /></label>
+              <label className="flex-1 text-micro font-bold text-neutral-600">{form.split ? '종료일 *' : form.all_day ? '마감일 *' : '날짜(마감) *'}<input type="date" value={form.due_date} onChange={e => setForm(f => ({ ...f, due_date: e.target.value }))} className="w-full border border-transparent bg-paper rounded-[10px] px-2 py-1.5 text-sm outline-none focus:border-primary-400 bg-paper mt-0.5" /></label>
             </div>
             {form.split && (
               <div className="mb-2">
@@ -584,38 +584,38 @@ export function ExamCalendar() {
                     return (
                       <button key={i} type="button"
                         onClick={() => setForm(f => ({ ...f, weekdays: on ? f.weekdays.filter(x => x !== i) : [...f.weekdays, i] }))}
-                        className={`flex-1 text-xs font-bold py-1.5 rounded-[10px] transition-colors ${on ? 'bg-[#734db8] text-white' : 'bg-white text-[#6f6a80]'} ${i === 0 ? 'text-[#d65454]' : ''}`}>
+                        className={`flex-1 text-xs font-bold py-1.5 rounded-[10px] transition-colors ${on ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'} ${i === 0 ? 'text-danger' : ''}`}>
                         {w}
                       </button>
                     );
                   })}
                 </div>
-                <input value={form.total} onChange={e => setForm(f => ({ ...f, total: e.target.value }))} inputMode="numeric" placeholder="총량 (선택, 예: 단어 350 → 하루 분량 자동 계산)" className="w-full border border-transparent bg-white rounded-[10px] px-2.5 py-2 text-sm outline-none focus:border-[#a58ad6] bg-white" />
-                <p className="text-[11px] text-[#8b859b] mt-1">선택한 요일마다 할 일이 하나씩 생겨. 총량을 넣으면 "하루 OO개"로 쪼개 붙여줘.</p>
+                <input value={form.total} onChange={e => setForm(f => ({ ...f, total: e.target.value }))} inputMode="numeric" placeholder="총량 (선택, 예: 단어 350 → 하루 분량 자동 계산)" className="w-full border border-transparent bg-paper rounded-[10px] px-2.5 py-2 text-sm outline-none focus:border-primary-400 bg-paper" />
+                <p className="text-micro text-neutral-500 mt-1">선택한 요일마다 할 일이 하나씩 생겨. 총량을 넣으면 "하루 OO개"로 쪼개 붙여줘.</p>
               </div>
             )}
             <div className="flex gap-2 mb-2">
               {([[true, '종일'], [false, '시간 설정']] as [boolean, string][]).map(([v, l]) => (
                 <button key={l} type="button" onClick={() => setForm(f => ({ ...f, all_day: v }))}
-                  className={`flex-1 text-xs font-bold py-2 rounded-[10px] transition-colors ${form.all_day === v ? 'bg-[#734db8] text-white' : 'bg-white text-[#6f6a80]'}`}>
+                  className={`flex-1 text-xs font-bold py-2 rounded-[10px] transition-colors ${form.all_day === v ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`}>
                   {l}
                 </button>
               ))}
             </div>
             {!form.all_day && (
               <div className="flex gap-2 mb-2">
-                <label className="flex-1 text-[11px] font-bold text-[#6f6a80]">시작 시간 *<input type="time" value={form.start_time} onChange={e => setForm(f => ({ ...f, start_time: e.target.value }))} className="w-full border border-transparent bg-white rounded-[10px] px-2 py-1.5 text-sm outline-none focus:border-[#a58ad6] bg-white mt-0.5" /></label>
-                <label className="flex-1 text-[11px] font-bold text-[#6f6a80]">종료 시간<input type="time" value={form.end_time} onChange={e => setForm(f => ({ ...f, end_time: e.target.value }))} className="w-full border border-transparent bg-white rounded-[10px] px-2 py-1.5 text-sm outline-none focus:border-[#a58ad6] bg-white mt-0.5" /></label>
+                <label className="flex-1 text-micro font-bold text-neutral-600">시작 시간 *<input type="time" value={form.start_time} onChange={e => setForm(f => ({ ...f, start_time: e.target.value }))} className="w-full border border-transparent bg-paper rounded-[10px] px-2 py-1.5 text-sm outline-none focus:border-primary-400 bg-paper mt-0.5" /></label>
+                <label className="flex-1 text-micro font-bold text-neutral-600">종료 시간<input type="time" value={form.end_time} onChange={e => setForm(f => ({ ...f, end_time: e.target.value }))} className="w-full border border-transparent bg-paper rounded-[10px] px-2 py-1.5 text-sm outline-none focus:border-primary-400 bg-paper mt-0.5" /></label>
               </div>
             )}
             {formMsg && <p className="text-xs text-red-500 mb-2">{formMsg}</p>}
             <div className="flex gap-2">
-              <button onClick={saveAssignment} disabled={saving} className="flex-1 py-2 rounded-[10px] bg-[#734db8] text-white text-[14px] font-bold disabled:opacity-60">{saving ? '저장 중…' : '저장'}</button>
-              <button onClick={() => setAdding(false)} className="px-4 py-2 rounded-[10px] bg-[#f1ecfa] text-[14px] font-bold text-[#4b2c83]">취소</button>
+              <button onClick={saveAssignment} disabled={saving} className="flex-1 py-2 rounded-[10px] bg-primary-600 text-white text-body font-bold disabled:opacity-60">{saving ? '저장 중…' : '저장'}</button>
+              <button onClick={() => setAdding(false)} className="px-4 py-2 rounded-[10px] bg-primary-100 text-body font-bold text-primary-800">취소</button>
             </div>
           </div>
         ) : (
-          <button onClick={() => { setForm(f => ({ ...f, target: (isMentor && viewMentee) ? 'student' : 'self', targetStudent: viewMentee ?? '' })); setAdding(true); }} className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-[14px] bg-[#f1ecfa] text-[14px] font-bold text-[#4b2c83]">
+          <button onClick={() => { setForm(f => ({ ...f, target: (isMentor && viewMentee) ? 'student' : 'self', targetStudent: viewMentee ?? '' })); setAdding(true); }} className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-control bg-primary-100 text-body font-bold text-primary-800">
             <Plus size={15} /> {isMentor && viewMentee ? `${students.find(s => s.id === viewMentee)?.name || '멘티'}에게 과제 내기` : isMentor ? '과제·일정 추가' : '내 학습 일정 추가'}
           </button>
         )}
@@ -625,18 +625,18 @@ export function ExamCalendar() {
       {!viewMentee && (
         <div className="mt-2">
           <div className="flex items-center justify-center gap-2 mb-1.5">
-            <span className="text-[11px] font-bold text-[#6f6a80]">복습 요일</span>
-            <select value={reviewDow} onChange={e => setReviewDow(Number(e.target.value))} className="rounded-[10px] px-2 py-1.5 text-[14px] bg-white outline-none">
+            <span className="text-micro font-bold text-neutral-600">복습 요일</span>
+            <select value={reviewDow} onChange={e => setReviewDow(Number(e.target.value))} className="rounded-[10px] px-2 py-1.5 text-body bg-paper outline-none">
               {WD_LABEL.map((w, i) => <option key={i} value={i}>{w}요일</option>)}
             </select>
-            <span className="text-[11px] text-[#8b859b]">마다 자동 등록</span>
+            <span className="text-micro text-neutral-500">마다 자동 등록</span>
           </div>
           <button onClick={() => createWeeklyReview(false)} disabled={reviewing}
-            className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-[14px] bg-[#f1ecfa] text-[14px] font-bold text-[#4b2c83] disabled:opacity-60">
+            className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-control bg-primary-100 text-body font-bold text-primary-800 disabled:opacity-60">
             {reviewing ? '정리 중…' : '지금 이번 주 복습 만들기'}
           </button>
-          <p className="text-[11px] text-[#8b859b] mt-1 text-center">이번 주 오답노트·질문·새 단어를 모아 <b>{WD_LABEL[reviewDow]}요일 복습 플랜</b>으로 등록돼. (그날 자동으로도 등록)</p>
-          {reviewMsg && <p className="text-[11px] text-[#4b2c83] mt-1 text-center font-semibold">{reviewMsg}</p>}
+          <p className="text-micro text-neutral-500 mt-1 text-center">이번 주 오답노트·질문·새 단어를 모아 <b>{WD_LABEL[reviewDow]}요일 복습 플랜</b>으로 등록돼. (그날 자동으로도 등록)</p>
+          {reviewMsg && <p className="text-micro text-primary-800 mt-1 text-center font-semibold">{reviewMsg}</p>}
         </div>
       )}
 
@@ -644,36 +644,36 @@ export function ExamCalendar() {
       <div className="mt-3">
         <button
           onClick={() => setShowMonth(v => !v)}
-          className="w-full flex items-center justify-between text-xs font-bold text-[#6f6a80] py-1.5 hover:text-[#4b2c83]"
+          className="w-full flex items-center justify-between text-xs font-bold text-neutral-600 py-1.5 hover:text-primary-800"
         >
-          <span>{cur.m + 1}월 일정 전체보기 <span className="text-[#8b859b] font-semibold">({monthToeic.length + monthSchool.length + monthAssign.length})</span></span>
+          <span>{cur.m + 1}월 일정 전체보기 <span className="text-neutral-500 font-semibold">({monthToeic.length + monthSchool.length + monthAssign.length})</span></span>
           <ChevronDown size={15} className={`transition-transform ${showMonth ? 'rotate-180' : ''}`} />
         </button>
         {showMonth && (loading ? (
-          <p className="text-sm text-[#a39bb5] py-3 text-center">불러오는 중…</p>
+          <p className="text-sm text-neutral-500 py-3 text-center">불러오는 중…</p>
         ) : monthToeic.length === 0 && monthSchool.length === 0 && monthAssign.length === 0 ? (
-          <p className="text-xs text-[#a39bb5] py-3 text-center">이 달 일정이 없어. 공식 일정은 자동으로 채워지고, 과제·개인일정은 위에서 추가할 수 있어.</p>
+          <p className="text-xs text-neutral-500 py-3 text-center">이 달 일정이 없어. 공식 일정은 자동으로 채워지고, 과제·개인일정은 위에서 추가할 수 있어.</p>
         ) : (
           <div className="space-y-1.5 pt-1">
             {monthToeic.map(t => (
               <div key={t.id} className="flex items-center gap-2 text-sm">
-                <span className="shrink-0 w-10 font-bold text-[#2c6fb0]">{fmtMD(t.exam_date)}</span>
-                <span className="text-[#30253f]">TOEIC {t.round || '정기시험'}</span>
-                <a href={t.apply_url || OFFICIAL_TOEIC} target="_blank" rel="noreferrer" className="ml-auto shrink-0 text-[11px] font-bold text-[#2c6fb0] hover:underline inline-flex items-center gap-0.5"><ExternalLink size={11} /> 신청</a>
+                <span className="shrink-0 w-10 font-bold text-info">{fmtMD(t.exam_date)}</span>
+                <span className="text-neutral-800">TOEIC {t.round || '정기시험'}</span>
+                <a href={t.apply_url || OFFICIAL_TOEIC} target="_blank" rel="noreferrer" className="ml-auto shrink-0 text-micro font-bold text-info hover:underline inline-flex items-center gap-0.5"><ExternalLink size={11} /> 신청</a>
               </div>
             ))}
             {monthSchool.map((s, i) => (
               <div key={`s${i}`} className="flex items-center gap-2 text-sm">
-                <span className="shrink-0 w-10 font-bold text-[#4b2c83]">{fmtMD(s.exam_date)}</span>
-                <span className="text-[#30253f]">{s.school} 편입 시험 {s.confirmed ? <span className="text-[11px] font-bold text-[#4b2c83]">(확정)</span> : <span className="text-[11px] text-[#8b859b]">(작년 기준)</span>}</span>
+                <span className="shrink-0 w-10 font-bold text-primary-800">{fmtMD(s.exam_date)}</span>
+                <span className="text-neutral-800">{s.school} 편입 시험 {s.confirmed ? <span className="text-micro font-bold text-primary-800">(확정)</span> : <span className="text-micro text-neutral-500">(작년 기준)</span>}</span>
               </div>
             ))}
             {monthAssign.map(a => (
               <div key={a.id} className="flex items-center gap-2 text-sm">
-                <span className="shrink-0 w-10 font-bold text-[#734db8]">{fmtMD(a.due_date)}</span>
+                <span className="shrink-0 w-10 font-bold text-primary-600">{fmtMD(a.due_date)}</span>
                 {a.kind === 'todo' && <StatusControl a={a} editable={!viewMentee} onSet={(s, p) => setStatus(a, s, p)} />}
-                <span className={statusOf(a) === 'done' ? 'line-through text-[#a39bb5]' : 'text-[#30253f]'}>
-                  {a.kind === 'event' ? '📅 ' : ''}{a.title}{!a.all_day && a.start_time ? <span className="text-[11px] text-[#8b859b]"> {a.start_time.slice(0, 5)}</span> : null}{a.owner_id === null ? <span className="text-[11px] text-[#8b859b]"> (과제)</span> : null}
+                <span className={statusOf(a) === 'done' ? 'line-through text-neutral-500' : 'text-neutral-800'}>
+                  {a.kind === 'event' ? '📅 ' : ''}{a.title}{!a.all_day && a.start_time ? <span className="text-micro text-neutral-500"> {a.start_time.slice(0, 5)}</span> : null}{a.owner_id === null ? <span className="text-micro text-neutral-500"> (과제)</span> : null}
                 </span>
               </div>
             ))}

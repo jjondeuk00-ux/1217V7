@@ -1,3 +1,4 @@
+import { portalTarget } from '@/lib/appViewport';
 import { emitGrape } from '@/lib/grapeEvents';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -196,79 +197,79 @@ export function GrammarQuiz({ onClose, onGoNote }: { onClose: (changed: boolean)
     },
   } : undefined;
   const writer = writeFor && writeInitial && uid ? createPortal(
-    <div className="fixed inset-0 z-[70] bg-[#f4f0fb] overflow-y-auto" role="dialog" aria-modal="true" aria-label="오답노트 쓰기"
+    <div className="fixed inset-0 z-[70] bg-primary-50 overflow-y-auto" role="dialog" aria-modal="true" aria-label="오답노트 쓰기"
       style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
       <div className="w-full max-w-[480px] mx-auto px-4 pt-3 pb-10">
         <div className="flex justify-end">
-          <button onClick={() => setWriteFor(null)} aria-label="작성 닫기" className="w-9 h-9 -mr-1 flex items-center justify-center rounded-full text-[#a39bb5] hover:bg-[#f1ecfa]"><X size={20} strokeWidth={2.4} /></button>
+          <button onClick={() => setWriteFor(null)} aria-label="작성 닫기" className="w-9 h-9 -mr-1 flex items-center justify-center rounded-full text-neutral-500 hover:bg-primary-100"><X size={20} strokeWidth={2.4} /></button>
         </div>
         <WriteTab key={writeFor.noteId} userId={uid} notes={[]} initial={writeInitial}
           onSaved={() => { markWritten(writeFor.i); setChanged(true); }}
           onFinished={() => { markWritten(writeFor.i); setWriteFor(null); }} />
       </div>
-    </div>, document.body) : null;
+    </div>, portalTarget()) : null;
 
   const shell = (children: ReactNode) => (<>
     {createPortal(
-    <div className="fixed inset-0 z-[60] bg-[#f4f0fb] flex flex-col" role="dialog" aria-modal="true" aria-label="오늘의 문법 퀴즈"
+    <div className="fixed inset-0 z-[60] bg-primary-50 flex flex-col" role="dialog" aria-modal="true" aria-label="오늘의 문법 퀴즈"
       style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
       <div className="w-full max-w-[480px] mx-auto flex-1 flex flex-col min-h-0">{children}</div>
-    </div>, document.body)}
+    </div>, portalTarget())}
     {writer}
   </>);
 
   const TopBar = ({ step }: { step: number }) => (
     <div className="flex items-center gap-3.5 px-6 pt-4 pb-2">
-      <button onClick={close} aria-label="닫기" className="w-9 h-9 -ml-2 flex items-center justify-center rounded-full text-[#a39bb5] hover:bg-[#f1ecfa]"><X size={20} strokeWidth={2.4} /></button>
+      <button onClick={close} aria-label="닫기" className="w-9 h-9 -ml-2 flex items-center justify-center rounded-full text-neutral-500 hover:bg-primary-100"><X size={20} strokeWidth={2.4} /></button>
       <div className="flex-1 flex gap-1.5" aria-hidden>
         {Array.from({ length: 5 }, (_, i) => (
-          <span key={i} className={`h-1.5 flex-1 rounded-full ${i < step - 1 ? 'bg-[#734db8]' : i === step - 1 ? 'bg-[#a58ad6]' : 'bg-[#ebe4f8]'}`} />
+          <span key={i} className={`h-1.5 flex-1 rounded-full ${i < step - 1 ? 'bg-primary-600' : i === step - 1 ? 'bg-primary-400' : 'bg-primary-200'}`} />
         ))}
       </div>
-      <span className="text-[13px] text-[#8b859b] tabular-nums">{step}/5</span>
+      <span className="text-caption text-neutral-500 tabular-nums">{step}/5</span>
     </div>
   );
 
   if (loading) return shell(<>
     <TopBar step={1} />
-    <div className="flex-1 flex flex-col items-center justify-center gap-2 text-[#6f6a80]">
+    <div className="flex-1 flex flex-col items-center justify-center gap-2 text-neutral-600">
       <Loader2 className="animate-spin text-[#b9a3e8]" size={26} />
-      <p className="text-[14px] font-medium">오늘의 문제를 만들고 있어요</p>
+      <p className="text-body font-medium">오늘의 문제를 만들고 있어요</p>
     </div>
   </>);
 
   if (err || !cur) return shell(<>
     <TopBar step={1} />
     <div className="flex-1 flex flex-col items-center justify-center gap-4 px-8 text-center">
-      <p className="text-[16px] font-bold text-[#30253f]">{err || '오늘의 문제가 아직 없어요'}</p>
-      <button onClick={() => load(true)} className="inline-flex items-center gap-1.5 px-5 py-[15px] rounded-2xl bg-[#734db8] text-white text-[16px] font-bold"><RotateCcw size={16} /> 다시 시도</button>
+      <p className="text-section font-bold text-neutral-800">{err || '오늘의 문제가 아직 없어요'}</p>
+      <button onClick={() => load(true)} className="inline-flex items-center gap-1.5 px-5 py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold"><RotateCcw size={16} /> 다시 시도</button>
     </div>
   </>);
 
   // ---------- 결과 ----------
   if (finished) return shell(<>
-    <div className="px-5 pt-4 pb-1"><button onClick={close} aria-label="닫기" className="w-9 h-9 -ml-2 flex items-center justify-center rounded-full text-[#a39bb5] hover:bg-[#f1ecfa]"><X size={20} strokeWidth={2.4} /></button></div>
+    <div className="px-5 pt-4 pb-1"><button onClick={close} aria-label="닫기" className="w-9 h-9 -ml-2 flex items-center justify-center rounded-full text-neutral-500 hover:bg-primary-100"><X size={20} strokeWidth={2.4} /></button></div>
     <div className="flex-1 overflow-y-auto px-6 pb-6">
       <div className="text-center pt-2 pb-5">
-        <p className="text-[14px] text-[#6f6a80]">오늘의 문법 퀴즈 미션 성공!</p>
-        <p className="mt-1 leading-none"><span className="text-[40px] font-bold text-[#1a1721] tabular-nums">{correctN}</span><span className="text-[20px] text-[#a39bb5]"> / {qs.length}</span></p>
-        <span className="inline-block mt-3 px-2 py-[3px] rounded-lg bg-[#f1ecfa] text-[11px] font-bold text-[#734db8]">포도알 +1</span>
+        <p className="text-body text-neutral-600">오늘의 문법 퀴즈 미션 성공!</p>
+        <p className="mt-1 leading-none"><span className="text-hero font-bold text-neutral-900 tabular-nums">{correctN}</span><span className="text-screen text-neutral-500"> / {qs.length}</span></p>
+        <span className="inline-block mt-3 px-2 py-[3px] rounded-lg bg-primary-100 text-micro font-bold text-primary-600">포도알 +1</span>
       </div>
-      <div className="rounded-[20px] bg-white px-4">
+      <div className="rounded-card bg-paper px-4">
         {qs.map((q, i) => {
           const wrong = picks[i] && picks[i] !== q.answer;
           return (
-            <div key={i} className={`flex items-center gap-3 py-3.5 ${i < qs.length - 1 ? 'border-b border-[#f0ebf7]' : ''}`}>
-              <span className={`w-[26px] h-[26px] shrink-0 rounded-full flex items-center justify-center ${wrong ? 'bg-[#fdf0f0] text-[#d65454]' : 'bg-[#e9f5ee] text-[#3d8f61]'}`}>
+            <div key={i} className={`flex items-center gap-3 py-3.5 ${i < qs.length - 1 ? 'border-b border-line' : ''}`}>
+              <span className={`w-[26px] h-[26px] shrink-0 rounded-full flex items-center justify-center ${wrong ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'}`}>
                 {wrong ? <X size={13} strokeWidth={3.2} /> : <Check size={13} strokeWidth={3.2} />}
               </span>
               <span className="flex-1 min-w-0">
-                <span className="block text-[16px] font-bold text-[#1a1721] leading-snug" style={{ fontFamily: EXAM_FONT }}>{q.sentence}</span>
-                <span className="block text-[12px] text-[#6f6a80] mt-0.5">{q.topic} · 정답 {q.answer}</span>
+                <span className="block text-section font-bold text-neutral-900 leading-snug" style={{ fontFamily: EXAM_FONT }}>{q.sentence}</span>
+                <span className="block text-micro text-neutral-600 mt-0.5">{q.topic} · 정답 {q.answer}</span>
               </span>
               {wrong && (written.includes(i)
-                ? <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f1ecfa] text-[12px] font-bold text-[#734db8]"><Check size={12} strokeWidth={3} /> 작성함</span>
-                : <button onClick={() => openWrite(i)} disabled={opening !== null} className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#734db8] text-[12px] font-bold text-white disabled:opacity-60">
+                ? <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-100 text-micro font-bold text-primary-600"><Check size={12} strokeWidth={3} /> 작성함</span>
+                : <button onClick={() => openWrite(i)} disabled={opening !== null} className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-600 text-micro font-bold text-white disabled:opacity-60">
                     {opening === i ? <Loader2 size={12} className="animate-spin" /> : null}오답노트 쓰기
                   </button>)}
             </div>
@@ -278,41 +279,41 @@ export function GrammarQuiz({ onClose, onGoNote }: { onClose: (changed: boolean)
       {wrongIdx.length > 0 && (() => {
         const left = wrongIdx.filter((i) => !written.includes(i));
         return left.length > 0 ? (
-          <button onClick={() => openWrite(left[0])} disabled={opening !== null} className="mt-3.5 w-full flex items-center gap-2.5 rounded-[20px] bg-white px-4 py-3.5 text-left">
-            <PenLine size={20} className="text-[#734db8] shrink-0" />
+          <button onClick={() => openWrite(left[0])} disabled={opening !== null} className="mt-3.5 w-full flex items-center gap-2.5 rounded-card bg-paper px-4 py-3.5 text-left">
+            <PenLine size={20} className="text-primary-600 shrink-0" />
             <span className="flex-1 min-w-0">
-              <span className="block text-[14px] font-bold text-[#4b2c83]">틀린 문제 오답노트 쓰기 · {left.length}개 남음</span>
-              <span className="block text-[12px] text-[#6f6a80] mt-0.5">일반 오답노트처럼 풀 때 한 생각을 적고 사고 교정을 받아요</span>
+              <span className="block text-body font-bold text-primary-800">틀린 문제 오답노트 쓰기 · {left.length}개 남음</span>
+              <span className="block text-micro text-neutral-600 mt-0.5">일반 오답노트처럼 풀 때 한 생각을 적고 사고 교정을 받아요</span>
             </span>
-            {opening !== null ? <Loader2 size={18} className="animate-spin text-[#a58ad6] shrink-0" /> : <ChevronRight size={20} className="text-[#c9bce6] shrink-0" />}
+            {opening !== null ? <Loader2 size={18} className="animate-spin text-primary-700 shrink-0" /> : <ChevronRight size={20} className="text-neutral-500 shrink-0" />}
           </button>
         ) : onGoNote ? (
-          <button onClick={onGoNote} className="mt-3.5 w-full flex items-center gap-2.5 rounded-[20px] bg-white px-4 py-3.5 text-left">
-            <span className="flex-1 min-w-0 text-[14px] font-bold text-[#4b2c83]">틀린 {wrongIdx.length}문제 오답노트를 다 썼어요 · 오답노트에서 보기</span>
-            <ChevronRight size={20} className="text-[#c9bce6] shrink-0" />
+          <button onClick={onGoNote} className="mt-3.5 w-full flex items-center gap-2.5 rounded-card bg-paper px-4 py-3.5 text-left">
+            <span className="flex-1 min-w-0 text-body font-bold text-primary-800">틀린 {wrongIdx.length}문제 오답노트를 다 썼어요 · 오답노트에서 보기</span>
+            <ChevronRight size={20} className="text-neutral-500 shrink-0" />
           </button>
         ) : null;
       })()}
-      <p className="text-center text-[13px] text-[#a39bb5] mt-4">내일 새 5문제가 열려요</p>
+      <p className="text-center text-caption text-neutral-500 mt-4">내일 새 5문제가 열려요</p>
     </div>
-    <div className="px-5 pb-[30px] pt-3 bg-white/95 border-t border-[#ebe4f8]"><button onClick={close} className="w-full py-[15px] rounded-2xl bg-[#734db8] text-white text-[16px] font-bold">돌아가기</button></div>
+    <div className="px-5 pb-[30px] pt-3 bg-paper/95 border-t border-primary-200"><button onClick={close} className="w-full py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold">돌아가기</button></div>
   </>);
 
   // ---------- 문제 / 채점 ----------
   const right = picked && picked === cur.answer;
   const btn = (L: Pick) => {
     const isO = L === 'O';
-    let cls = 'bg-white text-[#1a1721]'; let sub = isO ? '맞아요' : '틀려요';
+    let cls = 'bg-paper text-neutral-900'; let sub = isO ? '맞아요' : '틀려요';
     if (picked) {
-      if (L === cur.answer) { cls = 'bg-[#e9f5ee] text-[#3d8f61]'; sub = picked === L ? '내 답 · 정답' : '정답'; }
-      else if (picked === L) { cls = 'bg-[#fdf0f0] text-[#d65454]'; sub = '내 답'; }
-      else cls = 'bg-white text-[#1a1721] opacity-40';
+      if (L === cur.answer) { cls = 'bg-success-soft text-success'; sub = picked === L ? '내 답 · 정답' : '정답'; }
+      else if (picked === L) { cls = 'bg-danger-soft text-danger'; sub = '내 답'; }
+      else cls = 'bg-paper text-neutral-900 opacity-40';
     }
     return (
       <button key={L} onClick={() => pick(L)} disabled={!!picked} aria-label={isO ? 'O, 어법상 맞아요' : 'X, 어법상 틀려요'}
-        className={`flex-1 rounded-[20px] py-6 flex flex-col items-center gap-0.5 transition-transform active:scale-[0.98] ${cls}`}>
-        <span className="text-[32px] font-bold leading-none">{L}</span>
-        <span className="text-[13px] font-bold">{sub}</span>
+        className={`flex-1 rounded-card py-6 flex flex-col items-center gap-0.5 transition-transform active:scale-[0.98] ${cls}`}>
+        <span className="text-hero font-bold leading-none">{L}</span>
+        <span className="text-caption font-bold">{sub}</span>
       </button>
     );
   };
@@ -321,40 +322,40 @@ export function GrammarQuiz({ onClose, onGoNote }: { onClose: (changed: boolean)
     <TopBar step={idx + 1} />
     <div className="flex-1 overflow-y-auto px-6 pt-9">
       <div className="flex gap-1.5">
-        <span className="px-2 py-[3px] rounded-lg bg-[#f1ecfa] text-[11px] font-bold text-[#734db8]">{cur.topic}</span>
-        <span className="py-[3px] text-[11px] text-[#8b859b]">편입 빈출</span>
+        <span className="px-2 py-[3px] rounded-lg bg-primary-100 text-micro font-bold text-primary-600">{cur.topic}</span>
+        <span className="py-[3px] text-micro text-neutral-500">편입 빈출</span>
       </div>
-      <p className="text-[14px] font-bold text-[#6f6a80] mt-4">이 문장, 어법상 맞을까요?</p>
-      <p className="text-[24px] font-bold text-[#1a1721] leading-[1.4] mt-3 break-words" style={{ fontFamily: EXAM_FONT }}>{cur.sentence}</p>
+      <p className="text-body font-bold text-neutral-600 mt-4">이 문장, 어법상 맞을까요?</p>
+      <p className="text-screen font-bold text-neutral-900 leading-[1.4] mt-3 break-words" style={{ fontFamily: EXAM_FONT }}>{cur.sentence}</p>
     </div>
     <div className="px-6 pb-2 pt-3 flex gap-3">{btn('O')}{btn('X')}</div>
     {picked ? (
-      <div className={`bg-white rounded-t-[28px] px-5 pt-5 pb-[30px] mt-2`} aria-live="polite">
-        <p className={`flex items-center gap-2 text-[18px] font-bold ${right ? 'text-[#3d8f61]' : 'text-[#d65454]'}`}>
+      <div className={`bg-paper rounded-t-[28px] px-5 pt-5 pb-[30px] mt-2`} aria-live="polite">
+        <p className={`flex items-center gap-2 text-section font-bold ${right ? 'text-success' : 'text-danger'}`}>
           {right ? <CheckCircle2 size={26} strokeWidth={2.2} /> : <XCircle size={26} strokeWidth={2.2} />}
           {right ? '맞았어요!' : `아쉬워요, 정답은 ${cur.answer}예요`}
         </p>
         {!right && cur.fix && (
-          <p className="mt-2.5 rounded-[14px] bg-[#f6f3fb] px-3 py-2.5 text-[14px]"><span className="text-[12px] font-bold text-[#6f6a80] mr-2">고치면</span><span className="font-bold text-[#30253f]">{cur.fix}</span></p>
+          <p className="mt-2.5 rounded-control bg-neutral-100 px-3 py-2.5 text-body"><span className="text-micro font-bold text-neutral-600 mr-2">고치면</span><span className="font-bold text-neutral-800">{cur.fix}</span></p>
         )}
-        {cur.why && <p className="mt-2.5 text-[14px] text-[#30253f] leading-relaxed">{cur.why}</p>}
+        {cur.why && <p className="mt-2.5 text-body text-neutral-800 leading-relaxed">{cur.why}</p>}
         {!right && (
-          <div className="mt-2.5 flex items-center gap-2 rounded-[14px] bg-[#f1ecfa] px-3 py-2.5">
-            <PenLine size={16} className="text-[#734db8] shrink-0" />
-            <span className="flex-1 text-[12px] font-medium text-[#4b2c83]">{written.includes(idx) ? '오답노트를 썼어요 · 3일 뒤 복습에 나와요' : '오답노트에 담았어요'}</span>
+          <div className="mt-2.5 flex items-center gap-2 rounded-control bg-primary-100 px-3 py-2.5">
+            <PenLine size={16} className="text-primary-600 shrink-0" />
+            <span className="flex-1 text-micro font-medium text-primary-800">{written.includes(idx) ? '오답노트를 썼어요 · 3일 뒤 복습에 나와요' : '오답노트에 담았어요'}</span>
             {!written.includes(idx) && (
-              <button onClick={() => openWrite(idx)} disabled={opening !== null} className="shrink-0 inline-flex items-center gap-1 text-[12px] font-bold text-[#734db8] disabled:opacity-60">
+              <button onClick={() => openWrite(idx)} disabled={opening !== null} className="shrink-0 inline-flex items-center gap-1 text-micro font-bold text-primary-600 disabled:opacity-60">
                 {opening === idx && <Loader2 size={12} className="animate-spin" />}사고과정 쓰기 <ChevronRight size={14} />
               </button>
             )}
           </div>
         )}
-        <button onClick={goNext} className="mt-3.5 w-full py-[15px] rounded-2xl bg-[#734db8] text-white text-[16px] font-bold">
+        <button onClick={goNext} className="mt-3.5 w-full py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold">
           {idx + 1 < qs.length ? '다음 문제' : '결과 보기'}
         </button>
       </div>
     ) : (
-      <p className="text-center text-[12px] text-[#a39bb5] pb-4 pt-1">문장이 맞으면 O, 틀리면 X를 눌러요</p>
+      <p className="text-center text-micro text-neutral-500 pb-4 pt-1">문장이 맞으면 O, 틀리면 X를 눌러요</p>
     )}
   </>);
 }

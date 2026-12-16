@@ -43,15 +43,15 @@ export function ProblemTimer({ count }: { count: number }) {
 
   if (done) {
     return (
-      <div className="mb-3 rounded-xl border border-[#eee7f8] bg-[#f1ecfa] px-3 py-2">
+      <div className="mb-3 rounded-xl border border-line bg-primary-100 px-3 py-2">
         <div className="flex items-center gap-2 mb-1">
-          <span className="text-[12px] font-bold text-[#4b2c83]">✅ 완료 · 총 {fmt(total)}</span>
-          <button onClick={reset} className="ml-auto inline-flex items-center gap-1 text-[11px] font-bold text-[#8b859b] hover:text-[#4b2c83]"><RotateCcw size={12} /> 다시</button>
+          <span className="text-micro font-bold text-primary-800">✅ 완료 · 총 {fmt(total)}</span>
+          <button onClick={reset} className="ml-auto inline-flex items-center gap-1 text-micro font-bold text-neutral-500 hover:text-primary-800"><RotateCcw size={12} /> 다시</button>
         </div>
         {n > 1 && (
           <div className="flex flex-wrap gap-1.5">
             {splits.map((s, i) => (
-              <span key={i} className={`text-[11px] font-semibold rounded-full px-2 py-0.5 border ${s > targetSec ? 'border-red-200 bg-red-50 text-red-500' : 'border-[#eee7f8] bg-white text-[#6f6a80]'}`}>{i + 1}번 {fmt(s)}</span>
+              <span key={i} className={`text-micro font-semibold rounded-full px-2 py-0.5 border ${s > targetSec ? 'border-red-200 bg-red-50 text-red-500' : 'border-line bg-paper text-neutral-600'}`}>{i + 1}번 {fmt(s)}</span>
             ))}
           </div>
         )}
@@ -61,20 +61,20 @@ export function ProblemTimer({ count }: { count: number }) {
 
   if (!running) {
     return (
-      <div className="mb-3 rounded-xl border border-[#eee7f8] bg-[#f1ecfa] px-3 py-2">
+      <div className="mb-3 rounded-xl border border-line bg-primary-100 px-3 py-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[12px] font-bold text-[#6f6a80]">⏱️ 문제당 목표</span>
+          <span className="text-micro font-bold text-neutral-600">⏱️ 문제당 목표</span>
           {MIN_OPTS.map(m => (
-            <button key={m} onClick={() => setTargetMin(m)} className={`text-[12px] font-bold px-2 py-1 rounded-full border ${targetMin === m ? 'bg-[#f1ecfa] text-[#4b2c83] border-[#e0d5f3]' : 'bg-white text-[#6f6a80] border-[#eee7f8]'}`}>{m}분</button>
+            <button key={m} onClick={() => setTargetMin(m)} className={`text-micro font-bold px-2 py-1 rounded-full border ${targetMin === m ? 'bg-primary-100 text-primary-800 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}>{m}분</button>
           ))}
-          <button onClick={start} className="ml-auto inline-flex items-center gap-1 text-[12px] font-bold text-white bg-[#734db8] rounded-lg px-3 py-1.5 hover:bg-[#734db8]"><Play size={13} /> 타이머 시작</button>
+          <button onClick={start} className="ml-auto inline-flex items-center gap-1 text-micro font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 hover:bg-primary-600"><Play size={13} /> 타이머 시작</button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className={`mb-3 rounded-xl border px-3 py-2.5 ${over ? 'border-red-300 bg-red-50 animate-pulse' : 'border-[#eee7f8] bg-[#f1ecfa]'}`}>
+    <div className={`mb-3 rounded-xl border px-3 py-2.5 ${over ? 'border-red-300 bg-red-50 animate-pulse' : 'border-line bg-primary-100'}`}>
       <div className="flex items-center gap-3">
         {/* 뽀모도로 원형 시계 */}
         <svg viewBox="0 0 120 120" className="w-20 h-20 shrink-0">
@@ -88,13 +88,13 @@ export function ProblemTimer({ count }: { count: number }) {
         </svg>
 
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-bold text-[#6f6a80]">문제 <b style={{ color }}>{cur + 1}</b>{n > 1 ? ` / ${n}` : ''} <span className="text-[#a39bb5]">· 목표 {targetMin}분</span></p>
-          <p className="text-[20px] font-black tabular-nums leading-tight" style={{ color }}>{fmt(elapsed)}</p>
-          {over && <p className="text-[11px] font-bold text-red-600">⏰ 목표시간 초과! 서둘러</p>}
-          {splits.length > 0 && <p className="text-[10px] text-[#a39bb5] truncate">이전: {splits.map((s, i) => `${i + 1}번 ${fmt(s)}`).join(' · ')}</p>}
+          <p className="text-micro font-bold text-neutral-600">문제 <b style={{ color }}>{cur + 1}</b>{n > 1 ? ` / ${n}` : ''} <span className="text-neutral-500">· 목표 {targetMin}분</span></p>
+          <p className="text-screen font-black tabular-nums leading-tight" style={{ color }}>{fmt(elapsed)}</p>
+          {over && <p className="text-micro font-bold text-red-600">⏰ 목표시간 초과! 서둘러</p>}
+          {splits.length > 0 && <p className="text-micro text-neutral-500 truncate">이전: {splits.map((s, i) => `${i + 1}번 ${fmt(s)}`).join(' · ')}</p>}
         </div>
 
-        <button onClick={next} className="shrink-0 inline-flex items-center gap-1 text-[12px] font-bold text-white rounded-lg px-3 py-2 self-center" style={{ background: color }}>
+        <button onClick={next} className="shrink-0 inline-flex items-center gap-1 text-micro font-bold text-white rounded-lg px-3 py-2 self-center" style={{ background: color }}>
           {cur + 1 >= n ? <><Square size={13} /> 종료</> : <><SkipForward size={13} /> 다음</>}
         </button>
       </div>

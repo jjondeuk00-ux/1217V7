@@ -13,7 +13,7 @@ export function ThoughtCheck({ subject, area, problemText, thought }: {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState('');
   const [err, setErr] = useState('');
-  const btn = isMath ? 'text-[#734db8] border-[#e0d5f3] hover:bg-[#f1ecfa]' : 'text-[#4b2c83] border-[#e0d5f3] hover:bg-[#f1ecfa]';
+  const btn = isMath ? 'text-primary-600 border-primary-200 hover:bg-primary-100' : 'text-primary-800 border-primary-200 hover:bg-primary-100';
 
   async function run() {
     if (loading) return;
@@ -36,16 +36,16 @@ export function ThoughtCheck({ subject, area, problemText, thought }: {
     <div className="mt-1.5">
       <button
         type="button" onClick={run} disabled={loading}
-        className={`inline-flex items-center gap-1.5 text-[12px] font-bold px-2.5 py-1.5 rounded-lg border bg-white transition-colors disabled:opacity-60 ${btn}`}
+        className={`inline-flex items-center gap-1.5 text-micro font-bold px-2.5 py-1.5 rounded-lg border bg-paper transition-colors disabled:opacity-60 ${btn}`}
       >
         {loading ? <Loader2 size={13} className="animate-spin" /> : <Brain size={13} />}
         {loading ? '사고 진단 중…' : result ? '다시 점검' : '내 사고 점검 (AI)'}
       </button>
-      <p className="text-[11px] text-[#a39bb5] mt-1">정답 대신, 네 ‘생각의 구멍’을 짚어줘요. 교정해서 아래 칸들을 채워봐요.</p>
-      {err && <p className="text-[12px] text-red-500 mt-1">{err}</p>}
+      <p className="text-micro text-neutral-500 mt-1">정답 대신, 네 ‘생각의 구멍’을 짚어줘요. 교정해서 아래 칸들을 채워봐요.</p>
+      {err && <p className="text-micro text-red-500 mt-1">{err}</p>}
       {result && (
-        <div className="mt-1.5 rounded-xl border border-[#eee7f8] bg-[#f1ecfa] p-2.5">
-          <MathText text={result} className="text-[13px] text-[#30253f] leading-relaxed whitespace-pre-wrap" />
+        <div className="mt-1.5 rounded-xl border border-line bg-primary-100 p-2.5">
+          <MathText text={result} className="text-caption text-neutral-800 leading-relaxed whitespace-pre-wrap" />
         </div>
       )}
     </div>

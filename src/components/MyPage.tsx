@@ -58,24 +58,24 @@ export function MyPage({ notes = [], onClose, onEdit }: { notes?: Note[]; onClos
   const personaChips = [p.study_mode, p.study_months ? `공부 ${p.study_months}개월` : '', isMentor ? '멘토' : '학생'].filter(Boolean);
 
   // WF21 카드 래퍼
-  const card = 'rounded-[18px] bg-white p-[15px] shadow-[0_7px_18px_rgba(107,77,158,0.1)]';
+  const card = 'rounded-[18px] bg-paper p-[15px] shadow-[0_7px_18px_rgba(107,77,158,0.1)]';
   const CardTitle = ({ icon, children, right }: { icon: React.ReactNode; children: React.ReactNode; right?: React.ReactNode }) => (
     <div className="flex items-center gap-1.5 w-full">
       {icon}
-      <p className="text-[14px] font-bold text-[#1a1721]">{children}</p>
+      <p className="text-body font-bold text-neutral-900">{children}</p>
       {right && <span className="ml-auto">{right}</span>}
     </div>
   );
   const Row = ({ label, value }: { label: string; value: string }) => (
     <div className="flex items-center justify-between gap-2 w-full">
-      <span className="text-[13px] text-[#6f6a80] shrink-0">{label}</span>
-      <span className="text-[13px] font-semibold text-[#1a1721] truncate text-right">{value}</span>
+      <span className="text-caption text-neutral-600 shrink-0">{label}</span>
+      <span className="text-caption font-semibold text-neutral-900 truncate text-right">{value}</span>
     </div>
   );
   const Stat = ({ value, label, color }: { value: React.ReactNode; label: string; color: string }) => (
     <div className="flex-1 min-w-0 flex flex-col items-center gap-0.5">
-      <span className="text-[16px] font-black" style={{ color }}>{value}</span>
-      <span className="text-[11px] text-[#6f6a80]">{label}</span>
+      <span className="text-section font-black" style={{ color }}>{value}</span>
+      <span className="text-micro text-neutral-600">{label}</span>
     </div>
   );
 
@@ -83,57 +83,57 @@ export function MyPage({ notes = [], onClose, onEdit }: { notes?: Note[]; onClos
     <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
       <div className="w-full sm:max-w-[460px] bg-[#f3effb] rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="sticky top-0 z-10 bg-[#f3effb] flex items-center justify-between px-5 pt-4 pb-2">
-          <h2 className="text-[18px] font-black text-[#1a1721]">프로필</h2>
-          <button onClick={onClose} className="text-[#a39bb5] hover:text-[#734db8]" aria-label="닫기"><X size={20} /></button>
+          <h2 className="text-section font-black text-neutral-900">프로필</h2>
+          <button onClick={onClose} className="text-neutral-500 hover:text-primary-600" aria-label="닫기"><X size={20} /></button>
         </div>
 
         <div className="px-4 pb-6 space-y-3">
           {/* 프로필 헤더 카드 */}
           <div className={card}>
             <div className="flex items-center gap-3">
-              <span className="shrink-0 inline-flex items-center justify-center w-[54px] h-[54px] rounded-full bg-[#734db8] text-white text-[20px] font-black">{initial}</span>
+              <span className="shrink-0 inline-flex items-center justify-center w-[54px] h-[54px] rounded-full bg-primary-600 text-white text-screen font-black">{initial}</span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <p className="text-[16px] font-bold text-[#1a1721] truncate">{profile.name || '이름 없음'}</p>
-                  {premium && <span className="inline-flex items-center gap-0.5 text-[10px] font-bold rounded-full px-1.5 py-0.5 bg-[#f1ecfa] text-[#734db8]"><Crown size={10} /> 프리미엄</span>}
+                  <p className="text-section font-bold text-neutral-900 truncate">{profile.name || '이름 없음'}</p>
+                  {premium && <span className="inline-flex items-center gap-0.5 text-micro font-bold rounded-full px-1.5 py-0.5 bg-primary-100 text-primary-600"><Crown size={10} /> 프리미엄</span>}
                 </div>
-                <p className="text-[12px] text-[#6f6a80] mt-0.5 truncate">{subtitle}</p>
+                <p className="text-micro text-neutral-600 mt-0.5 truncate">{subtitle}</p>
               </div>
-              <button onClick={() => { onClose(); onEdit(); }} className="shrink-0 text-[12px] font-semibold text-[#734db8] bg-[#ede8f9] rounded-[12px] px-3 py-[7px] hover:bg-[#e3daf5]">편집</button>
+              <button onClick={() => { onClose(); onEdit(); }} className="shrink-0 text-micro font-semibold text-primary-600 bg-[#ede8f9] rounded-[12px] px-3 py-[7px] hover:bg-[#e3daf5]">편집</button>
             </div>
           </div>
 
           {/* 나의 페르소나 */}
           <div className={`${card} space-y-2.5`}>
-            <CardTitle icon={<Sparkles size={16} className="text-[#734db8]" />}>나의 페르소나</CardTitle>
+            <CardTitle icon={<Sparkles size={16} className="text-primary-600" />}>나의 페르소나</CardTitle>
             {personaChips.length > 0 ? (
               <div className="flex flex-wrap gap-[7px]">
                 {personaChips.map(c => (
-                  <span key={c} className="text-[12px] font-semibold text-white bg-[#734db8] rounded-[15px] px-3 py-[7px]">{c}</span>
+                  <span key={c} className="text-micro font-semibold text-white bg-primary-600 rounded-[15px] px-3 py-[7px]">{c}</span>
                 ))}
               </div>
             ) : (
-              <p className="text-[12px] text-[#a39bb5]">‘편집’에서 학습 성향(인강·독학형 등)을 설정하면 여기에 표시돼요.</p>
+              <p className="text-micro text-neutral-500">‘편집’에서 학습 성향(인강·독학형 등)을 설정하면 여기에 표시돼요.</p>
             )}
           </div>
 
           {/* 목표 */}
           <div className={`${card} space-y-2.5`}>
-            <CardTitle icon={<Target size={16} className="text-[#734db8]" />}>목표</CardTitle>
+            <CardTitle icon={<Target size={16} className="text-primary-600" />}>목표</CardTitle>
             <Row label="목표 대학" value={profile.target_school || (targets.length ? targets.join(', ') : '미설정')} />
             <Row label="목표 학과" value={p.target_dept || '미설정'} />
           </div>
 
           {/* 전적대 */}
           <div className={`${card} space-y-2.5`}>
-            <CardTitle icon={<GraduationCap size={16} className="text-[#734db8]" />}>전적대</CardTitle>
+            <CardTitle icon={<GraduationCap size={16} className="text-primary-600" />}>전적대</CardTitle>
             <Row label="전적대" value={p.prev_school || '미설정'} />
             <Row label="전적대 학과" value={p.prev_dept || '미설정'} />
           </div>
 
           {/* 학습 리포트 — 4칸 통계 */}
           <div className={`${card} space-y-3`}>
-            <CardTitle icon={<BarChart3 size={16} className="text-[#734db8]" />}>학습 리포트</CardTitle>
+            <CardTitle icon={<BarChart3 size={16} className="text-primary-600" />}>학습 리포트</CardTitle>
             <div className="flex items-start">
               <Stat value={total} label="오답" color="#d65454" />
               <Stat value={vocabLearned ?? '–'} label="외운 단어" color="#3d8f61" />
@@ -145,16 +145,16 @@ export function MyPage({ notes = [], onClose, onEdit }: { notes?: Note[]; onClos
           {/* 인강 커리큘럼 진도 */}
           {courses.length > 0 && (
             <div className={`${card} space-y-2.5`}>
-              <CardTitle icon={<User size={16} className="text-[#734db8]" />}>인강 커리큘럼 진도</CardTitle>
+              <CardTitle icon={<User size={16} className="text-primary-600" />}>인강 커리큘럼 진도</CardTitle>
               {courses.map(c => {
                 const t = c.total_lectures || 0; const pct = t ? Math.round((c.done_lectures / t) * 100) : 0;
                 return (
                   <div key={c.id}>
                     <div className="flex items-center justify-between">
-                      <span className="text-[13px] font-bold text-[#1a1721] truncate">{c.title}</span>
-                      <span className="text-[12px] font-black text-[#734db8] shrink-0 ml-2">{c.done_lectures}/{t || '-'}</span>
+                      <span className="text-caption font-bold text-neutral-900 truncate">{c.title}</span>
+                      <span className="text-micro font-black text-primary-600 shrink-0 ml-2">{c.done_lectures}/{t || '-'}</span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-[#efeaf8] mt-1.5 overflow-hidden"><div className="h-full rounded-full bg-[#734db8]" style={{ width: `${pct}%` }} /></div>
+                    <div className="h-1.5 rounded-full bg-[#efeaf8] mt-1.5 overflow-hidden"><div className="h-full rounded-full bg-primary-600" style={{ width: `${pct}%` }} /></div>
                   </div>
                 );
               })}
@@ -165,12 +165,12 @@ export function MyPage({ notes = [], onClose, onEdit }: { notes?: Note[]; onClos
 
           {/* 설정 */}
           <div className={`${card} space-y-1`}>
-            <CardTitle icon={<Settings size={16} className="text-[#734db8]" />}>설정</CardTitle>
-            <button onClick={() => { onClose(); onEdit(); }} className="w-full flex items-center gap-2.5 py-2.5 text-[13px] font-medium text-[#1a1721]">
-              <Pencil size={15} className="text-[#6f6a80]" /> 프로필 수정 <ChevronRight size={16} className="ml-auto text-[#b7abd6]" />
+            <CardTitle icon={<Settings size={16} className="text-primary-600" />}>설정</CardTitle>
+            <button onClick={() => { onClose(); onEdit(); }} className="w-full flex items-center gap-2.5 py-2.5 text-caption font-medium text-neutral-900">
+              <Pencil size={15} className="text-neutral-600" /> 프로필 수정 <ChevronRight size={16} className="ml-auto text-[#b7abd6]" />
             </button>
-            <button onClick={() => setShowSettings(true)} className="w-full flex items-center gap-2.5 py-2.5 text-[13px] font-medium text-[#1a1721]">
-              <Settings size={15} className="text-[#6f6a80]" /> 알림 · 계정 · 약관 · 로그아웃 <ChevronRight size={16} className="ml-auto text-[#b7abd6]" />
+            <button onClick={() => setShowSettings(true)} className="w-full flex items-center gap-2.5 py-2.5 text-caption font-medium text-neutral-900">
+              <Settings size={15} className="text-neutral-600" /> 알림 · 계정 · 약관 · 로그아웃 <ChevronRight size={16} className="ml-auto text-[#b7abd6]" />
             </button>
           </div>
         </div>

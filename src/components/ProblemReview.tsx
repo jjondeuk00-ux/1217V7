@@ -188,7 +188,7 @@ export function ProblemReview({ notes, initialArea = 'all', onBack, onFinish, fi
     <div className="flex gap-1.5 flex-wrap">
       {[['all', `전체 ${notes.length}`], ...AREAS.filter(a => counts[a]).map(a => [a, `${a} ${counts[a]}`])].map(([k, l]) => (
         <button key={k} onClick={() => changeArea(k)}
-          className={`text-[13px] font-medium rounded-full px-3 py-1.5 transition-colors ${area === k ? 'bg-[#734db8] text-white font-bold' : 'bg-white text-[#6f6a80]'}`}>{l}</button>
+          className={`text-caption font-medium rounded-full px-3 py-1.5 transition-colors ${area === k ? 'bg-primary-600 text-white font-bold' : 'bg-paper text-neutral-600'}`}>{l}</button>
       ))}
     </div>
   );
@@ -208,10 +208,10 @@ export function ProblemReview({ notes, initialArea = 'all', onBack, onFinish, fi
         <DrillHeader title="문제 복습" onBack={onBack} />
         {chips}
         <Card className="text-center py-8">
-          <p className="text-[16px] font-bold text-[#30253f]">이 영역 복습을 마쳤어요</p>
-          <p className="text-[13px] text-[#6f6a80] mt-1">{stats.done}문제 중 {stats.correct}문제를 맞혔어요</p>
+          <p className="text-section font-bold text-neutral-800">이 영역 복습을 마쳤어요</p>
+          <p className="text-caption text-neutral-600 mt-1">{stats.done}문제 중 {stats.correct}문제를 맞혔어요</p>
         </Card>
-        <PrimaryButton className="!rounded-[16px] !py-[15px]" onClick={() => onFinish?.(stats)}>{finishLabel}</PrimaryButton>
+        <PrimaryButton className="!rounded-card !py-[15px]" onClick={() => onFinish?.(stats)}>{finishLabel}</PrimaryButton>
       </div>
     );
   }
@@ -244,42 +244,42 @@ export function ProblemReview({ notes, initialArea = 'all', onBack, onFinish, fi
           desc={answerNo && choiceText(answerNo) ? choiceText(answerNo) : (v.correct ? '복습 목록에서 빼 둘게요' : '맞힐 때까지 다시 보여 드려요')} />
         {v.feedback && <LabeledCard label="AI 채점">{v.feedback}</LabeledCard>}
         {aiNote && (
-          <div className="rounded-2xl bg-white px-4 py-4">
-            <p className="text-[12px] font-bold text-[#734db8] mb-2">AI 답변 점검</p>
-            {aiNote.loading ? <span className="inline-flex items-center gap-1.5 text-[13px] text-[#6f6a80]"><Loader2 size={13} className="animate-spin" /> 내 답변을 점검하고 있어요</span>
-              : aiNote.err ? <span className="text-[13px] text-[#8b859b]">{aiNote.err}</span>
+          <div className="rounded-2xl bg-paper px-4 py-4">
+            <p className="text-micro font-bold text-primary-600 mb-2">AI 답변 점검</p>
+            {aiNote.loading ? <span className="inline-flex items-center gap-1.5 text-caption text-neutral-600"><Loader2 size={13} className="animate-spin" /> 내 답변을 점검하고 있어요</span>
+              : aiNote.err ? <span className="text-caption text-neutral-500">{aiNote.err}</span>
               : (aiNote.good || aiNote.careful || aiNote.check) ? (
                 <div className="space-y-3">
-                  {aiNote.good && <div><p className="text-[13px] font-bold text-[#3d8f61] inline-flex items-center gap-1"><CheckCircle2 size={14} /> 잘했어요</p><p className="text-[14px] leading-relaxed mt-0.5 whitespace-pre-wrap break-words">{aiNote.good}</p></div>}
-                  {aiNote.careful && <div><p className="text-[13px] font-bold text-[#734db8] inline-flex items-center gap-1"><AlertTriangle size={14} /> 조심해요</p><p className="text-[14px] leading-relaxed mt-0.5 whitespace-pre-wrap break-words">{aiNote.careful}</p></div>}
-                  {aiNote.check && <div><p className="text-[13px] font-bold text-[#4b2c83] inline-flex items-center gap-1"><HelpCircle size={14} /> 점검해요</p><p className="text-[14px] leading-relaxed mt-0.5 whitespace-pre-wrap break-words">{aiNote.check}</p></div>}
+                  {aiNote.good && <div><p className="text-caption font-bold text-success inline-flex items-center gap-1"><CheckCircle2 size={14} /> 잘했어요</p><p className="text-body leading-relaxed mt-0.5 whitespace-pre-wrap break-words">{aiNote.good}</p></div>}
+                  {aiNote.careful && <div><p className="text-caption font-bold text-primary-600 inline-flex items-center gap-1"><AlertTriangle size={14} /> 조심해요</p><p className="text-body leading-relaxed mt-0.5 whitespace-pre-wrap break-words">{aiNote.careful}</p></div>}
+                  {aiNote.check && <div><p className="text-caption font-bold text-primary-800 inline-flex items-center gap-1"><HelpCircle size={14} /> 점검해요</p><p className="text-body leading-relaxed mt-0.5 whitespace-pre-wrap break-words">{aiNote.check}</p></div>}
                 </div>
-              ) : <span className="whitespace-pre-wrap text-[14px] leading-relaxed">{aiNote.text}</span>}
+              ) : <span className="whitespace-pre-wrap text-body leading-relaxed">{aiNote.text}</span>}
           </div>
         )}
         {guideOn && (gqs.some(q => (qa[q.id] || '').trim()) || Object.values(why).some(w => w.trim())) && (
           <LabeledCard label="내가 했던 사고과정">
-            <div className="space-y-2.5 text-[14px]">
+            <div className="space-y-2.5 text-body">
               {gqs.filter(q => (qa[q.id] || '').trim()).map(q => (
-                <div key={q.id}><p className="text-[12px] font-bold text-[#734db8]">{q.label}</p><p className="whitespace-pre-wrap break-words">{qa[q.id]}</p></div>
+                <div key={q.id}><p className="text-micro font-bold text-primary-600">{q.label}</p><p className="whitespace-pre-wrap break-words">{qa[q.id]}</p></div>
               ))}
               {choices.map((c, i) => (why[i] || '').trim() ? (
                 <div key={i}>
-                  <p className="text-[12px] font-bold" style={{ color: String(i + 1) === answerNo ? '#3d8f61' : '#d65454' }}>{CIRCLED[i]} {String(i + 1) === answerNo ? '정답' : '오답'} · {clip(c.text, 40)}</p>
+                  <p className="text-micro font-bold" style={{ color: String(i + 1) === answerNo ? '#3d8f61' : '#d65454' }}>{CIRCLED[i]} {String(i + 1) === answerNo ? '정답' : '오답'} · {clip(c.text, 40)}</p>
                   <p className="whitespace-pre-wrap break-words">{why[i]}</p>
                 </div>
               ) : null)}
             </div>
-            <p className="text-[12px] text-[#6f6a80] mt-2">이 답변은 이 오답노트에 저장돼서 모아보기에서 다시 볼 수 있어요.</p>
+            <p className="text-micro text-neutral-600 mt-2">이 답변은 이 오답노트에 저장돼서 모아보기에서 다시 볼 수 있어요.</p>
           </LabeledCard>
         )}
         {(thought || causeLabel) && <LabeledCard label={causeLabel ? `그때 내 생각 · ${causeLabel}` : "그때 내 생각"} tone="red">{thought}</LabeledCard>}
-        {fixLine && <LabeledCard label="내 교정 한 줄" tone="violet"><span className="text-[16px] font-bold">{fixLine}</span></LabeledCard>}
+        {fixLine && <LabeledCard label="내 교정 한 줄" tone="violet"><span className="text-section font-bold">{fixLine}</span></LabeledCard>}
         {reason && <LabeledCard label="정답 근거">{reason}</LabeledCard>}
         {!thought && !fixLine && !reason && !v.feedback && (
-          <p className="text-[13px] text-[#6f6a80] px-1">이 문제에는 적어 둔 생각·교정이 없어요. 오답노트에서 채워 두면 다음 복습 때 같이 보여 드려요.</p>
+          <p className="text-caption text-neutral-600 px-1">이 문제에는 적어 둔 생각·교정이 없어요. 오답노트에서 채워 두면 다음 복습 때 같이 보여 드려요.</p>
         )}
-        <PrimaryButton className="!rounded-[16px] !py-[15px]" onClick={next}>{isLast ? finishLabel : nextLabel}</PrimaryButton>
+        <PrimaryButton className="!rounded-card !py-[15px]" onClick={next}>{isLast ? finishLabel : nextLabel}</PrimaryButton>
       </div>
     );
   }
@@ -294,62 +294,62 @@ export function ProblemReview({ notes, initialArea = 'all', onBack, onFinish, fi
       {chips}
       <div>
         <div className="flex items-center justify-between mb-1.5 px-0.5">
-          <span className="text-[13px] font-bold text-[#30253f]">{areaLabel} {idx + 1} / {list.length}</span>
-          {srcLabel && <span className="text-[12px] font-medium text-[#734db8] truncate max-w-[60%]">{srcLabel}</span>}
+          <span className="text-caption font-bold text-neutral-800">{areaLabel} {idx + 1} / {list.length}</span>
+          {srcLabel && <span className="text-micro font-medium text-primary-600 truncate max-w-[60%]">{srcLabel}</span>}
         </div>
         <ProgressBar value={idx + 1} total={list.length} />
       </div>
 
       <Card>
-        {meta && <p className="text-[12px] font-bold text-[#734db8] mb-1.5">{meta}</p>}
-        {bodyText && <p className="text-[16px] text-[#1a1721] leading-[1.8] whitespace-pre-wrap break-words" style={{ fontFamily: EXAM_FONT }}>{bodyText}</p>}
+        {meta && <p className="text-micro font-bold text-primary-600 mb-1.5">{meta}</p>}
+        {bodyText && <p className="text-section text-neutral-900 leading-[1.8] whitespace-pre-wrap break-words" style={{ fontFamily: EXAM_FONT }}>{bodyText}</p>}
         {images.length > 0 && bodyText && (
-          <p className="text-[12px] text-[#8b859b] mt-2">사진은 숨겼어요 · 지문과 보기는 글로 보여요{' '}
-            <button onClick={() => setShowPhoto(v => !v)} className="font-bold text-[#734db8]">{showPhoto ? '사진 숨기기' : '사진 보기'}</button></p>
+          <p className="text-micro text-neutral-500 mt-2">사진은 숨겼어요 · 지문과 보기는 글로 보여요{' '}
+            <button onClick={() => setShowPhoto(v => !v)} className="font-bold text-primary-600">{showPhoto ? '사진 숨기기' : '사진 보기'}</button></p>
         )}
         {images.length > 0 && (!bodyText || showPhoto) && (
           <div className="mt-2">
-            <ImageGallery urls={images} alt="문제" className="w-full max-h-[70vh] object-contain rounded-[14px] bg-white" />
+            <ImageGallery urls={images} alt="문제" className="w-full max-h-[70vh] object-contain rounded-control bg-paper" />
           </div>
         )}
       </Card>
 
       {guideOn && gqs.length > 0 && (
         <Card>
-          <p className="text-[14px] font-bold text-[#30253f]">답을 고르기 전에, 지문부터 이해했는지 확인해요</p>
-          <p className="text-[12px] text-[#6f6a80] mt-0.5">답을 고르는 데 필수인 질문이에요. 짧게 내 말로 적어 보세요.</p>
+          <p className="text-body font-bold text-neutral-800">답을 고르기 전에, 지문부터 이해했는지 확인해요</p>
+          <p className="text-micro text-neutral-600 mt-0.5">답을 고르는 데 필수인 질문이에요. 짧게 내 말로 적어 보세요.</p>
           <div className="space-y-3 mt-3">
             {gqs.map((q, k) => (
               <div key={q.id}>
-                <p className="text-[13px] font-bold text-[#1a1721]">{k + 1}. {q.label}</p>
-                {q.quote && <p className="text-[13px] text-[#4b2c83] bg-[#f6f3fb] rounded-[12px] px-3 py-2 mt-1.5 leading-relaxed break-words">{q.quote}</p>}
+                <p className="text-caption font-bold text-neutral-900">{k + 1}. {q.label}</p>
+                {q.quote && <p className="text-caption text-primary-800 bg-neutral-100 rounded-[12px] px-3 py-2 mt-1.5 leading-relaxed break-words">{q.quote}</p>}
                 <textarea rows={2} value={qa[q.id] || ''} onChange={e => setQa(s => ({ ...s, [q.id]: e.target.value }))} placeholder={q.ph}
-                  className="mt-1.5 w-full rounded-[14px] bg-[#f6f3fb] px-3.5 py-2.5 text-[14px] text-[#1a1721] outline-none focus:ring-1 focus:ring-[#a58ad6] resize-y" />
+                  className="mt-1.5 w-full rounded-control bg-neutral-100 px-3.5 py-2.5 text-body text-neutral-900 outline-none focus:ring-1 focus:ring-primary-400 resize-y" />
               </div>
             ))}
           </div>
-          <button onClick={() => setSkipGuide(true)} className="mt-3 text-[12px] font-bold text-[#8b859b]">질문 없이 바로 푸는 게 나아요</button>
+          <button onClick={() => setSkipGuide(true)} className="mt-3 text-micro font-bold text-neutral-500">질문 없이 바로 푸는 게 나아요</button>
         </Card>
       )}
 
       {answerNo ? (
         choices.length > 0 ? (
-          <div className="rounded-2xl bg-white overflow-hidden">
-            {guideOn && <p className="px-4 pt-3 pb-1 text-[13px] font-bold text-[#30253f]">선지마다 왜 맞는지 · 왜 틀린지 적고, 정답 하나를 고르세요</p>}
+          <div className="rounded-2xl bg-paper overflow-hidden">
+            {guideOn && <p className="px-4 pt-3 pb-1 text-caption font-bold text-neutral-800">선지마다 왜 맞는지 · 왜 틀린지 적고, 정답 하나를 고르세요</p>}
             {choices.map((c, i) => {
               const no = String(i + 1);
               const on = pick === no;
               return (
-                <div key={i} className={`${i > 0 ? 'border-t border-[#f0ebf7]' : ''}`}>
+                <div key={i} className={`${i > 0 ? 'border-t border-line' : ''}`}>
                   <button onClick={() => setPick(on ? '' : no)} className="w-full flex items-center gap-2 text-left px-4 py-3">
-                    <span className="flex-1 text-[14px] font-bold text-[#1a1721] break-words">{c.label || CIRCLED[i]} {c.text}</span>
-                    {on && <span className="shrink-0 text-[13px] font-bold text-[#734db8] inline-flex items-center gap-0.5">선택 <Check size={13} /></span>}
+                    <span className="flex-1 text-body font-bold text-neutral-900 break-words">{c.label || CIRCLED[i]} {c.text}</span>
+                    {on && <span className="shrink-0 text-caption font-bold text-primary-600 inline-flex items-center gap-0.5">선택 <Check size={13} /></span>}
                   </button>
                   {guideOn && (
                     <div className="px-4 pb-3">
                       <textarea rows={2} value={why[i] || ''} onChange={e => setWhy(s => ({ ...s, [i]: e.target.value }))}
                         placeholder={`${CIRCLED[i]}가 정답이면 근거, 오답이면 왜 틀린지 (지문 근거와 함께)`}
-                        className="w-full rounded-[14px] bg-[#f6f3fb] px-3.5 py-2.5 text-[13px] text-[#1a1721] outline-none focus:ring-1 focus:ring-[#a58ad6] resize-y" />
+                        className="w-full rounded-control bg-neutral-100 px-3.5 py-2.5 text-caption text-neutral-900 outline-none focus:ring-1 focus:ring-primary-400 resize-y" />
                     </div>
                   )}
                 </div>
@@ -358,32 +358,32 @@ export function ProblemReview({ notes, initialArea = 'all', onBack, onFinish, fi
           </div>
         ) : (
           <Card>
-            <p className="text-[13px] font-bold text-[#30253f] mb-2">정답 번호를 골라 주세요</p>
+            <p className="text-caption font-bold text-neutral-800 mb-2">정답 번호를 골라 주세요</p>
             <div className="flex gap-2">
               {['1', '2', '3', '4', '5'].map(no => (
                 <button key={no} onClick={() => setPick(pick === no ? '' : no)}
-                  className={`flex-1 h-11 rounded-[14px] text-[16px] font-bold transition-colors ${pick === no ? 'bg-[#734db8] text-white' : 'bg-[#f1ecfa] text-[#734db8]'}`}>{CIRCLED[Number(no) - 1]}</button>
+                  className={`flex-1 h-11 rounded-control text-section font-bold transition-colors ${pick === no ? 'bg-primary-600 text-white' : 'bg-primary-100 text-primary-600'}`}>{CIRCLED[Number(no) - 1]}</button>
               ))}
             </div>
           </Card>
         )
       ) : (
         <Card>
-          <p className="text-[13px] font-bold text-[#30253f]">어떤 유형이고, 어떻게 풀어야 할까요?</p>
-          <p className="text-[12px] text-[#6f6a80] mt-0.5 mb-2">정답 번호가 저장되지 않은 문제예요. 답과 근거를 짧게 적으면 AI가 채점해요.</p>
+          <p className="text-caption font-bold text-neutral-800">어떤 유형이고, 어떻게 풀어야 할까요?</p>
+          <p className="text-micro text-neutral-600 mt-0.5 mb-2">정답 번호가 저장되지 않은 문제예요. 답과 근거를 짧게 적으면 AI가 채점해요.</p>
           <textarea rows={3} value={attempt} onChange={e => setAttempt(e.target.value)} disabled={grading}
             placeholder="예: 정답은 ②예요. however 뒤에서 앞 내용과 반대로 뒤집혀서요"
-            className="w-full rounded-[14px] bg-[#f6f3fb] px-3.5 py-2.5 text-[14px] text-[#1a1721] outline-none focus:ring-1 focus:ring-[#a58ad6] resize-y" />
-          {err && <p className="text-[12px] text-[#d65454] mt-1">{err}</p>}
+            className="w-full rounded-control bg-neutral-100 px-3.5 py-2.5 text-body text-neutral-900 outline-none focus:ring-1 focus:ring-primary-400 resize-y" />
+          {err && <p className="text-micro text-danger mt-1">{err}</p>}
         </Card>
       )}
 
       <div className="px-1 py-1">
-        <p className="text-[12px] font-bold text-[#6f6a80]">그때 왜 틀렸을까요?</p>
-        <p className="text-[12px] text-[#8b859b] mt-0.5">풀고 나면 보여요. 한 번 더 풀어 보세요.</p>
+        <p className="text-micro font-bold text-neutral-600">그때 왜 틀렸을까요?</p>
+        <p className="text-micro text-neutral-500 mt-0.5">풀고 나면 보여요. 한 번 더 풀어 보세요.</p>
       </div>
 
-      <PrimaryButton className="!rounded-[16px] !py-[15px]" onClick={check} disabled={grading || (answerNo ? !pick || !guideDone : !attempt.trim())}>
+      <PrimaryButton className="!rounded-card !py-[15px]" onClick={check} disabled={grading || (answerNo ? !pick || !guideDone : !attempt.trim())}>
         {grading ? <><Loader2 size={16} className="animate-spin" /> 채점하고 있어요</> : answerNo ? '정답 확인' : 'AI 채점받기'}
       </PrimaryButton>
     </div>

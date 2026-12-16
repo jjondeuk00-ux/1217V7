@@ -50,54 +50,54 @@ export function PlanReport() {
   return (
     <div className="space-y-2.5">
       {/* 오늘의 미션 (역산 엔진) */}
-      <div className="rounded-2xl border border-[#eee7f8] bg-white p-3.5">
+      <div className="rounded-2xl border border-line bg-paper p-3.5">
         <div className="flex items-center justify-between mb-2">
-          <p className="text-[12px] font-extrabold text-[#4b2c83]">오늘 학습 플랜</p>
-          <div className="flex items-center gap-1.5 text-[11px]">
-            {miss?.daysLeft != null && <span className="font-bold text-[#734db8]">D-{miss.daysLeft}</span>}
-            {miss && <span className="px-1.5 py-0.5 rounded-full bg-[#f1ecfa] text-[#4b2c83] font-semibold">{miss.mode === 'material' ? '자료 기반' : '기출 맞춤'}</span>}
+          <p className="text-micro font-extrabold text-primary-800">오늘 학습 플랜</p>
+          <div className="flex items-center gap-1.5 text-micro">
+            {miss?.daysLeft != null && <span className="font-bold text-primary-600">D-{miss.daysLeft}</span>}
+            {miss && <span className="px-1.5 py-0.5 rounded-full bg-primary-100 text-primary-800 font-semibold">{miss.mode === 'material' ? '자료 기반' : '기출 맞춤'}</span>}
           </div>
         </div>
         {!miss ? (
-          <p className="text-[12px] text-[#8b859b]">불러오는 중…</p>
+          <p className="text-micro text-neutral-500">불러오는 중…</p>
         ) : miss.todayMissions.length === 0 ? (
-          <p className="text-[12px] text-[#8b859b] leading-relaxed">목표 학교·시험일을 설정하면 오늘 할 미션을 자동으로 짜줘.</p>
+          <p className="text-micro text-neutral-500 leading-relaxed">목표 학교·시험일을 설정하면 오늘 할 미션을 자동으로 짜줘.</p>
         ) : (
-          <p className="text-[12px] text-[#30253f] leading-relaxed">
-            오늘 공부량 <b className="text-[#4b2c83]">{miss.dailyMinutes}분</b>
-            <span className="text-[#8b859b]"> (복습 {miss.reviewMinutes}분 + 학습 {miss.studyMinutes}분)</span><br />
-            위 <b className="text-[#4b2c83]">🎯 오늘의 미션</b>에서 복습·오답·교양을 넘기면 돼.
+          <p className="text-micro text-neutral-800 leading-relaxed">
+            오늘 공부량 <b className="text-primary-800">{miss.dailyMinutes}분</b>
+            <span className="text-neutral-500"> (복습 {miss.reviewMinutes}분 + 학습 {miss.studyMinutes}분)</span><br />
+            위 <b className="text-primary-800">🎯 오늘의 미션</b>에서 복습·오답·교양을 넘기면 돼.
           </p>
         )}
         {miss && miss.notes.length > 0 && (
-          <p className="mt-2 text-[10px] text-[#a58ad6] leading-snug">ⓘ {miss.notes.join(' · ')}</p>
+          <p className="mt-2 text-micro text-primary-700 leading-snug">ⓘ {miss.notes.join(' · ')}</p>
         )}
       </div>
 
       {/* 오늘/이번주 요약 */}
       <div className="grid grid-cols-2 gap-2.5">
       {/* 오늘 할 일 */}
-      <div className="rounded-2xl border border-[#eee7f8] bg-white p-3.5">
-        <p className="text-[12px] font-extrabold text-[#4b2c83] mb-1.5">오늘 할 일</p>
-        <ul className="space-y-1 text-[12px] text-[#6f6a80]">
-          <li>· 공부 목표 <b className="text-[#30253f]">{targetMin > 0 ? fmtDur(targetMin * 60) : '미설정'}</b></li>
-          <li>· 지금까지 <b className="text-[#4b2c83]">{fmtDur(doneSec)}</b></li>
-          <li>· 계획표 일정 <b className="text-[#30253f]">{blockN}개</b>{blockN > 0 && <span className="text-[#8b859b]"> (한 일 <b className="text-[#4b2c83]">{doneTasks}</b>)</span>}</li>
-          {isReviewDay && <li className="text-[#4b2c83] font-bold">오늘은 복습일</li>}
+      <div className="rounded-2xl border border-line bg-paper p-3.5">
+        <p className="text-micro font-extrabold text-primary-800 mb-1.5">오늘 할 일</p>
+        <ul className="space-y-1 text-micro text-neutral-600">
+          <li>· 공부 목표 <b className="text-neutral-800">{targetMin > 0 ? fmtDur(targetMin * 60) : '미설정'}</b></li>
+          <li>· 지금까지 <b className="text-primary-800">{fmtDur(doneSec)}</b></li>
+          <li>· 계획표 일정 <b className="text-neutral-800">{blockN}개</b>{blockN > 0 && <span className="text-neutral-500"> (한 일 <b className="text-primary-800">{doneTasks}</b>)</span>}</li>
+          {isReviewDay && <li className="text-primary-800 font-bold">오늘은 복습일</li>}
         </ul>
       </div>
 
       {/* 이번주 할 일 */}
-      <div className="rounded-2xl border border-[#eee7f8] bg-white p-3.5">
-        <p className="text-[12px] font-extrabold text-[#6f6a80] mb-1.5">이번주 할 일</p>
+      <div className="rounded-2xl border border-line bg-paper p-3.5">
+        <p className="text-micro font-extrabold text-neutral-600 mb-1.5">이번주 할 일</p>
         {reviewTotal > 0 ? (
-          <ul className="space-y-1 text-[12px] text-[#6f6a80]">
-            <li>· 단어 복습 <b className="text-[#30253f]">{rv.vocab_due || 0}개</b></li>
+          <ul className="space-y-1 text-micro text-neutral-600">
+            <li>· 단어 복습 <b className="text-neutral-800">{rv.vocab_due || 0}개</b></li>
             <li>· 틀린 단어 <b className="text-red-500">{rv.wrong_words || 0}개</b></li>
-            <li>· 오답노트 <b className="text-[#30253f]">{rv.notes_todo || 0}개</b></li>
+            <li>· 오답노트 <b className="text-neutral-800">{rv.notes_todo || 0}개</b></li>
           </ul>
         ) : (
-          <p className="text-[12px] text-[#8b859b] leading-relaxed">일요일 아침 이번주 복습거리가 자동 정리돼. (플랜에서 미리 만들 수도 있어)</p>
+          <p className="text-micro text-neutral-500 leading-relaxed">일요일 아침 이번주 복습거리가 자동 정리돼. (플랜에서 미리 만들 수도 있어)</p>
         )}
       </div>
     </div>

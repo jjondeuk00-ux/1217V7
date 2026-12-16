@@ -42,7 +42,7 @@ export function PushToggle() {
   // 아이폰 미설치 안내 — 작게 한 줄
   if (state === 'need-install') {
     return (
-      <div className="mx-1 mb-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] leading-snug text-amber-800">
+      <div className="mx-1 mb-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-micro leading-snug text-amber-800">
         아이폰은 공유 버튼에서 <b>홈 화면에 추가</b>를 한 뒤, 그 아이콘으로 열면 켤 수 있어요
       </div>
     );
@@ -50,7 +50,7 @@ export function PushToggle() {
 
   if (state === 'denied') {
     return (
-      <div className="mx-1 mb-1.5 flex items-center gap-1.5 rounded-lg border border-[#eee7f8] bg-[#f1ecfa] px-2.5 py-1.5 text-[11px] text-[#8b859b]">
+      <div className="mx-1 mb-1.5 flex items-center gap-1.5 rounded-lg border border-line bg-primary-100 px-2.5 py-1.5 text-micro text-neutral-500">
         <Bell size={12} /> 알림 차단됨 · 사이트 설정에서 허용
       </div>
     );
@@ -58,18 +58,18 @@ export function PushToggle() {
 
   const on = state === 'on';
   return (
-    <div className="mx-1 mb-1.5 flex items-center justify-between rounded-lg border border-[#eee7f8] bg-white px-2.5 py-1.5">
-      <span className="flex items-center gap-1.5 text-[12px] font-semibold text-[#6f6a80]">
-        <Bell size={13} className={on ? 'text-[#4b2c83]' : 'text-[#a39bb5]'} />
+    <div className="mx-1 mb-1.5 flex items-center justify-between rounded-lg border border-line bg-paper px-2.5 py-1.5">
+      <span className="flex items-center gap-1.5 text-micro font-semibold text-neutral-600">
+        <Bell size={13} className={on ? 'text-primary-800' : 'text-neutral-500'} />
         채팅 알림
       </span>
       <button
         onClick={on ? turnOff : turnOn}
         disabled={busy}
         aria-label="채팅 알림 토글"
-        className={`relative w-9 h-5 rounded-full transition-colors disabled:opacity-50 ${on ? 'bg-[#734db8]' : 'bg-[#e0d5f3]'}`}
+        className={`relative w-9 h-5 rounded-full transition-colors disabled:opacity-50 ${on ? 'bg-primary-600' : 'bg-primary-200'}`}
       >
-        <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${on ? 'left-[18px]' : 'left-0.5'}`} />
+        <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-paper shadow transition-all ${on ? 'left-[18px]' : 'left-0.5'}`} />
       </button>
     </div>
   );

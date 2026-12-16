@@ -24,13 +24,13 @@ export function MultiPhotoAttach({
       <div className="flex gap-2 mt-2">
         <button
           type="button" onClick={onCameraClick} disabled={disabled}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#f1ecfa] text-[#4b2c83] text-sm font-bold hover:bg-[#3d8f61] transition-colors disabled:opacity-60"
+          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-primary-100 text-primary-800 text-sm font-bold hover:bg-success transition-colors disabled:opacity-60"
         >
           <Camera size={16} /> 카메라
         </button>
         <button
           type="button" onClick={() => fileRef.current?.click()} disabled={disabled}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white text-[#6f6a80] border border-[#eee7f8] text-sm font-bold hover:border-[#8f6bd0] transition-colors disabled:opacity-60"
+          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-paper text-neutral-600 border border-line text-sm font-bold hover:border-primary-500 transition-colors disabled:opacity-60"
         >
           <Paperclip size={16} /> 파일 첨부 (여러 장)
         </button>
@@ -39,7 +39,7 @@ export function MultiPhotoAttach({
         <div className="grid grid-cols-3 gap-2 mt-2">
           {items.map((it, i) => (
             <div key={i} className="relative">
-              <PreviewThumb src={it.preview} alt={`첨부 ${i + 1}`} className="w-full aspect-square object-cover rounded-lg border border-[#eee7f8] bg-[#f1ecfa]" />
+              <PreviewThumb src={it.preview} alt={`첨부 ${i + 1}`} className="w-full aspect-square object-cover rounded-lg border border-line bg-primary-100" />
               <button
                 type="button" onClick={() => onRemove(i)}
                 className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/55 text-white flex items-center justify-center hover:bg-black/70"

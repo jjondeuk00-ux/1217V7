@@ -1,3 +1,4 @@
+import { scrollAppTop } from '@/lib/appViewport';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
@@ -7,6 +8,7 @@ import { Bookmark, ChevronLeft, MoreHorizontal, MessageCircle, Heart, PenLine, L
 import { CommentThread } from '@/components/CommentThread';
 import { Reactions } from '@/components/Reactions';
 import { ReportSheet } from '@/components/ReportSheet';
+import { ActionDock, AppButton } from '@/components/CommonControls';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState';
 import { MentorStudy } from '@/components/MentorStudy';
@@ -70,14 +72,14 @@ function ago(ts: string) {
   return `${d.getMonth() + 1}/${d.getDate()}`;
 }
 const CAT_CLS: Record<string, string> = {
-  '합격후기': 'bg-[#f1ecfa] text-[#734db8]',
-  '면접': 'bg-[#f1ecfa] text-[#734db8]',
-  'Q&A': 'bg-[#f1ecfa] text-[#734db8]',
+  '합격후기': 'bg-primary-100 text-primary-600',
+  '면접': 'bg-primary-100 text-primary-600',
+  'Q&A': 'bg-primary-100 text-primary-600',
 };
-const catCls = (c: string) => CAT_CLS[c] || 'bg-[#f1ecfa] text-[#734db8]';
-const chipCls = (on: boolean) => `shrink-0 text-[13px] font-bold px-3.5 py-1.5 rounded-full ${on ? 'bg-[#734db8] text-white' : 'bg-white text-[#6f6a80]'}`;
-const fieldCls = 'w-full rounded-[14px] bg-[#f6f3fb] px-3.5 py-3 text-[14px] text-[#1a1721] outline-none border border-transparent focus:border-[#a58ad6]';
-const mainBtn = 'w-full py-[15px] rounded-[16px] bg-[#734db8] text-white text-[16px] font-bold';
+const catCls = (c: string) => CAT_CLS[c] || 'bg-primary-100 text-primary-600';
+const chipCls = (on: boolean) => `shrink-0 text-caption font-bold px-3.5 py-1.5 rounded-full ${on ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`;
+const fieldCls = 'w-full rounded-control bg-neutral-100 px-3.5 py-3 text-body text-neutral-900 outline-none border border-transparent focus:border-primary-400';
+const mainBtn = 'w-full py-[15px] rounded-card bg-primary-600 text-white text-section font-bold';
 
 function BackBar({ label, onBack, right }: { label: string; onBack: () => void; right?: ReactNode }) {
   return <SubHeader title={label} onBack={onBack} right={right} className="mt-1 mb-3" />;
@@ -85,10 +87,10 @@ function BackBar({ label, onBack, right }: { label: string; onBack: () => void; 
 
 function Segment({ value, onChange }: { value: Kind; onChange: (k: Kind) => void }) {
   return (
-    <div className="flex rounded-[14px] bg-[#ebe4f8] p-1 mb-3">
+    <div className="flex rounded-control bg-primary-200 p-1 mb-3">
       {([['together', '멘티 커뮤니티'], ['lounge', '멘토 커뮤니티']] as [Kind, string][]).map(([k, l]) => (
         <button key={k} onClick={() => onChange(k)}
-          className={`flex-1 py-2 rounded-[11px] text-[14px] font-bold ${value === k ? 'bg-white text-[#4b2c83]' : 'text-[#6f6a80]'}`}>{l}</button>
+          className={`flex-1 py-2 rounded-[11px] text-body font-bold ${value === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{l}</button>
       ))}
     </div>
   );
@@ -141,7 +143,7 @@ function useMemberCount(kind: Kind, school: string) {
 
 function RecruitBadge({ status }: { status?: 'open' | 'closed' | null }) {
   if (!status) return null;
-  return <span className={`inline-block text-[11px] font-bold px-2 py-[3px] rounded-[8px] ${status === 'open' ? 'bg-[#e9f4ee] text-[#3d8f61]' : 'bg-[#eeeaf3] text-[#8b859b]'}`}>{status === 'open' ? '모집 중' : '모집 마감'}</span>;
+  return <span className={`inline-block text-micro font-bold px-2 py-[3px] rounded-[8px] ${status === 'open' ? 'bg-success-soft text-success' : 'bg-[#eeeaf3] text-neutral-500'}`}>{status === 'open' ? '모집 중' : '모집 마감'}</span>;
 }
 
 export function Community({ open }: { open?: { kind: Kind; nonce: number } | null } = {}) {
@@ -163,7 +165,7 @@ export function Community({ open }: { open?: { kind: Kind; nonce: number } | nul
     supabase.from('profiles').select('is_operator').eq('id', uid).maybeSingle()
       .then(({ data }) => setIsOperator(!!(data as { is_operator?: boolean } | null)?.is_operator), () => {});
   }, [uid]);
-  useEffect(() => { window.scrollTo({ top: 0 }); }, [openId, writing, seg]);
+  useEffect(() => { scrollAppTop(); }, [openId, writing, seg]);
 
   const school = entry ? normalizeSchool(entry.school) : '';
   const canLounge = isMentor || isOperator; // 멘토 커뮤니티: 멘토 + 운영진
@@ -225,7 +227,7 @@ function EntryForm({ initial, onDone, onCancel }: { initial: Entry | null; onDon
   return (
     <div className="pb-4">
       {onCancel && <BackBar label="커뮤니티" onBack={onCancel} />}
-      <p className="text-[13px] font-bold text-[#6f6a80] mt-2 mb-2">목표 학교 · 학과</p>
+      <p className="text-caption font-bold text-neutral-600 mt-2 mb-2">목표 학교 · 학과</p>
       {suggestions.length > (school ? 1 : 0) && (
         <div className="flex gap-1.5 flex-wrap mb-2">
           {suggestions.map(s => <button key={s} onClick={() => setSchool(s)} className={chipCls(normalizeSchool(school) === s)}>{s}</button>)}
@@ -234,21 +236,21 @@ function EntryForm({ initial, onDone, onCancel }: { initial: Entry | null; onDon
       <input value={school} onChange={e => setSchool(e.target.value)} placeholder="학교 (예: 한양대)" className={fieldCls} />
       <input value={dept} onChange={e => setDept(e.target.value)} placeholder="학과 (선택)" className={`${fieldCls} mt-2`} />
 
-      <p className="text-[16px] font-bold text-[#1a1721] mt-5 mb-2">관심 있는 글</p>
+      <p className="text-section font-bold text-neutral-900 mt-5 mb-2">관심 있는 글</p>
       <div className="flex gap-2 flex-wrap">
         {TOGETHER_CATS.map(c => (
           <button key={c} onClick={() => toggle(c)}
-            className={`text-[13px] font-bold px-3.5 py-1.5 rounded-full ${interests.includes(c) ? 'bg-[#734db8] text-white' : 'bg-white text-[#6f6a80]'}`}>{c}</button>
+            className={`text-caption font-bold px-3.5 py-1.5 rounded-full ${interests.includes(c) ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`}>{c}</button>
         ))}
       </div>
 
-      <div className="rounded-[20px] bg-white p-4 mt-5">
-        <p className="text-[14px] font-bold text-[#30253f]">커뮤니티 약속</p>
-        {RULES.map(r => <p key={r} className="text-[13px] text-[#6f6a80] mt-1">· {r}</p>)}
+      <div className="rounded-card bg-paper p-4 mt-5">
+        <p className="text-body font-bold text-neutral-800">커뮤니티 약속</p>
+        {RULES.map(r => <p key={r} className="text-caption text-neutral-600 mt-1">· {r}</p>)}
       </div>
-      <button onClick={() => setAgreed(v => !v)} className="w-full mt-3 flex items-center gap-2.5 rounded-[20px] bg-white px-4 py-3.5 text-left">
-        <span className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${agreed ? 'bg-[#734db8]' : 'border-[1.6px] border-[#ddd5ec]'}`}>{agreed && <Check size={14} className="text-white" strokeWidth={3} />}</span>
-        <span className="text-[14px] font-bold text-[#30253f]">약속을 지킬게요</span>
+      <button onClick={() => setAgreed(v => !v)} className="w-full mt-3 flex items-center gap-2.5 rounded-card bg-paper px-4 py-3.5 text-left">
+        <span className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${agreed ? 'bg-primary-600' : 'border-[1.6px] border-[#ddd5ec]'}`}>{agreed && <Check size={14} className="text-white" strokeWidth={3} />}</span>
+        <span className="text-body font-bold text-neutral-800">약속을 지킬게요</span>
       </button>
       <button disabled={!ok} onClick={() => onDone({ school: normalizeSchool(school), dept: dept.trim(), interests })} className={`${mainBtn} mt-5 disabled:opacity-40`}>
         커뮤니티 입장하기
@@ -259,19 +261,19 @@ function EntryForm({ initial, onDone, onCancel }: { initial: Entry | null; onDon
 
 function Meta({ p, s }: { p: CPost; s?: Stat }) {
   return (
-    <p className="flex items-center gap-2 text-[12px] text-[#6f6a80] mt-1.5">
+    <p className="flex items-center gap-2 text-micro text-neutral-600 mt-1.5">
       <span className="truncate">{p.author_name || '탈퇴한 회원'}{p.area ? ` · ${p.area}` : ''}</span>
       <span className="inline-flex items-center gap-0.5 shrink-0"><MessageCircle size={12} /> {s?.comments ?? 0}</span>
       {p.topic === '스터디' && <RecruitBadge status={p.recruit_status} />}
       {(s?.likes ?? 0) > 0 && <span className="inline-flex items-center gap-0.5 shrink-0"><Heart size={12} /> {s?.likes}</span>}
-      <span className="shrink-0 ml-auto text-[#8b859b]">{ago(p.created_at)}</span>
+      <span className="shrink-0 ml-auto text-neutral-500">{ago(p.created_at)}</span>
     </p>
   );
 }
 
 function WriteBtn({ onClick }: { onClick: () => void }) {
   return (
-    <button onClick={onClick} className="shrink-0 inline-flex items-center gap-1 text-[13px] font-bold px-3 py-1.5 rounded-[12px] bg-[#734db8] text-white">
+    <button onClick={onClick} className="shrink-0 inline-flex items-center gap-1 text-caption font-bold px-3 py-1.5 rounded-[12px] bg-primary-600 text-white">
       <PenLine size={14} /> 글쓰기
     </button>
   );
@@ -291,10 +293,10 @@ function TogetherList({ school, dept, interests, posts, stats, loading, savedIds
     <div>
       <div className="flex items-center justify-between gap-2 px-1 py-1">
         <div className="min-w-0">
-          <p className="text-[14px] font-bold text-[#30253f] truncate">{school}{dept ? ` ${dept}` : ''} · 멘티 커뮤니티</p>
-          {memberN !== null && <p className="text-[12px] text-[#8b859b] mt-0.5">멤버 {memberN.toLocaleString()}명</p>}
+          <p className="text-body font-bold text-neutral-800 truncate">{school}{dept ? ` ${dept}` : ''} · 멘티 커뮤니티</p>
+          {memberN !== null && <p className="text-micro text-neutral-500 mt-0.5">멤버 {memberN.toLocaleString()}명</p>}
         </div>
-        <button onClick={onChangeSchool} className="shrink-0 text-[13px] font-bold text-[#734db8]">학교 바꾸기</button>
+        <button onClick={onChangeSchool} className="shrink-0 text-caption font-bold text-primary-600">학교 바꾸기</button>
       </div>
       <div className="flex items-center gap-2 mt-3">
         <div className="flex gap-1.5 overflow-x-auto pb-0.5 flex-1 min-w-0">
@@ -307,11 +309,11 @@ function TogetherList({ school, dept, interests, posts, stats, loading, savedIds
       ) : list.length === 0 ? (
         <EmptyState title={cat === SAVED ? '저장한 글이 없어요' : '아직 올라온 글이 없어요'} desc={cat === SAVED ? '글에서 저장을 누르면 여기에 모여요.' : `${school} 준비생과 합격 선배가 함께 쓰는 곳이에요. 첫 글을 올려 보세요.`} />
       ) : (
-        <div className="rounded-[20px] bg-white mt-3 overflow-hidden">
+        <div className="rounded-card bg-paper mt-3 overflow-hidden">
           {list.map((p, i) => (
-            <button key={p.id} onClick={() => onOpen(p.id)} className={`block w-full text-left px-[18px] py-4 ${i < list.length - 1 ? 'border-b border-[#f0ebf7]' : ''}`}>
-              <span className={`inline-block text-[11px] font-bold px-2 py-[3px] rounded-[8px] ${catCls(p.topic)}`}>{p.topic || '자유'}</span>
-              <p className="text-[16px] font-bold text-[#1a1721] mt-2 leading-snug line-clamp-2">{splitBody(p.body).title}</p>
+            <button key={p.id} onClick={() => onOpen(p.id)} className={`block w-full text-left px-[18px] py-4 ${i < list.length - 1 ? 'border-b border-line' : ''}`}>
+              <span className={`inline-block text-micro font-bold px-2 py-[3px] rounded-[8px] ${catCls(p.topic)}`}>{p.topic || '자유'}</span>
+              <p className="text-section font-bold text-neutral-900 mt-2 leading-snug line-clamp-2">{splitBody(p.body).title}</p>
               <Meta p={p} s={stats[p.id]} />
             </button>
           ))}
@@ -319,7 +321,7 @@ function TogetherList({ school, dept, interests, posts, stats, loading, savedIds
       )}
       {/* 스터디 말머리에서는 기존 스터디 모집(study_proposals)도 같이 보여줘요 */}
       {cat === '스터디' && (
-        <div className="rounded-[20px] bg-white p-4 mt-4">
+        <div className="rounded-card bg-paper p-4 mt-4">
           <MentorStudy />
         </div>
       )}
@@ -339,8 +341,8 @@ function LoungeList({ posts, stats, loading, savedIds, onOpen, onWrite }: {
   return (
     <div>
       <div className="px-1 py-1">
-        <p className="text-[14px] font-bold text-[#30253f]">멘토 커뮤니티</p>
-        <p className="text-[12px] text-[#8b859b] mt-0.5">합격·재학 인증 회원만{memberN !== null ? ` · 멤버 ${memberN.toLocaleString()}명` : ''}</p>
+        <p className="text-body font-bold text-neutral-800">멘토 커뮤니티</p>
+        <p className="text-micro text-neutral-500 mt-0.5">합격·재학 인증 회원만{memberN !== null ? ` · 멤버 ${memberN.toLocaleString()}명` : ''}</p>
       </div>
       <div className="flex items-start gap-2 mt-3">
         <div className="flex gap-1.5 flex-wrap flex-1">
@@ -353,7 +355,7 @@ function LoungeList({ posts, stats, loading, savedIds, onOpen, onWrite }: {
       ) : list.length === 0 ? (
         <EmptyState title={cat === SAVED ? '저장한 글이 없어요' : '아직 올라온 글이 없어요'} desc={cat === SAVED ? '글에서 저장을 누르면 여기에 모여요.' : '상담 노하우, 자료 만들기, 학교 생활 이야기를 나눠 보세요.'} />
       ) : (
-        <div className="rounded-[20px] bg-white mt-3 divide-y divide-[#f0ebf7] overflow-hidden">
+        <div className="rounded-card bg-paper mt-3 divide-y divide-line overflow-hidden">
           {list.map(p => {
             const { title } = splitBody(p.body);
             const s = stats[p.id];
@@ -362,10 +364,10 @@ function LoungeList({ posts, stats, loading, savedIds, onOpen, onWrite }: {
             return (
               <button key={p.id} onClick={() => onOpen(p.id)} className="flex items-start gap-2 w-full text-left px-[18px] py-3.5">
                 <span className="flex-1 min-w-0">
-                  <span className="block text-[16px] font-bold text-[#1a1721] truncate">{notice ? `[공지] ${title}` : title}</span>
-                  <span className="block text-[13px] text-[#6f6a80] mt-0.5 truncate">{meta.filter(Boolean).join(' · ')}</span>
+                  <span className="block text-section font-bold text-neutral-900 truncate">{notice ? `[공지] ${title}` : title}</span>
+                  <span className="block text-caption text-neutral-600 mt-0.5 truncate">{meta.filter(Boolean).join(' · ')}</span>
                 </span>
-                {notice && <span className="shrink-0 text-[11px] font-bold px-2 py-[3px] rounded-[8px] bg-[#f1ecfa] text-[#734db8]">공지</span>}
+                {notice && <span className="shrink-0 text-micro font-bold px-2 py-[3px] rounded-[8px] bg-primary-100 text-primary-600">공지</span>}
               </button>
             );
           })}
@@ -380,17 +382,17 @@ function LoungeLocked({ onGoTogether }: { onGoTogether: () => void }) {
   const [apply, setApply] = useState(false);
   return (
     <div>
-      <div className="rounded-[20px] bg-white px-4 py-10">
-        <span className="w-10 h-10 rounded-[12px] bg-[#f1ecfa] text-[#734db8] flex items-center justify-center"><Lock size={20} strokeWidth={1.8} /></span>
-        <p className="text-[16px] font-bold text-[#1a1721] mt-3">합격·재학 인증 회원만 들어갈 수 있어요</p>
-        <p className="text-[13px] text-[#6f6a80] mt-1">합격자들끼리 상담 노하우·자료 제작·학교 생활을 나누는 곳이에요.</p>
+      <div className="rounded-card bg-paper px-4 py-10">
+        <span className="w-10 h-10 rounded-[12px] bg-primary-100 text-primary-600 flex items-center justify-center"><Lock size={20} strokeWidth={1.8} /></span>
+        <p className="text-section font-bold text-neutral-900 mt-3">합격·재학 인증 회원만 들어갈 수 있어요</p>
+        <p className="text-caption text-neutral-600 mt-1">합격자들끼리 상담 노하우·자료 제작·학교 생활을 나누는 곳이에요.</p>
       </div>
-      <div className="rounded-[20px] bg-white p-4 mt-3">
-        <p className="text-[14px] font-bold text-[#1a1721]">준비생은 멘티 커뮤니티를 이용해 주세요.</p>
-        <p className="text-[13px] text-[#6f6a80] mt-1 leading-relaxed">목표 학교 합격 선배들에게 질문하고, 합격후기·면접 정보를 볼 수 있어요.</p>
+      <div className="rounded-card bg-paper p-4 mt-3">
+        <p className="text-body font-bold text-neutral-900">준비생은 멘티 커뮤니티를 이용해 주세요.</p>
+        <p className="text-caption text-neutral-600 mt-1 leading-relaxed">목표 학교 합격 선배들에게 질문하고, 합격후기·면접 정보를 볼 수 있어요.</p>
       </div>
       <button onClick={() => setApply(true)} className={`${mainBtn} mt-3`}>인증하러 가기</button>
-      <button onClick={onGoTogether} className="w-full mt-2 py-2.5 text-[14px] font-bold text-[#6f6a80]">멘티 커뮤니티로 가기</button>
+      <button onClick={onGoTogether} className="w-full mt-2 py-2.5 text-body font-bold text-neutral-600">멘티 커뮤니티로 가기</button>
       {apply && <MentorApply onClose={() => setApply(false)} />}
     </div>
   );
@@ -427,18 +429,18 @@ function WriteForm({ kind, school, isOperator, onCancel, onDone }: { kind: Kind;
   return (
     <div>
       <BackBar label="글쓰기" onBack={onCancel} />
-      <p className="text-[13px] text-[#6f6a80] -mt-1 mb-3">{kind === 'together' ? `${school} 멘티 커뮤니티에 올라가요` : '멘토 커뮤니티에 올라가요'}</p>
-      <p className="text-[13px] font-bold text-[#6f6a80] mb-2">말머리</p>
+      <p className="text-caption text-neutral-600 -mt-1 mb-3">{kind === 'together' ? `${school} 멘티 커뮤니티에 올라가요` : '멘토 커뮤니티에 올라가요'}</p>
+      <p className="text-caption font-bold text-neutral-600 mb-2">말머리</p>
       <div className="flex gap-2 flex-wrap mb-4">
         {cats.map(c => <button key={c} onClick={() => setTopic(c)} className={chipCls(topic === c)}>{c}</button>)}
       </div>
       <input value={title} onChange={e => setTitle(e.target.value)} maxLength={80} placeholder="제목" className={fieldCls} />
       <textarea value={body} onChange={e => setBody(e.target.value)} rows={8} placeholder="내용을 적어 주세요" className={`${fieldCls} mt-2 resize-y`} />
-      <div className="rounded-[20px] bg-white p-4 mt-3">
-        {RULES.map(r => <p key={r} className="text-[13px] text-[#6f6a80]">· {r}</p>)}
+      <div className="rounded-card bg-paper p-4 mt-3">
+        {RULES.map(r => <p key={r} className="text-caption text-neutral-600">· {r}</p>)}
       </div>
-      <button onClick={submit} disabled={saving} className={`${mainBtn} mt-4 disabled:opacity-60`}>{saving ? '올리는 중이에요' : '올리기'}</button>
-      {msg && <p className="text-[13px] text-[#d65454] mt-2">{msg}</p>}
+      <ActionDock><AppButton onClick={submit} busy={saving}>{saving ? '올리는 중이에요' : '올리기'}</AppButton></ActionDock>
+      {msg && <p className="text-caption text-danger mt-2">{msg}</p>}
     </div>
   );
 }
@@ -501,71 +503,71 @@ function PostDetail({ kind, post, schoolLabel, commentCount, onBack, onRemoved }
     const { error } = await supabase.from('board_posts').update({ body: `${eTitle.trim().replace(/\n/g, ' ')}\n${eBody.trim()}` }).eq('id', post.id);
     if (!error) { setShown({ title: eTitle.trim(), content: eBody.trim() }); setEditing(false); }
   }
-  const editCls = 'w-full rounded-[14px] bg-[#f6f3fb] px-3 py-2.5 text-[14px] text-[#1a1721] outline-none border border-transparent focus:border-[#a58ad6]';
+  const editCls = 'w-full rounded-control bg-neutral-100 px-3 py-2.5 text-body text-neutral-900 outline-none border border-transparent focus:border-primary-400';
   return (
     <div className={canAskSenior ? 'pb-24' : 'pb-4'}>
       <BackBar label={post.topic || '커뮤니티'} onBack={onBack} right={
         <div className="relative">
-          <button onClick={() => (mine ? setMenu(v => !v) : setReporting(true))} className="text-[#6f6a80] hover:text-[#734db8]" aria-label={mine ? '글 메뉴' : '신고·차단'}><MoreHorizontal size={22} /></button>
+          <button onClick={() => (mine ? setMenu(v => !v) : setReporting(true))} className="text-neutral-600 hover:text-primary-600" aria-label={mine ? '글 메뉴' : '신고·차단'}><MoreHorizontal size={22} /></button>
           {menu && (
             <>
               <div className="fixed inset-0 z-10" onClick={() => setMenu(false)} />
-              <div className="absolute right-0 top-8 z-20 w-28 rounded-[14px] bg-white py-1 border border-[#eee7f8]">
-                <button onClick={() => { setMenu(false); setEditing(true); }} className="block w-full text-left px-3 py-2 text-[14px] text-[#30253f]">수정</button>
-                <button onClick={() => { setMenu(false); setConfirmDel(true); }} className="flex items-center gap-1 w-full text-left px-3 py-2 text-[14px] text-[#d65454]"><Trash2 size={13} /> 삭제</button>
+              <div className="absolute right-0 top-8 z-20 w-28 rounded-control bg-paper py-1 border border-line">
+                <button onClick={() => { setMenu(false); setEditing(true); }} className="block w-full text-left px-3 py-2 text-body text-neutral-800">수정</button>
+                <button onClick={() => { setMenu(false); setConfirmDel(true); }} className="flex items-center gap-1 w-full text-left px-3 py-2 text-body text-danger"><Trash2 size={13} /> 삭제</button>
               </div>
             </>
           )}
         </div>
       } />
-      <div className="rounded-[20px] bg-white p-4">
-        <p className="text-[13px] font-bold text-[#734db8]">{[post.topic, kind === 'together' ? schoolLabel : '멘토 커뮤니티'].filter(Boolean).join(' · ')}</p>
+      <div className="rounded-card bg-paper p-4">
+        <p className="text-caption font-bold text-primary-600">{[post.topic, kind === 'together' ? schoolLabel : '멘토 커뮤니티'].filter(Boolean).join(' · ')}</p>
         {editing ? (
           <div className="mt-2">
             <input value={eTitle} onChange={e => setETitle(e.target.value)} maxLength={80} className={editCls} />
             <textarea value={eBody} onChange={e => setEBody(e.target.value)} rows={6} className={`${editCls} mt-2 resize-y`} />
             <div className="flex gap-3 mt-1.5">
-              <button onClick={saveEdit} className="text-[13px] font-bold text-[#734db8]">저장</button>
-              <button onClick={() => setEditing(false)} className="text-[13px] text-[#6f6a80]">취소</button>
+              <button onClick={saveEdit} className="text-caption font-bold text-primary-600">저장</button>
+              <button onClick={() => setEditing(false)} className="text-caption text-neutral-600">취소</button>
             </div>
           </div>
         ) : (
           <>
-            <p className="text-[20px] font-bold text-[#1a1721] mt-1.5 leading-snug">{shown.title}</p>
-            <p className="text-[13px] text-[#6f6a80] mt-1.5">{post.author_name || '탈퇴한 회원'}{post.area ? ` · ${post.area}` : ''}{verified ? ' · 합격자 인증' : ''}{post.source && kind === 'lounge' ? ` · ${post.source}` : ''} · {ago(post.created_at)}</p>
-            {shown.content && <p className="text-[14px] text-[#30253f] mt-3 leading-relaxed whitespace-pre-wrap break-words">{shown.content}</p>}
+            <p className="text-screen font-bold text-neutral-900 mt-1.5 leading-snug">{shown.title}</p>
+            <p className="text-caption text-neutral-600 mt-1.5">{post.author_name || '탈퇴한 회원'}{post.area ? ` · ${post.area}` : ''}{verified ? ' · 합격자 인증' : ''}{post.source && kind === 'lounge' ? ` · ${post.source}` : ''} · {ago(post.created_at)}</p>
+            {shown.content && <p className="text-body text-neutral-800 mt-3 leading-relaxed whitespace-pre-wrap break-words">{shown.content}</p>}
           </>
         )}
         <div className="flex items-center gap-3 mt-3">
           <Reactions targetType="board_post" targetId={post.id} />
-          <button onClick={toggleSave} aria-pressed={saved} className={`inline-flex items-center gap-1 text-[13px] font-bold ${saved ? 'text-[#734db8]' : 'text-[#6f6a80]'}`}>
+          <button onClick={toggleSave} aria-pressed={saved} className={`inline-flex items-center gap-1 text-caption font-bold ${saved ? 'text-primary-600' : 'text-neutral-600'}`}>
             <Bookmark size={16} className={saved ? 'fill-[#734db8]' : ''} /> 저장 {saveN}
           </button>
-          <span className="text-[12px] text-[#6f6a80]">댓글 {commentCount}</span>
+          <span className="text-micro text-neutral-600">댓글 {commentCount}</span>
           {post.topic === '스터디' && <RecruitBadge status={recruit} />}
           {post.topic === '스터디' && mine && (
-            <button onClick={() => setRecruitStatus(recruit === 'open' ? 'closed' : 'open')} className="text-[12px] font-bold text-[#734db8]">
+            <button onClick={() => setRecruitStatus(recruit === 'open' ? 'closed' : 'open')} className="text-micro font-bold text-primary-600">
               {recruit === 'open' ? '모집 마감하기' : recruit === 'closed' ? '다시 모집하기' : '모집 중으로 표시'}
             </button>
           )}
         </div>
       </div>
 
-      <div className="rounded-[20px] bg-white px-4 pb-4 pt-1 mt-3">
+      <div className="rounded-card bg-paper px-4 pb-4 pt-1 mt-3">
         <CommentThread postId={post.id} />
       </div>
 
       {items.length > 0 && (
         <div className="mt-5">
-          <p className="text-[14px] font-bold text-[#30253f] px-0.5">이 선배의 노하우가 궁금하다면?</p>
+          <p className="text-body font-bold text-neutral-800 px-0.5">이 선배의 노하우가 궁금하다면?</p>
           {items.map(it => (
-            <button key={it.id} type="button" onClick={() => { try { sessionStorage.setItem('kkojib:openItem', it.id); } catch { /* ignore */ } window.dispatchEvent(new CustomEvent('kkojib:go', { detail: { to: 'market', itemId: it.id } })); }} className="w-full text-left flex items-center gap-3 rounded-[20px] bg-white p-3.5 mt-2.5">
-              <span className="w-10 h-10 rounded-[12px] bg-[#f1ecfa] flex items-center justify-center text-[11px] font-bold text-[#734db8] shrink-0">자료</span>
+            <button key={it.id} type="button" onClick={() => { try { sessionStorage.setItem('kkojib:openItem', it.id); } catch { /* ignore */ } window.dispatchEvent(new CustomEvent('kkojib:go', { detail: { to: 'market', itemId: it.id } })); }} className="w-full text-left flex items-center gap-3 rounded-card bg-paper p-3.5 mt-2.5">
+              <span className="w-10 h-10 rounded-[12px] bg-primary-100 flex items-center justify-center text-micro font-bold text-primary-600 shrink-0">자료</span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[14px] font-bold text-[#1a1721] truncate">{it.title}</span>
-                <span className="block text-[12px] text-[#6f6a80] truncate">{[it.category, it.school].filter(Boolean).join(' · ')}</span>
-                <span className="block text-[12px] text-[#6f6a80] mt-0.5">
-                  <b className="text-[#734db8]">{it.price === 0 ? '무료' : `${it.price.toLocaleString()}원`}</b>
+                <span className="block text-body font-bold text-neutral-900 truncate">{it.title}</span>
+                <span className="block text-micro text-neutral-600 truncate">{[it.category, it.school].filter(Boolean).join(' · ')}</span>
+                <span className="block text-micro text-neutral-600 mt-0.5">
+                  <b className="text-primary-600">{it.price === 0 ? '무료' : `${it.price.toLocaleString()}원`}</b>
                   {it.sales_count > 0 ? ` · 판매 ${it.sales_count}` : ''}
                   {it.rating_count > 0 ? ` · 별점 ${(it.rating_sum / it.rating_count).toFixed(1)}` : ''}
                 </span>
@@ -577,7 +579,7 @@ function PostDetail({ kind, post, schoolLabel, commentCount, onBack, onRemoved }
       )}
 
       {canAskSenior && (
-        <div className="fixed bottom-0 inset-x-0 z-40 bg-white/95 border-t border-[#ebe4f8] px-5 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
+        <div className="fixed bottom-0 inset-x-0 z-40 bg-paper/95 border-t border-primary-200 px-5 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
           <div className="max-w-[480px] mx-auto">
             <button onClick={() => window.dispatchEvent(new CustomEvent('kkojib:go', { detail: { to: 'consult' } }))} className={mainBtn}>이 선배에게 상담 요청하기</button>
           </div>

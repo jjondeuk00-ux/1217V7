@@ -152,22 +152,22 @@ export function OdabDNA({ notes, subject }: { notes: Note[]; subject: Subject })
     setDiag(data.text);
   }
 
-  const accentBtn = subject === 'math' ? 'bg-[#8f6bd0] hover:bg-[#8f6bd0]' : 'bg-[#734db8] hover:bg-[#734db8]';
+  const accentBtn = subject === 'math' ? 'bg-primary-600 hover:bg-primary-600' : 'bg-primary-600 hover:bg-primary-600';
 
   return (
-    <div className="rounded-2xl border border-[#e0d5f3] bg-white p-4">
+    <div className="rounded-2xl border border-primary-200 bg-paper p-4">
       <div className="flex items-center justify-between gap-2 mb-1">
-        <p className="text-[13px] font-extrabold text-[#4b2c83] inline-flex items-center gap-1.5">
-          <Dna size={16} className="text-[#4b2c83]" /> 오답 DNA
+        <p className="text-caption font-extrabold text-primary-800 inline-flex items-center gap-1.5">
+          <Dna size={16} className="text-primary-800" /> 오답 DNA
         </p>
-        <span className="text-[10px] font-bold text-[#4b2c83] bg-[#e9f4ee] rounded-full px-2 py-0.5">시간축 분석</span>
+        <span className="text-micro font-bold text-primary-800 bg-success-soft rounded-full px-2 py-0.5">시간축 분석</span>
       </div>
-      <p className="text-[11px] text-[#6f6a80] mb-3">한 번의 해설이 아니라, 몇 주에 걸쳐 <b>반복되는 약점</b>을 추적해요. 범용 AI가 못 하는 꼬집만의 진단.</p>
+      <p className="text-micro text-neutral-600 mb-3">한 번의 해설이 아니라, 몇 주에 걸쳐 <b>반복되는 약점</b>을 추적해요. 범용 AI가 못 하는 꼬집만의 진단.</p>
 
       {!dna ? (
-        <p className="text-[12px] text-[#a39bb5] py-3">오답이 쌓이면 반복 패턴이 여기 나타나요.</p>
+        <p className="text-micro text-neutral-500 py-3">오답이 쌓이면 반복 패턴이 여기 나타나요.</p>
       ) : dna.recurring.length === 0 ? (
-        <p className="text-[12px] text-[#8b859b] py-2">
+        <p className="text-micro text-neutral-500 py-2">
           아직 2회 이상 반복된 원인이 없어요. 오답이 조금 더 쌓이면 <b>너만의 반복 약점(DNA)</b>을 뽑아줄게요. (현재 {dna.total}개 · 약 {dna.spanDays}일)
         </p>
       ) : (
@@ -177,29 +177,29 @@ export function OdabDNA({ notes, subject }: { notes: Note[]; subject: Subject })
             {dna.recurring.slice(0, 4).map((r) => {
               const uncorrPct = Math.round((r.uncorrected / r.notes) * 100);
               return (
-                <div key={r.cause} className="rounded-xl border border-[#eee7f8] bg-white p-2.5">
+                <div key={r.cause} className="rounded-xl border border-line bg-paper p-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-[13px] font-bold text-[#30253f] truncate">{r.cause}</span>
-                      <span className="text-[10px] text-[#8b859b] shrink-0">· {r.area}</span>
+                      <span className="text-caption font-bold text-neutral-800 truncate">{r.cause}</span>
+                      <span className="text-micro text-neutral-500 shrink-0">· {r.area}</span>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {r.recent && (
-                        <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-700 bg-amber-50 rounded px-1.5 py-0.5">
+                        <span className="inline-flex items-center gap-0.5 text-micro font-bold text-amber-700 bg-amber-50 rounded px-1.5 py-0.5">
                           <Clock size={10} /> 최근 재발
                         </span>
                       )}
-                      {r.trend === 'up' && <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-red-600 bg-red-50 rounded px-1.5 py-0.5"><ArrowUpRight size={11} /> 악화</span>}
-                      {r.trend === 'down' && <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#4b2c83] bg-[#e9f4ee] rounded px-1.5 py-0.5"><ArrowDownRight size={11} /> 개선</span>}
-                      {r.trend === 'flat' && <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#8b859b] bg-[#f0f2ed] rounded px-1.5 py-0.5"><Minus size={11} /> 유지</span>}
+                      {r.trend === 'up' && <span className="inline-flex items-center gap-0.5 text-micro font-bold text-red-600 bg-red-50 rounded px-1.5 py-0.5"><ArrowUpRight size={11} /> 악화</span>}
+                      {r.trend === 'down' && <span className="inline-flex items-center gap-0.5 text-micro font-bold text-primary-800 bg-success-soft rounded px-1.5 py-0.5"><ArrowDownRight size={11} /> 개선</span>}
+                      {r.trend === 'flat' && <span className="inline-flex items-center gap-0.5 text-micro font-bold text-neutral-500 bg-[#f0f2ed] rounded px-1.5 py-0.5"><Minus size={11} /> 유지</span>}
                     </div>
                   </div>
                   <div className="mt-1.5 flex items-center gap-2">
-                    <span className="text-[11px] text-[#8b859b] w-10 shrink-0">{r.notes}회</span>
-                    <div className="flex-1 h-2 rounded-full bg-[#f1ecfa] overflow-hidden">
-                      <div className="h-full rounded-full bg-[#8f6bd0]" style={{ width: `${Math.max(uncorrPct, r.uncorrected > 0 ? 8 : 0)}%` }} />
+                    <span className="text-micro text-neutral-500 w-10 shrink-0">{r.notes}회</span>
+                    <div className="flex-1 h-2 rounded-full bg-primary-100 overflow-hidden">
+                      <div className="h-full rounded-full bg-primary-600" style={{ width: `${Math.max(uncorrPct, r.uncorrected > 0 ? 8 : 0)}%` }} />
                     </div>
-                    <span className="text-[10px] text-[#734db8] w-20 shrink-0 text-right inline-flex items-center justify-end gap-0.5">
+                    <span className="text-micro text-primary-600 w-20 shrink-0 text-right inline-flex items-center justify-end gap-0.5">
                       {r.uncorrected > 0 && <AlertTriangle size={10} className="text-amber-500" />}미교정 {r.uncorrected}/{r.notes}
                     </span>
                   </div>
@@ -211,11 +211,11 @@ export function OdabDNA({ notes, subject }: { notes: Note[]; subject: Subject })
           {/* 시그니처 조합 */}
           {dna.combos.length > 0 && (
             <div className="mt-2.5">
-              <p className="text-[11px] text-[#8b859b] mb-1">전형적 실점 패턴</p>
+              <p className="text-micro text-neutral-500 mb-1">전형적 실점 패턴</p>
               <div className="flex flex-wrap gap-1.5">
                 {dna.combos.map((c) => (
-                  <span key={`${c.area}-${c.cause}`} className="text-[11px] font-semibold text-[#30253f] bg-[#f1ecfa] rounded-full px-2 py-0.5">
-                    {c.area} × {c.cause} <span className="text-[#8b859b]">{c.count}</span>
+                  <span key={`${c.area}-${c.cause}`} className="text-micro font-semibold text-neutral-800 bg-primary-100 rounded-full px-2 py-0.5">
+                    {c.area} × {c.cause} <span className="text-neutral-500">{c.count}</span>
                   </span>
                 ))}
               </div>
@@ -223,23 +223,23 @@ export function OdabDNA({ notes, subject }: { notes: Note[]; subject: Subject })
           )}
 
           {/* AI 누적 진단 */}
-          <div className="mt-3 pt-3 border-t border-[#eee7f8]">
+          <div className="mt-3 pt-3 border-t border-line">
             <div className="flex items-center justify-between gap-2 mb-1">
-              <p className="text-[12px] font-extrabold text-[#4b2c83]">AI 궤적 진단</p>
+              <p className="text-micro font-extrabold text-primary-800">AI 궤적 진단</p>
               <button
                 onClick={runDiag}
                 disabled={loading}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-bold text-white transition-colors disabled:opacity-60 ${accentBtn}`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-micro font-bold text-white transition-colors disabled:opacity-60 ${accentBtn}`}
               >
                 {loading ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
                 {loading ? '진단 중…' : diag ? '다시 진단' : '내 오답 DNA 진단받기'}
               </button>
             </div>
-            {err && <p className="text-[12px] text-red-500 mt-1">{err}</p>}
+            {err && <p className="text-micro text-red-500 mt-1">{err}</p>}
             {diag ? (
-              <MathText text={diag} className="text-[13px] text-[#30253f] mt-2" />
+              <MathText text={diag} className="text-caption text-neutral-800 mt-2" />
             ) : !err && !loading ? (
-              <p className="text-[12px] text-[#a39bb5] mt-1">버튼을 누르면 언제부터 뭐가 반복됐는지, 고쳐지고 있는지까지 짚어줘요.</p>
+              <p className="text-micro text-neutral-500 mt-1">버튼을 누르면 언제부터 뭐가 반복됐는지, 고쳐지고 있는지까지 짚어줘요.</p>
             ) : null}
           </div>
         </>

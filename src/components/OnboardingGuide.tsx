@@ -29,7 +29,7 @@ export function OnboardingGuide() {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="mb-3 inline-flex items-center gap-1 text-[12px] font-bold text-[#734db8] hover:underline"
+        className="mb-3 inline-flex items-center gap-1 text-micro font-bold text-primary-600 hover:underline"
       >
         <HelpCircle size={14} /> 오답노트 쓰는 법 다시 보기
       </button>
@@ -37,22 +37,22 @@ export function OnboardingGuide() {
   }
 
   return (
-    <div className="mb-4 rounded-2xl bg-white p-4 relative">
-      <button onClick={dismiss} aria-label="닫기" className="absolute top-3 right-3 text-[#8b859b] hover:text-[#6f6a80]">
+    <div className="mb-4 rounded-2xl bg-paper p-4 relative">
+      <button onClick={dismiss} aria-label="닫기" className="absolute top-3 right-3 text-neutral-500 hover:text-neutral-600">
         <X size={18} />
       </button>
-      <p className="inline-flex items-center gap-1.5 text-[14px] font-extrabold text-[#30253f] mb-0.5 pr-6">
-        <GraduationCap size={18} className="text-[#734db8]" /> 오답노트, 이렇게 쓰면 AI가 제대로 처방해요
+      <p className="inline-flex items-center gap-1.5 text-body font-extrabold text-neutral-800 mb-0.5 pr-6">
+        <GraduationCap size={18} className="text-primary-600" /> 오답노트, 이렇게 쓰면 AI가 제대로 처방해요
       </p>
-      <p className="text-[12px] text-[#6f6a80] mb-3">답만 적는 오답노트와 달라요. “왜 틀렸는지”를 남기면 꼬집이 그걸 기억해 나에게만 맞는 처방을 내려 줘요.</p>
+      <p className="text-micro text-neutral-600 mb-3">답만 적는 오답노트와 달라요. “왜 틀렸는지”를 남기면 꼬집이 그걸 기억해 나에게만 맞는 처방을 내려 줘요.</p>
 
       <div className="space-y-2">
         {STEPS.map((s, i) => (
-          <div key={i} className="flex items-start gap-2.5 rounded-[14px] bg-[#f4f0fb] p-2.5">
-            <span className="shrink-0 w-7 h-7 rounded-full bg-white text-[#734db8] font-black text-[13px] inline-flex items-center justify-center">{i + 1}</span>
+          <div key={i} className="flex items-start gap-2.5 rounded-control bg-primary-50 p-2.5">
+            <span className="shrink-0 w-7 h-7 rounded-full bg-paper text-primary-600 font-black text-caption inline-flex items-center justify-center">{i + 1}</span>
             <div className="min-w-0">
-              <p className="text-[13px] font-bold text-[#1a1721]">{s.title}</p>
-              <p className="text-[12px] text-[#6f6a80] leading-relaxed mt-0.5">{s.desc}</p>
+              <p className="text-caption font-bold text-neutral-900">{s.title}</p>
+              <p className="text-micro text-neutral-600 leading-relaxed mt-0.5">{s.desc}</p>
             </div>
           </div>
         ))}
@@ -60,7 +60,7 @@ export function OnboardingGuide() {
 
       <button
         onClick={dismiss}
-        className="w-full mt-3 inline-flex items-center justify-center gap-1 py-2.5 rounded-[14px] bg-[#734db8] text-white text-[13px] font-bold"
+        className="w-full mt-3 inline-flex items-center justify-center gap-1 py-2.5 rounded-control bg-primary-600 text-white text-caption font-bold"
       >
         알겠어요, 시작할게요 <ChevronRight size={16} />
       </button>

@@ -122,36 +122,36 @@ export function ReviewNote({ notes, onBack, initialTab = 'vocab', onRefresh }: {
         {onBack ? (
           <SubHeader title="복습노트" onBack={onBack} className="" />
         ) : null}
-        <p className="text-[13px] text-[#8b859b] mt-0.5">잊기 전에 다시 꺼내 볼게요</p>
+        <p className="text-caption text-neutral-500 mt-0.5">잊기 전에 다시 꺼내 볼게요</p>
       </div>
 
-      <div className="grid grid-cols-3 gap-1 p-1 rounded-[14px] bg-[#ebe4f8]">
+      <div className="grid grid-cols-3 gap-1 p-1 rounded-control bg-primary-200">
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
-            className={`rounded-[11px] py-2 text-[14px] font-bold transition-colors ${tab === t.id ? 'bg-white text-[#4b2c83]' : 'text-[#6f6a80]'}`}>{t.label}</button>
+            className={`rounded-[11px] py-2 text-body font-bold transition-colors ${tab === t.id ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{t.label}</button>
         ))}
       </div>
 
       {tab === 'vocab' && (
         <>
-          <div className="rounded-[20px] bg-white py-4 grid grid-cols-3 text-center">
+          <div className="rounded-card bg-paper py-4 grid grid-cols-3 text-center">
             {[
               { value: `${vocabDue}개`, label: '오늘 복습' },
               { value: vocabTotal != null ? `${vocabTotal}개` : '-', label: '보관 단어' },
               { value: `${streak ?? 0}일`, label: '연속' },
             ].map(x => (
               <div key={x.label}>
-                <p className="text-[24px] font-bold text-[#1a1721] leading-tight">{x.value}</p>
-                <p className="text-[12px] text-[#8b859b] mt-0.5">{x.label}</p>
+                <p className="text-screen font-bold text-neutral-900 leading-tight">{x.value}</p>
+                <p className="text-micro text-neutral-500 mt-0.5">{x.label}</p>
               </div>
             ))}
           </div>
           <button onClick={() => setSub({ kind: 'word' })}
-            className="w-full rounded-2xl py-[15px] bg-[#734db8] text-white text-[16px] font-bold inline-flex items-center justify-center gap-2">
+            className="w-full rounded-2xl py-[15px] bg-primary-600 text-white text-section font-bold inline-flex items-center justify-center gap-2">
             <RefreshCw size={16} /> 오늘 단어 복습 (뜻 입력)
           </button>
-          <p className="text-[14px] font-bold text-[#30253f] pt-1 px-0.5">폴더별 복습</p>
-          <div className="rounded-[20px] bg-white overflow-hidden">
+          <p className="text-body font-bold text-neutral-800 pt-1 px-0.5">폴더별 복습</p>
+          <div className="rounded-card bg-paper overflow-hidden">
             {folders.map((f, i) => (
               <FolderRow key={f.id} tone={TONES[i % TONES.length]} icon={<FolderOpen size={19} />} title={f.name}
                 sub={`단어 ${f.n}${f.due ? ` · 복습 ${f.due}` : ''}`} onClick={() => setSub({ kind: 'vocabhub', view: 'mine', folder: f.id })} />
@@ -159,11 +159,11 @@ export function ReviewNote({ notes, onBack, initialTab = 'vocab', onRefresh }: {
             <FolderRow tone={TONES[0]} icon={<Layers size={19} />} title="기출단어장" sub="학교별 기출 어휘" onClick={() => setSub({ kind: 'vocabhub', view: 'pack' })} />
             <FolderRow tone={TONES[0]} icon={<Layers size={19} />} title="카드로 넘기며 복습" sub="등록하고 3일 지난 단어 · 좌우로 밀어서 채점" onClick={() => setSub({ kind: 'cards' })} />
           </div>
-          <p className="text-[14px] font-bold text-[#30253f] pt-1 px-0.5">최근 단어</p>
+          <p className="text-body font-bold text-neutral-800 pt-1 px-0.5">최근 단어</p>
           {recentWords.length === 0 ? (
-            <div className="rounded-[20px] bg-white"><EmptyState title="아직 단어가 없어요" desc="오답노트의 '몰랐던 단어'나 단어장에 넣은 단어가 여기에 모여요." /></div>
+            <div className="rounded-card bg-paper"><EmptyState title="아직 단어가 없어요" desc="오답노트의 '몰랐던 단어'나 단어장에 넣은 단어가 여기에 모여요." /></div>
           ) : (
-            <div className="rounded-[20px] bg-white overflow-hidden">
+            <div className="rounded-card bg-paper overflow-hidden">
               {recentWords.map((w, wi) => {
                 const info = [
                   w.learned ? '외운 단어' : `다음 복습 ${nextReviewLabel(w)}`,
@@ -171,9 +171,9 @@ export function ReviewNote({ notes, onBack, initialTab = 'vocab', onRefresh }: {
                   w.wrong_count > 0 ? `틀린 적 ${w.wrong_count}회` : '',
                 ].filter(Boolean).join(' · ');
                 return (
-                  <div key={w.id} className={`px-4 py-3.5 ${wi > 0 ? 'border-t border-[#f0ebf7]' : ''}`}>
-                    <p className="text-[16px] font-bold text-[#1a1721] break-words">{w.en}<span className="text-[14px] font-medium text-[#6f6a80]">  ·  {w.ko}</span></p>
-                    <p className="text-[13px] text-[#6f6a80] mt-0.5 truncate">{info}</p>
+                  <div key={w.id} className={`px-4 py-3.5 ${wi > 0 ? 'border-t border-line' : ''}`}>
+                    <p className="text-section font-bold text-neutral-900 break-words">{w.en}<span className="text-body font-medium text-neutral-600">  ·  {w.ko}</span></p>
+                    <p className="text-caption text-neutral-600 mt-0.5 truncate">{info}</p>
                   </div>
                 );
               })}
@@ -187,7 +187,7 @@ export function ReviewNote({ notes, onBack, initialTab = 'vocab', onRefresh }: {
       {tab === 'grammar' && (
         <>
           {english.some(n => n.area === '문법') && (
-            <p className="text-[12px] text-[#8b859b] px-0.5">틀린 문법 문제 {areaCount(english, '문법')}개도 오늘 문법 복습(O/X)에 함께 나와요.</p>
+            <p className="text-micro text-neutral-500 px-0.5">틀린 문법 문제 {areaCount(english, '문법')}개도 오늘 문법 복습(O/X)에 함께 나와요.</p>
           )}
           <GrammarBook key={`g${bookKey}`} embedded onStartReview={() => setSub({ kind: 'grammar' })} streak={streak ?? 0} />
         </>
@@ -198,13 +198,13 @@ export function ReviewNote({ notes, onBack, initialTab = 'vocab', onRefresh }: {
 
 function FolderRow({ tone, icon, title, sub, onClick }: { tone: { bg: string; fg: string }; icon: React.ReactNode; title: string; sub: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="w-full flex items-center gap-3 bg-white px-4 py-3.5 text-left [&:not(:first-child)]:border-t border-[#f0ebf7]">
+    <button onClick={onClick} className="w-full flex items-center gap-3 bg-paper px-4 py-3.5 text-left [&:not(:first-child)]:border-t border-line">
       <span className="shrink-0 w-10 h-10 rounded-[12px] flex items-center justify-center" style={{ background: tone.bg, color: tone.fg }}>{icon}</span>
       <span className="flex-1 min-w-0">
-        <span className="block text-[16px] font-bold text-[#1a1721] truncate">{title}</span>
-        <span className="block text-[13px] text-[#6f6a80] truncate">{sub}</span>
+        <span className="block text-section font-bold text-neutral-900 truncate">{title}</span>
+        <span className="block text-caption text-neutral-600 truncate">{sub}</span>
       </span>
-      <ChevronRight size={17} className="shrink-0 text-[#c9bce6]" />
+      <ChevronRight size={17} className="shrink-0 text-neutral-500" />
     </button>
   );
 }

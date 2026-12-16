@@ -33,7 +33,7 @@ export function TodayDeck() {
     })();
   }, []);
 
-  if (loading) return <div className="rounded-2xl border border-[#eee7f8] bg-[#f1ecfa] p-5 flex justify-center"><Loader2 size={20} className="animate-spin text-[#a39bb5]" /></div>;
+  if (loading) return <div className="rounded-2xl border border-line bg-primary-100 p-5 flex justify-center"><Loader2 size={20} className="animate-spin text-neutral-500" /></div>;
   if (!cards.length) return null;
 
   const go = (d: number) => setI(v => Math.min(cards.length - 1, Math.max(0, v + d)));
@@ -41,7 +41,7 @@ export function TodayDeck() {
 
   return (
     <div
-      className="rounded-2xl border border-[#eee7f8] bg-white p-5 shadow-sm select-none"
+      className="rounded-2xl border border-line bg-paper p-5 shadow-sm select-none"
       onTouchStart={e => { touchX.current = e.touches[0].clientX; }}
       onTouchEnd={e => {
         if (touchX.current == null) return;
@@ -51,45 +51,45 @@ export function TodayDeck() {
       }}
     >
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-[14px] font-black inline-flex items-center gap-1.5 text-[#6f6a80]">
-          {c.kind === 'bg' ? <BookMarked size={16} className="text-[#734db8]" /> : c.kind === 'proverb' ? <Quote size={16} className="text-[#734db8]" /> : <Languages size={16} className="text-[#734db8]" />}
+        <h2 className="text-body font-black inline-flex items-center gap-1.5 text-neutral-600">
+          {c.kind === 'bg' ? <BookMarked size={16} className="text-primary-600" /> : c.kind === 'proverb' ? <Quote size={16} className="text-primary-600" /> : <Languages size={16} className="text-primary-600" />}
           {c.kind === 'bg' ? '오늘의 편입 배경지식' : c.kind === 'proverb' ? '오늘의 편입 속담' : '오늘의 편입 숙어'}
         </h2>
         <div className="flex items-center gap-1">
-          <button onClick={() => go(-1)} disabled={i === 0} aria-label="이전" className="p-1 rounded-lg text-[#6f6a80] disabled:opacity-30 hover:bg-white/60"><ChevronLeft size={18} /></button>
-          <span className="text-[11px] font-bold text-[#6f6a80] tabular-nums">{i + 1}/{cards.length}</span>
-          <button onClick={() => go(1)} disabled={i === cards.length - 1} aria-label="다음" className="p-1 rounded-lg text-[#6f6a80] disabled:opacity-30 hover:bg-white/60"><ChevronRight size={18} /></button>
+          <button onClick={() => go(-1)} disabled={i === 0} aria-label="이전" className="p-1 rounded-lg text-neutral-600 disabled:opacity-30 hover:bg-paper/60"><ChevronLeft size={18} /></button>
+          <span className="text-micro font-bold text-neutral-600 tabular-nums">{i + 1}/{cards.length}</span>
+          <button onClick={() => go(1)} disabled={i === cards.length - 1} aria-label="다음" className="p-1 rounded-lg text-neutral-600 disabled:opacity-30 hover:bg-paper/60"><ChevronRight size={18} /></button>
         </div>
       </div>
 
       {c.kind === 'bg' ? (
         <div>
-          <span className="inline-block text-[11px] font-bold text-[#3f6487] bg-[#dce7f1] rounded-full px-2.5 py-0.5 mb-2">{c.category}</span>
-          <p className="text-[18px] font-black leading-snug text-[#23384a]">{c.title_ko}</p>
-          <p className="text-[12px] mt-0.5 font-semibold italic text-[#6f6a80]">{c.title_en}</p>
-          <p className="mt-2.5 text-[14px] text-[#2d4254] leading-relaxed">{c.summary}</p>
+          <span className="inline-block text-micro font-bold text-[#3f6487] bg-[#dce7f1] rounded-full px-2.5 py-0.5 mb-2">{c.category}</span>
+          <p className="text-section font-black leading-snug text-[#23384a]">{c.title_ko}</p>
+          <p className="text-micro mt-0.5 font-semibold italic text-neutral-600">{c.title_en}</p>
+          <p className="mt-2.5 text-body text-[#2d4254] leading-relaxed">{c.summary}</p>
           {!!c.keywords && (
             <div className="mt-2.5 flex flex-wrap gap-1.5">
               {c.keywords.split(',').map(k => k.trim()).filter(Boolean).map(k => (
-                <span key={k} className="text-[12px] font-semibold text-[#30253f] bg-white/70 border border-[#eee7f8] rounded-full px-2 py-0.5">{k}</span>
+                <span key={k} className="text-micro font-semibold text-neutral-800 bg-paper/70 border border-line rounded-full px-2 py-0.5">{k}</span>
               ))}
             </div>
           )}
         </div>
       ) : (
         <div>
-          <p className="text-[20px] font-black text-[#30253f] leading-snug" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>{c.en}</p>
-          <p className="text-[13px] text-[#6f6a80] mt-1">{c.literal}</p>
-          <div className="mt-3 rounded-xl bg-white/60 border border-[#eee7f8] p-3">
-            <p className="text-[11px] font-extrabold text-[#734db8] mb-0.5">💡 {c.kind === 'proverb' ? '비유적 의미' : '실제 뜻'}</p>
-            <p className="text-[14px] text-[#30253f] leading-relaxed">{c.meaning}</p>
+          <p className="text-screen font-black text-neutral-800 leading-snug" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>{c.en}</p>
+          <p className="text-caption text-neutral-600 mt-1">{c.literal}</p>
+          <div className="mt-3 rounded-xl bg-paper/60 border border-line p-3">
+            <p className="text-micro font-extrabold text-primary-600 mb-0.5">💡 {c.kind === 'proverb' ? '비유적 의미' : '실제 뜻'}</p>
+            <p className="text-body text-neutral-800 leading-relaxed">{c.meaning}</p>
           </div>
-          {!!c.theme && <p className="text-[11px] text-[#6f6a80] mt-2">🔗 {c.theme}</p>}
+          {!!c.theme && <p className="text-micro text-neutral-600 mt-2">🔗 {c.theme}</p>}
         </div>
       )}
 
       <div className="flex justify-center gap-1.5 mt-4">
-        {cards.map((_, k) => <span key={k} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-5 bg-[#8f6bd0]' : 'w-1.5 bg-[#e0d5f3]'}`} />)}
+        {cards.map((_, k) => <span key={k} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-5 bg-primary-600' : 'w-1.5 bg-primary-200'}`} />)}
       </div>
     </div>
   );

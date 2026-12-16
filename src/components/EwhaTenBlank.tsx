@@ -72,17 +72,17 @@ export function EwhaTenBlank() {
 
   const answerN = words.filter((b) => answerOf.has(b.no)).length;
     const filters: [Filter, string][] = [['all', `전체 ${words.length}`], ['answer', `정답어 ${answerN}`], ['other', `오답 보기 ${words.length - answerN}`], ['unknown', `모름 ${unknownWords.length}`]];
-  const pill = (on: boolean) => `text-[13px] font-bold px-3.5 py-1.5 rounded-full transition-colors ${on ? 'bg-[#734db8] text-white' : 'bg-white text-[#6f6a80]'}`;
+  const pill = (on: boolean) => `text-caption font-bold px-3.5 py-1.5 rounded-full transition-colors ${on ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`;
 
   return (
     <div className="space-y-4">
-      <label className="relative flex items-center rounded-[14px] bg-white px-3.5 py-3">
+      <label className="relative flex items-center rounded-control bg-paper px-3.5 py-3">
         <select value={year ?? ''} onChange={(e) => { setYear(Number(e.target.value)); setSavedMsg(''); }} aria-label="연도"
-          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer text-[13px]">
+          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer text-caption">
           {sets.map((s) => <option key={s.year} value={s.year}>{s.year}</option>)}
         </select>
-        <span className="flex-1 text-[13px] font-medium text-[#30253f]">연도 · {year}</span>
-        <ChevronDown size={16} className="text-[#a39bb5]" />
+        <span className="flex-1 text-caption font-medium text-neutral-800">연도 · {year}</span>
+        <ChevronDown size={16} className="text-neutral-500" />
       </label>
 
       <div className="flex gap-1.5 flex-wrap">
@@ -91,19 +91,19 @@ export function EwhaTenBlank() {
         ))}
       </div>
 
-      <div className="rounded-[20px] bg-white px-[18px]">
-        {shown.length === 0 && <p className="text-[13px] text-[#6f6a80] text-center py-6">해당하는 단어가 없어요</p>}
+      <div className="rounded-card bg-paper px-[18px]">
+        {shown.length === 0 && <p className="text-caption text-neutral-600 text-center py-6">해당하는 단어가 없어요</p>}
         {shown.map((b, i) => {
           const q = answerOf.get(b.no); const m = marks[key(b.w)];
           return (
-            <div key={b.no} className={`flex items-center gap-2.5 py-3.5 ${i < shown.length - 1 ? 'border-b border-[#f0ebf7]' : ''}`}>
+            <div key={b.no} className={`flex items-center gap-2.5 py-3.5 ${i < shown.length - 1 ? 'border-b border-line' : ''}`}>
               <button onClick={() => speak(b.w)} className="flex-1 min-w-0 text-left" aria-label={`${b.w} 발음 듣기`}>
-                <span className={`block text-[16px] font-bold text-[#1a1721]`}>{b.w}</span>
-                {b.ko && <span className="block text-[13px] text-[#6f6a80] mt-0.5">{b.ko}</span>}
+                <span className={`block text-section font-bold text-neutral-900`}>{b.w}</span>
+                {b.ko && <span className="block text-caption text-neutral-600 mt-0.5">{b.ko}</span>}
               </button>
-              {q && <span className="shrink-0 text-[12px] text-[#a39bb5]" title="이 문항의 정답">{q}번</span>}
+              {q && <span className="shrink-0 text-micro text-neutral-500" title="이 문항의 정답">{q}번</span>}
               <button onClick={() => toggle(b.w)} aria-label="외움·모름 바꾸기" title="누를 때마다 체크, 모름, 외움 순서로 바뀌어요"
-                className={`shrink-0 min-w-[46px] px-2 py-1 rounded-lg text-[11px] font-bold ${m === 'unknown' ? 'bg-[#fdf0f0] text-[#d65454]' : m === 'known' ? 'bg-[#e9f5ee] text-[#3d8f61]' : 'bg-[#f6f3fb] text-[#6f6a80]'}`}>
+                className={`shrink-0 min-w-[46px] px-2 py-1 rounded-lg text-micro font-bold ${m === 'unknown' ? 'bg-danger-soft text-danger' : m === 'known' ? 'bg-success-soft text-success' : 'bg-neutral-100 text-neutral-600'}`}>
                 {m === 'unknown' ? '모름' : m === 'known' ? <span className="inline-flex items-center gap-0.5"><Check size={10} strokeWidth={3} />외움</span> : '체크'}
               </button>
             </div>
@@ -113,12 +113,12 @@ export function EwhaTenBlank() {
 
       <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] z-10 pt-2">
       <button onClick={saveUnknown} disabled={!unknownWords.length || saving}
-        className="w-full py-[15px] rounded-2xl bg-[#734db8] text-white text-[16px] font-bold shadow-[0_8px_24px_rgba(75,44,131,0.18)] disabled:opacity-40 disabled:shadow-none">
+        className="w-full py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold shadow-[0_8px_24px_rgba(75,44,131,0.18)] disabled:opacity-40 disabled:shadow-none">
         {saving ? '저장하는 중…' : unknownWords.length ? `모르는 단어 ${unknownWords.length}개 저장하기` : '모르는 단어 저장하기'}
       </button>
       </div>
-      {savedMsg && <p className="text-[13px] text-center text-[#734db8] font-medium">{savedMsg}</p>}
-      <p className="text-[11px] text-[#a39bb5]">출처: 이화여대 편입학 필답고사 영어(인문) {cur?.year}학년도 41~50번 보기</p>
+      {savedMsg && <p className="text-caption text-center text-primary-600 font-medium">{savedMsg}</p>}
+      <p className="text-micro text-neutral-500">출처: 이화여대 편입학 필답고사 영어(인문) {cur?.year}학년도 41~50번 보기</p>
     </div>
   );
 }

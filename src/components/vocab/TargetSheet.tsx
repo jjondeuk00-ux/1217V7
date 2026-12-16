@@ -23,8 +23,8 @@ export function TargetSheet({ title, sub, targets, topOptions = [], onPick, onNe
           <div key={o.id}>
             {i > 0 && <Divider inset={32} />}
             <button onClick={() => onPick(o.id)} className={rowCls}>
-              <Library size={20} className="shrink-0 text-[#4b2c83]" />
-              <span className="text-[16px] text-[#1a1721]">{o.label}</span>
+              <Library size={20} className="shrink-0 text-primary-800" />
+              <span className="text-section text-neutral-900">{o.label}</span>
             </button>
             <Divider inset={32} />
           </div>
@@ -33,25 +33,25 @@ export function TargetSheet({ title, sub, targets, topOptions = [], onPick, onNe
           <div key={t.id}>
             {i > 0 && <Divider inset={32 + t.depth * 22} />}
             <button onClick={() => onPick(t.id)} className={rowCls} style={{ paddingLeft: t.depth * 22 }}>
-              <Folder size={20} strokeWidth={1.8} className="shrink-0 text-[#8f6bd0]" />
-              <span className="text-[16px] text-[#1a1721] truncate">{t.label}</span>
-              {t.shared && <span className="text-[11px] font-bold text-[#8b859b]">멘토</span>}
+              <Folder size={20} strokeWidth={1.8} className="shrink-0 text-primary-700" />
+              <span className="text-section text-neutral-900 truncate">{t.label}</span>
+              {t.shared && <span className="text-micro font-bold text-neutral-500">멘토</span>}
             </button>
           </div>
         ))}
-        {targets.length === 0 && topOptions.length === 0 && <p className="text-[13px] text-[#8b859b] py-4 text-center">옮길 수 있는 폴더가 없어요.</p>}
+        {targets.length === 0 && topOptions.length === 0 && <p className="text-caption text-neutral-500 py-4 text-center">옮길 수 있는 폴더가 없어요.</p>}
       </div>
       {onNewFolder && (
-        <div className="mt-3 pt-3 border-t border-[#f0ebf7]">
+        <div className="mt-3 pt-3 border-t border-line">
           {adding ? (
             <div className="flex items-center gap-2">
               <input autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="새 폴더 이름"
                 onKeyDown={e => { if (e.key === 'Enter' && name.trim()) onNewFolder(name); }}
-                className="flex-1 min-w-0 h-11 bg-[#f6f3fb] rounded-[14px] px-4 text-[16px] outline-none" />
-              <button onClick={() => name.trim() && onNewFolder(name)} disabled={!name.trim()} className="min-h-[44px] px-4 rounded-[14px] bg-[#734db8] text-white text-[14px] font-bold disabled:opacity-40">묶기</button>
+                className="flex-1 min-w-0 h-11 bg-neutral-100 rounded-control px-4 text-section outline-none" />
+              <button onClick={() => name.trim() && onNewFolder(name)} disabled={!name.trim()} className="min-h-[44px] px-4 rounded-control bg-primary-600 text-white text-body font-bold disabled:opacity-40">묶기</button>
             </div>
           ) : (
-            <button onClick={() => setAdding(true)} className="min-h-[44px] text-[16px] font-bold text-[#734db8]">+ 새 폴더로 묶기</button>
+            <button onClick={() => setAdding(true)} className="min-h-[44px] text-section font-bold text-primary-600">+ 새 폴더로 묶기</button>
           )}
         </div>
       )}

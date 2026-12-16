@@ -85,12 +85,12 @@ export function WordRow({ row, shared, canMark, selectMode, selected, enriching,
     );
   }, [expanded]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const secTitle = 'text-[12px] font-bold text-[#734db8] mb-1';
+  const secTitle = 'text-micro font-bold text-primary-600 mb-1';
   const metaEl = row.learned
-    ? <span className="text-[12px] font-bold text-[#3d8f61]">외움</span>
+    ? <span className="text-micro font-bold text-success">외움</span>
     : due === '오늘'
-      ? <span className="text-[12px] font-bold text-[#734db8]">오늘</span>
-      : <span className="text-[12px] text-[#a39bb5]">{due}</span>;
+      ? <span className="text-micro font-bold text-primary-600">오늘</span>
+      : <span className="text-micro text-neutral-500">{due}</span>;
 
   return (
     <div className={selected ? 'bg-[#faf7ff]' : ''}>
@@ -99,13 +99,13 @@ export function WordRow({ row, shared, canMark, selectMode, selected, enriching,
         onKeyDown={e => { if (e.key === 'Enter') (selectMode ? onToggleSelect() : setOpen(o => !o)); }}
         className="flex items-center gap-3 px-[18px] py-3.5 min-h-[56px] cursor-pointer">
         {selectMode && (
-          <span className={`shrink-0 w-[22px] h-[22px] rounded-full flex items-center justify-center ${selected ? 'bg-[#734db8]' : 'border-[1.5px] border-[#d8cfe9]'}`}>
+          <span className={`shrink-0 w-[22px] h-[22px] rounded-full flex items-center justify-center ${selected ? 'bg-primary-600' : 'border-[1.5px] border-[#d8cfe9]'}`}>
             {selected && <Check size={14} strokeWidth={3} className="text-white" />}
           </span>
         )}
         <div className="flex-1 min-w-0">
-          <p className="text-[16px] font-bold text-[#1a1721] truncate">{row.en}</p>
-          <p className={`text-[13px] truncate mt-0.5 ${row.ko ? 'text-[#6f6a80]' : 'text-[#b8b1c8]'}`}>{row.ko || '뜻 없음'}</p>
+          <p className="text-section font-bold text-neutral-900 truncate">{row.en}</p>
+          <p className={`text-caption truncate mt-0.5 ${row.ko ? 'text-neutral-600' : 'text-[#b8b1c8]'}`}>{row.ko || '뜻 없음'}</p>
         </div>
         <span className="shrink-0">{metaEl}</span>
         <button onClick={e => { e.stopPropagation(); speak(); }} aria-label="발음 듣기" className="shrink-0 -mr-2 w-9 h-9 flex items-center justify-center text-[#c3b8db]"><Volume2 size={17} /></button>
@@ -114,71 +114,71 @@ export function WordRow({ row, shared, canMark, selectMode, selected, enriching,
       {expanded && (
         <div className="px-[18px] pb-5 space-y-4">
           <div className="pt-1">
-            {ipaText && <p className="text-[13px] text-[#8b859b]">{ipaText}</p>}
+            {ipaText && <p className="text-caption text-neutral-500">{ipaText}</p>}
           </div>
           <div className="flex justify-center">
             {imgLoading ? (
-              <div className="w-40 h-40 rounded-[18px] bg-[#f6f3fb] flex items-center justify-center"><Loader2 size={20} className="animate-spin text-[#a58ad6]" /></div>
+              <div className="w-40 h-40 rounded-[18px] bg-neutral-100 flex items-center justify-center"><Loader2 size={20} className="animate-spin text-primary-700" /></div>
             ) : imgUrl ? (
-              <img src={imgUrl} alt={row.en} loading="lazy" className="w-40 h-40 object-contain rounded-[18px] bg-[#f6f3fb] p-1" />
+              <img src={imgUrl} alt={row.en} loading="lazy" className="w-40 h-40 object-contain rounded-[18px] bg-neutral-100 p-1" />
             ) : (
-              <div className="w-40 h-40 rounded-[18px] bg-[#f6f3fb] flex items-center justify-center text-[12px] text-[#8b859b] text-center px-3">{imgErr}</div>
+              <div className="w-40 h-40 rounded-[18px] bg-neutral-100 flex items-center justify-center text-micro text-neutral-500 text-center px-3">{imgErr}</div>
             )}
           </div>
 
           {row.example && (
             <div>
               <p className={secTitle}>예문</p>
-              <p className="text-[14px] text-[#1a1721] leading-relaxed whitespace-pre-wrap break-words">{row.example}</p>
+              <p className="text-body text-neutral-900 leading-relaxed whitespace-pre-wrap break-words">{row.example}</p>
             </div>
           )}
 
           <div>
             <p className={secTitle}>확장 정보</p>
             {enriching ? (
-              <p className="inline-flex items-center gap-1 text-[#8b859b] text-[13px]"><Loader2 size={12} className="animate-spin" /> 정보를 만드는 중이에요</p>
+              <p className="inline-flex items-center gap-1 text-neutral-500 text-caption"><Loader2 size={12} className="animate-spin" /> 정보를 만드는 중이에요</p>
             ) : row.enriched ? (
               (info.collocations || info.synonyms || info.derivatives || etyText) ? (
-                <div className="space-y-1.5 text-[14px]">
+                <div className="space-y-1.5 text-body">
                   <InfoRow label="동의어" value={info.synonyms} />
                   <InfoRow label="콜로케이션" value={info.collocations} />
                   <InfoRow label="파생어" value={info.derivatives} />
                   <InfoRow label="어원" value={etyText ?? undefined} />
                 </div>
               ) : detail === null && row.collocations === undefined ? (
-                <p className="inline-flex items-center gap-1 text-[#8b859b] text-[13px]"><Loader2 size={12} className="animate-spin" /> 불러오는 중…</p>
+                <p className="inline-flex items-center gap-1 text-neutral-500 text-caption"><Loader2 size={12} className="animate-spin" /> 불러오는 중…</p>
               ) : (
-                <p className="text-[#8b859b] text-[13px]">저장된 확장 정보가 비어 있어요.</p>
+                <p className="text-neutral-500 text-caption">저장된 확장 정보가 비어 있어요.</p>
               )
             ) : enrichErr ? (
-              <p className="text-[#d65454] text-[13px]">{enrichErr}</p>
+              <p className="text-danger text-caption">{enrichErr}</p>
             ) : (
-              <p className="text-[#8b859b] text-[13px]">아직 만들지 않았어요. 선택 모드에서 '이것도 알자'로 만들 수 있어요.</p>
+              <p className="text-neutral-500 text-caption">아직 만들지 않았어요. 선택 모드에서 '이것도 알자'로 만들 수 있어요.</p>
             )}
           </div>
 
           <div>
             <p className={secTitle}>암기 꿀팁</p>
             {mneLoading ? (
-              <p className="inline-flex items-center gap-1 text-[#8b859b] text-[13px]"><Loader2 size={12} className="animate-spin" /> 불러오는 중…</p>
+              <p className="inline-flex items-center gap-1 text-neutral-500 text-caption"><Loader2 size={12} className="animate-spin" /> 불러오는 중…</p>
             ) : mne ? (
-              <p className="text-[14px] text-[#1a1721] leading-relaxed whitespace-pre-wrap">{mne}</p>
+              <p className="text-body text-neutral-900 leading-relaxed whitespace-pre-wrap">{mne}</p>
             ) : (
-              <p className="text-[13px] text-[#8b859b]">{mneErr}</p>
+              <p className="text-caption text-neutral-500">{mneErr}</p>
             )}
           </div>
 
           <div className="flex items-center gap-3">
             {canMark && (
-              <div className="inline-flex rounded-[12px] bg-[#ebe4f8] p-1">
-                <button onClick={() => onSetKnown(true)} className={`min-h-[36px] px-4 text-[13px] font-bold rounded-[9px] ${row.learned ? 'bg-white text-[#4b2c83] shadow-sm' : 'text-[#6f6a80]'}`}>외움</button>
-                <button onClick={() => onSetKnown(false)} className={`min-h-[36px] px-4 text-[13px] font-bold rounded-[9px] ${!row.learned ? 'bg-white text-[#4b2c83] shadow-sm' : 'text-[#6f6a80]'}`}>모름</button>
+              <div className="inline-flex rounded-[12px] bg-primary-200 p-1">
+                <button onClick={() => onSetKnown(true)} className={`min-h-[36px] px-4 text-caption font-bold rounded-[9px] ${row.learned ? 'bg-paper text-primary-800 shadow-sm' : 'text-neutral-600'}`}>외움</button>
+                <button onClick={() => onSetKnown(false)} className={`min-h-[36px] px-4 text-caption font-bold rounded-[9px] ${!row.learned ? 'bg-paper text-primary-800 shadow-sm' : 'text-neutral-600'}`}>모름</button>
               </div>
             )}
-            {row.attempt_count > 0 && <span className="text-[12px] text-[#a39bb5]">틀림 {row.wrong_count}/{row.attempt_count}</span>}
+            {row.attempt_count > 0 && <span className="text-micro text-neutral-500">틀림 {row.wrong_count}/{row.attempt_count}</span>}
             {shared
-              ? <span className="ml-auto text-[12px] text-[#a39bb5]">멘토 단어장</span>
-              : <button onClick={() => onRemove(row.id)} className="ml-auto inline-flex items-center gap-1 min-h-[36px] px-2 text-[13px] font-bold text-[#d65454]"><Trash2 size={15} /> 삭제</button>}
+              ? <span className="ml-auto text-micro text-neutral-500">멘토 단어장</span>
+              : <button onClick={() => onRemove(row.id)} className="ml-auto inline-flex items-center gap-1 min-h-[36px] px-2 text-caption font-bold text-danger"><Trash2 size={15} /> 삭제</button>}
           </div>
         </div>
       )}
@@ -190,8 +190,8 @@ function InfoRow({ label, value }: { label: string; value?: string }) {
   if (!value) return null;
   return (
     <div>
-      <span className="text-[12px] font-bold text-[#8b859b] mr-1.5">{label}</span>
-      <span className="text-[#1a1721] whitespace-pre-wrap leading-relaxed">{value}</span>
+      <span className="text-micro font-bold text-neutral-500 mr-1.5">{label}</span>
+      <span className="text-neutral-900 whitespace-pre-wrap leading-relaxed">{value}</span>
     </div>
   );
 }

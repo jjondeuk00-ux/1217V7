@@ -9,12 +9,12 @@ export function MentorSchoolFields({ value, onChange }: {
   const schools = REGIONS.find(r => r.name === value.region)?.schools ?? [];
   const depts = value.track === '문과' || value.track === '이과' ? DEPARTMENTS[value.track as Track] : [];
 
-  const selCls = 'w-full border border-[#e4def0] rounded-[12px] px-3 py-2.5 text-sm text-[#1a1721] outline-none focus:border-[#734db8] bg-white disabled:bg-[#f4f0fb] disabled:text-[#8b859b]';
-  const labelCls = 'block text-xs font-bold text-[#6f6a80] mb-1.5';
+  const selCls = 'w-full border border-[#e4def0] rounded-[12px] px-3 py-2.5 text-sm text-neutral-900 outline-none focus:border-primary-600 bg-paper disabled:bg-primary-50 disabled:text-neutral-500';
+  const labelCls = 'block text-xs font-bold text-neutral-600 mb-1.5';
 
   return (
-    <div className="space-y-3 rounded-[14px] bg-[#f4f0fb] p-3">
-      <p className="text-[12px] font-bold text-[#4b2c83]">학교·학과 인증 (멘토 필수)</p>
+    <div className="space-y-3 rounded-control bg-primary-50 p-3">
+      <p className="text-micro font-bold text-primary-800">학교·학과 인증 (멘토 필수)</p>
 
       <div>
         <label className={labelCls}>지역</label>
@@ -29,7 +29,7 @@ export function MentorSchoolFields({ value, onChange }: {
       </div>
 
       <div>
-        <label className={labelCls}>학교 <span className="font-normal text-[#6f6a80]">(편입 시행 학교)</span></label>
+        <label className={labelCls}>학교 <span className="font-normal text-neutral-600">(편입 시행 학교)</span></label>
         <select
           className={selCls}
           value={value.school}

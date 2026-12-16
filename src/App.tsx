@@ -51,6 +51,7 @@ import { ProfilePage, type ProfileGo } from '@/components/ProfilePage';
 import { ReviewNote } from '@/components/ReviewNote';
 import { MentorApply } from '@/components/MentorMode';
 import { GrapePoints, GrapeToast } from '@/components/GrapePoints';
+import { scrollAppTop } from '@/lib/appViewport';
 import { onGrape, type GrapeEvent } from '@/lib/grapeEvents';
 import { LearnStatus } from '@/components/LearnStatus';
 
@@ -70,7 +71,7 @@ const LEARN_TITLE: Partial<Record<LearnView, string>> = { exam: '기출분석', 
 function ProblemReviewHub({ notes, subject }: { notes: Note[]; subject: 'english' | 'math' }) {
   const [corner, setCorner] = useState<'core' | 'redo'>('redo');
   const [redoTarget, setRedoTarget] = useState<Note | null>(null);
-  const onCls = subject === 'math' ? 'bg-[#f1ecfa] text-[#734db8] border-[#e0d5f3]' : 'bg-[#f1ecfa] text-[#4b2c83] border-[#e0d5f3]';
+  const onCls = subject === 'math' ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-primary-100 text-primary-800 border-primary-200';
   return (
     <div>
       <div className="flex gap-2 mb-3">
@@ -78,8 +79,8 @@ function ProblemReviewHub({ notes, subject }: { notes: Note[]; subject: 'english
           <button
             key={c}
             onClick={() => setCorner(c)}
-            className={`flex-1 text-[13px] font-bold py-2 rounded-xl border transition-colors ${
-              corner === c ? onCls : 'bg-white text-[#6f6a80] border-[#eee7f8]'
+            className={`flex-1 text-caption font-bold py-2 rounded-xl border transition-colors ${
+              corner === c ? onCls : 'bg-paper text-neutral-600 border-line'
             }`}
           >
             {l}
@@ -98,15 +99,15 @@ function SubjectToggle({ subject, onChange, mathLabel = '📐 수학', engLabel 
   subject: 'english' | 'math'; onChange: (s: 'english' | 'math') => void; mathLabel?: string; engLabel?: string;
 }) {
   return (
-    <div className="inline-flex gap-1 mb-3 p-0.5 rounded-lg bg-[#f1ecfa] border border-[#eee7f8]">
+    <div className="inline-flex gap-1 mb-3 p-0.5 rounded-lg bg-primary-100 border border-line">
       {([['english', engLabel], ['math', mathLabel]] as ['english' | 'math', string][]).map(([s, l]) => (
         <button
           key={s}
           onClick={() => onChange(s)}
-          className={`text-[13px] font-bold px-3.5 py-1 rounded-md transition-colors ${
+          className={`text-caption font-bold px-3.5 py-1 rounded-md transition-colors ${
             subject === s
-              ? (s === 'math' ? 'bg-white text-[#734db8] shadow-sm' : 'bg-white text-[#4b2c83] shadow-sm')
-              : 'text-[#8b859b] hover:text-[#6f6a80]'
+              ? (s === 'math' ? 'bg-paper text-primary-600 shadow-sm' : 'bg-paper text-primary-800 shadow-sm')
+              : 'text-neutral-500 hover:text-neutral-600'
           }`}
         >
           {l}
@@ -126,12 +127,12 @@ export function MemoHub({ notes }: { notes: Note[] }) {
   ];
   return (
     <div className="mt-4">
-      <div className="inline-flex bg-[#f1ecfa] rounded-xl p-1 mb-3 w-full">
+      <div className="inline-flex bg-primary-100 rounded-xl p-1 mb-3 w-full">
         {TABS.map(t => (
           <button
             key={t.id}
             onClick={() => setKind(t.id)}
-            className={`flex-1 text-[14px] font-bold px-3 py-2 rounded-lg transition-colors ${kind === t.id ? 'bg-white text-[#4b2c83] shadow-sm' : 'text-[#8b859b]'}`}
+            className={`flex-1 text-body font-bold px-3 py-2 rounded-lg transition-colors ${kind === t.id ? 'bg-paper text-primary-800 shadow-sm' : 'text-neutral-500'}`}
           >{t.label}</button>
         ))}
       </div>
@@ -176,19 +177,19 @@ function NoticeHub({ focusId }: { focusId?: string }) {
   const [sched, setSched] = useState<'official' | 'calendar' | 'admissions'>('official');
   return (
     <div>
-      <div className="inline-flex bg-[#f1ecfa] rounded-xl p-1 mb-3 flex-wrap">
+      <div className="inline-flex bg-primary-100 rounded-xl p-1 mb-3 flex-wrap">
         {([['notice', '공지사항'], ['schedule', '일정']] as ['notice' | 'schedule', string][]).map(([id, label]) => (
           <button key={id} onClick={() => setTab(id)}
-            className={`text-[13px] font-bold px-3 py-1.5 rounded-lg transition-colors ${tab === id ? 'bg-white text-[#30253f] shadow-sm' : 'text-[#8b859b]'}`}>{label}</button>
+            className={`text-caption font-bold px-3 py-1.5 rounded-lg transition-colors ${tab === id ? 'bg-paper text-neutral-800 shadow-sm' : 'text-neutral-500'}`}>{label}</button>
         ))}
       </div>
       {tab === 'notice' ? <NoticeBoard focusId={focusId} /> : (
         <div>
           {/* 일정 = 편입달력(공식 원서·필기) + 시험일정(토익·내 일정) + 모집요강 */}
-          <div className="inline-flex bg-[#f1ecfa] rounded-xl p-1 mb-3 flex-wrap">
+          <div className="inline-flex bg-primary-100 rounded-xl p-1 mb-3 flex-wrap">
             {([['official', '편입달력'], ['calendar', '시험일정'], ['admissions', '모집요강']] as ['official' | 'calendar' | 'admissions', string][]).map(([id, label]) => (
               <button key={id} onClick={() => setSched(id)}
-                className={`text-[12px] font-bold px-3 py-1.5 rounded-lg transition-colors ${sched === id ? 'bg-white text-[#4b2c83] shadow-sm' : 'text-[#8b859b]'}`}>{label}</button>
+                className={`text-micro font-bold px-3 py-1.5 rounded-lg transition-colors ${sched === id ? 'bg-paper text-primary-800 shadow-sm' : 'text-neutral-500'}`}>{label}</button>
             ))}
           </div>
           {sched === 'official' ? <TransferCalendar /> : sched === 'calendar' ? <ExamCalendar /> : <AdmissionsView />}
@@ -225,12 +226,12 @@ function BoardHub({ focus, onNavigate, initialSub = 'notice' }: { focus?: { id: 
         {sub === 'notice' ? <NoticeHub focusId={fid('notice')} />
           : sub === 'board' ? (
             <div>
-              <div className="inline-flex bg-[#f1ecfa] rounded-xl p-1 mb-3">
+              <div className="inline-flex bg-primary-100 rounded-xl p-1 mb-3">
                 {([['qna', '질문있어요'], ['method', '고민있어요']] as ['qna' | 'method' | 'resource', string][]).map(([id, label]) => (
                   <button
                     key={id}
                     onClick={() => setBoardInner(id)}
-                    className={`text-[13px] font-bold px-3 py-1.5 rounded-lg transition-colors ${boardInner === id ? 'bg-white text-[#30253f] shadow-sm' : 'text-[#8b859b]'}`}
+                    className={`text-caption font-bold px-3 py-1.5 rounded-lg transition-colors ${boardInner === id ? 'bg-paper text-neutral-800 shadow-sm' : 'text-neutral-500'}`}
                   >{label}</button>
                 ))}
               </div>
@@ -344,25 +345,32 @@ function StudentApp() {
   const initial = (profile?.name || '?').trim().slice(0, 1);
   const avatar = (
     <button onClick={() => setShowMyPage(true)} aria-label="프로필"
-      className="w-10 h-10 rounded-full bg-[#734db8] text-white text-[16px] font-bold flex items-center justify-center shrink-0">{initial}</button>
+      className="size-touch rounded-full bg-primary-600 text-white text-section font-bold flex items-center justify-center shrink-0">{initial}</button>
   );
   const homeRight = (<div className="flex items-center gap-2 shrink-0"><NotificationBell onNavigate={openNoti} />{avatar}</div>);
   const inLearnSub = tab === 'learn' && learnView !== 'hub';
   const showTopBar = tab !== 'home' && !subHeaderShown;
+  useEffect(() => { scrollAppTop(); }, [tab, learnView]);
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = document.querySelector('.kk-app-content');
+    const motion = el?.animate?.([{ opacity: .8 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+    return () => motion?.cancel();
+  }, [tab]);
   return (
-    <div className={`max-w-[660px] mx-auto px-4 pb-28 ${tab !== 'home' && !showTopBar ? 'pt-4' : 'pt-0'}`}>
+    <div className={`kk-app-content ${tab !== 'home' && !showTopBar ? 'pt-4' : 'pt-0'}`}>
       {/* 상단 바 (피그마 v2): 홈은 인사말 옆에 알림·프로필, 다른 탭은 큰 제목 + 프로필, 학습 하위 화면은 ‹ 뒤로 */}
       {showTopBar && (
-        <div className="sticky top-0 z-30 -mx-4 px-4 pt-4 pb-2.5 mb-3 flex items-center gap-3 bg-[rgba(244,240,251,0.94)] backdrop-blur-md">
+        <header className="kk-header mb-3">
           {inLearnSub ? (
-            <button onClick={() => setLearnView('hub')} className="inline-flex items-center gap-2.5 text-[24px] font-bold text-[#1a1721] min-w-0">
-              <ChevronLeft size={24} className="shrink-0" /><span className="truncate">{LEARN_TITLE[learnView] || '학습'}</span>
+            <button onClick={() => setLearnView('hub')} className="inline-flex min-h-touch min-w-0 items-center gap-1 text-neutral-900">
+              <ChevronLeft size={24} className="shrink-0" /><span className="kk-header-title">{LEARN_TITLE[learnView] || '학습'}</span>
             </button>
           ) : (
-            <h1 className="text-[24px] font-bold text-[#1a1721] tracking-[-0.02em]">{TABS.find((t) => t.id === tab)?.label}</h1>
+            <h1 className="kk-header-title">{TABS.find((t) => t.id === tab)?.label}</h1>
           )}
           <span className="ml-auto">{avatar}</span>
-        </div>
+        </header>
       )}
 
       {showMyPage && <ProfilePage notes={notes} onClose={() => setShowMyPage(false)} onEdit={() => setShowProfile(true)} onGo={onProfileGo} onOpenPoints={() => { setShowMyPage(false); setShowGrapes(true); }} />}
@@ -373,10 +381,10 @@ function StudentApp() {
       {!profile?.group_code && (
         <button
           onClick={() => setShowProfile(true)}
-          className="w-full flex items-center justify-between gap-2 rounded-[20px] bg-white px-4 py-3 mb-3 text-left"
+          className="w-full flex items-center justify-between gap-2 rounded-card bg-paper px-4 py-3 mb-3 text-left"
         >
-          <span className="text-[12px] font-medium text-[#6f6a80]">아직 연결된 스터디그룹이 없어요. 그룹장에게 받은 스터디그룹 코드를 입력해 주세요</span>
-          <span className="text-[12px] font-bold text-[#734db8] shrink-0">추가</span>
+          <span className="text-micro font-medium text-neutral-600">아직 연결된 스터디그룹이 없어요. 그룹장에게 받은 스터디그룹 코드를 입력해 주세요</span>
+          <span className="text-micro font-bold text-primary-600 shrink-0">추가</span>
         </button>
       )}
 
@@ -421,17 +429,17 @@ function StudentApp() {
       )}
 
       {/* 하단 탭바 — 진짜 앱 느낌의 아이콘 내비게이션 */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 backdrop-blur-md bg-white/95 border-t border-[#ebe4f8]" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <nav className="kk-tabbar" aria-label="하단 메뉴">
         <div className="max-w-[660px] mx-auto px-2 flex">
           {TABS.map(t => {
             const on = tab === t.id;
             const Icon = t.icon;
             return (
-              <button key={t.id} onClick={() => setTab(t.id)} className="flex-1 flex flex-col items-center gap-0.5 pt-2 pb-1.5" aria-label={t.label}>
-                <span className={`inline-flex items-center justify-center w-12 h-7 rounded-full transition-all ${on ? 'text-[#734db8]' : 'text-[#8b859b]'}`}>
-                  <Icon size={19} strokeWidth={on ? 2.5 : 2} />
+              <button key={t.id} onClick={() => setTab(t.id)} className="kk-tab" aria-label={t.label} aria-current={on ? 'page' : undefined}>
+                <span className="kk-tab-mark">
+                  <Icon size={20} strokeWidth={on ? 2.4 : 1.8} />
                 </span>
-                <span className={`text-[11px] font-bold transition-colors ${on ? 'text-[#734db8]' : 'text-[#8b859b]'}`}>{t.label}</span>
+                <span>{t.label}</span>
               </button>
             );
           })}
@@ -444,30 +452,30 @@ function StudentApp() {
 function ProfileRetry() {
   const { session, refreshProfile, signOut } = useAuth();
   return (
-    <div className="min-h-screen bg-[#f1ecfa] flex items-center justify-center px-5">
+    <div className="min-h-screen bg-primary-100 flex items-center justify-center px-5">
       <div className="text-center max-w-sm">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#f1ecfa] text-[#4b2c83] text-xl font-bold mb-3">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary-100 text-primary-800 text-xl font-bold mb-3">
           !
         </div>
-        <h2 className="text-base font-bold text-[#30253f] mb-1">프로필을 불러오지 못했어</h2>
-        <p className="text-sm text-[#6f6a80] mb-4 leading-relaxed">
+        <h2 className="text-base font-bold text-neutral-800 mb-1">프로필을 불러오지 못했어</h2>
+        <p className="text-sm text-neutral-600 mb-4 leading-relaxed">
           가입 처리가 아직 끝나지 않았을 수 있어. 잠시 후 다시 시도해봐.
         </p>
         <div className="flex gap-2">
           <button
             onClick={refreshProfile}
-            className="flex-1 py-2.5 rounded-xl bg-[#734db8] text-white text-sm font-bold hover:bg-[#734db8] transition-colors"
+            className="flex-1 py-2.5 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-600 transition-colors"
           >
             다시 시도
           </button>
           <button
             onClick={signOut}
-            className="flex-1 py-2.5 rounded-xl bg-white text-[#6f6a80] border border-[#eee7f8] text-sm font-bold hover:bg-[#f1ecfa] transition-colors"
+            className="flex-1 py-2.5 rounded-xl bg-paper text-neutral-600 border border-line text-sm font-bold hover:bg-primary-100 transition-colors"
           >
             다시 로그인
           </button>
         </div>
-        <p className="text-[11px] text-[#a39bb5] mt-3 break-all">{session?.user?.email}</p>
+        <p className="text-micro text-neutral-500 mt-3 break-all">{session?.user?.email}</p>
       </div>
     </div>
   );
@@ -485,8 +493,8 @@ function Shell() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#f1ecfa] flex items-center justify-center">
-        <p className="text-sm text-[#8b859b]">불러오는 중...</p>
+      <div className="min-h-screen bg-primary-100 flex items-center justify-center">
+        <p className="text-sm text-neutral-500">불러오는 중...</p>
       </div>
     );
   }
@@ -503,8 +511,8 @@ function Shell() {
   if (!profile) {
     if (profileMissing) return <ProfileRetry />;
     return (
-      <div className="min-h-screen bg-[#f1ecfa] flex items-center justify-center">
-        <p className="text-sm text-[#8b859b]">프로필 불러오는 중...</p>
+      <div className="min-h-screen bg-primary-100 flex items-center justify-center">
+        <p className="text-sm text-neutral-500">프로필 불러오는 중...</p>
       </div>
     );
   }
@@ -520,7 +528,7 @@ function Shell() {
   }
   // 합격자 멘토도 멘티와 같은 화면(홈·학습·플랜·멘토)을 써요. 다른 점은 멘토 탭: 상담 = 멘토 홈(내 스터디그룹 포함), 커뮤니티 = 멘토 커뮤니티 열림 (피그마 M10~M12)
   return (
-    <div className="min-h-screen bg-[#f1ecfa]">
+    <div className="min-h-screen bg-canvas">
       <StudentApp />
     </div>
   );

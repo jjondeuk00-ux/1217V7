@@ -123,34 +123,34 @@ export function StudySessionBar({ activity, mode = 'stopwatch', defaultMin = 20,
   const onBreak = isPomo && pomoPhase === 'break';
 
   return (
-    <div className="mb-3 rounded-xl border border-[#eee7f8] bg-[#f1ecfa] px-3 py-2">
+    <div className="mb-3 rounded-xl border border-line bg-primary-100 px-3 py-2">
       <div className="flex items-center gap-2">
-        <span className="text-[12px] font-bold text-[#6f6a80]">
+        <span className="text-micro font-bold text-neutral-600">
           {isPomo ? (onBreak ? '☕' : '🍅') : '⏱️'} {activity}{' '}
-          <span className="text-[10px] font-medium text-[#a39bb5]">
+          <span className="text-micro font-medium text-neutral-500">
             {isPomo ? (running ? (onBreak ? '휴식' : '집중') : '뽀모도로') : isTimer ? '타이머' : '스톱워치'}
           </span>
         </span>
         {running ? (
           <>
-            <span className="text-[13px] font-black tabular-nums" style={{ color: onBreak ? '#2c8bd9' : countdown ? '#734db8' : '#734db8' }}>{mm}:{ss}</span>
+            <span className="text-caption font-black tabular-nums" style={{ color: onBreak ? '#2c8bd9' : countdown ? '#734db8' : '#734db8' }}>{mm}:{ss}</span>
             {onBreak && (
-              <button onClick={skipBreak} className="inline-flex items-center gap-1 text-[12px] font-bold text-[#6f6a80] bg-white border border-[#eee7f8] rounded-lg px-2.5 py-1.5 hover:border-[#8f6bd0]">
+              <button onClick={skipBreak} className="inline-flex items-center gap-1 text-micro font-bold text-neutral-600 bg-paper border border-line rounded-lg px-2.5 py-1.5 hover:border-primary-500">
                 <SkipForward size={12} /> 건너뛰기
               </button>
             )}
-            <button onClick={() => stop(false)} className="ml-auto inline-flex items-center gap-1 text-[12px] font-bold text-white bg-[#8f6bd0] rounded-lg px-3 py-1.5 hover:bg-[#8f6bd0]">
+            <button onClick={() => stop(false)} className="ml-auto inline-flex items-center gap-1 text-micro font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 hover:bg-primary-600">
               <Square size={13} /> 학습 완료
             </button>
           </>
         ) : (
           <>
             {justSaved
-              ? <span className="text-[12px] font-bold text-[#4b2c83] inline-flex items-center gap-1"><Check size={13} /> 플래너에 기록했어</span>
-              : <span className="text-[11px] text-[#a39bb5]">
+              ? <span className="text-micro font-bold text-primary-800 inline-flex items-center gap-1"><Check size={13} /> 플래너에 기록했어</span>
+              : <span className="text-micro text-neutral-500">
                   {isPomo ? `25분 집중 · 5분 휴식(4회마다 15분) 자동 반복` : isTimer ? '시간을 정하고 그 안에 복습해봐' : '시작을 누르면 공부 시간이 기록돼'}
                 </span>}
-            <button onClick={start} className="ml-auto inline-flex items-center gap-1 text-[12px] font-bold text-white bg-[#734db8] rounded-lg px-3 py-1.5 hover:bg-[#734db8]">
+            <button onClick={start} className="ml-auto inline-flex items-center gap-1 text-micro font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 hover:bg-primary-600">
               <Play size={13} /> 학습 시작
             </button>
           </>
@@ -162,7 +162,7 @@ export function StudySessionBar({ activity, mode = 'stopwatch', defaultMin = 20,
         <div className="flex items-center gap-1.5 mt-2">
           {MIN_OPTS.map(m => (
             <button key={m} onClick={() => setDurationMin(m)}
-              className={`text-[12px] font-bold px-2.5 py-1 rounded-full border ${durationMin === m ? 'bg-[#f1ecfa] text-[#4b2c83] border-[#e0d5f3]' : 'bg-white text-[#6f6a80] border-[#eee7f8] hover:border-[#8f6bd0]'}`}>{m}분</button>
+              className={`text-micro font-bold px-2.5 py-1 rounded-full border ${durationMin === m ? 'bg-primary-100 text-primary-800 border-primary-200' : 'bg-paper text-neutral-600 border-line hover:border-primary-500'}`}>{m}분</button>
           ))}
         </div>
       )}
@@ -171,9 +171,9 @@ export function StudySessionBar({ activity, mode = 'stopwatch', defaultMin = 20,
       {isPomo && running && (
         <div className="flex items-center gap-1 mt-2">
           {Array.from({ length: POMO_CYCLES }, (_, k) => (
-            <span key={k} className="text-[13px] leading-none">{k < pomoCycle % POMO_CYCLES ? '🍅' : '○'}</span>
+            <span key={k} className="text-caption leading-none">{k < pomoCycle % POMO_CYCLES ? '🍅' : '○'}</span>
           ))}
-          <span className="text-[10px] text-[#a39bb5] ml-1">누적 {pomoCycle}회</span>
+          <span className="text-micro text-neutral-500 ml-1">누적 {pomoCycle}회</span>
         </div>
       )}
     </div>

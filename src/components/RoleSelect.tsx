@@ -24,16 +24,16 @@ export function RoleSelect({ value, onChange }: { value: Role | null; onChange: 
         const on = value === o.v;
         return (
           <button key={o.v} type="button" onClick={() => onChange(o.v)} aria-pressed={on}
-            className={`w-full text-left rounded-2xl bg-white p-4 border-2 transition-colors ${on ? 'border-[#734db8]' : 'border-transparent'}`}>
+            className={`w-full text-left rounded-2xl bg-paper p-4 border-2 transition-colors ${on ? 'border-primary-600' : 'border-transparent'}`}>
             <div className="flex items-start gap-3">
               <div className="flex-1 min-w-0">
-                <p className="text-[16px] font-black text-[#1a1721]">{o.title}</p>
-                <p className="text-[13px] text-[#6f6a80] mt-1">{o.desc}</p>
+                <p className="text-section font-black text-neutral-900">{o.title}</p>
+                <p className="text-caption text-neutral-600 mt-1">{o.desc}</p>
               </div>
-              <span className={`mt-0.5 inline-flex items-center justify-center size-[22px] rounded-full shrink-0 ${on ? 'border-[6px] border-[#734db8] bg-white' : 'border-[1.5px] border-[#c7c2d6]'}`} />
+              <span className={`mt-0.5 inline-flex items-center justify-center size-[22px] rounded-full shrink-0 ${on ? 'border-[6px] border-primary-600 bg-paper' : 'border-[1.5px] border-[#c7c2d6]'}`} />
             </div>
-            <div className="mt-3 rounded-[12px] bg-[#f1ecfa] px-3.5 py-2.5 space-y-0.5">
-              {o.items.map((t) => <p key={t} className="text-[12px] font-medium text-[#4b2c83]">{t}</p>)}
+            <div className="mt-3 rounded-[12px] bg-primary-100 px-3.5 py-2.5 space-y-0.5">
+              {o.items.map((t) => <p key={t} className="text-micro font-medium text-primary-800">{t}</p>)}
             </div>
           </button>
         );

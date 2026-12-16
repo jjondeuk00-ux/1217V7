@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { trapDialog } from '@/lib/appViewport';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { X, LogOut, Plus, Check } from 'lucide-react';
@@ -74,24 +75,24 @@ function GroupCodesManager() {
 
   return (
     <div>
-      <label className="block text-xs font-bold text-[#6f6a80] mb-1.5">내 스터디그룹 코드 (여러 개 가능)</label>
+      <label className="block text-xs font-bold text-neutral-600 mb-1.5">내 스터디그룹 코드 (여러 개 가능)</label>
       {loading ? (
-        <p className="text-xs text-[#a39bb5] py-1">불러오는 중...</p>
+        <p className="text-xs text-neutral-500 py-1">불러오는 중...</p>
       ) : rows.length === 0 ? (
-        <p className="text-xs text-[#a39bb5] py-1">아직 등록한 스터디그룹이 없어요. 아래에서 추가해 주세요.</p>
+        <p className="text-xs text-neutral-500 py-1">아직 등록한 스터디그룹이 없어요. 아래에서 추가해 주세요.</p>
       ) : (
         <div className="space-y-1.5 mb-2">
           {rows.map(r => {
             const active = r.group_code === profile?.group_code;
             return (
-              <div key={r.id} className={`flex items-center gap-2 rounded-xl border px-3 py-2 ${active ? 'bg-[#f1ecfa] border-[#e0d5f3]' : 'bg-white border-[#eee7f8]'}`}>
-                <span className={`text-sm font-bold tracking-wide flex-1 ${active ? 'text-[#4b2c83]' : 'text-[#30253f]'}`}>{r.group_code}</span>
+              <div key={r.id} className={`flex items-center gap-2 rounded-xl border px-3 py-2 ${active ? 'bg-primary-100 border-primary-200' : 'bg-paper border-line'}`}>
+                <span className={`text-sm font-bold tracking-wide flex-1 ${active ? 'text-primary-800' : 'text-neutral-800'}`}>{r.group_code}</span>
                 {active ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4b2c83]"><Check size={12} /> 활성</span>
+                  <span className="inline-flex items-center gap-1 text-micro font-bold text-primary-800"><Check size={12} /> 활성</span>
                 ) : (
                   <>
-                    <button type="button" disabled={busy} onClick={() => setActive(r.group_code)} className="text-[11px] font-bold text-[#4b2c83] hover:text-[#4b2c83] disabled:opacity-50">활성으로</button>
-                    <button type="button" disabled={busy} onClick={() => leave(r)} className="text-[11px] text-red-400 hover:text-red-600 disabled:opacity-50">나가기</button>
+                    <button type="button" disabled={busy} onClick={() => setActive(r.group_code)} className="text-micro font-bold text-primary-800 hover:text-primary-800 disabled:opacity-50">활성으로</button>
+                    <button type="button" disabled={busy} onClick={() => leave(r)} className="text-micro text-red-400 hover:text-red-600 disabled:opacity-50">나가기</button>
                   </>
                 )}
               </div>
@@ -106,19 +107,19 @@ function GroupCodesManager() {
           onChange={e => setNewCode(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCode(); } }}
           placeholder="스터디그룹 코드 입력"
-          className="flex-1 border border-[#eee7f8] rounded-xl px-3 py-2 text-sm outline-none focus:border-[#734db8] bg-white"
+          className="flex-1 border border-line rounded-xl px-3 py-2 text-sm outline-none focus:border-primary-600 bg-paper"
         />
         <button
           type="button"
           onClick={addCode}
           disabled={busy || !newCode.trim()}
-          className="shrink-0 inline-flex items-center gap-1 rounded-xl bg-[#734db8] text-white px-3 text-sm font-bold hover:bg-[#734db8] transition-colors disabled:opacity-40"
+          className="shrink-0 inline-flex items-center gap-1 rounded-xl bg-primary-600 text-white px-3 text-sm font-bold hover:bg-primary-600 transition-colors disabled:opacity-40"
         >
           <Plus size={14} /> 추가
         </button>
       </div>
-      {err && <p className="text-[11px] text-red-500 mt-1">{err}</p>}
-      <p className="text-[11px] text-[#a39bb5] mt-1.5">'활성'인 코드의 스터디그룹이 지금 대시보드·게시판·단어장 등에 보여요.</p>
+      {err && <p className="text-micro text-red-500 mt-1">{err}</p>}
+      <p className="text-micro text-neutral-500 mt-1.5">'활성'인 코드의 스터디그룹이 지금 대시보드·게시판·단어장 등에 보여요.</p>
     </div>
   );
 }
@@ -135,6 +136,10 @@ function parseBase(s: string): { type: 'suneung' | 'toeic'; grade: string; score
 }
 
 export function ProfileModal({ onClose }: { onClose: () => void }) {
+  const dialog = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => dialog.current ? trapDialog(dialog.current, () => close.current()) : undefined, []);
   const { session, profile, refreshProfile, signOut } = useAuth();
   const isMentor = profile?.role === 'mentor';
 
@@ -239,19 +244,19 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
     setMsg('저장됐어!');
   }
 
-  const inputCls = 'w-full border border-[#eee7f8] rounded-xl px-3 py-2.5 text-sm text-[#30253f] outline-none focus:border-[#734db8] bg-white';
-  const roCls = `${inputCls} bg-[#f1ecfa] text-[#8b859b]`;
-  const labelCls = 'block text-xs font-bold text-[#6f6a80] mb-1.5';
+  const inputCls = 'w-full border border-line rounded-xl px-3 py-2.5 text-sm text-neutral-800 outline-none focus:border-primary-600 bg-paper';
+  const roCls = `${inputCls} bg-primary-100 text-neutral-500`;
+  const labelCls = 'block text-xs font-bold text-neutral-600 mb-1.5';
 
   function segToggle<T extends string>(opts: [T, string][], value: T, onPick: (v: T) => void) {
     return (
-      <div className="flex gap-1 p-1 rounded-xl bg-[#f1ecfa] w-fit">
+      <div className="flex gap-1 p-1 rounded-xl bg-primary-100 w-fit">
         {opts.map(([v, lbl]) => (
           <button
             key={v}
             type="button"
             onClick={() => onPick(v)}
-            className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${value === v ? 'bg-[#734db8]/20 text-[#4b2c83]' : 'text-[#8b859b]'}`}
+            className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${value === v ? 'bg-primary-600/20 text-primary-800' : 'text-neutral-500'}`}
           >
             {lbl}
           </button>
@@ -262,7 +267,7 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
 
   function chipList(all: string[], selected: string[], setSelected: (v: string[]) => void) {
     return (
-      <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto rounded-xl border border-[#eee7f8] p-2 bg-white">
+      <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto rounded-xl border border-line p-2 bg-paper">
         {all.map(item => {
           const on = selected.includes(item);
           return (
@@ -271,7 +276,7 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
               type="button"
               onClick={() => toggleMax3(selected, setSelected, item)}
               className={`text-xs font-semibold px-2.5 py-1.5 rounded-full border transition-colors ${
-                on ? 'bg-[#f1ecfa] text-[#4b2c83] border-[#e0d5f3]' : 'bg-white text-[#6f6a80] border-[#eee7f8]'
+                on ? 'bg-primary-100 text-primary-800 border-primary-200' : 'bg-paper text-neutral-600 border-line'
               }`}
             >
               {item}
@@ -284,10 +289,10 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 px-4 py-8 overflow-y-auto" onClick={onClose}>
-      <div className="w-full max-w-sm bg-white rounded-2xl shadow-lg" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#eee7f8]">
-          <h2 className="text-base font-bold text-[#30253f]">내 정보{isMentor ? ' (멘토)' : ''}</h2>
-          <button onClick={onClose} className="text-[#8b859b] hover:text-[#6f6a80]" aria-label="닫기"><X size={18} /></button>
+      <div ref={dialog} role="dialog" aria-modal="true" aria-label="내 정보" tabIndex={-1} className="w-full max-w-sm bg-paper rounded-2xl shadow-lg" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-line">
+          <h2 className="text-base font-bold text-neutral-800">내 정보{isMentor ? ' (멘토)' : ''}</h2>
+          <button onClick={onClose} className="text-neutral-500 hover:text-neutral-600" aria-label="닫기"><X size={18} /></button>
         </div>
 
         <div className="p-5 space-y-3">
@@ -323,7 +328,7 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
                       placeholder="점수"
                       className={`${inputCls} flex-1`}
                     />
-                    <span className="text-sm font-semibold text-[#6f6a80]">점</span>
+                    <span className="text-sm font-semibold text-neutral-600">점</span>
                   </div>
                 )}
               </div>
@@ -412,7 +417,7 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
                         placeholder="점수"
                         className={`${inputCls} flex-1`}
                       />
-                      <span className="text-sm font-semibold text-[#6f6a80]">점</span>
+                      <span className="text-sm font-semibold text-neutral-600">점</span>
                     </div>
                   )}
                 </div>
@@ -428,16 +433,16 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
               </div>
 
               <div>
-                <label className={labelCls}>목표 대학 라인 <span className="font-normal text-[#8b859b]">(최대 3개 · {targetLines.length}/3)</span></label>
+                <label className={labelCls}>목표 대학 라인 <span className="font-normal text-neutral-500">(최대 3개 · {targetLines.length}/3)</span></label>
                 {chipList(TARGET_LINES, targetLines, setTargetLines)}
               </div>
               <div>
-                <label className={labelCls}>목표 학과 <span className="font-normal text-[#8b859b]">(최대 3개 · {targetDepts.length}/3)</span></label>
+                <label className={labelCls}>목표 학과 <span className="font-normal text-neutral-500">(최대 3개 · {targetDepts.length}/3)</span></label>
                 {chipList(ALL_DEPTS, targetDepts, setTargetDepts)}
                 {targetDepts.filter(d => !ALL_DEPTS.includes(d)).length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {targetDepts.filter(d => !ALL_DEPTS.includes(d)).map(d => (
-                      <span key={d} className="inline-flex items-center gap-1 text-xs font-semibold bg-[#734db8] text-white rounded-full pl-2.5 pr-1.5 py-1">
+                      <span key={d} className="inline-flex items-center gap-1 text-xs font-semibold bg-primary-600 text-white rounded-full pl-2.5 pr-1.5 py-1">
                         {d}
                         <button type="button" onClick={() => setTargetDepts(targetDepts.filter(x => x !== d))} aria-label="제거"><X size={11} /></button>
                       </span>
@@ -457,7 +462,7 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
                     type="button"
                     onClick={addCustomDept}
                     disabled={!customDept.trim() || targetDepts.length >= 3}
-                    className="shrink-0 rounded-xl bg-[#734db8] text-white px-3 text-sm font-bold hover:bg-[#734db8] transition-colors disabled:opacity-40"
+                    className="shrink-0 rounded-xl bg-primary-600 text-white px-3 text-sm font-bold hover:bg-primary-600 transition-colors disabled:opacity-40"
                   >
                     추가
                   </button>
@@ -474,32 +479,32 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
                 <div className="grid grid-cols-3 gap-1.5">
                   {([['self', '인강·독학'], ['academy', '학원'], ['both', '병행']] as ['self' | 'academy' | 'both', string][]).map(([v, l]) => (
                     <button key={v} type="button" onClick={() => setStudyMode(v)}
-                      className={`py-2 rounded-xl text-[13px] font-bold border transition-colors ${studyMode === v ? 'bg-[#734db8] text-white border-[#734db8]' : 'bg-white text-[#6f6a80] border-[#eee7f8] hover:bg-[#f1ecfa]'}`}>{l}</button>
+                      className={`py-2 rounded-xl text-caption font-bold border transition-colors ${studyMode === v ? 'bg-primary-600 text-white border-primary-600' : 'bg-paper text-neutral-600 border-line hover:bg-primary-100'}`}>{l}</button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <label className={labelCls}>주간 공부 가능 <span className="font-normal text-[#8b859b]">(시간)</span></label>
+                <label className={labelCls}>주간 공부 가능 <span className="font-normal text-neutral-500">(시간)</span></label>
                 <input type="number" inputMode="numeric" min={0} max={120} value={weeklyHours} onChange={e => setWeeklyHours(e.target.value.replace(/\D/g, ''))} placeholder="예: 20" className={inputCls} />
               </div>
-              <p className="text-[11px] text-[#a39bb5] -mt-1">주간 공부 시간을 넣으면 홈에서 '오늘의 미션' 분량이 자동으로 조절돼.</p>
+              <p className="text-micro text-neutral-500 -mt-1">주간 공부 시간을 넣으면 홈에서 '오늘의 미션' 분량이 자동으로 조절돼.</p>
             </>
           )}
 
-          {msg && <p className={`text-xs ${msg.includes('실패') || msg.includes('닉네임') || msg.includes('선택') ? 'text-red-500' : 'text-[#4b2c83]'}`}>{msg}</p>}
+          {msg && <p className={`text-xs ${msg.includes('실패') || msg.includes('닉네임') || msg.includes('선택') ? 'text-red-500' : 'text-primary-800'}`}>{msg}</p>}
 
           <button
             onClick={save}
             disabled={saving}
-            className="w-full py-3 rounded-xl bg-[#734db8] hover:bg-[#734db8] text-white text-sm font-bold transition-colors disabled:opacity-60"
+            className="w-full py-3 rounded-xl bg-primary-600 hover:bg-primary-600 text-white text-sm font-bold transition-colors disabled:opacity-60"
           >
             {saving ? '저장 중...' : '저장'}
           </button>
 
           <button
             onClick={signOut}
-            className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white text-[#8b859b] border border-[#eee7f8] text-sm font-bold hover:bg-[#f1ecfa] transition-colors"
+            className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-paper text-neutral-500 border border-line text-sm font-bold hover:bg-primary-100 transition-colors"
           >
             <LogOut size={15} /> 로그아웃
           </button>

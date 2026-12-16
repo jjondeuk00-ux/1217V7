@@ -87,7 +87,7 @@ export function AiMethodsTab() {
 
   return (
     <div>
-      <p className="text-[11px] text-[#8b859b] mb-2">
+      <p className="text-micro text-neutral-500 mb-2">
         여기에 등록한 학습법·풀이 메커니즘은 오답노트·게시판 AI 자동답변이 문제 풀 때 참고자료로 써요. 쌓일수록 그 과목 AI가 고도화돼요.
       </p>
       <div className="flex gap-2 mb-3">
@@ -97,8 +97,8 @@ export function AiMethodsTab() {
             onClick={() => setSubject(s)}
             className={`flex-1 text-sm font-bold py-2 rounded-xl border transition-colors ${
               subject === s
-                ? (s === 'math' ? 'bg-[#f1ecfa] text-[#734db8] border-[#e0d5f3]' : 'bg-[#f1ecfa] text-[#4b2c83] border-[#e0d5f3]')
-                : 'bg-white text-[#6f6a80] border-[#eee7f8]'
+                ? (s === 'math' ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-primary-100 text-primary-800 border-primary-200')
+                : 'bg-paper text-neutral-600 border-line'
             }`}
           >
             {l}
@@ -109,15 +109,15 @@ export function AiMethodsTab() {
       {!adding ? (
         <button
           onClick={() => setAdding(true)}
-          className="w-full mb-3 flex items-center justify-center gap-1.5 rounded-xl border border-[#eee7f8] bg-white py-2.5 text-sm font-bold text-[#6f6a80] hover:border-[#8f6bd0] transition-colors"
+          className="w-full mb-3 flex items-center justify-center gap-1.5 rounded-xl border border-line bg-paper py-2.5 text-sm font-bold text-neutral-600 hover:border-primary-500 transition-colors"
         >
           <Plus size={15} /> 학습법·메커니즘 추가
         </button>
       ) : (
-        <div className="border border-[#eee7f8] rounded-xl p-3 mb-3 bg-[#f1ecfa]">
+        <div className="border border-line rounded-xl p-3 mb-3 bg-primary-100">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-[#6f6a80]">새 학습자료</span>
-            <button onClick={() => { setAdding(false); setErr(''); }} className="text-[#8b859b] hover:text-[#6f6a80]">
+            <span className="text-xs font-bold text-neutral-600">새 학습자료</span>
+            <button onClick={() => { setAdding(false); setErr(''); }} className="text-neutral-500 hover:text-neutral-600">
               <X size={15} />
             </button>
           </div>
@@ -126,7 +126,7 @@ export function AiMethodsTab() {
             value={title}
             onChange={e => setTitle(e.target.value)}
             placeholder="제목 (예: 빈칸추론 논리흐름 잡는 법)"
-            className="w-full border border-[#eee7f8] rounded-lg px-3 py-2 text-sm outline-none focus:border-[#8f6bd0] bg-white mb-2"
+            className="w-full border border-line rounded-lg px-3 py-2 text-sm outline-none focus:border-primary-500 bg-paper mb-2"
           />
           <div className="flex gap-1.5 flex-wrap mb-2">
             {(subject === 'english' ? AREAS : MATH_UNIT_NAMES).map(a => (
@@ -136,8 +136,8 @@ export function AiMethodsTab() {
                 onClick={() => setArea(v => (v === a ? '' : a))}
                 className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors ${
                   area === a
-                    ? (subject === 'math' ? 'bg-[#f1ecfa] text-[#734db8] border-[#e0d5f3]' : 'bg-[#f1ecfa] text-[#4b2c83] border-[#e0d5f3]')
-                    : 'bg-white text-[#6f6a80] border-[#eee7f8]'
+                    ? (subject === 'math' ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-primary-100 text-primary-800 border-primary-200')
+                    : 'bg-paper text-neutral-600 border-line'
                 }`}
               >
                 {a}
@@ -149,13 +149,13 @@ export function AiMethodsTab() {
             onChange={e => setContent(e.target.value)}
             rows={6}
             placeholder="긁어온 학습법·풀이 메커니즘을 그대로 붙여넣어."
-            className="w-full border border-[#eee7f8] rounded-lg px-3 py-2 text-sm outline-none focus:border-[#8f6bd0] resize-y bg-white"
+            className="w-full border border-line rounded-lg px-3 py-2 text-sm outline-none focus:border-primary-500 resize-y bg-paper"
           />
-          {err && <p className="text-[11px] text-red-500 mt-1.5">{err}</p>}
+          {err && <p className="text-micro text-red-500 mt-1.5">{err}</p>}
           <button
             onClick={submit}
             disabled={saving}
-            className="mt-2 w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#734db8] hover:bg-[#734db8] text-white text-sm font-bold transition-colors disabled:opacity-60"
+            className="mt-2 w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-600 text-white text-sm font-bold transition-colors disabled:opacity-60"
           >
             {saving ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
             {saving ? '저장 중…' : '저장'}
@@ -170,15 +170,15 @@ export function AiMethodsTab() {
       ) : (
         <div className="space-y-1.5">
           {filtered.map(m => (
-            <div key={m.id} className="rounded-lg px-3 py-2 text-sm bg-[#f1ecfa] border border-[#eee7f8]">
+            <div key={m.id} className="rounded-lg px-3 py-2 text-sm bg-primary-100 border border-line">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[13px] font-bold text-[#30253f] flex items-center gap-1 min-w-0">
-                  <BookOpen size={12} className="shrink-0 text-[#8b859b]" />
+                <span className="text-caption font-bold text-neutral-800 flex items-center gap-1 min-w-0">
+                  <BookOpen size={12} className="shrink-0 text-neutral-500" />
                   <span className="truncate">{m.title}</span>
                 </span>
                 <div className="flex items-center gap-2 shrink-0">
-                  {m.area && <span className="text-[10px] bg-white border border-[#eee7f8] rounded-full px-2 py-0.5 text-[#6f6a80]">{m.area}</span>}
-                  <span className="text-[10px] text-[#a39bb5]">{fmt(m.created_at)}</span>
+                  {m.area && <span className="text-micro bg-paper border border-line rounded-full px-2 py-0.5 text-neutral-600">{m.area}</span>}
+                  <span className="text-micro text-neutral-500">{fmt(m.created_at)}</span>
                   {m.added_by === myId && (
                     <button onClick={() => remove(m.id)} className="text-red-400 hover:text-red-600" aria-label="삭제">
                       <Trash2 size={13} />
@@ -186,7 +186,7 @@ export function AiMethodsTab() {
                   )}
                 </div>
               </div>
-              <p className="text-[#6f6a80] mt-1 whitespace-pre-wrap leading-relaxed">{m.content}</p>
+              <p className="text-neutral-600 mt-1 whitespace-pre-wrap leading-relaxed">{m.content}</p>
             </div>
           ))}
         </div>

@@ -19,18 +19,18 @@ export function AnswerFeedback({ sourceType, sourceId, label = 'AI 답변이 도
   }
 
   if (sent && !showReason) {
-    return <p className="text-[11px] text-[#8b859b] mt-2 inline-flex items-center gap-1"><Check size={12} className="text-[#4b2c83]" /> 피드백 고마워!</p>;
+    return <p className="text-micro text-neutral-500 mt-2 inline-flex items-center gap-1"><Check size={12} className="text-primary-800" /> 피드백 고마워!</p>;
   }
 
   return (
     <div className="mt-2.5 flex items-center gap-2 flex-wrap">
       {!rating && (
         <>
-          <span className="text-[12px] text-[#8b859b]">{label}</span>
-          <button onClick={() => save(1)} className="inline-flex items-center gap-1 text-[12px] font-bold text-[#4b2c83] border border-[#e0d5f3] bg-white rounded-lg px-2.5 py-1 hover:bg-[#f1ecfa]">
+          <span className="text-micro text-neutral-500">{label}</span>
+          <button onClick={() => save(1)} className="inline-flex items-center gap-1 text-micro font-bold text-primary-800 border border-primary-200 bg-paper rounded-lg px-2.5 py-1 hover:bg-primary-100">
             <ThumbsUp size={13} /> 도움됨
           </button>
-          <button onClick={() => { setRating(-1); setShowReason(true); }} className="inline-flex items-center gap-1 text-[12px] font-bold text-[#c2614a] border border-[#f1ecfa] bg-white rounded-lg px-2.5 py-1 hover:bg-[#fdf3f0]">
+          <button onClick={() => { setRating(-1); setShowReason(true); }} className="inline-flex items-center gap-1 text-micro font-bold text-[#c2614a] border border-primary-100 bg-paper rounded-lg px-2.5 py-1 hover:bg-[#fdf3f0]">
             <ThumbsDown size={13} /> 아쉬움
           </button>
         </>
@@ -38,8 +38,8 @@ export function AnswerFeedback({ sourceType, sourceId, label = 'AI 답변이 도
       {rating === -1 && showReason && (
         <div className="w-full mt-1 flex items-center gap-1.5">
           <input value={reason} onChange={e => setReason(e.target.value)} placeholder="어떤 점이 아쉬웠나요? (선택)"
-            className="flex-1 border border-[#eee7f8] rounded-lg px-2.5 py-1.5 text-[13px] outline-none focus:border-[#8f6bd0] bg-white" />
-          <button onClick={() => { setShowReason(false); save(-1, reason); }} className="text-[12px] font-bold text-white bg-[#734db8] rounded-lg px-3 py-1.5 shrink-0">보내기</button>
+            className="flex-1 border border-line rounded-lg px-2.5 py-1.5 text-caption outline-none focus:border-primary-500 bg-paper" />
+          <button onClick={() => { setShowReason(false); save(-1, reason); }} className="text-micro font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 shrink-0">보내기</button>
         </div>
       )}
     </div>

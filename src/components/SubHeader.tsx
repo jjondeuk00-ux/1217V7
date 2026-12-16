@@ -8,15 +8,15 @@ export function SubHeader({ title, sub, onBack, right, className = 'mb-3' }: { t
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => { if (!onBack || !ref.current) return; return registerSubHeader(ref.current); }, [!!onBack]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div ref={ref} className={`flex items-start gap-3 ${className}`}>
+    <div ref={ref} className={`kk-header ${className}`}>
       <div className="min-w-0 flex-1">
         <div className="flex items-center">
           {onBack && (
-            <button onClick={onBack} aria-label="뒤로" className="mr-1.5 -ml-0.5 shrink-0 text-[#1a1721] hover:text-[#734db8]"><ChevronLeft size={24} /></button>
+            <button onClick={onBack} aria-label="뒤로" className="kk-icon -ml-2"><ChevronLeft size={24} /></button>
           )}
-          <h2 className="text-[24px] font-bold text-[#1a1721] tracking-[-0.01em] leading-tight truncate">{title}</h2>
+          <h2 className="kk-header-title">{title}</h2>
         </div>
-        {sub && <p className={`text-[13px] text-[#8b859b] mt-0.5 leading-snug ${onBack ? 'pl-[30px]' : ''}`}>{sub}</p>}
+        {sub && <p className={`text-caption text-neutral-600 ${onBack ? 'pl-9' : ''}`}>{sub}</p>}
       </div>
       {right && <div className="shrink-0 pt-1.5">{right}</div>}
     </div>

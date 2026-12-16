@@ -68,9 +68,9 @@ function Attachment({ file }: { file: BoardFile }) {
     return (
       <div className="mt-2">
         {url
-          ? <img src={url} alt={file.name} className="w-full max-h-[70vh] object-contain rounded-lg border border-[#eee7f8] bg-white" />
-          : <div className="h-32 rounded-lg border border-[#eee7f8] bg-[#f1ecfa] animate-pulse" />}
-        <button onClick={download} className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#6f6a80] hover:text-[#4b2c83]">
+          ? <img src={url} alt={file.name} className="w-full max-h-[70vh] object-contain rounded-lg border border-line bg-paper" />
+          : <div className="h-32 rounded-lg border border-line bg-primary-100 animate-pulse" />}
+        <button onClick={download} className="mt-1 inline-flex items-center gap-1 text-micro font-semibold text-neutral-600 hover:text-primary-800">
           <Download size={11} /> {file.name} ({sizeLabel(file.size)})
         </button>
       </div>
@@ -80,12 +80,12 @@ function Attachment({ file }: { file: BoardFile }) {
   return (
     <button
       onClick={download}
-      className="w-full flex items-center gap-2 mt-1.5 px-3 py-2.5 rounded-xl border border-[#eee7f8] bg-white hover:border-[#8f6bd0] hover:bg-[#f1ecfa] transition-colors text-left"
+      className="w-full flex items-center gap-2 mt-1.5 px-3 py-2.5 rounded-xl border border-line bg-paper hover:border-primary-500 hover:bg-primary-100 transition-colors text-left"
     >
       <span className="text-base shrink-0">{fileEmoji(file)}</span>
-      <span className="flex-1 min-w-0 text-[13px] font-semibold text-[#30253f] truncate">{file.name}</span>
-      <span className="shrink-0 text-[11px] text-[#8b859b]">{sizeLabel(file.size)}</span>
-      <Download size={14} className="shrink-0 text-[#8b859b]" />
+      <span className="flex-1 min-w-0 text-caption font-semibold text-neutral-800 truncate">{file.name}</span>
+      <span className="shrink-0 text-micro text-neutral-500">{sizeLabel(file.size)}</span>
+      <Download size={14} className="shrink-0 text-neutral-500" />
     </button>
   );
 }
@@ -274,20 +274,20 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
   return (
     <div>
       {/* 헤더 + 검색 */}
-      <div className="bg-white border border-[#eee7f8] rounded-2xl p-4 mt-4 shadow-sm">
+      <div className="bg-paper border border-line rounded-2xl p-4 mt-4 shadow-sm">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <h2 className="text-sm font-bold text-[#30253f] flex items-center gap-1.5">
-              <FolderOpen size={15} className="text-[#4b2c83]" /> 자료있어요
+            <h2 className="text-sm font-bold text-neutral-800 flex items-center gap-1.5">
+              <FolderOpen size={15} className="text-primary-800" /> 자료있어요
             </h2>
-            <p className="text-[11px] text-[#8b859b] mt-0.5">
+            <p className="text-micro text-neutral-500 mt-0.5">
               {isMentor ? '학생들이 받아볼 학습 자료를 올려줘.' : '멘토가 올린 학습 자료를 받아볼 수 있어.'}
             </p>
           </div>
           {isMentor && (
             <button
               onClick={() => setWriting(w => !w)}
-              className="flex items-center gap-1 text-sm font-bold px-3 py-2 rounded-xl bg-[#734db8] text-white hover:bg-[#734db8] transition-colors shrink-0"
+              className="flex items-center gap-1 text-sm font-bold px-3 py-2 rounded-xl bg-primary-600 text-white hover:bg-primary-600 transition-colors shrink-0"
             >
               <PenLine size={15} /> 자료 올리기
             </button>
@@ -295,16 +295,16 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
         </div>
 
         <div className="relative mt-3">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#a39bb5]" />
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
           <input
             value={q}
             onChange={e => setQ(e.target.value)}
             placeholder="제목 · 내용 · 작성자 · 파일명 검색"
-            className="w-full border border-[#eee7f8] rounded-xl pl-9 pr-8 py-2.5 text-sm text-[#30253f] outline-none focus:border-[#8f6bd0] bg-white"
+            className="w-full border border-line rounded-xl pl-9 pr-8 py-2.5 text-sm text-neutral-800 outline-none focus:border-primary-500 bg-paper"
           />
           {q && (
             <button onClick={() => setQ('')} aria-label="검색어 지우기"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#a39bb5] hover:text-[#6f6a80]">
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-600">
               <X size={15} />
             </button>
           )}
@@ -317,7 +317,7 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
               <button
                 key={id || 'all'}
                 onClick={() => setCat(id as Category | '')}
-                className={`text-xs font-bold px-2.5 py-1.5 rounded-full border transition-colors ${on ? 'bg-[#f1ecfa] text-[#4b2c83] border-[#e0d5f3]' : 'bg-white text-[#6f6a80] border-[#eee7f8]'}`}
+                className={`text-xs font-bold px-2.5 py-1.5 rounded-full border transition-colors ${on ? 'bg-primary-100 text-primary-800 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}
               >{label}</button>
             );
           })}
@@ -325,14 +325,14 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
 
         {/* 작성 폼 */}
         {isMentor && writing && (
-          <div className="border border-[#eee7f8] bg-[#f1ecfa] rounded-xl p-3 mt-3">
+          <div className="border border-line bg-primary-100 rounded-xl p-3 mt-3">
             <div className="flex gap-1.5 flex-wrap mb-2.5">
               {CATEGORIES.map(c => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => setWcat(c)}
-                  className={`text-xs font-bold px-2.5 py-1.5 rounded-full border transition-colors ${wcat === c ? 'bg-[#734db8] text-white border-[#734db8]' : 'bg-white text-[#6f6a80] border-[#eee7f8]'}`}
+                  className={`text-xs font-bold px-2.5 py-1.5 rounded-full border transition-colors ${wcat === c ? 'bg-primary-600 text-white border-primary-600' : 'bg-paper text-neutral-600 border-line'}`}
                 >{c}</button>
               ))}
             </div>
@@ -340,58 +340,58 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
               value={title}
               onChange={e => setTitle(e.target.value)}
               placeholder="제목"
-              className="w-full border border-[#eee7f8] rounded-xl px-3 py-2.5 text-sm font-semibold text-[#30253f] outline-none focus:border-[#8f6bd0] bg-white"
+              className="w-full border border-line rounded-xl px-3 py-2.5 text-sm font-semibold text-neutral-800 outline-none focus:border-primary-500 bg-paper"
             />
             <textarea
               rows={4}
               value={body}
               onChange={e => setBody(e.target.value)}
               placeholder="자료 설명 (어떤 자료인지, 어떻게 쓰면 되는지)"
-              className="w-full mt-2 border border-[#eee7f8] rounded-xl px-3 py-2.5 text-sm text-[#30253f] outline-none focus:border-[#8f6bd0] resize-y bg-white"
+              className="w-full mt-2 border border-line rounded-xl px-3 py-2.5 text-sm text-neutral-800 outline-none focus:border-primary-500 resize-y bg-paper"
             />
 
             {/* 학습법·요약정리는 과목 선택 시 AI 코치가 해설 근거로 인용 (RAG 편입) */}
             {(wcat === '학습법' || wcat === '요약정리') && (
-              <div className="mt-2 rounded-xl border border-[#e0d5f3] bg-[#f3f8f5] p-2.5">
-                <p className="text-[11px] font-bold text-[#4b2c83] mb-1.5">AI 코치에 흘려보내기 <span className="font-normal text-[#6f6a80]">(과목 선택 시, 이 자료가 학생 해설의 근거로 인용돼요)</span></p>
+              <div className="mt-2 rounded-xl border border-primary-200 bg-[#f3f8f5] p-2.5">
+                <p className="text-micro font-bold text-primary-800 mb-1.5">AI 코치에 흘려보내기 <span className="font-normal text-neutral-600">(과목 선택 시, 이 자료가 학생 해설의 근거로 인용돼요)</span></p>
                 <div className="flex gap-1.5">
                   {([['', '안 함'], ['english', '영어'], ['math', '수학']] as ['' | 'english' | 'math', string][]).map(([s, l]) => (
                     <button key={s} type="button" onClick={() => setWsubject(s)}
-                      className={`text-xs font-bold px-2.5 py-1.5 rounded-full border transition-colors ${wsubject === s ? 'bg-[#734db8] text-white border-[#734db8]' : 'bg-white text-[#6f6a80] border-[#eee7f8]'}`}>{l}</button>
+                      className={`text-xs font-bold px-2.5 py-1.5 rounded-full border transition-colors ${wsubject === s ? 'bg-primary-600 text-white border-primary-600' : 'bg-paper text-neutral-600 border-line'}`}>{l}</button>
                   ))}
                 </div>
               </div>
             )}
 
             <div className="mt-2">
-              <label className="block text-[11px] font-bold text-[#6f6a80] mb-1">
-                원출처 주소 {wcat === '기출' ? <span className="text-red-500">*필수</span> : <span className="text-[#8b859b]">(선택)</span>}
+              <label className="block text-micro font-bold text-neutral-600 mb-1">
+                원출처 주소 {wcat === '기출' ? <span className="text-red-500">*필수</span> : <span className="text-neutral-500">(선택)</span>}
               </label>
               <input
                 value={srcUrl}
                 onChange={e => setSrcUrl(e.target.value)}
                 placeholder="https://대학 입학처 공개 페이지 주소"
-                className={`w-full border rounded-xl px-3 py-2.5 text-[13px] text-[#30253f] outline-none focus:border-[#8f6bd0] bg-white ${wcat === '기출' && !srcUrl.trim() ? 'border-[#e7b4b4]' : 'border-[#eee7f8]'}`}
+                className={`w-full border rounded-xl px-3 py-2.5 text-caption text-neutral-800 outline-none focus:border-primary-500 bg-paper ${wcat === '기출' && !srcUrl.trim() ? 'border-[#e7b4b4]' : 'border-line'}`}
               />
               {wcat === '기출' && (
-                <p className="text-[11px] text-[#8b859b] mt-1 leading-relaxed">
+                <p className="text-micro text-neutral-500 mt-1 leading-relaxed">
                   대학이 입학처에 직접 공개한 자료만 올려줘. 그 페이지 주소를 남겨두면 나중에 근거가 된다.
                 </p>
               )}
             </div>
 
-            <label className="flex items-center justify-center gap-1.5 mt-2 py-2.5 rounded-xl border border-dashed border-[#e0d5f3] bg-white text-[13px] font-bold text-[#4b2c83] cursor-pointer hover:bg-[#f1ecfa] transition-colors">
+            <label className="flex items-center justify-center gap-1.5 mt-2 py-2.5 rounded-xl border border-dashed border-primary-200 bg-paper text-caption font-bold text-primary-800 cursor-pointer hover:bg-primary-100 transition-colors">
               <Paperclip size={14} /> 파일 첨부 (최대 20MB)
               <input type="file" multiple className="hidden" onChange={e => { addFiles(e.target.files); e.target.value = ''; }} />
             </label>
             {picked.length > 0 && (
               <div className="mt-2 space-y-1">
                 {picked.map((f, i) => (
-                  <div key={`${f.name}-${i}`} className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-[#eee7f8]">
-                    <span className="flex-1 min-w-0 text-[12px] text-[#30253f] truncate">{f.name}</span>
-                    <span className="shrink-0 text-[11px] text-[#8b859b]">{sizeLabel(f.size)}</span>
+                  <div key={`${f.name}-${i}`} className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-paper border border-line">
+                    <span className="flex-1 min-w-0 text-micro text-neutral-800 truncate">{f.name}</span>
+                    <span className="shrink-0 text-micro text-neutral-500">{sizeLabel(f.size)}</span>
                     <button onClick={() => setPicked(prev => prev.filter((_, idx) => idx !== i))}
-                      className="shrink-0 text-[#a39bb5] hover:text-red-500" aria-label={`${f.name} 제외`}>
+                      className="shrink-0 text-neutral-500 hover:text-red-500" aria-label={`${f.name} 제외`}>
                       <X size={14} />
                     </button>
                   </div>
@@ -400,11 +400,11 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
             )}
 
             <button onClick={submit} disabled={saving}
-              className="w-full mt-3 py-3 rounded-xl bg-[#734db8] hover:bg-[#734db8] text-white text-[16px] font-bold transition-colors disabled:opacity-60">
+              className="w-full mt-3 py-3 rounded-xl bg-primary-600 hover:bg-primary-600 text-white text-section font-bold transition-colors disabled:opacity-60">
               {saving ? '올리는 중...' : '자료 등록'}
             </button>
             {msg && <p className="text-xs mt-2 text-red-500">{msg}</p>}
-            <p className="text-[11px] text-[#8b859b] mt-2 leading-relaxed">
+            <p className="text-micro text-neutral-500 mt-2 leading-relaxed">
               자료있어요 운영 방침 — <b>대학이 공개 배포한 기출</b>과 <b>직접 만든 정리본</b>만 올린다.
               학원 교재나 유료 인강 자료는 올리지 않는다.
             </p>
@@ -416,7 +416,7 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
       {loading ? (
         <LoadingCards />
       ) : filtered.length === 0 ? (
-        <p className="text-sm text-center text-[#a39bb5] py-8">
+        <p className="text-sm text-center text-neutral-500 py-8">
           {q || cat ? '조건에 맞는 자료가 없어.' : '아직 올라온 자료가 없어.'}
         </p>
       ) : (
@@ -429,60 +429,60 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
               <div
                 key={p.id}
                 ref={el => { cardRefs.current[p.id] = el; }}
-                className={`bg-white border rounded-xl transition-colors ${flashId === p.id ? 'border-[#734db8] ring-2 ring-[#e0d5f3]' : 'border-[#eee7f8]'}`}
+                className={`bg-paper border rounded-xl transition-colors ${flashId === p.id ? 'border-primary-600 ring-2 ring-primary-200' : 'border-line'}`}
               >
                 <button onClick={() => toggleOpen(p.id)} className="w-full text-left px-3.5 py-3">
                   <div className="flex items-start gap-2">
-                    <span className="shrink-0 mt-0.5 text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#f1ecfa] text-[#4b2c83]">
+                    <span className="shrink-0 mt-0.5 text-micro font-bold px-2 py-0.5 rounded-full bg-primary-100 text-primary-800">
                       {p.category || '기타'}
                     </span>
-                    <span className="flex-1 min-w-0 text-[14px] font-bold text-[#30253f] leading-snug">
+                    <span className="flex-1 min-w-0 text-body font-bold text-neutral-800 leading-snug">
                       {p.title}
                       {commentCounts[p.id] > 0 && (
-                        <span className="ml-1 text-[#a58ad6]">[{commentCounts[p.id]}]</span>
+                        <span className="ml-1 text-primary-700">[{commentCounts[p.id]}]</span>
                       )}
                     </span>
-                    <ChevronDown size={15} className={`shrink-0 mt-0.5 text-[#a39bb5] transition-transform ${open ? 'rotate-180' : ''}`} />
+                    <ChevronDown size={15} className={`shrink-0 mt-0.5 text-neutral-500 transition-transform ${open ? 'rotate-180' : ''}`} />
                   </div>
-                  <div className="flex items-center gap-2.5 mt-1.5 text-[11px] text-[#8b859b] flex-wrap">
-                    <span className="font-semibold text-[#6f6a80]">{p.author_name || '익명'}</span>
+                  <div className="flex items-center gap-2.5 mt-1.5 text-micro text-neutral-500 flex-wrap">
+                    <span className="font-semibold text-neutral-600">{p.author_name || '익명'}</span>
                     <span>{fmt(p.created_at)}</span>
                     <span className="inline-flex items-center gap-0.5"><Eye size={11} /> {p.view_count}</span>
                     {commentCounts[p.id] > 0 && (
                       <span className="inline-flex items-center gap-0.5"><MessageSquare size={11} /> {commentCounts[p.id]}</span>
                     )}
                     {files.length > 0 && (
-                      <span className="inline-flex items-center gap-0.5 text-[#4b2c83] font-semibold"><Paperclip size={11} /> {files.length}</span>
+                      <span className="inline-flex items-center gap-0.5 text-primary-800 font-semibold"><Paperclip size={11} /> {files.length}</span>
                     )}
                   </div>
                 </button>
 
                 {open && (
-                  <div className="px-3.5 pb-3.5 border-t border-dashed border-[#eee7f8] pt-3">
+                  <div className="px-3.5 pb-3.5 border-t border-dashed border-line pt-3">
                     {editId === p.id ? (
                       <div className="space-y-2">
                         <input value={editTitle} onChange={e => setEditTitle(e.target.value)} placeholder="제목"
-                          className="w-full border border-[#8f6bd0] rounded-lg px-2.5 py-1.5 text-sm outline-none bg-white" />
+                          className="w-full border border-primary-500 rounded-lg px-2.5 py-1.5 text-sm outline-none bg-paper" />
                         <textarea value={editBody} onChange={e => setEditBody(e.target.value)} rows={4} placeholder="내용"
-                          className="w-full border border-[#8f6bd0] rounded-lg px-2.5 py-1.5 text-sm outline-none resize-y bg-white" />
+                          className="w-full border border-primary-500 rounded-lg px-2.5 py-1.5 text-sm outline-none resize-y bg-paper" />
                         <input value={editUrl} onChange={e => setEditUrl(e.target.value)} placeholder="원출처 URL (선택)"
-                          className="w-full border border-[#eee7f8] rounded-lg px-2.5 py-1.5 text-[13px] outline-none focus:border-[#8f6bd0] bg-white" />
-                        <p className="text-[11px] text-[#a39bb5]">※ 첨부파일·카테고리는 수정에서 제외돼(삭제 후 다시 올려줘).</p>
+                          className="w-full border border-line rounded-lg px-2.5 py-1.5 text-caption outline-none focus:border-primary-500 bg-paper" />
+                        <p className="text-micro text-neutral-500">※ 첨부파일·카테고리는 수정에서 제외돼(삭제 후 다시 올려줘).</p>
                         <div className="flex gap-2">
-                          <button onClick={() => saveEdit(p.id)} disabled={savingEdit} className="text-xs font-bold text-white bg-[#734db8] rounded-lg px-3 py-1.5 disabled:opacity-60">{savingEdit ? '저장 중…' : '저장'}</button>
-                          <button onClick={() => setEditId(null)} className="text-xs text-[#8b859b] px-2">취소</button>
+                          <button onClick={() => saveEdit(p.id)} disabled={savingEdit} className="text-xs font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 disabled:opacity-60">{savingEdit ? '저장 중…' : '저장'}</button>
+                          <button onClick={() => setEditId(null)} className="text-xs text-neutral-500 px-2">취소</button>
                         </div>
                       </div>
                     ) : (
                       <>
-                    {p.body && <p className="text-sm text-[#30253f] whitespace-pre-wrap leading-relaxed">{p.body}</p>}
+                    {p.body && <p className="text-sm text-neutral-800 whitespace-pre-wrap leading-relaxed">{p.body}</p>}
 
                     {p.source_url && (
                       <a
                         href={p.source_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 mt-2 text-[12px] font-semibold text-[#4b2c83] hover:underline break-all"
+                        className="inline-flex items-center gap-1 mt-2 text-micro font-semibold text-primary-800 hover:underline break-all"
                       >
                         <ExternalLink size={12} className="shrink-0" /> 원출처 확인
                       </a>
@@ -490,7 +490,7 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
 
                     {files.length > 0 && (
                       <div className="mt-2.5">
-                        <p className="text-[11px] font-bold text-[#6f6a80] mb-1">첨부 {files.length}개</p>
+                        <p className="text-micro font-bold text-neutral-600 mb-1">첨부 {files.length}개</p>
                         {files.map(f => <Attachment key={f.path} file={f} />)}
                       </div>
                     )}
@@ -499,7 +499,7 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
                       <Reactions targetType="board_post" targetId={p.id} />
                       {mine && (
                         <div className="ml-auto flex items-center gap-2.5">
-                          <button onClick={() => startEdit(p)} className="text-[11px] font-semibold text-[#8b859b] hover:text-[#4b2c83]" aria-label="자료 수정">편집</button>
+                          <button onClick={() => startEdit(p)} className="text-micro font-semibold text-neutral-500 hover:text-primary-800" aria-label="자료 수정">편집</button>
                           <button onClick={() => remove(p)} className="text-red-400 hover:text-red-600" aria-label="자료 삭제">
                             <Trash2 size={14} />
                           </button>

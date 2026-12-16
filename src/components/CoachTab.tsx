@@ -56,8 +56,8 @@ function imgsOf(n: Note): string[] {
 // 대화에 올린 내 풀이 사진. note-images 가 private 버킷이라 그릴 때 서명 URL을 받아야 한다.
 function StudentPhoto({ path }: { path: string }) {
   const url = useSignedUrl(path);
-  if (!url) return <div className="rounded-lg h-24 mb-1 bg-white/25 animate-pulse" />;
-  return <img src={url} alt="내 풀이" className="rounded-lg max-h-48 mb-1 bg-white" />;
+  if (!url) return <div className="rounded-lg h-24 mb-1 bg-paper/25 animate-pulse" />;
+  return <img src={url} alt="내 풀이" className="rounded-lg max-h-48 mb-1 bg-paper" />;
 }
 
 // 코치 메시지에서 마지막 줄 `[선택] ① .. ② .. ③ ..` 을 뽑아 본문/선택지로 분리
@@ -267,13 +267,13 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
     }
   }
 
-  const dotCls = accent === 'violet' ? 'bg-[#8f6bd0]' : 'bg-[#734db8]';
+  const dotCls = accent === 'violet' ? 'bg-primary-600' : 'bg-primary-600';
   function Dots({ n }: { n: number }) {
     if (!n) return null;
     return (
       <span className="inline-flex items-center gap-0.5" title={`복습 ${n}회`}>
         {Array.from({ length: Math.min(n, 5) }).map((_, i) => <span key={i} className={`w-1.5 h-1.5 rounded-full ${dotCls}`} />)}
-        {n > 5 && <span className="text-[10px] text-[#a39bb5] ml-0.5">+{n - 5}</span>}
+        {n > 5 && <span className="text-micro text-neutral-500 ml-0.5">+{n - 5}</span>}
       </span>
     );
   }
@@ -282,46 +282,46 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
   if (!sel) {
     return (
       <div>
-        <div className={`rounded-2xl border ${accent === 'violet' ? 'border-[#ece7f6]' : 'border-[#eee7f8]'} bg-white p-3.5 mb-3`}>
-          <p className="text-[13px] font-extrabold text-[#6f6a80] mb-2">🗓️ 매주 복습할 요일</p>
+        <div className={`rounded-2xl border ${accent === 'violet' ? 'border-line' : 'border-line'} bg-paper p-3.5 mb-3`}>
+          <p className="text-caption font-extrabold text-neutral-600 mb-2">🗓️ 매주 복습할 요일</p>
           <div className="flex gap-1.5">
             {DOW.map((d, i) => (
               <button
                 key={i}
                 onClick={() => toggleDay(i)}
-                className={`w-9 h-9 rounded-full text-[13px] font-bold border transition-colors ${
+                className={`w-9 h-9 rounded-full text-caption font-bold border transition-colors ${
                   days.has(i)
-                    ? (accent === 'violet' ? 'bg-[#8f6bd0] text-white border-[#734db8]' : 'bg-[#734db8] text-white border-[#734db8]')
-                    : 'bg-white text-[#8b859b] border-[#eee7f8]'
+                    ? (accent === 'violet' ? 'bg-primary-600 text-white border-primary-600' : 'bg-primary-600 text-white border-primary-600')
+                    : 'bg-paper text-neutral-500 border-line'
                 }`}
               >{d}</button>
             ))}
           </div>
-          <p className="text-[11px] text-[#a39bb5] mt-2">고른 요일 + 틀린 지 3일 뒤에 복습 대상이 돼요.</p>
+          <p className="text-micro text-neutral-500 mt-2">고른 요일 + 틀린 지 3일 뒤에 복습 대상이 돼요.</p>
         </div>
 
         {/* 핵심복습에서 넘어온(또는 수동) 다시 풀 문제 */}
         {redoList.length > 0 && (
           <div className="mb-3">
-            <p className="text-[13px] font-extrabold text-[#6f6a80] mb-1.5">🔁 다시 풀 문제 <span className="text-[11px] font-semibold text-[#a39bb5]">· 핵심복습에서 넘어온 것</span></p>
+            <p className="text-caption font-extrabold text-neutral-600 mb-1.5">🔁 다시 풀 문제 <span className="text-micro font-semibold text-neutral-500">· 핵심복습에서 넘어온 것</span></p>
             <div className="space-y-2">
               {redoList.map(({ note: n, due_at }) => {
                 const due = Date.now() >= new Date(due_at).getTime();
                 return (
-                  <div key={n.id} className={`rounded-xl border p-3 ${accent === 'violet' ? 'border-[#e0d5f3] bg-[#faf9fd]' : 'border-[#e0d5f3] bg-[#f1ecfa]'}`}>
+                  <div key={n.id} className={`rounded-xl border p-3 ${accent === 'violet' ? 'border-primary-200 bg-[#faf9fd]' : 'border-primary-200 bg-primary-100'}`}>
                     <div className="flex items-center gap-2 mb-1">
                       <AreaBadge area={n.area} subject={n.subject} />
-                      {n.topic && <span className="text-[11px] font-semibold text-[#734db8]">{n.topic}</span>}
-                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${due ? 'bg-amber-100 text-amber-700' : 'bg-[#f1ecfa] text-[#8b859b]'}`}>{due ? '복습 필요' : '3일 뒤 알림'}</span>
+                      {n.topic && <span className="text-micro font-semibold text-primary-600">{n.topic}</span>}
+                      <span className={`text-micro font-bold px-1.5 py-0.5 rounded ${due ? 'bg-amber-100 text-amber-700' : 'bg-primary-100 text-neutral-500'}`}>{due ? '복습 필요' : '3일 뒤 알림'}</span>
                       <button
                         onClick={() => { setQueue([]); open(n); }}
-                        className={`ml-auto inline-flex items-center gap-1 text-[12px] font-bold px-2.5 py-1 rounded-lg text-white ${accent === 'violet' ? 'bg-[#8f6bd0] hover:bg-[#8f6bd0]' : 'bg-[#734db8] hover:bg-[#734db8]'}`}
+                        className={`ml-auto inline-flex items-center gap-1 text-micro font-bold px-2.5 py-1 rounded-lg text-white ${accent === 'violet' ? 'bg-primary-600 hover:bg-primary-600' : 'bg-primary-600 hover:bg-primary-600'}`}
                       ><MessageCircle size={12} /> 코치와 풀기</button>
                     </div>
                     {n.problem_text
-                      ? <div className="max-h-[2.9em] overflow-hidden">{isMath ? <MathText text={n.problem_text} className="text-[13px] text-[#6f6a80]" /> : <p className="text-[13px] text-[#6f6a80] break-words">{n.problem_text.replace(/\s+/g, ' ')}</p>}</div>
-                      : <p className="text-[12px] text-[#a39bb5]">📷 사진 문제</p>}
-                    <button onClick={() => resolveRedo(n.id)} className="mt-1.5 text-[11px] text-[#a39bb5] hover:text-[#6f6a80]">✓ 복습 완료로 빼기</button>
+                      ? <div className="max-h-[2.9em] overflow-hidden">{isMath ? <MathText text={n.problem_text} className="text-caption text-neutral-600" /> : <p className="text-caption text-neutral-600 break-words">{n.problem_text.replace(/\s+/g, ' ')}</p>}</div>
+                      : <p className="text-micro text-neutral-500">📷 사진 문제</p>}
+                    <button onClick={() => resolveRedo(n.id)} className="mt-1.5 text-micro text-neutral-500 hover:text-neutral-600">✓ 복습 완료로 빼기</button>
                   </div>
                 );
               })}
@@ -332,13 +332,13 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
         {dueList.length > 0 && (
           <button
             onClick={() => { setQueue(dueList); setQIdx(0); open(dueList[0]); }}
-            className={`w-full mb-3 flex items-center justify-center gap-2 py-3 rounded-2xl text-white text-sm font-bold transition-colors ${accent === 'violet' ? 'bg-[#8f6bd0] hover:bg-[#8f6bd0]' : 'bg-[#734db8] hover:bg-[#734db8]'}`}
+            className={`w-full mb-3 flex items-center justify-center gap-2 py-3 rounded-2xl text-white text-sm font-bold transition-colors ${accent === 'violet' ? 'bg-primary-600 hover:bg-primary-600' : 'bg-primary-600 hover:bg-primary-600'}`}
           >
             오늘 복습 시작 <span className="opacity-90">{dueList.length}개 · 순서대로 ▶</span>
           </button>
         )}
 
-        <p className="text-[12px] text-[#8b859b] mb-2">코치와 다시 풀 문제를 골라봐. 질문에 탭/짧은 답으로 대답하면서 한 스텝씩 풀어가.</p>
+        <p className="text-micro text-neutral-500 mb-2">코치와 다시 풀 문제를 골라봐. 질문에 탭/짧은 답으로 대답하면서 한 스텝씩 풀어가.</p>
         {browseList.length === 0 ? (
           <EmptyState emoji="🗣️" title="다시 풀 오답이 없어요" desc="핵심복습에서 틀린 문제나 복습할 오답이 여기로 와요. 지금은 해야 할 게 없어요!" />
         ) : (
@@ -347,19 +347,19 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
               <button
                 key={n.id}
                 onClick={() => { setQueue([]); open(n); }}
-                className={`w-full text-left rounded-xl border bg-white p-3 transition-colors ${accent === 'violet' ? 'border-[#ece7f6] hover:border-[#e0d5f3]' : 'border-[#eee7f8] hover:border-[#8f6bd0]'}`}
+                className={`w-full text-left rounded-xl border bg-paper p-3 transition-colors ${accent === 'violet' ? 'border-line hover:border-primary-200' : 'border-line hover:border-primary-500'}`}
               >
                 <div className="flex items-center gap-2 mb-1">
                   <AreaBadge area={n.area} subject={n.subject} />
-                  {n.topic && <span className="text-[11px] font-semibold text-[#734db8]">{n.topic}</span>}
+                  {n.topic && <span className="text-micro font-semibold text-primary-600">{n.topic}</span>}
                   <Dots n={sessionMap[n.id]?.reviews || 0} />
-                  <span className={`ml-auto inline-flex items-center gap-1 text-[11px] font-bold ${accent === 'violet' ? 'text-[#734db8]' : 'text-[#4b2c83]'}`}>
+                  <span className={`ml-auto inline-flex items-center gap-1 text-micro font-bold ${accent === 'violet' ? 'text-primary-600' : 'text-primary-800'}`}>
                     <MessageCircle size={12} /> {sessionMap[n.id]?.reviews ? '이어서' : '코치와 풀기'}
                   </span>
                 </div>
                 {n.problem_text
-                  ? <div className="max-h-[2.9em] overflow-hidden">{isMath ? <MathText text={n.problem_text} className="text-[13px] text-[#6f6a80]" /> : <p className="text-[13px] text-[#6f6a80] break-words">{n.problem_text.replace(/\s+/g, ' ')}</p>}</div>
-                  : <p className="text-[12px] text-[#a39bb5]">📷 사진 문제 — 문제를 읽어서 코칭해줄게요</p>}
+                  ? <div className="max-h-[2.9em] overflow-hidden">{isMath ? <MathText text={n.problem_text} className="text-caption text-neutral-600" /> : <p className="text-caption text-neutral-600 break-words">{n.problem_text.replace(/\s+/g, ' ')}</p>}</div>
+                  : <p className="text-micro text-neutral-500">📷 사진 문제 — 문제를 읽어서 코칭해줄게요</p>}
               </button>
             ))}
           </div>
@@ -371,12 +371,12 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
   // ── 영어 독해: 구조화된 훈련 화면 (시험지 + 박스·밑줄 + 하단 코치멘트) ──
   if (!isMath) {
     const queueBar = queue.length > 0 ? (
-      <div className="flex items-center justify-between gap-2 mb-2 px-3 py-2 rounded-xl bg-[#f1ecfa]">
-        <span className="text-[12px] font-bold text-[#6f6a80]">오늘 복습 {qIdx + 1} / {queue.length}</span>
+      <div className="flex items-center justify-between gap-2 mb-2 px-3 py-2 rounded-xl bg-primary-100">
+        <span className="text-micro font-bold text-neutral-600">오늘 복습 {qIdx + 1} / {queue.length}</span>
         {qIdx + 1 < queue.length ? (
-          <button onClick={() => { const ni = qIdx + 1; setQIdx(ni); open(queue[ni]); }} className="inline-flex items-center gap-1 text-[13px] font-bold px-3 py-1.5 rounded-lg text-white bg-[#734db8] hover:bg-[#734db8]">다음 문제 ▶</button>
+          <button onClick={() => { const ni = qIdx + 1; setQIdx(ni); open(queue[ni]); }} className="inline-flex items-center gap-1 text-caption font-bold px-3 py-1.5 rounded-lg text-white bg-primary-600 hover:bg-primary-600">다음 문제 ▶</button>
         ) : (
-          <button onClick={() => { setSel(null); setQueue([]); }} className="inline-flex items-center gap-1 text-[13px] font-bold px-3 py-1.5 rounded-lg border border-[#e0d5f3] bg-white text-[#4b2c83] hover:bg-[#f1ecfa]">복습 끝 🎉</button>
+          <button onClick={() => { setSel(null); setQueue([]); }} className="inline-flex items-center gap-1 text-caption font-bold px-3 py-1.5 rounded-lg border border-primary-200 bg-paper text-primary-800 hover:bg-primary-100">복습 끝 🎉</button>
         )}
       </div>
     ) : null;
@@ -398,63 +398,63 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
   return (
     <div>
       <div className="flex items-center gap-2 mb-2.5">
-        <button onClick={() => setSel(null)} className={`inline-flex items-center gap-1 text-[13px] font-bold text-[#6f6a80] ${accent === 'violet' ? 'hover:text-[#734db8]' : 'hover:text-[#4b2c83]'}`}>
+        <button onClick={() => setSel(null)} className={`inline-flex items-center gap-1 text-caption font-bold text-neutral-600 ${accent === 'violet' ? 'hover:text-primary-600' : 'hover:text-primary-800'}`}>
           <ChevronLeft size={16} /> 문제 목록
         </button>
         <AreaBadge area={sel.area} subject={sel.subject} />
-        {sel.topic && <span className="text-[11px] font-semibold text-[#734db8]">{sel.topic}</span>}
+        {sel.topic && <span className="text-micro font-semibold text-primary-600">{sel.topic}</span>}
         <Dots n={reviews} />
-        <button onClick={restart} disabled={loading || booting} className="ml-auto inline-flex items-center gap-1 text-[11px] font-bold text-[#8b859b] hover:text-[#6f6a80] disabled:opacity-50">
+        <button onClick={restart} disabled={loading || booting} className="ml-auto inline-flex items-center gap-1 text-micro font-bold text-neutral-500 hover:text-neutral-600 disabled:opacity-50">
           <RotateCcw size={12} /> 새 회차
         </button>
       </div>
 
       {/* 순서대로 복습 진행 */}
       {queue.length > 0 && (
-        <div className={`flex items-center justify-between gap-2 mb-2 px-3 py-2 rounded-xl ${accent === 'violet' ? 'bg-[#f4f1fa]' : 'bg-[#f1ecfa]'}`}>
-          <span className="text-[12px] font-bold text-[#6f6a80]">오늘 복습 {qIdx + 1} / {queue.length}</span>
+        <div className={`flex items-center justify-between gap-2 mb-2 px-3 py-2 rounded-xl ${accent === 'violet' ? 'bg-[#f4f1fa]' : 'bg-primary-100'}`}>
+          <span className="text-micro font-bold text-neutral-600">오늘 복습 {qIdx + 1} / {queue.length}</span>
           {qIdx + 1 < queue.length ? (
             <button
               onClick={() => { const ni = qIdx + 1; setQIdx(ni); open(queue[ni]); }}
-              className={`inline-flex items-center gap-1 text-[13px] font-bold px-3 py-1.5 rounded-lg text-white ${accent === 'violet' ? 'bg-[#8f6bd0] hover:bg-[#8f6bd0]' : 'bg-[#734db8] hover:bg-[#734db8]'}`}
+              className={`inline-flex items-center gap-1 text-caption font-bold px-3 py-1.5 rounded-lg text-white ${accent === 'violet' ? 'bg-primary-600 hover:bg-primary-600' : 'bg-primary-600 hover:bg-primary-600'}`}
             >다음 문제 ▶</button>
           ) : (
             <button
               onClick={() => { setSel(null); setQueue([]); }}
-              className="inline-flex items-center gap-1 text-[13px] font-bold px-3 py-1.5 rounded-lg border border-[#e0d5f3] bg-white text-[#4b2c83] hover:bg-[#f1ecfa]"
+              className="inline-flex items-center gap-1 text-caption font-bold px-3 py-1.5 rounded-lg border border-primary-200 bg-paper text-primary-800 hover:bg-primary-100"
             >복습 끝 🎉</button>
           )}
         </div>
       )}
 
       {/* 문제 원문 — 문제집처럼 지문·선지를 크게 보며 함께 풀어내려간다 */}
-      <div className={`rounded-xl border p-3.5 mb-3 ${accent === 'violet' ? 'border-[#e0d5f3] bg-[#faf9fd]' : 'border-[#e0d5f3] bg-[#f1ecfa]'}`}>
-        <p className="text-[11px] font-extrabold text-[#6f6a80] mb-1.5">📖 지금 푸는 문제</p>
+      <div className={`rounded-xl border p-3.5 mb-3 ${accent === 'violet' ? 'border-primary-200 bg-[#faf9fd]' : 'border-primary-200 bg-primary-100'}`}>
+        <p className="text-micro font-extrabold text-neutral-600 mb-1.5">📖 지금 푸는 문제</p>
         {sel.problem_text && (isMath
-          ? <MathText text={sel.problem_text} className="text-[14px] text-[#30253f]" />
-          : <p className="text-[14px] text-[#30253f] whitespace-pre-wrap leading-relaxed">{sel.problem_text}</p>)}
+          ? <MathText text={sel.problem_text} className="text-body text-neutral-800" />
+          : <p className="text-body text-neutral-800 whitespace-pre-wrap leading-relaxed">{sel.problem_text}</p>)}
         {images.length > 0 && (
           <div className="mt-2 space-y-2">
             {images.map((src, i) => (
-              <ZoomableImage key={i} src={src} className="w-full max-h-[75vh] object-contain rounded-lg border border-[#eee7f8] bg-white" />
+              <ZoomableImage key={i} src={src} className="w-full max-h-[75vh] object-contain rounded-lg border border-line bg-paper" />
             ))}
           </div>
         )}
       </div>
 
       {/* 대화 */}
-      <div ref={scrollRef} className={`rounded-2xl border p-3 space-y-2.5 max-h-[46vh] overflow-y-auto ${accent === 'violet' ? 'border-[#ece7f6]' : 'border-[#eee7f8]'} bg-white`}>
+      <div ref={scrollRef} className={`rounded-2xl border p-3 space-y-2.5 max-h-[46vh] overflow-y-auto ${accent === 'violet' ? 'border-line' : 'border-line'} bg-paper`}>
         {msgs.map((m, i) => {
           const body = m.role === 'coach' ? parseCoach(m.text).body : m.text;
           return (
             <div key={i} className={`flex ${m.role === 'student' ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-[14px] leading-relaxed ${m.role === 'coach' ? '' : ''} ${
+              <div className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-body leading-relaxed ${m.role === 'coach' ? '' : ''} ${
                 m.role === 'student'
-                  ? (accent === 'violet' ? 'bg-[#8f6bd0] text-white' : 'bg-[#734db8] text-white')
-                  : (accent === 'violet' ? 'bg-[#f4f1fa] text-[#30253f]' : 'bg-[#f1f4ef] text-[#30253f]')
+                  ? (accent === 'violet' ? 'bg-primary-600 text-white' : 'bg-primary-600 text-white')
+                  : (accent === 'violet' ? 'bg-[#f4f1fa] text-neutral-800' : 'bg-[#f1f4ef] text-neutral-800')
               }`}>
                 {m.role === 'coach'
-                  ? (<><span className={`block text-[11px] font-bold mb-0.5 ${accent === 'violet' ? 'text-[#734db8]' : 'text-[#4b2c83]'}`}>🧑‍🏫 코치</span>{isMath ? <MathText text={body} className="text-[14px]" /> : <span className="whitespace-pre-wrap">{body}</span>}</>)
+                  ? (<><span className={`block text-micro font-bold mb-0.5 ${accent === 'violet' ? 'text-primary-600' : 'text-primary-800'}`}>🧑‍🏫 코치</span>{isMath ? <MathText text={body} className="text-body" /> : <span className="whitespace-pre-wrap">{body}</span>}</>)
                   : (<>
                       {m.image_url && <StudentPhoto path={m.image_url} />}
                       {(!m.image_url || (m.text && m.text !== '(내 풀이 사진)')) && <span className="whitespace-pre-wrap">{body}</span>}
@@ -465,12 +465,12 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
         })}
         {(loading || booting || uploading) && (
           <div className="flex justify-start">
-            <div className={`rounded-2xl px-3.5 py-2 text-[13px] inline-flex items-center gap-1.5 ${accent === 'violet' ? 'bg-[#f4f1fa]' : 'bg-[#f1f4ef]'} text-[#8b859b]`}>
+            <div className={`rounded-2xl px-3.5 py-2 text-caption inline-flex items-center gap-1.5 ${accent === 'violet' ? 'bg-[#f4f1fa]' : 'bg-[#f1f4ef]'} text-neutral-500`}>
               <Loader2 size={13} className="animate-spin" /> {uploading ? '사진 올리는 중…' : '코치가 생각 중…'}
             </div>
           </div>
         )}
-        {err && <p className="text-[12px] text-red-500 text-center">{err}</p>}
+        {err && <p className="text-micro text-red-500 text-center">{err}</p>}
       </div>
 
       {/* 객관식 선택지 */}
@@ -481,8 +481,8 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
               key={i}
               onClick={() => sendAnswer({ text: o })}
               disabled={loading || uploading}
-              className={`text-[13px] font-semibold rounded-xl border px-3 py-2 text-left transition-colors disabled:opacity-50 ${
-                accent === 'violet' ? 'border-[#e0d5f3] bg-[#f7f5fc] text-[#734db8] hover:bg-[#efeafa]' : 'border-[#e0d5f3] bg-[#f1ecfa] text-[#4b2c83] hover:bg-[#f1ecfa]'
+              className={`text-caption font-semibold rounded-xl border px-3 py-2 text-left transition-colors disabled:opacity-50 ${
+                accent === 'violet' ? 'border-primary-200 bg-[#f7f5fc] text-primary-600 hover:bg-[#efeafa]' : 'border-primary-200 bg-primary-100 text-primary-800 hover:bg-primary-100'
               }`}
             >{isMath ? <MathText text={`${'①②③④⑤⑥⑦⑧⑨'[i] || '•'} ${o}`} /> : `${'①②③④⑤⑥⑦⑧⑨'[i] || '•'} ${o}`}</button>
           ))}
@@ -492,21 +492,21 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
       {/* 입력 도구: 수학이면 수식기호·촬영·손글씨 */}
       {isMath && msgs.length > 0 && (
         <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-          <button onClick={() => setShowPalette(v => !v)} disabled={loading || uploading} className={`inline-flex items-center gap-1 text-[12px] font-bold px-2.5 py-1.5 rounded-lg border transition-colors disabled:opacity-50 ${showPalette ? 'bg-[#f1ecfa] border-[#e0d5f3] text-[#734db8]' : 'bg-white border-[#eee7f8] text-[#6f6a80] hover:border-[#e0d5f3]'}`}>
+          <button onClick={() => setShowPalette(v => !v)} disabled={loading || uploading} className={`inline-flex items-center gap-1 text-micro font-bold px-2.5 py-1.5 rounded-lg border transition-colors disabled:opacity-50 ${showPalette ? 'bg-primary-100 border-primary-200 text-primary-600' : 'bg-paper border-line text-neutral-600 hover:border-primary-200'}`}>
             <Sigma size={13} /> 수식기호
           </button>
-          <button onClick={() => setShowCam(true)} disabled={loading || uploading} className="inline-flex items-center gap-1 text-[12px] font-bold px-2.5 py-1.5 rounded-lg border bg-white border-[#eee7f8] text-[#6f6a80] hover:border-[#e0d5f3] disabled:opacity-50">
+          <button onClick={() => setShowCam(true)} disabled={loading || uploading} className="inline-flex items-center gap-1 text-micro font-bold px-2.5 py-1.5 rounded-lg border bg-paper border-line text-neutral-600 hover:border-primary-200 disabled:opacity-50">
             <Camera size={13} /> 촬영
           </button>
-          <button onClick={() => setShowDraw(true)} disabled={loading || uploading} className="inline-flex items-center gap-1 text-[12px] font-bold px-2.5 py-1.5 rounded-lg border bg-white border-[#eee7f8] text-[#6f6a80] hover:border-[#e0d5f3] disabled:opacity-50">
+          <button onClick={() => setShowDraw(true)} disabled={loading || uploading} className="inline-flex items-center gap-1 text-micro font-bold px-2.5 py-1.5 rounded-lg border bg-paper border-line text-neutral-600 hover:border-primary-200 disabled:opacity-50">
             <PenLine size={13} /> 손글씨
           </button>
         </div>
       )}
       {isMath && showPalette && (
-        <div className="flex flex-wrap gap-1 mt-1.5 p-2 rounded-xl border border-[#ece7f6] bg-[#faf9fd]">
+        <div className="flex flex-wrap gap-1 mt-1.5 p-2 rounded-xl border border-line bg-[#faf9fd]">
           {MATH_SYMBOLS.map((s, i) => (
-            <button key={i} onClick={() => insertSymbol(s)} className="min-w-8 h-8 px-2 rounded-lg border border-[#eee7f8] bg-white text-[13px] text-[#30253f] hover:border-[#e0d5f3] hover:bg-[#f1ecfa]">
+            <button key={i} onClick={() => insertSymbol(s)} className="min-w-8 h-8 px-2 rounded-lg border border-line bg-paper text-caption text-neutral-800 hover:border-primary-200 hover:bg-primary-100">
               {s.label}
             </button>
           ))}
@@ -523,12 +523,12 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendAnswer({ text: input }); } }}
           placeholder={booting ? '코치를 기다리는 중…' : isMath ? '답·풀이를 적거나, 수식기호·촬영·손글씨로 답해' : options.length ? '위에서 고르거나, 직접 답을 적어도 돼' : '짧게 답해봐 (Enter로 전송)'}
           disabled={loading || booting || uploading || msgs.length === 0}
-          className={`flex-1 border border-[#eee7f8] rounded-xl px-3 py-2 text-sm text-[#30253f] outline-none resize-y bg-white disabled:bg-[#f1ecfa] ${accent === 'violet' ? 'focus:border-[#e0d5f3]' : 'focus:border-[#8f6bd0]'}`}
+          className={`flex-1 border border-line rounded-xl px-3 py-2 text-sm text-neutral-800 outline-none resize-y bg-paper disabled:bg-primary-100 ${accent === 'violet' ? 'focus:border-primary-200' : 'focus:border-primary-500'}`}
         />
         <button
           onClick={() => sendAnswer({ text: input })}
           disabled={loading || booting || uploading || !input.trim()}
-          className={`shrink-0 flex items-center justify-center w-9 h-9 rounded-xl text-white transition-colors disabled:opacity-50 ${accent === 'violet' ? 'bg-[#8f6bd0] hover:bg-[#8f6bd0]' : 'bg-[#734db8] hover:bg-[#734db8]'}`}
+          className={`shrink-0 flex items-center justify-center w-9 h-9 rounded-xl text-white transition-colors disabled:opacity-50 ${accent === 'violet' ? 'bg-primary-600 hover:bg-primary-600' : 'bg-primary-600 hover:bg-primary-600'}`}
           aria-label="전송"
         >
           {loading ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}

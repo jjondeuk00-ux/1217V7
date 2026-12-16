@@ -88,7 +88,7 @@ export function GrammarReview({ notes, count = 6, onDone, onBack, doneLabel = '�
     return (
       <div className="space-y-3">{title}
         <EmptyState title="아직 틀린 문법 문제가 없어요" desc="기출 채점이나 오답노트에서 문법 문제를 틀리면, 그 문제에 나온 개념을 요약해서 여기서 복습해요." />
-        {onDone && <PrimaryButton className="!rounded-[16px] !py-[15px]" onClick={onDone}>{doneLabel}</PrimaryButton>}
+        {onDone && <PrimaryButton className="!rounded-card !py-[15px]" onClick={onDone}>{doneLabel}</PrimaryButton>}
       </div>
     );
   }
@@ -96,8 +96,8 @@ export function GrammarReview({ notes, count = 6, onDone, onBack, doneLabel = '�
     return (
       <div className="space-y-3">{title}
         <Card className="text-center py-6">
-          <p className="text-[14px] font-bold text-[#30253f]">{err}</p>
-          <button onClick={() => gen(true)} className="mt-3 inline-flex items-center gap-1 px-4 py-2.5 rounded-[14px] bg-[#734db8] text-white text-[13px] font-bold"><RotateCcw size={14} /> 다시 시도</button>
+          <p className="text-body font-bold text-neutral-800">{err}</p>
+          <button onClick={() => gen(true)} className="mt-3 inline-flex items-center gap-1 px-4 py-2.5 rounded-control bg-primary-600 text-white text-caption font-bold"><RotateCcw size={14} /> 다시 시도</button>
         </Card>
       </div>
     );
@@ -106,13 +106,13 @@ export function GrammarReview({ notes, count = 6, onDone, onBack, doneLabel = '�
     return (
       <div className="space-y-3">{title}
         <Card className="text-center py-8">
-          <p className="text-[16px] font-bold text-[#3d8f61]">오늘 문법 복습을 마쳤어요</p>
-          <p className="text-[13px] text-[#6f6a80] mt-1">틀린 문제 {pool.length}개에서 나온 개념 {cards.length}개를 다시 봤어요 · 포도알 {total ?? 0}개</p>
+          <p className="text-section font-bold text-success">오늘 문법 복습을 마쳤어요</p>
+          <p className="text-caption text-neutral-600 mt-1">틀린 문제 {pool.length}개에서 나온 개념 {cards.length}개를 다시 봤어요 · 포도알 {total ?? 0}개</p>
         </Card>
         <div className="space-y-1.5">
-          {cards.map((c, i) => <p key={i} className="text-[13px] text-[#30253f] px-1"><b className="text-[#734db8]">{c.title}</b> · {c.rule.split(/(?<=[.요다])\s/)[0]}</p>)}
+          {cards.map((c, i) => <p key={i} className="text-caption text-neutral-800 px-1"><b className="text-primary-600">{c.title}</b> · {c.rule.split(/(?<=[.요다])\s/)[0]}</p>)}
         </div>
-        {onDone && <PrimaryButton className="!rounded-[16px] !py-[15px]" onClick={onDone}>{doneLabel}</PrimaryButton>}
+        {onDone && <PrimaryButton className="!rounded-card !py-[15px]" onClick={onDone}>{doneLabel}</PrimaryButton>}
       </div>
     );
   }
@@ -124,32 +124,32 @@ export function GrammarReview({ notes, count = 6, onDone, onBack, doneLabel = '�
       {title}
       <ProgressBar value={pos + 1} total={order.length} />
       <Card>
-        <span className="inline-block text-[11px] font-bold text-[#734db8] bg-[#f1ecfa] rounded-[8px] px-2 py-[3px]">{c.title}</span>
-        <p className="text-[16px] text-[#1a1721] leading-relaxed mt-2.5">{c.rule}</p>
+        <span className="inline-block text-micro font-bold text-primary-600 bg-primary-100 rounded-[8px] px-2 py-[3px]">{c.title}</span>
+        <p className="text-section text-neutral-900 leading-relaxed mt-2.5">{c.rule}</p>
         {(c.wrong || c.right) && (
-          <div className="mt-3 rounded-[14px] bg-[#f6f3fb] px-3.5 py-3 space-y-1.5">
-            {c.wrong && <p className="text-[14px] leading-relaxed"><span className="font-bold text-[#d65454] mr-1.5">×</span><span className="text-[#6f6a80] line-through decoration-[#d65454]/60">{c.wrong}</span></p>}
-            {c.right && <p className="text-[14px] leading-relaxed"><span className="font-bold text-[#3d8f61] mr-1.5">○</span><span className="text-[#1a1721]">{c.right}</span></p>}
+          <div className="mt-3 rounded-control bg-neutral-100 px-3.5 py-3 space-y-1.5">
+            {c.wrong && <p className="text-body leading-relaxed"><span className="font-bold text-danger mr-1.5">×</span><span className="text-neutral-600 line-through decoration-[#d65454]/60">{c.wrong}</span></p>}
+            {c.right && <p className="text-body leading-relaxed"><span className="font-bold text-success mr-1.5">○</span><span className="text-neutral-900">{c.right}</span></p>}
           </div>
         )}
       </Card>
       {c.trap && (
-        <div className="rounded-2xl bg-[#f1ecfa] px-4 py-3.5">
-          <p className="text-[13px] font-bold text-[#734db8]">내가 헷갈린 점</p>
-          <p className="text-[14px] text-[#30253f] leading-relaxed mt-0.5">{c.trap}</p>
+        <div className="rounded-2xl bg-primary-100 px-4 py-3.5">
+          <p className="text-caption font-bold text-primary-600">내가 헷갈린 점</p>
+          <p className="text-body text-neutral-800 leading-relaxed mt-0.5">{c.trap}</p>
         </div>
       )}
       {srcNotes.length > 0 && (
-        <div className="rounded-2xl bg-white px-4 py-3">
-          <p className="text-[13px] font-bold text-[#6f6a80] mb-1">이 개념이 나온 내 오답 {srcNotes.length}개</p>
+        <div className="rounded-2xl bg-paper px-4 py-3">
+          <p className="text-caption font-bold text-neutral-600 mb-1">이 개념이 나온 내 오답 {srcNotes.length}개</p>
           {srcNotes.slice(0, 3).map(n => (
-            <p key={n.id} className="text-[13px] text-[#30253f] leading-relaxed truncate">· {[n.source, n.source_page ? (/^\d+$/.test(n.source_page) ? `${n.source_page}번` : n.source_page) : ''].filter(Boolean).join(' ') || '오답노트'} — {(n.problem_text || n.one_line || '').replace(/^\[(O\/X|문법 퀴즈)\]\s*(다음 문장은 어법상 맞을까요\?\s*)?/, '').slice(0, 70)}</p>
+            <p key={n.id} className="text-caption text-neutral-800 leading-relaxed truncate">· {[n.source, n.source_page ? (/^\d+$/.test(n.source_page) ? `${n.source_page}번` : n.source_page) : ''].filter(Boolean).join(' ') || '오답노트'} — {(n.problem_text || n.one_line || '').replace(/^\[(O\/X|문법 퀴즈)\]\s*(다음 문장은 어법상 맞을까요\?\s*)?/, '').slice(0, 70)}</p>
           ))}
         </div>
       )}
       <div className="flex gap-2">
-        <button onClick={later} className="flex-1 py-[15px] rounded-[16px] bg-[#f1ecfa] text-[#4b2c83] text-[16px] font-bold">{again.has(order[pos]) ? '넘어가기' : '다시 볼래요'}</button>
-        <button onClick={ok} className="flex-[1.4] py-[15px] rounded-[16px] bg-[#734db8] text-white text-[16px] font-bold">{pos + 1 >= order.length ? '알겠어요 · 마치기' : '알겠어요'}</button>
+        <button onClick={later} className="flex-1 py-[15px] rounded-card bg-primary-100 text-primary-800 text-section font-bold">{again.has(order[pos]) ? '넘어가기' : '다시 볼래요'}</button>
+        <button onClick={ok} className="flex-[1.4] py-[15px] rounded-card bg-primary-600 text-white text-section font-bold">{pos + 1 >= order.length ? '알겠어요 · 마치기' : '알겠어요'}</button>
       </div>
     </div>
   );

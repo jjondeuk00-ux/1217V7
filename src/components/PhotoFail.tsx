@@ -9,29 +9,29 @@ export function PhotoFail({ preview, onRetake, onManual, onUseAnyway, onBack }: 
     '글자가 작으면 가까이 대고 초점을 맞춘 뒤',
   ];
   return (
-    <div className="fixed inset-0 z-[70] bg-[#f4f0fb] overflow-y-auto">
+    <div className="fixed inset-0 z-[70] bg-primary-50 overflow-y-auto">
       <div className="max-w-[460px] mx-auto px-4 pt-5 pb-8 space-y-4">
-        <button onClick={onBack || onManual} className="inline-flex items-center gap-1.5 text-[24px] font-bold text-[#1a1721]"><ChevronLeft size={24} className="shrink-0" />오답노트</button>
-        <div className="rounded-[20px] bg-white p-3">
+        <button onClick={onBack || onManual} className="inline-flex items-center gap-1.5 text-screen font-bold text-neutral-900"><ChevronLeft size={24} className="shrink-0" />오답노트</button>
+        <div className="rounded-card bg-paper p-3">
           <img src={preview} alt="흐릿하게 찍힌 사진" className="w-full max-h-[40vh] object-contain rounded-[12px] blur-[1px] opacity-80" />
-          <p className="text-[12px] text-[#6f6a80] text-center mt-2">흐릿하게 찍힌 사진</p>
+          <p className="text-micro text-neutral-600 text-center mt-2">흐릿하게 찍힌 사진</p>
         </div>
         <div className="text-center">
-          <p className="text-[20px] font-bold text-[#30253f]">문제를 잘 읽지 못했어요</p>
-          <p className="text-[14px] text-[#6f6a80] mt-1">이렇게 찍으면 더 잘 인식돼요.</p>
+          <p className="text-screen font-bold text-neutral-800">문제를 잘 읽지 못했어요</p>
+          <p className="text-body text-neutral-600 mt-1">이렇게 찍으면 더 잘 인식돼요.</p>
         </div>
-        <div className="rounded-[20px] bg-white p-4 space-y-2.5">
+        <div className="rounded-card bg-paper p-4 space-y-2.5">
           {tips.map((t, i) => (
-            <p key={t} className="flex items-start gap-2.5 text-[14px] text-[#1a1721]">
-              <span className="w-5 h-5 rounded-full bg-[#f1ecfa] text-[#734db8] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>{t}
+            <p key={t} className="flex items-start gap-2.5 text-body text-neutral-900">
+              <span className="w-5 h-5 rounded-full bg-primary-100 text-primary-600 text-micro font-bold flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>{t}
             </p>
           ))}
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={onManual} className="py-[15px] rounded-[16px] bg-[#f1ecfa] text-[#4b2c83] text-[16px] font-bold">직접 입력하기</button>
-          <button onClick={onRetake} className="py-[15px] rounded-[16px] bg-[#734db8] text-white text-[16px] font-bold">다시 찍기</button>
+          <button onClick={onManual} className="py-[15px] rounded-card bg-primary-100 text-primary-800 text-section font-bold">직접 입력하기</button>
+          <button onClick={onRetake} className="py-[15px] rounded-card bg-primary-600 text-white text-section font-bold">다시 찍기</button>
         </div>
-        {onUseAnyway && <button onClick={onUseAnyway} className="w-full text-[13px] font-bold text-[#6f6a80] py-1">이 사진 그대로 쓰기</button>}
+        {onUseAnyway && <button onClick={onUseAnyway} className="w-full text-caption font-bold text-neutral-600 py-1">이 사진 그대로 쓰기</button>}
       </div>
     </div>
   );

@@ -2,6 +2,9 @@ import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import fs from 'node:fs'
 import path from 'node:path'
+import tailwindcss from 'tailwindcss'
+import autoprefixer from 'autoprefixer'
+import tailwindConfig from './tailwind.config.js'
 
 import siteConfiguration from './.figma/make/site.json'
 
@@ -11,6 +14,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}/` : '/',
     envPrefix: 'KKOJIP_PREVIEW_PUBLIC_',
+    css: { postcss: { plugins: [tailwindcss(tailwindConfig), autoprefixer()] } },
     build: {
       sourcemap: false,
       minify: 'esbuild',

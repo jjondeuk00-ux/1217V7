@@ -74,13 +74,13 @@ export function DemoTest({ onSignup }: { onSignup: () => void }) {
   if (phase === 'loading') {
     return (
       <div className="max-w-[560px] mx-auto px-5 py-20 text-center">
-        <Loader2 size={28} className="animate-spin text-[#4b2c83] mx-auto mb-3" />
-        <p className="text-[14px] font-bold text-[#30253f]">진단 문제 준비 중…</p>
-        <p className="text-[12px] text-[#8b859b] mt-1">편입영어 독해·논리·문법·어휘를 섞어 출제해요</p>
+        <Loader2 size={28} className="animate-spin text-primary-800 mx-auto mb-3" />
+        <p className="text-body font-bold text-neutral-800">진단 문제 준비 중…</p>
+        <p className="text-micro text-neutral-500 mt-1">편입영어 독해·논리·문법·어휘를 섞어 출제해요</p>
         {err && (
           <div className="mt-4">
-            <p className="text-[13px] text-red-500 mb-2">{err}</p>
-            <button onClick={load} className="text-[13px] font-bold text-[#4b2c83] underline">다시 시도</button>
+            <p className="text-caption text-red-500 mb-2">{err}</p>
+            <button onClick={load} className="text-caption font-bold text-primary-800 underline">다시 시도</button>
           </div>
         )}
       </div>
@@ -92,29 +92,29 @@ export function DemoTest({ onSignup }: { onSignup: () => void }) {
     return (
       <div className="max-w-[560px] mx-auto px-5 py-6">
         <div className="text-center mb-5">
-          <span className="inline-flex items-center gap-1 text-[12px] font-bold text-[#4b2c83] bg-[#e9f4ee] rounded-full px-3 py-1"><Sparkles size={13} /> 무료 진단 · {qs.length}문항</span>
-          <p className="text-[13px] text-[#6f6a80] mt-2">편하게 풀어봐요. 로그인 없이 바로 결과를 볼 수 있어요.</p>
+          <span className="inline-flex items-center gap-1 text-micro font-bold text-primary-800 bg-success-soft rounded-full px-3 py-1"><Sparkles size={13} /> 무료 진단 · {qs.length}문항</span>
+          <p className="text-caption text-neutral-600 mt-2">편하게 풀어봐요. 로그인 없이 바로 결과를 볼 수 있어요.</p>
         </div>
         <div className="space-y-3">
           {qs.map((q, i) => (
-            <div key={i} className="bg-white border border-[#eee7f8] rounded-2xl p-4">
+            <div key={i} className="bg-paper border border-line rounded-2xl p-4">
               <div className="flex items-center gap-1.5 mb-1.5">
-                <span className="text-[11px] font-bold text-[#4b2c83] bg-[#e9f4ee] rounded-full px-2 py-0.5">{q.area}</span>
-                <span className="text-[11px] text-[#8b859b]">Q{i + 1}</span>
+                <span className="text-micro font-bold text-primary-800 bg-success-soft rounded-full px-2 py-0.5">{q.area}</span>
+                <span className="text-micro text-neutral-500">Q{i + 1}</span>
               </div>
               {q.passage && (
                 <div className="mb-2">
-                  <p className="text-[13px] leading-[1.75] text-[#30253f] whitespace-pre-wrap" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>{q.passage}</p>
-                  <p className="mt-1.5 text-[11px] text-[#8b859b]">출처 · {q.source || '창작 지문'}</p>
+                  <p className="text-caption leading-[1.75] text-neutral-800 whitespace-pre-wrap" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>{q.passage}</p>
+                  <p className="mt-1.5 text-micro text-neutral-500">출처 · {q.source || '창작 지문'}</p>
                 </div>
               )}
-              <p className="text-[14px] font-semibold text-[#30253f] mb-2 whitespace-pre-wrap">{q.question}</p>
+              <p className="text-body font-semibold text-neutral-800 mb-2 whitespace-pre-wrap">{q.question}</p>
               <div className="space-y-1.5">
                 {q.choices?.map(c => {
                   const on = ans[i] === c.label;
                   return (
                     <button key={c.label} onClick={() => setAns(p => ({ ...p, [i]: c.label }))}
-                      className={`w-full text-left flex gap-2 text-[13px] rounded-xl border px-3 py-2 transition-colors ${on ? 'border-[#734db8] bg-[#e9f4ee] text-[#4b2c83] font-semibold' : 'border-[#eee7f8] text-[#6f6a80] hover:border-[#e0d5f3]'}`}>
+                      className={`w-full text-left flex gap-2 text-caption rounded-xl border px-3 py-2 transition-colors ${on ? 'border-primary-600 bg-success-soft text-primary-800 font-semibold' : 'border-line text-neutral-600 hover:border-primary-200'}`}>
                       <span className="shrink-0">{c.label}</span><span>{c.text}</span>
                     </button>
                   );
@@ -125,7 +125,7 @@ export function DemoTest({ onSignup }: { onSignup: () => void }) {
         </div>
         <button
           onClick={() => setPhase('result')} disabled={!allAnswered}
-          className="w-full mt-4 inline-flex items-center justify-center gap-2 text-[16px] font-bold py-3.5 rounded-2xl bg-[#734db8] text-white disabled:opacity-50 hover:bg-[#734db8] transition-colors"
+          className="w-full mt-4 inline-flex items-center justify-center gap-2 text-section font-bold py-3.5 rounded-2xl bg-primary-600 text-white disabled:opacity-50 hover:bg-primary-600 transition-colors"
         >
           {allAnswered ? <>진단 결과 보기 <ArrowRight size={17} /></> : `${Object.keys(ans).length}/${qs.length} — 다 풀면 결과가 나와요`}
         </button>
@@ -137,36 +137,36 @@ export function DemoTest({ onSignup }: { onSignup: () => void }) {
   if (phase === 'result') {
     return (
       <div className="max-w-[560px] mx-auto px-5 py-8">
-        <p className="text-center text-[13px] font-bold text-[#8b859b]">진단 결과</p>
-        <p className="text-center text-[32px] font-black text-[#4b2c83] leading-tight">{graded.pct}점</p>
-        <p className="text-center text-[12px] text-[#8b859b] mb-5">{graded.total}문항 중 {graded.correct}개 정답</p>
+        <p className="text-center text-caption font-bold text-neutral-500">진단 결과</p>
+        <p className="text-center text-hero font-black text-primary-800 leading-tight">{graded.pct}점</p>
+        <p className="text-center text-micro text-neutral-500 mb-5">{graded.total}문항 중 {graded.correct}개 정답</p>
 
-        <div className="bg-white border border-[#eee7f8] rounded-2xl p-4 mb-3">
-          <p className="text-[13px] font-bold text-[#30253f] mb-2.5">영역별 정답률</p>
+        <div className="bg-paper border border-line rounded-2xl p-4 mb-3">
+          <p className="text-caption font-bold text-neutral-800 mb-2.5">영역별 정답률</p>
           <div className="space-y-2">
             {graded.areas.map(a => (
               <div key={a.area} className="flex items-center gap-2">
-                <span className="text-[12px] text-[#6f6a80] w-9 shrink-0">{a.area}</span>
-                <div className="flex-1 h-2.5 rounded-full bg-[#f1ecfa] overflow-hidden">
-                  <div className="h-full rounded-full bg-[#8f6bd0]" style={{ width: `${Math.round(a.rate * 100)}%` }} />
+                <span className="text-micro text-neutral-600 w-9 shrink-0">{a.area}</span>
+                <div className="flex-1 h-2.5 rounded-full bg-primary-100 overflow-hidden">
+                  <div className="h-full rounded-full bg-primary-600" style={{ width: `${Math.round(a.rate * 100)}%` }} />
                 </div>
-                <span className="text-[11px] text-[#8b859b] w-12 text-right shrink-0">{a.correct}/{a.total}</span>
+                <span className="text-micro text-neutral-500 w-12 text-right shrink-0">{a.correct}/{a.total}</span>
               </div>
             ))}
           </div>
         </div>
 
         {graded.weak && (
-          <div className="bg-[#f1ecfa] border border-[#f1ecfa] rounded-2xl p-4 mb-5">
-            <p className="text-[13px] font-bold text-[#30253f] mb-1">가장 약한 영역 · {graded.weak.area}</p>
-            <p className="text-[13px] text-[#30253f] leading-relaxed">{TIP[graded.weak.area] || '틀린 유형의 사고 과정을 되짚어 같은 실수를 반복하지 않는 게 핵심이에요.'}</p>
+          <div className="bg-primary-100 border border-primary-100 rounded-2xl p-4 mb-5">
+            <p className="text-caption font-bold text-neutral-800 mb-1">가장 약한 영역 · {graded.weak.area}</p>
+            <p className="text-caption text-neutral-800 leading-relaxed">{TIP[graded.weak.area] || '틀린 유형의 사고 과정을 되짚어 같은 실수를 반복하지 않는 게 핵심이에요.'}</p>
           </div>
         )}
 
-        <button onClick={() => setPhase('showcase')} className="w-full inline-flex items-center justify-center gap-2 text-[16px] font-bold py-3.5 rounded-2xl bg-[#734db8] text-white hover:bg-[#734db8] transition-colors">
+        <button onClick={() => setPhase('showcase')} className="w-full inline-flex items-center justify-center gap-2 text-section font-bold py-3.5 rounded-2xl bg-primary-600 text-white hover:bg-primary-600 transition-colors">
           꼬집이 어떻게 코칭하는지 보기 <ArrowRight size={17} />
         </button>
-        <p className="text-[11px] text-[#8b859b] text-center mt-2">내 오답으로 받으면 훨씬 정확해져요</p>
+        <p className="text-micro text-neutral-500 text-center mt-2">내 오답으로 받으면 훨씬 정확해져요</p>
       </div>
     );
   }
@@ -174,29 +174,29 @@ export function DemoTest({ onSignup }: { onSignup: () => void }) {
   // ── 코칭 사례 쇼케이스 ──
   return (
     <div className="max-w-[560px] mx-auto px-5 py-8">
-      <p className="text-center text-[20px] font-black text-[#4b2c83] tracking-tight leading-tight">틀린 문제를 던지면<br />꼬집은 이렇게 코칭해요</p>
-      <p className="text-center text-[13px] text-[#6f6a80] mt-2 mb-5">정답이 아니라 ‘왜 그 오답에 끌렸는지’를 짚어줘요</p>
+      <p className="text-center text-screen font-black text-primary-800 tracking-tight leading-tight">틀린 문제를 던지면<br />꼬집은 이렇게 코칭해요</p>
+      <p className="text-center text-caption text-neutral-600 mt-2 mb-5">정답이 아니라 ‘왜 그 오답에 끌렸는지’를 짚어줘요</p>
 
       <div className="space-y-3">
         {cases.map((c, i) => (
-          <div key={i} className="bg-white border border-[#eee7f8] rounded-2xl p-4">
+          <div key={i} className="bg-paper border border-line rounded-2xl p-4">
             <div className="flex items-center gap-1.5 mb-2">
-              <span className="text-[11px] font-bold text-[#4b2c83] bg-[#e9f4ee] rounded-full px-2 py-0.5">{c.area}</span>
-              <span className="text-[12px] text-[#8b859b]">{c.who}의 오답</span>
+              <span className="text-micro font-bold text-primary-800 bg-success-soft rounded-full px-2 py-0.5">{c.area}</span>
+              <span className="text-micro text-neutral-500">{c.who}의 오답</span>
             </div>
-            <p className="text-[13px] text-[#8b859b] mb-2 inline-flex items-center gap-1"><X size={13} className="text-red-400" /> {c.wrong}</p>
-            <div className="flex gap-2 rounded-xl bg-[#e9f4ee] border border-[#e0d5f3] p-2.5">
-              <Quote size={14} className="text-[#4b2c83] shrink-0 mt-0.5" />
-              <p className="text-[13px] text-[#30253f] leading-relaxed">{c.coach}</p>
+            <p className="text-caption text-neutral-500 mb-2 inline-flex items-center gap-1"><X size={13} className="text-red-400" /> {c.wrong}</p>
+            <div className="flex gap-2 rounded-xl bg-success-soft border border-primary-200 p-2.5">
+              <Quote size={14} className="text-primary-800 shrink-0 mt-0.5" />
+              <p className="text-caption text-neutral-800 leading-relaxed">{c.coach}</p>
             </div>
           </div>
         ))}
       </div>
 
-      <button onClick={onSignup} className="w-full mt-6 inline-flex items-center justify-center gap-2 text-[16px] font-bold py-4 rounded-2xl bg-[#734db8] text-white hover:bg-[#734db8] transition-colors shadow-[0_10px_24px_-10px_rgba(13,92,70,0.5)]">
+      <button onClick={onSignup} className="w-full mt-6 inline-flex items-center justify-center gap-2 text-section font-bold py-4 rounded-2xl bg-primary-600 text-white hover:bg-primary-600 transition-colors shadow-[0_10px_24px_-10px_rgba(13,92,70,0.5)]">
         <Check size={18} /> 내 오답으로 코칭 받기 (무료 시작)
       </button>
-      <p className="text-[11px] text-[#8b859b] text-center mt-2">30초 가입이면 바로 시작돼요</p>
+      <p className="text-micro text-neutral-500 text-center mt-2">30초 가입이면 바로 시작돼요</p>
     </div>
   );
 }

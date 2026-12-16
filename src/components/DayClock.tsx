@@ -32,12 +32,12 @@ function TimeField({ value, onChange }: { value: string; onChange: (v: string) =
   };
   return (
     <span className="inline-flex items-center gap-0.5">
-      <button type="button" onClick={() => set(h12, m, !pm)} className={`text-[11px] font-bold px-1.5 py-1 rounded-md border ${pm ? 'bg-[#f1ecfa] text-[#734db8] border-[#e0d5f3]' : 'bg-[#f1ecfa] text-[#4b2c83] border-[#e0d5f3]'}`}>{pm ? '오후' : '오전'}</button>
+      <button type="button" onClick={() => set(h12, m, !pm)} className={`text-micro font-bold px-1.5 py-1 rounded-md border ${pm ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-primary-100 text-primary-800 border-primary-200'}`}>{pm ? '오후' : '오전'}</button>
       <input inputMode="numeric" value={h12} onChange={e => { const v = parseInt(e.target.value.replace(/\D/g, '') || '0', 10); if (v >= 13 && v <= 24) set(v - 12, m, true); else set(Math.max(1, Math.min(12, v || 12)), m, pm); }}
-        className="w-9 text-center border border-[#eee7f8] rounded-md px-1 py-1 text-[13px] outline-none focus:border-[#8f6bd0]" />
-      <span className="text-[#8b859b]">:</span>
+        className="w-9 text-center border border-line rounded-md px-1 py-1 text-caption outline-none focus:border-primary-500" />
+      <span className="text-neutral-500">:</span>
       <input inputMode="numeric" value={String(m).padStart(2, '0')} onChange={e => set(h12, parseInt(e.target.value.replace(/\D/g, '') || '0', 10), pm)}
-        className="w-9 text-center border border-[#eee7f8] rounded-md px-1 py-1 text-[13px] outline-none focus:border-[#8f6bd0]" />
+        className="w-9 text-center border border-line rounded-md px-1 py-1 text-caption outline-none focus:border-primary-500" />
     </span>
   );
 }
@@ -91,10 +91,10 @@ export function DayClock() {
   const doneList = blocks.filter(b => doneSet.has(keyOf(b)));
 
   return (
-    <div className="rounded-3xl border border-[#eee7f8] bg-white p-5 shadow-sm">
+    <div className="rounded-3xl border border-line bg-paper p-5 shadow-sm">
       <div className="flex items-baseline justify-between mb-3">
-        <p className="text-[13px] font-extrabold text-[#30253f]">오늘의 생활계획표<span className="text-[11px] font-medium text-[#a39bb5]">({DOW_LABEL[todayKey]}요일)</span></p>
-        <button onClick={() => setEditing(v => !v)} className="text-[11px] font-bold text-[#4b2c83] hover:text-[#4b2c83] inline-flex items-center gap-1">
+        <p className="text-caption font-extrabold text-neutral-800">오늘의 생활계획표<span className="text-micro font-medium text-neutral-500">({DOW_LABEL[todayKey]}요일)</span></p>
+        <button onClick={() => setEditing(v => !v)} className="text-micro font-bold text-primary-800 hover:text-primary-800 inline-flex items-center gap-1">
           {editing ? <><Check size={13} /> 완료</> : <><Pencil size={13} /> 편집</>}
         </button>
       </div>
@@ -110,19 +110,19 @@ export function DayClock() {
 
         <div className="flex-1 min-w-0 w-full">
           {blocks.length === 0 ? (
-            <p className="text-[12px] text-[#8b859b]">아직 오늘 계획이 없어. <b>편집</b>으로 시간대별 할 일을 넣어봐.</p>
+            <p className="text-micro text-neutral-500">아직 오늘 계획이 없어. <b>편집</b>으로 시간대별 할 일을 넣어봐.</p>
           ) : editing ? (
             // 편집 중엔 재정렬하지 않고 원래 순서로 고정(시간 바꿔도 포커스 안 튀게)
             <div className="space-y-1.5">
-              <p className="text-[11px] text-[#a39bb5] mb-0.5">시간·내용을 바로 고칠 수 있어. 바꾸면 자동 저장돼.</p>
+              <p className="text-micro text-neutral-500 mb-0.5">시간·내용을 바로 고칠 수 있어. 바꾸면 자동 저장돼.</p>
               {(all[todayKey] || []).map((b, idx) => (
-                <div key={idx} className="flex items-center gap-1.5 flex-wrap rounded-lg border border-[#eee7f8] bg-[#f1ecfa] px-2 py-1.5">
+                <div key={idx} className="flex items-center gap-1.5 flex-wrap rounded-lg border border-line bg-primary-100 px-2 py-1.5">
                   <span className="w-3 h-3 rounded-full shrink-0" style={{ background: b.color }} />
                   <TimeField value={b.s} onChange={v => editBlock(idx, { s: v })} />
-                  <span className="text-[#8b859b]">~</span>
+                  <span className="text-neutral-500">~</span>
                   <TimeField value={b.e} onChange={v => editBlock(idx, { e: v })} />
-                  <input value={b.label} onChange={e => editBlock(idx, { label: e.target.value })} className="flex-1 min-w-[80px] border border-[#eee7f8] rounded-md px-2 py-1 text-[13px] outline-none focus:border-[#8f6bd0]" />
-                  <button onClick={() => removeBlock(idx)} className="text-[#a39bb5] hover:text-red-500 shrink-0"><Trash2 size={14} /></button>
+                  <input value={b.label} onChange={e => editBlock(idx, { label: e.target.value })} className="flex-1 min-w-[80px] border border-line rounded-md px-2 py-1 text-caption outline-none focus:border-primary-500" />
+                  <button onClick={() => removeBlock(idx)} className="text-neutral-500 hover:text-red-500 shrink-0"><Trash2 size={14} /></button>
                 </div>
               ))}
             </div>
@@ -131,23 +131,23 @@ export function DayClock() {
               {/* 오늘 할 일 */}
               <div className="space-y-1.5">
                 {todo.map((b, i) => (
-                  <button key={i} onClick={() => toggleDone(b)} className="w-full flex items-center gap-2 text-[13px] text-left">
-                    <span className="w-4 h-4 rounded border border-[#e0d5f3] shrink-0" />
+                  <button key={i} onClick={() => toggleDone(b)} className="w-full flex items-center gap-2 text-caption text-left">
+                    <span className="w-4 h-4 rounded border border-primary-200 shrink-0" />
                     <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: b.color }} />
-                    <span className="tabular-nums text-[#8b859b] shrink-0">{disp(b.s)}~{disp(b.e)}</span>
-                    <span className="font-bold text-[#30253f] truncate">{b.label}</span>
+                    <span className="tabular-nums text-neutral-500 shrink-0">{disp(b.s)}~{disp(b.e)}</span>
+                    <span className="font-bold text-neutral-800 truncate">{b.label}</span>
                   </button>
                 ))}
-                {todo.length === 0 && <p className="text-[12px] text-[#4b2c83] font-bold">오늘 계획 다 했어!</p>}
+                {todo.length === 0 && <p className="text-micro text-primary-800 font-bold">오늘 계획 다 했어!</p>}
               </div>
               {/* 오늘 한 일 */}
               {doneList.length > 0 && (
-                <div className="mt-2.5 pt-2.5 border-t border-dashed border-[#eee7f8]">
-                  <p className="text-[11px] font-bold text-[#a39bb5] mb-1">오늘 한 일 {doneList.length}</p>
+                <div className="mt-2.5 pt-2.5 border-t border-dashed border-line">
+                  <p className="text-micro font-bold text-neutral-500 mb-1">오늘 한 일 {doneList.length}</p>
                   <div className="space-y-1">
                     {doneList.map((b, i) => (
-                      <button key={i} onClick={() => toggleDone(b)} className="w-full flex items-center gap-2 text-[12px] text-left text-[#a39bb5]">
-                        <Check size={15} className="text-[#4b2c83] shrink-0" />
+                      <button key={i} onClick={() => toggleDone(b)} className="w-full flex items-center gap-2 text-micro text-left text-neutral-500">
+                        <Check size={15} className="text-primary-800 shrink-0" />
                         <span className="tabular-nums shrink-0">{disp(b.s)}~{disp(b.e)}</span>
                         <span className="line-through truncate">{b.label}</span>
                       </button>
@@ -161,16 +161,16 @@ export function DayClock() {
       </div>
 
       {editing && (
-        <div className="mt-3 rounded-xl border border-[#eee7f8] bg-[#f1ecfa] p-2.5 flex items-center gap-1.5 flex-wrap">
+        <div className="mt-3 rounded-xl border border-line bg-primary-100 p-2.5 flex items-center gap-1.5 flex-wrap">
           <TimeField value={ns} onChange={setNs} />
-          <span className="text-[#8b859b]">~</span>
+          <span className="text-neutral-500">~</span>
           <TimeField value={ne} onChange={setNe} />
           <input value={nl} onChange={e => setNl(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addBlock(); }} placeholder="할 일 (예: 영어 독해)"
-            className="flex-1 min-w-[90px] border border-[#eee7f8] rounded-lg px-2.5 py-1.5 text-[13px] outline-none focus:border-[#8f6bd0]" />
-          <button onClick={addBlock} className="px-3 py-1.5 rounded-lg bg-[#734db8] text-white text-[13px] font-bold inline-flex items-center gap-1"><Plus size={14} /> 추가</button>
+            className="flex-1 min-w-[90px] border border-line rounded-lg px-2.5 py-1.5 text-caption outline-none focus:border-primary-500" />
+          <button onClick={addBlock} className="px-3 py-1.5 rounded-lg bg-primary-600 text-white text-caption font-bold inline-flex items-center gap-1"><Plus size={14} /> 추가</button>
         </div>
       )}
-      <p className="text-[11px] text-[#a39bb5] mt-3 text-center">체크하면 <b>오늘 한 일</b>로 넘어가고 플래너에도 반영돼. 공부 시간은 학습 시작→완료로 자동 기록.</p>
+      <p className="text-micro text-neutral-500 mt-3 text-center">체크하면 <b>오늘 한 일</b>로 넘어가고 플래너에도 반영돼. 공부 시간은 학습 시작→완료로 자동 기록.</p>
     </div>
   );
 }

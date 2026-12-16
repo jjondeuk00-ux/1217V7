@@ -17,10 +17,10 @@ export function CustomLearnTab({ startWith: ext }: { startWith?: { school: strin
 
   return (
     <div className="mt-4">
-      <div className="flex gap-1 p-1 rounded-[14px] bg-[#f1ecfa] mb-3">
+      <div className="flex gap-1 p-1 rounded-control bg-primary-100 mb-3">
         {([['mine', '채점·리포트'], ['bank', '문항 보기'], ['school', '학교 분석']] as [typeof mode, string][]).map(([m, l]) => (
           <button key={m} onClick={() => setMode(m)}
-            className={`flex-1 text-[13px] font-bold px-2 py-2 rounded-[10px] ${mode === m ? 'bg-white text-[#734db8]' : 'text-[#6f6a80]'}`}>{l}</button>
+            className={`flex-1 text-caption font-bold px-2 py-2 rounded-[10px] ${mode === m ? 'bg-paper text-primary-600' : 'text-neutral-600'}`}>{l}</button>
         ))}
       </div>
 

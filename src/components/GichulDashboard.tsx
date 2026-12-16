@@ -23,7 +23,7 @@ function pctOf(a: Attempt) {
 
 function Bar({ pct, accent }: { pct: number; accent: string }) {
   return (
-    <div className="h-2 rounded-full bg-[#f1ecfa] overflow-hidden">
+    <div className="h-2 rounded-full bg-primary-100 overflow-hidden">
       <div className="h-full rounded-full transition-all" style={{ width: `${Math.max(3, pct)}%`, background: accent }} />
     </div>
   );
@@ -111,9 +111,9 @@ export function GichulDashboard({ subject, onStart }: { subject: Subject; onStar
   }
   if (!summary) {
     return (
-      <div className="rounded-2xl bg-white">
+      <div className="rounded-2xl bg-paper">
         <EmptyState title="기출을 한 번 풀면 리포트가 열려요" desc="채점한 시험지가 있어야 영역별 정답률과 학교 분석을 보여 드릴 수 있어요. 한 회만 풀어도 돼요."
-          action={onStart ? <button onClick={onStart} className="px-5 py-3 rounded-[14px] bg-[#734db8] text-white text-[14px] font-bold">기출 풀러 가기</button> : undefined} />
+          action={onStart ? <button onClick={onStart} className="px-5 py-3 rounded-control bg-primary-600 text-white text-body font-bold">기출 풀러 가기</button> : undefined} />
       </div>
     );
   }
@@ -127,33 +127,33 @@ export function GichulDashboard({ subject, onStart }: { subject: Subject; onStar
           { icon: <Trophy size={14} />, label: '최고 점수', val: `${summary.best}점`, sub: `누적 ${summary.totalCorrect}/${summary.totalQ}문항` },
           { icon: <TrendingUp size={14} />, label: '최근 추이', val: trend.length >= 2 ? `${trend[trend.length - 1].pct - trend[0].pct >= 0 ? '+' : ''}${trend[trend.length - 1].pct - trend[0].pct}점` : '—', sub: '처음 대비' },
         ].map((c, i) => (
-          <div key={i} className="rounded-2xl bg-white p-3">
-            <div className="flex items-center gap-1 text-[11px] font-bold text-[#6f6a80]" style={{ color: accent }}>{c.icon} {c.label}</div>
-            <p className="text-[18px] font-bold text-[#30253f] mt-0.5 leading-none">{c.val}</p>
-            <p className="text-[10px] text-[#8b859b] mt-1">{c.sub}</p>
+          <div key={i} className="rounded-2xl bg-paper p-3">
+            <div className="flex items-center gap-1 text-micro font-bold text-neutral-600" style={{ color: accent }}>{c.icon} {c.label}</div>
+            <p className="text-section font-bold text-neutral-800 mt-0.5 leading-none">{c.val}</p>
+            <p className="text-micro text-neutral-500 mt-1">{c.sub}</p>
           </div>
         ))}
       </div>
 
       {/* 약점 유형 하이라이트 */}
       {weakest && byArea.length > 0 && (
-        <div className="rounded-xl bg-[#f1ecfa] p-3 flex items-start gap-2">
-          <AlertTriangle size={16} className="text-[#734db8] mt-0.5 shrink-0" />
-          <p className="text-[13px] text-[#1a1721] leading-relaxed">
-            가장 약한 유형은 <b className="text-[#734db8]">{weakest.area}</b>예요 (정답률 {weakest.pct}%). 이 유형 기출과 오답을 집중해서 보는 걸 추천해요.
+        <div className="rounded-xl bg-primary-100 p-3 flex items-start gap-2">
+          <AlertTriangle size={16} className="text-primary-600 mt-0.5 shrink-0" />
+          <p className="text-caption text-neutral-900 leading-relaxed">
+            가장 약한 유형은 <b className="text-primary-600">{weakest.area}</b>예요 (정답률 {weakest.pct}%). 이 유형 기출과 오답을 집중해서 보는 걸 추천해요.
           </p>
         </div>
       )}
 
       {/* 유형별 정답률 */}
-      <div className="rounded-2xl bg-white p-4">
-        <p className="text-[13px] font-bold text-[#30253f] mb-2.5">유형별 정답률 <span className="text-[11px] font-medium text-[#8b859b]">(약한 순)</span></p>
+      <div className="rounded-2xl bg-paper p-4">
+        <p className="text-caption font-bold text-neutral-800 mb-2.5">유형별 정답률 <span className="text-micro font-medium text-neutral-500">(약한 순)</span></p>
         <div className="space-y-2.5">
           {byArea.map(a => (
             <div key={a.area}>
-              <div className="flex items-center justify-between text-[12px] mb-1">
-                <span className="font-bold text-[#30253f]">{a.area}</span>
-                <span className="text-[#6f6a80]"><b style={{ color: accent }}>{a.pct}%</b> · {a.correct}/{a.total}문항</span>
+              <div className="flex items-center justify-between text-micro mb-1">
+                <span className="font-bold text-neutral-800">{a.area}</span>
+                <span className="text-neutral-600"><b style={{ color: accent }}>{a.pct}%</b> · {a.correct}/{a.total}문항</span>
               </div>
               <Bar pct={a.pct} accent={a.pct < 60 ? '#d65454' : accent} />
             </div>
@@ -163,13 +163,13 @@ export function GichulDashboard({ subject, onStart }: { subject: Subject; onStar
 
       {/* 학교별 평균 */}
       {bySchool.length > 0 && (
-        <div className="rounded-2xl bg-white p-4">
-          <p className="text-[13px] font-bold text-[#30253f] mb-2.5">학교별 평균 점수</p>
+        <div className="rounded-2xl bg-paper p-4">
+          <p className="text-caption font-bold text-neutral-800 mb-2.5">학교별 평균 점수</p>
           <div className="space-y-2.5">
             {bySchool.map(s => (
               <div key={s.school}>
-                <div className="flex items-center justify-between text-[12px] mb-1">
-                  <span className="font-bold text-[#30253f]">{s.school} <span className="text-[11px] text-[#8b859b] font-medium">({s.n}회)</span></span>
+                <div className="flex items-center justify-between text-micro mb-1">
+                  <span className="font-bold text-neutral-800">{s.school} <span className="text-micro text-neutral-500 font-medium">({s.n}회)</span></span>
                   <span className="font-bold" style={{ color: accent }}>{s.pct}점</span>
                 </div>
                 <Bar pct={s.pct} accent={accent} />
@@ -181,14 +181,14 @@ export function GichulDashboard({ subject, onStart }: { subject: Subject; onStar
 
       {/* 점수 추이 */}
       {trend.length >= 2 && (
-        <div className="rounded-2xl bg-white p-4">
-          <p className="text-[13px] font-bold text-[#30253f] mb-3">점수 추이 <span className="text-[11px] font-medium text-[#8b859b]">(최근 {trend.length}회)</span></p>
+        <div className="rounded-2xl bg-paper p-4">
+          <p className="text-caption font-bold text-neutral-800 mb-3">점수 추이 <span className="text-micro font-medium text-neutral-500">(최근 {trend.length}회)</span></p>
           <div className="flex items-end gap-1.5 h-32">
             {trend.map((t, i) => (
               <div key={i} className="flex-1 flex flex-col items-center gap-1 min-w-0">
-                <span className="text-[10px] font-bold text-[#30253f]">{t.pct}</span>
+                <span className="text-micro font-bold text-neutral-800">{t.pct}</span>
                 <div className="w-full rounded-t transition-all" style={{ height: `${Math.max(4, t.pct)}%`, background: accent, opacity: 0.35 + 0.65 * (i / Math.max(1, trend.length - 1)) }} />
-                <span className="text-[10px] text-[#8b859b] truncate w-full text-center">{t.date}</span>
+                <span className="text-micro text-neutral-500 truncate w-full text-center">{t.date}</span>
               </div>
             ))}
           </div>

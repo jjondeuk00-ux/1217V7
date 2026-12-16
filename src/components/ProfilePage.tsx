@@ -1,3 +1,4 @@
+import { portalTarget } from '@/lib/appViewport';
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronRight, FileBarChart, BookOpen, CalendarDays, MessageCircle, Download, Users, Bell, LogOut, GraduationCap, ShieldCheck, ChevronLeft } from 'lucide-react';
@@ -72,32 +73,32 @@ export function ProfilePage({ notes, onClose, onEdit, onGo, onOpenPoints }: { no
   const go = (g: ProfileGo) => { onClose(); onGo(g); };
 
   const Stat = ({ v, l }: { v: ReactNode; l: string; c?: string }) => (
-    <div className="rounded-[20px] bg-white px-3.5 py-3.5">
-      <p className="text-[24px] font-bold tabular-nums text-[#1a1721] leading-tight whitespace-nowrap">{v}</p>
-      <p className="text-[11px] text-[#8b859b] mt-0.5">{l}</p>
+    <div className="rounded-card bg-paper px-3.5 py-3.5">
+      <p className="text-screen font-bold tabular-nums text-neutral-900 leading-tight whitespace-nowrap">{v}</p>
+      <p className="text-micro text-neutral-500 mt-0.5">{l}</p>
     </div>
   );
   const Row = ({ icon, title, desc, onClick, tint = '#f1ecfa', fg = '#734db8', danger }: { icon: ReactNode; title: string; desc?: string; onClick: () => void; tint?: string; fg?: string; danger?: boolean }) => (
-    <button onClick={onClick} className="w-full flex items-center gap-3 px-4 py-3.5 text-left relative [&:not(:last-child)]:after:content-[''] [&:not(:last-child)]:after:absolute [&:not(:last-child)]:after:bottom-0 [&:not(:last-child)]:after:left-[68px] [&:not(:last-child)]:after:right-0 [&:not(:last-child)]:after:h-px [&:not(:last-child)]:after:bg-[#f0ebf7]">
+    <button onClick={onClick} className="w-full flex items-center gap-3 px-4 py-3.5 text-left relative [&:not(:last-child)]:after:content-[''] [&:not(:last-child)]:after:absolute [&:not(:last-child)]:after:bottom-0 [&:not(:last-child)]:after:left-[68px] [&:not(:last-child)]:after:right-0 [&:not(:last-child)]:after:h-px [&:not(:last-child)]:after:bg-line">
       <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: tint, color: fg }}>{icon}</span>
       <span className="flex-1 min-w-0">
-        <span className={`block text-[16px] font-bold ${danger ? 'text-[#d65454]' : 'text-[#1a1721]'}`}>{title}</span>
-        {desc && <span className="block text-[13px] text-[#6f6a80] mt-0.5 truncate">{desc}</span>}
+        <span className={`block text-section font-bold ${danger ? 'text-danger' : 'text-neutral-900'}`}>{title}</span>
+        {desc && <span className="block text-caption text-neutral-600 mt-0.5 truncate">{desc}</span>}
       </span>
-      {!danger && <ChevronRight size={17} className="text-[#c9bce6] shrink-0" />}
+      {!danger && <ChevronRight size={17} className="text-neutral-500 shrink-0" />}
     </button>
   );
   const unreviewed = notes.filter((n) => !(n as { understood_at?: string | null }).understood_at).length;
 
   return createPortal(
-    <div className="fixed inset-0 z-[60] bg-[#f4f0fb] overflow-y-auto" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
+    <div className="fixed inset-0 z-[60] bg-primary-50 overflow-y-auto" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
       <div className="max-w-[480px] mx-auto px-4 pb-10">
-        <button onClick={onClose} className="mt-4 mb-4 inline-flex items-center gap-1.5 text-[24px] font-bold text-[#1a1721]"><ChevronLeft size={24} className="shrink-0" />프로필</button>
+        <button onClick={onClose} className="mt-4 mb-4 inline-flex items-center gap-1.5 text-screen font-bold text-neutral-900"><ChevronLeft size={24} className="shrink-0" />프로필</button>
 
-        <div className="rounded-[20px] bg-white px-4 py-4">
-          <p className="text-[18px] font-bold text-[#1a1721]">{profile.name || '이름 없음'}</p>
-          {sub && <p className="text-[13px] text-[#6f6a80] mt-1">{sub}</p>}
-          <button onClick={() => { onClose(); onEdit(); }} className="mt-1.5 inline-flex items-center gap-0.5 text-[13px] font-bold text-[#734db8]">프로필 수정 <ChevronRight size={13} /></button>
+        <div className="rounded-card bg-paper px-4 py-4">
+          <p className="text-section font-bold text-neutral-900">{profile.name || '이름 없음'}</p>
+          {sub && <p className="text-caption text-neutral-600 mt-1">{sub}</p>}
+          <button onClick={() => { onClose(); onEdit(); }} className="mt-1.5 inline-flex items-center gap-0.5 text-caption font-bold text-primary-600">프로필 수정 <ChevronRight size={13} /></button>
         </div>
 
         <div className="grid grid-cols-4 gap-2 mt-3">
@@ -107,15 +108,15 @@ export function ProfilePage({ notes, onClose, onEdit, onGo, onOpenPoints }: { no
           <button onClick={onOpenPoints} className="text-left"><Stat v={points ?? '–'} l="포도알" c="#734db8" /></button>
         </div>
 
-        <p className="text-[14px] font-bold text-[#30253f] mt-6 mb-2 px-1">내 학습</p>
-        <div className="rounded-[20px] bg-white overflow-hidden">
+        <p className="text-body font-bold text-neutral-800 mt-6 mb-2 px-1">내 학습</p>
+        <div className="rounded-card bg-paper overflow-hidden">
           <Row icon={<FileBarChart size={18} />} title="맞춤 학습 리포트" desc="나의 약점 분석 · 학교별 분석" onClick={() => go('report')} />
           <Row icon={<BookOpen size={18} />} title="학습하기" desc={`오답노트 · 기출분석 · 복습노트${unreviewed ? ` · 미복습 ${unreviewed}` : ''}`} onClick={() => go('learn')} />
           <Row icon={<CalendarDays size={18} />} title="나의 플랜" desc="인강 커리큘럼 · My plan" onClick={() => go('plan')} />
         </div>
 
-        <p className="text-[14px] font-bold text-[#30253f] mt-6 mb-2 px-1">멘토</p>
-        <div className="rounded-[20px] bg-white overflow-hidden">
+        <p className="text-body font-bold text-neutral-800 mt-6 mb-2 px-1">멘토</p>
+        <div className="rounded-card bg-paper overflow-hidden">
           <Row icon={<MessageCircle size={18} />} title="멘토 상담" desc={consult ? `진행 중 ${consult.open} · 완료 ${consult.done}` : '합격자 선배에게 1:1 상담'} onClick={() => go('consult')} />
           {profile.role === 'mentor'
             ? <Row icon={<Download size={18} />} title="내 자료함" desc="내가 판매하는 자료 · 판매·정산" onClick={() => go('library')} />
@@ -124,7 +125,7 @@ export function ProfilePage({ notes, onClose, onEdit, onGo, onOpenPoints }: { no
           {profile.role !== 'mentor' && <Row icon={<GraduationCap size={18} />} title="합격자 멘토로 활동하기" desc="합격 서류로 인증하면 상담·자료 판매를 할 수 있어요" onClick={() => setApply(true)} />}
         </div>
 
-        <div className="rounded-[20px] bg-white mt-4 overflow-hidden">
+        <div className="rounded-card bg-paper mt-4 overflow-hidden">
           {isOp && <Row icon={<ShieldCheck size={18} />} title="운영진 도구" desc="입금·상담료 확인 · 자료 검수 · 멘토 인증 · 정산" onClick={() => setOps(true)} />}
           <Row icon={<Bell size={18} />} title="알림 설정" desc="알림 · 계정 · 약관 · 회원 탈퇴" onClick={() => setSettings(true)} />
           <Row icon={<LogOut size={18} />} title="로그아웃" tint="#fdf0f0" fg="#d65454" onClick={() => setConfirmOut(true)} />
@@ -137,5 +138,5 @@ export function ProfilePage({ notes, onClose, onEdit, onGo, onOpenPoints }: { no
         <ConfirmDialog title="로그아웃할까요?" desc="다시 로그인하면 오답노트와 플랜은 그대로 있어요." okLabel="로그아웃"
           onCancel={() => setConfirmOut(false)} onOk={() => { setConfirmOut(false); onClose(); signOut(); }} />
       )}
-    </div>, document.body);
+    </div>, portalTarget());
 }

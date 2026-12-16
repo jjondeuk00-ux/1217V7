@@ -29,8 +29,8 @@ function applyRich(s: string): string {
   return s
     .replace(/\*\*([^\n]+?)\*\*/g, '<strong>$1</strong>')
     .replace(/__([^\n]+?)__/g, '<u>$1</u>')
-    .replace(/==([^\n]+?)==/g, '<mark class="bg-[#f1ecfa] rounded px-0.5">$1</mark>')
-    .replace(/!!([^\n]+?)!!/g, '<span class="text-[#d65454] font-semibold">$1</span>');
+    .replace(/==([^\n]+?)==/g, '<mark class="bg-primary-100 rounded px-0.5">$1</mark>')
+    .replace(/!!([^\n]+?)!!/g, '<span class="text-danger font-semibold">$1</span>');
 }
 
 // $$..$$, $..$, \[..\], \(..\) 를 찾아 조각으로 나눈다.

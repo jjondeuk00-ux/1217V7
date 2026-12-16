@@ -25,8 +25,8 @@ function saveOrder(o: GOrder) {
 }
 const filesOf = (it: GItem): GFile[] => (it.files && it.files.length ? it.files : it.file_path ? [{ path: it.file_path, name: it.file_name || '자료', size: it.file_size || 0 }] : []);
 const mb = (n: number) => (n > 0 ? `${(n / 1024 / 1024).toFixed(1)}MB` : '');
-const card = 'rounded-[20px] bg-white p-[18px]';
-const btn = 'w-full py-3.5 rounded-2xl bg-[#734db8] text-white text-[15px] font-bold disabled:opacity-50';
+const card = 'rounded-card bg-paper p-[18px]';
+const btn = 'w-full py-3.5 rounded-2xl bg-primary-600 text-white text-body font-bold disabled:opacity-50';
 
 export function GuestMarket({ onLogin, onSignup }: { onLogin: () => void; onSignup: () => void }) {
   const params = new URLSearchParams(window.location.search);
@@ -48,18 +48,18 @@ export function GuestMarket({ onLogin, onSignup }: { onLogin: () => void; onSign
   }, [itemId, order?.item]);
 
   return (
-    <div className="min-h-screen bg-[#f1ecfa]">
+    <div className="min-h-screen bg-primary-100">
       <div className="max-w-[480px] mx-auto px-4 pt-5 pb-16">
         <div className="flex items-center mb-4">
-          <span className="text-[18px] font-black text-[#1a1721]">꼬집 <span className="text-[#734db8]">자료 마켓</span></span>
-          <button onClick={onLogin} className="ml-auto text-[13px] font-bold text-[#734db8]">로그인</button>
+          <span className="text-section font-black text-neutral-900">꼬집 <span className="text-primary-600">자료 마켓</span></span>
+          <button onClick={onLogin} className="ml-auto text-caption font-bold text-primary-600">로그인</button>
         </div>
         {item === undefined ? (
-          <div className="py-24 flex justify-center"><Loader2 className="animate-spin text-[#734db8]" /></div>
+          <div className="py-24 flex justify-center"><Loader2 className="animate-spin text-primary-600" /></div>
         ) : item === null && !order ? (
           <div className={card}>
-            <p className="text-[15px] font-bold text-[#1a1721]">자료를 찾을 수 없어요</p>
-            <p className="text-[13px] text-[#6f6a80] mt-1">판매가 끝났거나 주소가 잘못됐어요.</p>
+            <p className="text-body font-bold text-neutral-900">자료를 찾을 수 없어요</p>
+            <p className="text-caption text-neutral-600 mt-1">판매가 끝났거나 주소가 잘못됐어요.</p>
           </div>
         ) : order ? (
           <OrderView order={order} item={item || null} />
@@ -76,17 +76,17 @@ function ItemHead({ item }: { item: GItem }) {
   const fs = filesOf(item);
   return (
     <div className={card}>
-      {item.school ? <span className="inline-block text-[11px] font-bold text-[#734db8] bg-[#f1ecfa] rounded-full px-2.5 py-1 mb-2">{item.school}</span> : null}
-      <p className="text-[18px] font-black text-[#1a1721] leading-snug">{item.title}</p>
-      <p className="text-[20px] font-black text-[#734db8] mt-2">{item.price === 0 ? '무료' : won(item.price)}</p>
-      {item.description ? <p className="text-[13px] text-[#4a4458] mt-3 whitespace-pre-line leading-[1.65]">{item.description}</p> : null}
+      {item.school ? <span className="inline-block text-micro font-bold text-primary-600 bg-primary-100 rounded-full px-2.5 py-1 mb-2">{item.school}</span> : null}
+      <p className="text-section font-black text-neutral-900 leading-snug">{item.title}</p>
+      <p className="text-screen font-black text-primary-600 mt-2">{item.price === 0 ? '무료' : won(item.price)}</p>
+      {item.description ? <p className="text-caption text-[#4a4458] mt-3 whitespace-pre-line leading-[1.65]">{item.description}</p> : null}
       {fs.length ? (
         <div className="mt-3 space-y-1.5">
           {fs.map((f) => (
             <div key={f.path} className="flex items-center gap-2 rounded-xl bg-[#f7f4fc] px-3 py-2.5">
-              <FileText size={16} className="text-[#734db8] shrink-0" />
-              <span className="text-[13px] text-[#30253f] truncate">{f.name}</span>
-              <span className="ml-auto text-[11px] text-[#8b859b] shrink-0">{mb(f.size)}</span>
+              <FileText size={16} className="text-primary-600 shrink-0" />
+              <span className="text-caption text-neutral-800 truncate">{f.name}</span>
+              <span className="ml-auto text-micro text-neutral-500 shrink-0">{mb(f.size)}</span>
             </div>
           ))}
         </div>
@@ -117,7 +117,7 @@ function FreeView({ item }: { item: GItem }) {
           </button>
         ))}
       </div>
-      <p className="text-[12px] text-[#8b859b] text-center">로그인 없이 바로 받을 수 있어요</p>
+      <p className="text-micro text-neutral-500 text-center">로그인 없이 바로 받을 수 있어요</p>
     </div>
   );
 }
@@ -141,13 +141,13 @@ function BuyView({ item, onOrdered }: { item: GItem; onOrdered: (o: GOrder) => v
     <div className="space-y-3">
       <ItemHead item={item} />
       <div className={card}>
-        <p className="text-[15px] font-bold text-[#1a1721]">로그인 없이 계좌이체로 구매</p>
-        <p className="text-[12px] text-[#6f6a80] mt-1 leading-[1.6]">입금이 확인되면 이 화면에 받기 버튼이 열려요.</p>
-        <label className="block text-[13px] font-bold text-[#30253f] mt-4 mb-1.5">입금자명</label>
-        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={20} placeholder="통장에 찍힐 이름 (예: 홍길동)" className="w-full rounded-xl border border-[#e4ddf0] px-3.5 py-3 text-[15px] outline-none focus:border-[#734db8]" />
-        <label className="block text-[13px] font-bold text-[#30253f] mt-3 mb-1.5">연락처 <span className="font-normal text-[#8b859b]">(선택, 문제 생길 때만 연락드려요)</span></label>
-        <input value={contact} onChange={(e) => setContact(e.target.value)} maxLength={60} placeholder="전화번호 또는 이메일" className="w-full rounded-xl border border-[#e4ddf0] px-3.5 py-3 text-[15px] outline-none focus:border-[#734db8]" />
-        {err ? <p className="text-[12px] text-[#d14b4b] mt-2">{err}</p> : null}
+        <p className="text-body font-bold text-neutral-900">로그인 없이 계좌이체로 구매</p>
+        <p className="text-micro text-neutral-600 mt-1 leading-[1.6]">입금이 확인되면 이 화면에 받기 버튼이 열려요.</p>
+        <label className="block text-caption font-bold text-neutral-800 mt-4 mb-1.5">입금자명</label>
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={20} placeholder="통장에 찍힐 이름 (예: 홍길동)" className="w-full rounded-xl border border-[#e4ddf0] px-3.5 py-3 text-body outline-none focus:border-primary-600" />
+        <label className="block text-caption font-bold text-neutral-800 mt-3 mb-1.5">연락처 <span className="font-normal text-neutral-500">(선택, 문제 생길 때만 연락드려요)</span></label>
+        <input value={contact} onChange={(e) => setContact(e.target.value)} maxLength={60} placeholder="전화번호 또는 이메일" className="w-full rounded-xl border border-[#e4ddf0] px-3.5 py-3 text-body outline-none focus:border-primary-600" />
+        {err ? <p className="text-micro text-[#d14b4b] mt-2">{err}</p> : null}
         <button disabled={busy} onClick={submit} className={btn + ' mt-4'}>{busy ? '잠시만요...' : `${won(item.price)} 구매하기`}</button>
       </div>
     </div>
@@ -197,55 +197,55 @@ function OrderView({ order, item }: { order: GOrder; item: GItem | null }) {
   }
 
   if (status === 'not_found') return (
-    <div className={card}><p className="text-[15px] font-bold text-[#1a1721]">주문을 찾을 수 없어요</p><p className="text-[13px] text-[#6f6a80] mt-1">주소가 잘렸을 수 있어요. 카톡방으로 문의해 주세요.</p></div>
+    <div className={card}><p className="text-body font-bold text-neutral-900">주문을 찾을 수 없어요</p><p className="text-caption text-neutral-600 mt-1">주소가 잘렸을 수 있어요. 카톡방으로 문의해 주세요.</p></div>
   );
   if (status === 'canceled') return (
-    <div className={card}><p className="text-[15px] font-bold text-[#1a1721]">취소된 주문이에요</p><p className="text-[13px] text-[#6f6a80] mt-1">입금하셨는데 취소로 보이면 카톡방으로 알려 주세요.</p></div>
+    <div className={card}><p className="text-body font-bold text-neutral-900">취소된 주문이에요</p><p className="text-caption text-neutral-600 mt-1">입금하셨는데 취소로 보이면 카톡방으로 알려 주세요.</p></div>
   );
 
   if (status === 'active') return (
     <div className="space-y-3">
       <div className={card + ' text-center'}>
-        <span className="inline-flex items-center justify-center size-12 rounded-full bg-[#734db8] text-white"><Check size={24} /></span>
-        <p className="text-[17px] font-black text-[#1a1721] mt-3">입금이 확인됐어요</p>
-        <p className="text-[13px] text-[#6f6a80] mt-1">{info?.title}</p>
+        <span className="inline-flex items-center justify-center size-12 rounded-full bg-primary-600 text-white"><Check size={24} /></span>
+        <p className="text-section font-black text-neutral-900 mt-3">입금이 확인됐어요</p>
+        <p className="text-caption text-neutral-600 mt-1">{info?.title}</p>
       </div>
       <div className="space-y-2">
-        {files === null ? <div className="py-6 flex justify-center"><Loader2 className="animate-spin text-[#734db8]" /></div>
-          : files.length === 0 ? <p className="text-[13px] text-[#6f6a80] text-center">파일을 준비하고 있어요. 잠시 후 새로고침해 주세요.</p>
+        {files === null ? <div className="py-6 flex justify-center"><Loader2 className="animate-spin text-primary-600" /></div>
+          : files.length === 0 ? <p className="text-caption text-neutral-600 text-center">파일을 준비하고 있어요. 잠시 후 새로고침해 주세요.</p>
           : files.map((f) => (
             <button key={f.name} onClick={() => reopen(f)} className={btn + ' flex items-center justify-center gap-2'}><Download size={18} /> {f.name} 받기</button>
           ))}
       </div>
-      <p className="text-[12px] text-[#8b859b] text-center leading-[1.6]">이 화면 주소를 저장해 두면 나중에도 다시 받을 수 있어요.<br />확인코드 <b className="text-[#30253f]">{order.code}</b></p>
+      <p className="text-micro text-neutral-500 text-center leading-[1.6]">이 화면 주소를 저장해 두면 나중에도 다시 받을 수 있어요.<br />확인코드 <b className="text-neutral-800">{order.code}</b></p>
     </div>
   );
 
   return (
     <div className="space-y-3">
       <div className={card}>
-        <p className="text-[13px] text-[#6f6a80]">{info?.title}</p>
-        <p className="text-[18px] font-black text-[#1a1721] mt-1 leading-snug"><span className="text-[#734db8]">{info?.depositor || order.depositor}</span> 이름으로<br />{won(info?.price || order.price)}을 보내 주세요</p>
+        <p className="text-caption text-neutral-600">{info?.title}</p>
+        <p className="text-section font-black text-neutral-900 mt-1 leading-snug"><span className="text-primary-600">{info?.depositor || order.depositor}</span> 이름으로<br />{won(info?.price || order.price)}을 보내 주세요</p>
         <div className="mt-4 rounded-2xl bg-[#f7f4fc] p-4">
-          <p className="text-[12px] text-[#6f6a80]">{BANK.bank} · 예금주 {BANK.holder}</p>
+          <p className="text-micro text-neutral-600">{BANK.bank} · 예금주 {BANK.holder}</p>
           <div className="flex items-center mt-1">
-            <span className="text-[19px] font-black text-[#1a1721] tracking-tight">{BANK.number}</span>
-            <button onClick={copy} className="ml-auto inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[12px] font-bold text-[#734db8]">{copied ? <Check size={14} /> : <Copy size={14} />}{copied ? '복사됨' : '복사'}</button>
+            <span className="text-section font-black text-neutral-900 tracking-tight">{BANK.number}</span>
+            <button onClick={copy} className="ml-auto inline-flex items-center gap-1 rounded-full bg-paper px-3 py-1.5 text-micro font-bold text-primary-600">{copied ? <Check size={14} /> : <Copy size={14} />}{copied ? '복사됨' : '복사'}</button>
           </div>
         </div>
-        <ul className="mt-3 space-y-1 text-[12px] text-[#6f6a80] leading-[1.6]">
+        <ul className="mt-3 space-y-1 text-micro text-neutral-600 leading-[1.6]">
           <li>· 입금자명과 금액을 정확히 맞춰 보내 주세요. 확인되는 대로 받기 버튼이 열려요.</li>
           <li>· 다른 이름으로 보내셨거나 오래 걸리면 카톡방으로 확인코드를 알려 주세요.</li>
         </ul>
       </div>
       <div className={card + ' flex items-center gap-3'}>
-        <Loader2 size={20} className="animate-spin text-[#734db8] shrink-0" />
+        <Loader2 size={20} className="animate-spin text-primary-600 shrink-0" />
         <div>
-          <p className="text-[14px] font-bold text-[#1a1721]">입금을 기다리고 있어요</p>
-          <p className="text-[12px] text-[#6f6a80]">확인되면 이 화면에 받기 버튼이 나타나요. 창을 닫았다면 같은 링크를 다시 열어 주세요.</p>
+          <p className="text-body font-bold text-neutral-900">입금을 기다리고 있어요</p>
+          <p className="text-micro text-neutral-600">확인되면 이 화면에 받기 버튼이 나타나요. 창을 닫았다면 같은 링크를 다시 열어 주세요.</p>
         </div>
       </div>
-      <p className="text-[12px] text-[#8b859b] text-center leading-[1.6]">확인코드 <b className="text-[#30253f]">{order.code}</b> · 창을 닫아도 같은 기기에서 링크를 다시 열면 이어져요.<br /><a href={KAKAO_ROOM} target="_blank" rel="noreferrer" className="underline">카톡방 문의</a></p>
+      <p className="text-micro text-neutral-500 text-center leading-[1.6]">확인코드 <b className="text-neutral-800">{order.code}</b> · 창을 닫아도 같은 기기에서 링크를 다시 열면 이어져요.<br /><a href={KAKAO_ROOM} target="_blank" rel="noreferrer" className="underline">카톡방 문의</a></p>
     </div>
   );
 }
@@ -259,21 +259,21 @@ function MoreInKkojib({ onGo }: { onGo: (to: GoIntent) => void }) {
   ];
   return (
     <div className="mt-6">
-      <p className="text-[15px] font-bold text-[#1a1721] px-1">꼬집에서 이어서 준비해요</p>
+      <p className="text-body font-bold text-neutral-900 px-1">꼬집에서 이어서 준비해요</p>
       <div className="grid grid-cols-3 gap-2 mt-2.5">
         {tiles.map(({ to, icon: Icon, t, d }) => (
-          <button key={to} onClick={() => onGo(to)} className="rounded-[18px] bg-white p-3 text-left">
-            <span className="inline-flex items-center justify-center size-9 rounded-[12px] bg-[#f1ecfa] text-[#734db8]"><Icon size={18} /></span>
-            <p className="text-[14px] font-bold text-[#1a1721] mt-2">{t}</p>
-            <p className="text-[11px] text-[#6f6a80] mt-0.5 leading-[1.4]">{d}</p>
+          <button key={to} onClick={() => onGo(to)} className="rounded-[18px] bg-paper p-3 text-left">
+            <span className="inline-flex items-center justify-center size-9 rounded-[12px] bg-primary-100 text-primary-600"><Icon size={18} /></span>
+            <p className="text-body font-bold text-neutral-900 mt-2">{t}</p>
+            <p className="text-micro text-neutral-600 mt-0.5 leading-[1.4]">{d}</p>
           </button>
         ))}
       </div>
-      <button onClick={() => onGo('market')} className="mt-2 w-full flex items-center rounded-[18px] bg-[#734db8] px-4 py-3.5 text-white">
-        <span className="text-[14px] font-bold">더 많은 자료 보러가기</span>
+      <button onClick={() => onGo('market')} className="mt-2 w-full flex items-center rounded-[18px] bg-primary-600 px-4 py-3.5 text-white">
+        <span className="text-body font-bold">더 많은 자료 보러가기</span>
         <ChevronRight size={18} className="ml-auto" />
       </button>
-      <p className="text-[11px] text-[#8b859b] text-center mt-2">누르면 가입·로그인 후 바로 그 화면으로 이어져요</p>
+      <p className="text-micro text-neutral-500 text-center mt-2">누르면 가입·로그인 후 바로 그 화면으로 이어져요</p>
     </div>
   );
 }

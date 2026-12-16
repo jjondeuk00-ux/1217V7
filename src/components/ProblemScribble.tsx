@@ -17,24 +17,24 @@ export function ProblemScribble({ children }: { children: React.ReactNode }) {
     <div>
       <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
         <button onClick={() => { setOn(o => !o); setErase(false); }}
-          className={`inline-flex items-center gap-1 text-[12px] font-bold rounded-md px-2 py-1 border ${on ? 'bg-[#734db8] text-white border-[#734db8]' : 'bg-white text-[#6f6a80] border-[#eee7f8] hover:border-[#8f6bd0]'}`}>
+          className={`inline-flex items-center gap-1 text-micro font-bold rounded-md px-2 py-1 border ${on ? 'bg-primary-600 text-white border-primary-600' : 'bg-paper text-neutral-600 border-line hover:border-primary-500'}`}>
           <Pencil size={13} /> 펜 필기{on ? ' 켜짐' : ''}
         </button>
         {on && (
           <>
             {PEN_COLORS.map(c => (
               <button key={c} onClick={() => { setColor(c); setErase(false); }} aria-label="펜 색"
-                className={`w-6 h-6 rounded-full border-2 ${!erase && color === c ? 'border-[#734db8] scale-110' : 'border-white'} shadow`} style={{ background: c }} />
+                className={`w-6 h-6 rounded-full border-2 ${!erase && color === c ? 'border-primary-600 scale-110' : 'border-paper'} shadow`} style={{ background: c }} />
             ))}
             {[2, 3.5, 6].map(w => (
               <button key={w} onClick={() => { setPenWidth(w); setErase(false); }} aria-label="펜 굵기"
-                className={`w-6 h-6 rounded-lg border flex items-center justify-center ${!erase && penWidth === w ? 'border-[#734db8] bg-[#f1ecfa]' : 'border-[#eee7f8] bg-white'}`}>
+                className={`w-6 h-6 rounded-lg border flex items-center justify-center ${!erase && penWidth === w ? 'border-primary-600 bg-primary-100' : 'border-line bg-paper'}`}>
                 <span className="rounded-full bg-[#333]" style={{ width: w + 1, height: w + 1 }} />
               </button>
             ))}
-            <button onClick={() => setErase(e => !e)} className={`inline-flex items-center gap-1 text-[11px] font-bold rounded-lg px-2 py-1 border ${erase ? 'bg-amber-100 border-amber-300 text-amber-700' : 'bg-white border-[#eee7f8] text-[#6f6a80]'}`}><Eraser size={13} /> 지우개</button>
-            <button onClick={() => ref.current?.undo()} className="inline-flex items-center gap-1 text-[11px] font-bold rounded-lg px-2 py-1 bg-white border border-[#eee7f8] text-[#6f6a80]"><Undo2 size={13} /></button>
-            <button onClick={() => ref.current?.clear()} className="inline-flex items-center gap-1 text-[11px] font-bold rounded-lg px-2 py-1 bg-white border border-[#f3d3d3] text-red-500"><Trash2 size={13} /></button>
+            <button onClick={() => setErase(e => !e)} className={`inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2 py-1 border ${erase ? 'bg-amber-100 border-amber-300 text-amber-700' : 'bg-paper border-line text-neutral-600'}`}><Eraser size={13} /> 지우개</button>
+            <button onClick={() => ref.current?.undo()} className="inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2 py-1 bg-paper border border-line text-neutral-600"><Undo2 size={13} /></button>
+            <button onClick={() => ref.current?.clear()} className="inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2 py-1 bg-paper border border-danger-soft text-red-500"><Trash2 size={13} /></button>
           </>
         )}
       </div>

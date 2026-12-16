@@ -45,7 +45,7 @@ function Pill({ label, value, options, onChange }: { label: string; value: strin
   const cur = options.find(o => o.id === value);
   const active = value !== options[0]?.id;
   return (
-    <label className={`relative inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-semibold ${active ? 'bg-[#734db8] text-white' : 'bg-white text-[#6f6a80]'}`}>
+    <label className={`relative inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-caption font-semibold ${active ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`}>
       <span>{active ? cur?.label : label}</span>
       <ChevronDown size={13} />
       <select value={value} onChange={e => onChange(e.target.value)} className="absolute inset-0 opacity-0 w-full h-full cursor-pointer" aria-label={label}>
@@ -85,40 +85,40 @@ function NoteDetail({ note, onBack, onRedo, onRefresh }: { note: Note; onBack: (
   }
 
   const Card = ({ label, tone, children }: { label: string; tone?: 'violet'; children: React.ReactNode }) => (
-    <div className={`rounded-2xl p-4 ${tone === 'violet' ? 'bg-[#f4f0fb]' : 'bg-white'}`}>
-      <p className={`text-[12px] font-bold mb-1 ${tone === 'violet' ? 'text-[#734db8]' : 'text-[#6f6a80]'}`}>{label}</p>
-      <div className="text-[14px] text-[#30253f] leading-relaxed whitespace-pre-wrap break-words">{children}</div>
+    <div className={`rounded-2xl p-4 ${tone === 'violet' ? 'bg-primary-50' : 'bg-paper'}`}>
+      <p className={`text-micro font-bold mb-1 ${tone === 'violet' ? 'text-primary-600' : 'text-neutral-600'}`}>{label}</p>
+      <div className="text-body text-neutral-800 leading-relaxed whitespace-pre-wrap break-words">{children}</div>
     </div>
   );
 
   return (
     <div className="space-y-3 pb-2">
       <DrillHeader title={meta || '오답노트'} onBack={onBack}
-        right={<button onClick={() => setEdit(true)} className="text-[12px] font-bold text-[#734db8]">수정·삭제</button>} />
-      <div className="rounded-2xl bg-white p-4 space-y-3">
-        <p className="text-[16px] text-[#1a1721] leading-[1.8] whitespace-pre-wrap break-words" style={{ fontFamily: EXAM_FONT }}>{body}</p>
+        right={<button onClick={() => setEdit(true)} className="text-micro font-bold text-primary-600">수정·삭제</button>} />
+      <div className="rounded-2xl bg-paper p-4 space-y-3">
+        <p className="text-section text-neutral-900 leading-[1.8] whitespace-pre-wrap break-words" style={{ fontFamily: EXAM_FONT }}>{body}</p>
         {choices.length > 0 && (
           <ul className="space-y-1.5">
             {choices.map((c, i) => (
-              <li key={i} className={`text-[14px] rounded-[10px] px-2.5 py-1.5 ${String(i + 1) === ans ? 'bg-[#e9f5ee] text-[#3d8f61] font-bold' : String(i + 1) === myPick ? 'bg-[#fdf0f0] text-[#d65454]' : 'text-[#30253f]'}`}>
+              <li key={i} className={`text-body rounded-[10px] px-2.5 py-1.5 ${String(i + 1) === ans ? 'bg-success-soft text-success font-bold' : String(i + 1) === myPick ? 'bg-danger-soft text-danger' : 'text-neutral-800'}`}>
                 {CIRCLED[i]} {c.text}
               </li>
             ))}
           </ul>
         )}
         {(myPick || ans) && (
-          <p className="text-[13px] font-bold">
-            {myPick && <span className="text-[#d65454]">내 오답 {circ(myPick)}</span>}
-            {myPick && ans && <span className="text-[#6f6a80]">  ·  </span>}
-            {ans && <span className="text-[#3d8f61]">정답 {circ(ans)}</span>}
+          <p className="text-caption font-bold">
+            {myPick && <span className="text-danger">내 오답 {circ(myPick)}</span>}
+            {myPick && ans && <span className="text-neutral-600">  ·  </span>}
+            {ans && <span className="text-success">정답 {circ(ans)}</span>}
           </p>
         )}
         {images.length > 0 && (
           <div>
-            <button onClick={() => setShowImg(v => !v)} className="text-[13px] font-bold text-[#734db8] inline-flex items-center gap-0.5">
+            <button onClick={() => setShowImg(v => !v)} className="text-caption font-bold text-primary-600 inline-flex items-center gap-0.5">
               {showImg ? '원본 사진 접기' : '원본 사진 보기'} <ChevronRight size={14} className={showImg ? 'rotate-90' : ''} />
             </button>
-            {showImg && <div className="mt-2"><ImageGallery urls={images} alt="문제" className="w-full max-h-[70vh] object-contain rounded-[14px] bg-white" /></div>}
+            {showImg && <div className="mt-2"><ImageGallery urls={images} alt="문제" className="w-full max-h-[70vh] object-contain rounded-control bg-paper" /></div>}
           </div>
         )}
       </div>
@@ -131,7 +131,7 @@ function NoteDetail({ note, onBack, onRedo, onRefresh }: { note: Note; onBack: (
           <div className="space-y-2">
             {cn.map(c => (
               <div key={c.no}>
-                <p className="text-[13px] font-bold text-[#6f6a80]">{circ(String(c.no))}{String(c.no) === ans ? ' 정답' : String(c.no) === myPick ? ' 내가 고른 답 · 오답' : ' 오답'}</p>
+                <p className="text-caption font-bold text-neutral-600">{circ(String(c.no))}{String(c.no) === ans ? ' 정답' : String(c.no) === myPick ? ' 내가 고른 답 · 오답' : ' 오답'}</p>
                 <p>{c.text}</p>
               </div>
             ))}
@@ -141,21 +141,21 @@ function NoteDetail({ note, onBack, onRedo, onRefresh }: { note: Note; onBack: (
       {log && ((log.qa || []).some(x => x.a) || (log.why || []).some(x => x.text)) && (
         <Card label="지난 복습 때 내가 적은 답변">
           <div className="space-y-2">
-            {log.at && <p className="text-[12px] font-bold text-[#8b859b]">{md(log.at)}</p>}
+            {log.at && <p className="text-micro font-bold text-neutral-500">{md(log.at)}</p>}
             {(log.qa || []).filter(x => x.a).map((x, i) => (
-              <div key={i}><p className="text-[13px] font-bold text-[#6f6a80]">{x.q}</p><p>{x.a}</p></div>
+              <div key={i}><p className="text-caption font-bold text-neutral-600">{x.q}</p><p>{x.a}</p></div>
             ))}
             {(log.why || []).filter(x => x.text).map(x => (
-              <div key={x.no}><p className="text-[13px] font-bold text-[#6f6a80]">{circ(String(x.no))}</p><p>{x.text}</p></div>
+              <div key={x.no}><p className="text-caption font-bold text-neutral-600">{circ(String(x.no))}</p><p>{x.text}</p></div>
             ))}
-            {log.ai && (() => { const a = log.ai; const parts = typeof a === 'string' ? [a] : [a.good && `잘했어요 · ${a.good}`, a.careful && `조심해요 · ${a.careful}`, a.check && `점검해요 · ${a.check}`].filter(Boolean) as string[]; return parts.length ? <div className="rounded-[14px] bg-[#f6f3fb] px-3 py-2.5 text-[13px] space-y-1"><p className="font-bold text-[#734db8]">AI 점검</p>{parts.map((t, k) => <p key={k} className="leading-relaxed">{t}</p>)}</div> : null; })()}
+            {log.ai && (() => { const a = log.ai; const parts = typeof a === 'string' ? [a] : [a.good && `잘했어요 · ${a.good}`, a.careful && `조심해요 · ${a.careful}`, a.check && `점검해요 · ${a.check}`].filter(Boolean) as string[]; return parts.length ? <div className="rounded-control bg-neutral-100 px-3 py-2.5 text-caption space-y-1"><p className="font-bold text-primary-600">AI 점검</p>{parts.map((t, k) => <p key={k} className="leading-relaxed">{t}</p>)}</div> : null; })()}
           </div>
         </Card>
       )}
-      <p className="text-[12px] text-[#8b859b] px-1">
+      <p className="text-micro text-neutral-500 px-1">
         복습 {note.review_count || 0}회 · 복습 오답 {wrongReviews(note)}회{log?.at ? ` · 마지막 ${md(log.at)} ${lastMark}` : ''}
       </p>
-      <PrimaryButton className="!rounded-[16px] !py-[15px]" onClick={onRedo}>이 문제 다시 풀기</PrimaryButton>
+      <PrimaryButton className="!rounded-card !py-[15px]" onClick={onRedo}>이 문제 다시 풀기</PrimaryButton>
     </div>
   );
 }
@@ -206,7 +206,7 @@ export function NoteCollect({ notes, onRefresh, focusId }: { notes: Note[]; onRe
   if (mathView) {
     return (
       <div>
-        <button onClick={() => setMathView(false)} className="text-[13px] font-bold text-[#734db8] mb-1">영어 오답노트로 돌아가기</button>
+        <button onClick={() => setMathView(false)} className="text-caption font-bold text-primary-600 mb-1">영어 오답노트로 돌아가기</button>
         <ListTab notes={notes.filter(n => n.subject === 'math')} onRefresh={onRefresh} focusNoteId={focusId} />
       </div>
     );
@@ -218,7 +218,7 @@ export function NoteCollect({ notes, onRefresh, focusId }: { notes: Note[]; onRe
 
   return (
     <div className="pb-2">
-      <p className="text-[13px] text-[#8b859b] mb-2.5">총 {eng.length}개 · <span className="text-[#3d8f61] font-bold">PASS {passCount}</span> · <span className="text-[#734db8] font-bold">복습 필요 {eng.length - passCount}</span></p>
+      <p className="text-caption text-neutral-500 mb-2.5">총 {eng.length}개 · <span className="text-success font-bold">PASS {passCount}</span> · <span className="text-primary-600 font-bold">복습 필요 {eng.length - passCount}</span></p>
       <div className="flex gap-1.5 flex-wrap mb-3">
         <Pill label="출처" value={src} options={srcOptions} onChange={setSrc} />
         <Pill label="영역" value={area} options={areaOptions} onChange={setArea} />
@@ -241,16 +241,16 @@ export function NoteCollect({ notes, onRefresh, focusId }: { notes: Note[]; onRe
               ? `복습 ${rc}회${log?.at ? ` · ${md(log.at)} 통과` : ''}`
               : rc > 0 ? `복습 ${rc}회 · 복습 오답 ${wrongReviews(n)}회` : '복습 0회';
             return (
-              <button key={n.id} onClick={() => setOpenId(n.id)} className="w-full text-left rounded-2xl bg-white p-4 block">
+              <button key={n.id} onClick={() => setOpenId(n.id)} className="w-full text-left rounded-2xl bg-paper p-4 block">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-[12px] font-bold text-[#734db8] break-words min-w-0">{head}</p>
-                  <span className="text-[12px] text-[#8b859b] shrink-0">{md(n.created_at)}</span>
+                  <p className="text-micro font-bold text-primary-600 break-words min-w-0">{head}</p>
+                  <span className="text-micro text-neutral-500 shrink-0">{md(n.created_at)}</span>
                 </div>
-                <p className="text-[14px] text-[#30253f] leading-snug mt-1.5 line-clamp-2" style={{ fontFamily: EXAM_FONT }}>{(n.problem_text || '').trim() || (n.exam_sheet?.question || '사진으로 올린 문제예요')}</p>
-                {fix && <p className="text-[13px] text-[#6f6a80] mt-1.5 line-clamp-1">교정 · {fix}</p>}
+                <p className="text-body text-neutral-800 leading-snug mt-1.5 line-clamp-2" style={{ fontFamily: EXAM_FONT }}>{(n.problem_text || '').trim() || (n.exam_sheet?.question || '사진으로 올린 문제예요')}</p>
+                {fix && <p className="text-caption text-neutral-600 mt-1.5 line-clamp-1">교정 · {fix}</p>}
                 <div className="flex items-center justify-between mt-2.5">
-                  <span className={`text-[11px] font-bold rounded-[8px] px-2 py-[3px] ${n.pass ? 'bg-[#e9f5ee] text-[#3d8f61]' : 'bg-[#f1ecfa] text-[#734db8]'}`}>{n.pass ? 'PASS' : '복습 필요'}</span>
-                  <span className="text-[12px] text-[#8b859b]">{sub}</span>
+                  <span className={`text-micro font-bold rounded-[8px] px-2 py-[3px] ${n.pass ? 'bg-success-soft text-success' : 'bg-primary-100 text-primary-600'}`}>{n.pass ? 'PASS' : '복습 필요'}</span>
+                  <span className="text-micro text-neutral-500">{sub}</span>
                 </div>
               </button>
             );
@@ -259,12 +259,12 @@ export function NoteCollect({ notes, onRefresh, focusId }: { notes: Note[]; onRe
       )}
 
       {mathCount > 0 && (
-        <button onClick={() => setMathView(true)} className="mt-3 w-full text-center text-[13px] font-bold text-[#734db8]">수학 오답노트 {mathCount}개 보기</button>
+        <button onClick={() => setMathView(true)} className="mt-3 w-full text-center text-caption font-bold text-primary-600">수학 오답노트 {mathCount}개 보기</button>
       )}
 
       {needList.length > 0 && (
         <div className="sticky bottom-3 mt-4">
-          <PrimaryButton className="!rounded-[16px] !py-[15px]" onClick={() => setRedo(needList.filter(n => list.some(x => x.id === n.id)).length ? needList.filter(n => list.some(x => x.id === n.id)) : needList)}>
+          <PrimaryButton className="!rounded-card !py-[15px]" onClick={() => setRedo(needList.filter(n => list.some(x => x.id === n.id)).length ? needList.filter(n => list.some(x => x.id === n.id)) : needList)}>
             복습 필요 {needList.length}개 · 다시 풀기
           </PrimaryButton>
         </div>

@@ -130,7 +130,7 @@ export function MentorLanding() {
         <div className="flex items-center justify-between mb-3">
           <button
             onClick={() => setView('list')}
-            className="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#1a1721]"
+            className="inline-flex items-center gap-1.5 text-body font-bold text-neutral-900"
           >
             <ChevronLeft size={18} /> 대시보드
           </button>
@@ -148,12 +148,12 @@ export function MentorLanding() {
               <GroupStats students={students} embedded />
             ) : groupSub === 'vocab' ? (
               <>
-                <p className="text-[11px] text-[#8b859b] mb-2">여기에 등록한 단어는 우리 그룹 학생 전원의 단어장에 공유돼요.</p>
+                <p className="text-micro text-neutral-500 mb-2">여기에 등록한 단어는 우리 그룹 학생 전원의 단어장에 공유돼요.</p>
                 <VocabTab notes={[]} />
               </>
             ) : groupSub === 'formula' ? (
               <>
-                <p className="text-[11px] text-[#8b859b] mb-2">여기에 등록한 공식은 우리 그룹 학생 전원의 공식암기장에 공유돼요.</p>
+                <p className="text-micro text-neutral-500 mb-2">여기에 등록한 공식은 우리 그룹 학생 전원의 공식암기장에 공유돼요.</p>
                 <FormulaBook />
               </>
             ) : (
@@ -171,7 +171,7 @@ export function MentorLanding() {
         <div className="flex items-center justify-between mb-3">
           <button
             onClick={() => setView('list')}
-            className="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#1a1721]"
+            className="inline-flex items-center gap-1.5 text-body font-bold text-neutral-900"
           >
             <ChevronLeft size={18} /> 대시보드
           </button>
@@ -198,11 +198,11 @@ export function MentorLanding() {
       <div className="max-w-[660px] mx-auto px-3 sm:px-4 pt-5 pb-24">
         <button
           onClick={() => setView('list')}
-          className="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#1a1721] mb-1"
+          className="inline-flex items-center gap-1.5 text-body font-bold text-neutral-900 mb-1"
         >
           <ChevronLeft size={18} /> 대시보드
         </button>
-        <p className="text-[11px] text-[#8b859b] mt-1">상단 '볼 캘린더'에서 멘티를 고르면 그 멘티 캘린더가 보이고, 그 상태로 과제를 낼 수 있어요.</p>
+        <p className="text-micro text-neutral-500 mt-1">상단 '볼 캘린더'에서 멘티를 고르면 그 멘티 캘린더가 보이고, 그 상태로 과제를 낼 수 있어요.</p>
         <ExamCalendar />
       </div>
     );
@@ -213,7 +213,7 @@ export function MentorLanding() {
       <div className="max-w-[660px] mx-auto px-3 sm:px-4 pt-5 pb-24">
         <button
           onClick={() => setView('list')}
-          className="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#1a1721] mb-1"
+          className="inline-flex items-center gap-1.5 text-body font-bold text-neutral-900 mb-1"
         >
           <ChevronLeft size={18} /> 대시보드
         </button>
@@ -227,7 +227,7 @@ export function MentorLanding() {
       <div className="max-w-[660px] mx-auto px-3 sm:px-4 pt-5 pb-24">
         <button
           onClick={() => setView('list')}
-          className="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#1a1721] mb-3"
+          className="inline-flex items-center gap-1.5 text-body font-bold text-neutral-900 mb-3"
         >
           <ChevronLeft size={18} /> 대시보드
         </button>
@@ -239,12 +239,12 @@ export function MentorLanding() {
   return (
     <div className="max-w-[660px] mx-auto px-4 pt-5 pb-24">
       <div className="flex items-center justify-between mb-4">
-        <h1 className="text-[24px] font-bold text-[#1a1721]">멘토</h1>
+        <h1 className="text-screen font-bold text-neutral-900">멘토</h1>
         <div className="flex items-center gap-2.5">
           <NotificationBell onNavigate={openNoti} />
           <button
             onClick={() => setShowMyPage(true)}
-            className="flex items-center text-[#8b859b] hover:text-[#4b2c83] transition-colors"
+            className="flex items-center text-neutral-500 hover:text-primary-800 transition-colors"
             aria-label="마이페이지"
           >
             <UserCircle2 size={25} />
@@ -255,111 +255,111 @@ export function MentorLanding() {
       {showMyPage && <MyPage onClose={() => setShowMyPage(false)} onEdit={() => setShowProfile(true)} />}
       {showProfile && <ProfileModal onClose={() => setShowProfile(false)} />}
 
-      <div className="bg-white rounded-[20px] p-5">
+      <div className="bg-paper rounded-card p-5">
         <div className="flex items-center gap-2 mb-3">
-          <div className="inline-flex items-center justify-center w-10 h-10 rounded-[12px] bg-[#f1ecfa] text-[#4b2c83]">
+          <div className="inline-flex items-center justify-center w-10 h-10 rounded-[12px] bg-primary-100 text-primary-800">
             <Users size={18} />
           </div>
           <div>
-            <h2 className="text-[16px] font-bold text-[#30253f]">{profile?.name} 멘토</h2>
+            <h2 className="text-section font-bold text-neutral-800">{profile?.name} 멘토</h2>
             {profile?.school ? (
-              <p className="text-[11px] font-bold text-[#4b2c83]">
+              <p className="text-micro font-bold text-primary-800">
                 {[profile.school, profile.track, profile.department].filter(Boolean).join(' · ')}
               </p>
             ) : (
-              <p className="text-[11px] font-bold text-[#734db8]">
+              <p className="text-micro font-bold text-primary-600">
                 학교·학과 미등록 · 우측 상단 <span className="underline">내 정보</span>에서 입력해 주세요
               </p>
             )}
-            <p className="text-[12px] text-[#8b859b]">학생들에게 아래 스터디그룹 코드를 전달하면 돼요.</p>
+            <p className="text-micro text-neutral-500">학생들에게 아래 스터디그룹 코드를 전달하면 돼요.</p>
           </div>
         </div>
         {profile?.group_code ? (
-          <div className="bg-[#f1ecfa] rounded-[14px] px-4 py-3 flex items-center justify-between gap-2">
-            <span className="text-[12px] text-[#8b859b] shrink-0">스터디그룹 코드</span>
+          <div className="bg-primary-100 rounded-control px-4 py-3 flex items-center justify-between gap-2">
+            <span className="text-micro text-neutral-500 shrink-0">스터디그룹 코드</span>
             <GroupSwitcher />
           </div>
         ) : (
           <button
             onClick={() => setShowProfile(true)}
-            className="w-full flex items-center justify-between gap-2 rounded-[14px] bg-[#f1ecfa] px-3.5 py-2.5 text-left"
+            className="w-full flex items-center justify-between gap-2 rounded-control bg-primary-100 px-3.5 py-2.5 text-left"
           >
-            <span className="text-[12px] font-bold text-[#734db8]">아직 활성화된 스터디그룹 코드가 없어요. 코드를 만들거나 입력해 주세요</span>
-            <span className="text-[12px] font-bold text-[#734db8] shrink-0">추가 →</span>
+            <span className="text-micro font-bold text-primary-600">아직 활성화된 스터디그룹 코드가 없어요. 코드를 만들거나 입력해 주세요</span>
+            <span className="text-micro font-bold text-primary-600 shrink-0">추가 →</span>
           </button>
         )}
       </div>
 
       <button
         onClick={() => setView('consult')}
-        className="w-full mt-3 flex items-center justify-between gap-3 rounded-[20px] p-4 text-left bg-[#734db8] text-white"
+        className="w-full mt-3 flex items-center justify-between gap-3 rounded-card p-4 text-left bg-primary-600 text-white"
       >
         <span className="min-w-0">
-          <span className="block text-[16px] font-bold">합격자 멘토 홈</span>
-          <span className="block text-[12px] opacity-90 mt-0.5">합격자 인증 · 새 상담 요청 · 상담방 · 정산을 한곳에서 봐요</span>
+          <span className="block text-section font-bold">합격자 멘토 홈</span>
+          <span className="block text-micro opacity-90 mt-0.5">합격자 인증 · 새 상담 요청 · 상담방 · 정산을 한곳에서 봐요</span>
         </span>
         <ChevronRight size={18} className="shrink-0" />
       </button>
 
-      <div className="flex border-b border-[#f0ebf7] mt-4">
+      <div className="flex border-b border-line mt-4">
         <button
           onClick={() => setView('list')}
-          className={`flex-1 text-center text-[14px] font-bold py-2.5 border-b-[3px] -mb-[2px] transition-colors ${
-            view === 'list' ? 'border-[#734db8] text-[#4b2c83]' : 'border-transparent text-[#8b859b] hover:text-[#6f6a80]'
+          className={`flex-1 text-center text-body font-bold py-2.5 border-b-[3px] -mb-[2px] transition-colors ${
+            view === 'list' ? 'border-primary-600 text-primary-800' : 'border-transparent text-neutral-500 hover:text-neutral-600'
           }`}
         >
           <span className="inline-flex items-center gap-1"><Users size={15} /> 학생 관리</span>
         </button>
         <button
           onClick={() => setView('group')}
-          className={`flex-1 text-center text-[14px] font-bold py-2.5 border-b-[3px] -mb-[2px] transition-colors ${
-            (view as View) === 'group' ? 'border-[#734db8] text-[#4b2c83]' : 'border-transparent text-[#8b859b] hover:text-[#6f6a80]'
+          className={`flex-1 text-center text-body font-bold py-2.5 border-b-[3px] -mb-[2px] transition-colors ${
+            (view as View) === 'group' ? 'border-primary-600 text-primary-800' : 'border-transparent text-neutral-500 hover:text-neutral-600'
           }`}
         >
           <span className="inline-flex items-center gap-1"><BarChart3 size={15} /> 그룹</span>
         </button>
         <button
           onClick={() => setView('board')}
-          className="flex-1 text-center text-[14px] font-bold py-2.5 border-b-[3px] -mb-[2px] border-transparent text-[#8b859b] hover:text-[#6f6a80] transition-colors"
+          className="flex-1 text-center text-body font-bold py-2.5 border-b-[3px] -mb-[2px] border-transparent text-neutral-500 hover:text-neutral-600 transition-colors"
         >
           <span className="inline-flex items-center gap-1"><MessageSquare size={15} /> 게시판</span>
         </button>
         <button
           onClick={() => setView('calendar')}
-          className="flex-1 text-center text-[14px] font-bold py-2.5 border-b-[3px] -mb-[2px] border-transparent text-[#8b859b] hover:text-[#6f6a80] transition-colors"
+          className="flex-1 text-center text-body font-bold py-2.5 border-b-[3px] -mb-[2px] border-transparent text-neutral-500 hover:text-neutral-600 transition-colors"
         >
           <span className="inline-flex items-center gap-1"><CalendarDays size={15} /> 캘린더</span>
         </button>
         <button
           onClick={() => setView('message')}
-          className="flex-1 text-center text-[14px] font-bold py-2.5 border-b-[3px] -mb-[2px] border-transparent text-[#8b859b] hover:text-[#6f6a80] transition-colors"
+          className="flex-1 text-center text-body font-bold py-2.5 border-b-[3px] -mb-[2px] border-transparent text-neutral-500 hover:text-neutral-600 transition-colors"
         >
           <span className="inline-flex items-center gap-1"><Send size={15} /> 채팅</span>
         </button>
         <button
           onClick={() => setView('consult')}
-          className="flex-1 text-center text-[14px] font-bold py-2.5 border-b-[3px] -mb-[2px] border-transparent text-[#8b859b] hover:text-[#6f6a80] transition-colors"
+          className="flex-1 text-center text-body font-bold py-2.5 border-b-[3px] -mb-[2px] border-transparent text-neutral-500 hover:text-neutral-600 transition-colors"
         >
           <span className="inline-flex items-center gap-1"><Headphones size={15} /> 상담</span>
         </button>
       </div>
 
       <div className="flex items-center justify-between mt-4 mb-2">
-        <p className="text-[12px] text-[#8b859b]">{loading ? '' : `총 ${students.length}명`}</p>
+        <p className="text-micro text-neutral-500">{loading ? '' : `총 ${students.length}명`}</p>
         <GroupSwitcher />
       </div>
 
       {loading ? (
         <LoadingCards />
       ) : students.length === 0 ? (
-        <div className="bg-white rounded-[20px] p-8 text-center">
-          <Users size={32} className="text-[#a39bb5] mx-auto mb-3" />
-          <p className="text-[14px] text-[#8b859b] leading-relaxed">
+        <div className="bg-paper rounded-card p-8 text-center">
+          <Users size={32} className="text-neutral-500 mx-auto mb-3" />
+          <p className="text-body text-neutral-500 leading-relaxed">
             아직 연결된 학생이 없어요.<br />스터디그룹 코드를 학생에게 전달하면 학생이 가입할 때 코드를 입력해 들어와요.
           </p>
         </div>
       ) : (
-        <div className="bg-white rounded-[20px] px-4 divide-y divide-[#f0ebf7]">
+        <div className="bg-paper rounded-card px-4 divide-y divide-line">
           {students.map(s => (
             <button
               key={s.profile.id}
@@ -368,21 +368,21 @@ export function MentorLanding() {
             >
               <div className="flex items-center justify-between">
                 <div className="min-w-0">
-                  <p className="text-[14px] font-bold text-[#30253f]">{s.profile.name}</p>
-                  <div className="flex items-center gap-3 mt-1 text-[12px] text-[#8b859b]">
+                  <p className="text-body font-bold text-neutral-800">{s.profile.name}</p>
+                  <div className="flex items-center gap-3 mt-1 text-micro text-neutral-500">
                     <span>오답 {s.noteCount}개</span>
                     <span>PASS {s.passCount}{s.noteCount > 0 ? ` (${Math.round(s.passCount / s.noteCount * 100)}%)` : ''}</span>
                     {s.lastDate && <span>최근 {fmt(s.lastDate)}</span>}
                   </div>
                   {profileSummary(s.profile) && (
                     <div className="mt-1.5">
-                      <span className="inline-block max-w-full truncate text-[11px] font-bold bg-[#f1ecfa] text-[#4b2c83] rounded-lg px-2 py-[3px]">
+                      <span className="inline-block max-w-full truncate text-micro font-bold bg-primary-100 text-primary-800 rounded-lg px-2 py-[3px]">
                         {profileSummary(s.profile)}
                       </span>
                     </div>
                   )}
                 </div>
-                <ChevronRight size={18} className="text-[#a39bb5] shrink-0" />
+                <ChevronRight size={18} className="text-neutral-500 shrink-0" />
               </div>
             </button>
           ))}
@@ -463,7 +463,7 @@ function StudentDetail({
     <div className="max-w-[660px] mx-auto px-4 pt-5 pb-24">
       <button
         onClick={onBack}
-        className="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#1a1721] mb-3"
+        className="inline-flex items-center gap-1.5 text-body font-bold text-neutral-900 mb-3"
       >
         <ChevronLeft size={18} /> 학생 목록
       </button>
@@ -471,40 +471,40 @@ function StudentDetail({
       {/* 이 학생에게 메시지 보내기 */}
       <div className="mb-3">
         {!msgOpen ? (
-          <button onClick={() => { setMsgOpen(true); setMsgResult(''); }} className="inline-flex items-center gap-1.5 rounded-[16px] bg-[#734db8] text-white px-4 py-3 text-[14px] font-bold ">
+          <button onClick={() => { setMsgOpen(true); setMsgResult(''); }} className="inline-flex items-center gap-1.5 rounded-card bg-primary-600 text-white px-4 py-3 text-body font-bold ">
             <MessageSquare size={15} /> {student.name}에게 메시지 보내기
           </button>
         ) : (
-          <div className="rounded-[20px] bg-white p-3">
-            <p className="text-[13px] font-bold text-[#6f6a80] mb-2">{student.name}에게 메시지 (앱 알림 + 이메일)</p>
+          <div className="rounded-card bg-paper p-3">
+            <p className="text-caption font-bold text-neutral-600 mb-2">{student.name}에게 메시지 (앱 알림 + 이메일)</p>
             <textarea
               value={msgText}
               onChange={e => setMsgText(e.target.value)}
               rows={3}
               placeholder="예: 이번 주 복습 3개 밀렸어요. 오늘 꼭 채워봐요!"
-              className="w-full rounded-[14px] px-3.5 py-3 text-[14px] outline-none focus:border-[#a58ad6] border border-transparent resize-y bg-[#f6f3fb]"
+              className="w-full rounded-control px-3.5 py-3 text-body outline-none focus:border-primary-400 border border-transparent resize-y bg-neutral-100"
             />
             <div className="flex items-center gap-2 mt-1.5">
-              <button onClick={sendMessage} disabled={sending || !msgText.trim()} className="rounded-[16px] bg-[#734db8] text-white px-4 py-3 text-[14px] font-bold  disabled:opacity-50">
+              <button onClick={sendMessage} disabled={sending || !msgText.trim()} className="rounded-card bg-primary-600 text-white px-4 py-3 text-body font-bold  disabled:opacity-50">
                 {sending ? '보내는 중…' : '보내기'}
               </button>
-              <button onClick={() => { setMsgOpen(false); setMsgText(''); }} disabled={sending} className="text-[14px] text-[#8b859b]">닫기</button>
+              <button onClick={() => { setMsgOpen(false); setMsgText(''); }} disabled={sending} className="text-body text-neutral-500">닫기</button>
             </div>
-            {msgResult && <p className="text-[12px] text-[#6f6a80] mt-1.5">{msgResult}</p>}
+            {msgResult && <p className="text-micro text-neutral-600 mt-1.5">{msgResult}</p>}
           </div>
         )}
       </div>
 
-      <div className="bg-white rounded-[20px] p-4">
-        <h2 className="text-[16px] font-bold text-[#30253f]">{student.name}</h2>
-        <div className="flex items-center gap-3 mt-1 text-[12px] text-[#8b859b]">
+      <div className="bg-paper rounded-card p-4">
+        <h2 className="text-section font-bold text-neutral-800">{student.name}</h2>
+        <div className="flex items-center gap-3 mt-1 text-micro text-neutral-500">
           <span>총 오답 {notes.length}개</span>
           <span>PASS {notes.filter(n => n.pass).length}개</span>
           <span>복습 필요 {notes.filter(n => !n.pass).length}개</span>
         </div>
 
         {(student.prev_school || student.base_level || student.target_school || student.target_dept || student.residence) && (
-          <div className="mt-3 pt-3 border-t border-[#f0ebf7] space-y-1">
+          <div className="mt-3 pt-3 border-t border-line space-y-1">
             <InfoLine label="전적대" value={[student.prev_type, student.prev_region, student.prev_school, student.prev_dept].filter(Boolean).join(' · ')} />
             <InfoLine label="계열" value={student.track} />
             <InfoLine label="영어" value={student.base_level} />
@@ -516,12 +516,12 @@ function StudentDetail({
         )}
       </div>
 
-      <div className="flex gap-1 p-1 rounded-[14px] bg-[#ebe4f8] mt-4">
+      <div className="flex gap-1 p-1 rounded-control bg-primary-200 mt-4">
         {([['english', '영어'], ['math', '수학']] as [Subject, string][]).map(([s, lbl]) => (
           <button
             key={s}
             onClick={() => { setSubject(s); setCat('all'); }}
-            className={`flex-1 text-[14px] font-bold py-2 rounded-[11px] transition-colors ${subject === s ? 'bg-white text-[#4b2c83]' : 'text-[#6f6a80]'}`}
+            className={`flex-1 text-body font-bold py-2 rounded-[11px] transition-colors ${subject === s ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}
           >
             {lbl}
           </button>
@@ -529,13 +529,13 @@ function StudentDetail({
       </div>
 
       {/* 학생이 복습할 것 — 멘티와 동일하게 문제 / 단어장(영어)·공식암기장(수학) 분리 */}
-      <div className="flex gap-1 p-1 rounded-[14px] bg-[#ebe4f8] mt-3">
+      <div className="flex gap-1 p-1 rounded-control bg-primary-200 mt-3">
         {([['problem', '문제 복습'], ['side', subject === 'math' ? '공식암기장' : '단어장']] as ['problem' | 'side', string][]).map(([v, lbl]) => {
           return (
             <button
               key={v}
               onClick={() => setView(v)}
-              className={`flex-1 text-[14px] font-bold py-2 rounded-[11px] transition-colors ${view === v ? 'bg-white text-[#4b2c83]' : 'text-[#6f6a80]'}`}
+              className={`flex-1 text-body font-bold py-2 rounded-[11px] transition-colors ${view === v ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}
             >
               {lbl}
             </button>
@@ -543,14 +543,14 @@ function StudentDetail({
         })}
       </div>
 
-      <p className="text-[11px] text-[#a39bb5] mt-2">읽기 전용 · 멘토는 수정할 수 없어요.</p>
+      <p className="text-micro text-neutral-500 mt-2">읽기 전용 · 멘토는 수정할 수 없어요.</p>
 
       {view === 'problem' ? (
         <div className="flex flex-col sm:flex-row gap-3 mt-2">
           <SubTabs tabs={catTabs} value={cat} onChange={setCat} />
           <div className="flex-1 min-w-0">
             {filtered.length === 0 ? (
-              <p className="text-[14px] text-center text-[#a39bb5] py-6">해당하는 오답노트가 없어요.</p>
+              <p className="text-body text-center text-neutral-500 py-6">해당하는 오답노트가 없어요.</p>
             ) : (
               filtered.map(n => (
                 <MentorNoteCard
@@ -616,35 +616,35 @@ function GroupStats({ students, onBack, embedded }: { students: StudentRow[]; on
         <>
           <button
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#1a1721] mb-3"
+            className="inline-flex items-center gap-1.5 text-body font-bold text-neutral-900 mb-3"
           >
             <ChevronLeft size={18} /> 학생 목록
           </button>
-          <h2 className="text-[18px] font-bold mb-4">그룹 통계</h2>
+          <h2 className="text-section font-bold mb-4">그룹 통계</h2>
         </>
       )}
 
       {loading ? (
         <LoadingCards />
       ) : totalNotes === 0 ? (
-        <div className="bg-white rounded-[20px] p-8 text-center">
-          <BarChart3 size={32} className="text-[#a39bb5] mx-auto mb-3" />
-          <p className="text-[14px] text-[#8b859b]">아직 그룹에 오답노트가 없어요.</p>
+        <div className="bg-paper rounded-card p-8 text-center">
+          <BarChart3 size={32} className="text-neutral-500 mx-auto mb-3" />
+          <p className="text-body text-neutral-500">아직 그룹에 오답노트가 없어요.</p>
         </div>
       ) : (
         <>
-          <div className="bg-white rounded-[20px] p-4">
-            <h3 className="text-[14px] font-bold text-[#30253f] mb-3">영어 영역별 오답 수</h3>
+          <div className="bg-paper rounded-card p-4">
+            <h3 className="text-body font-bold text-neutral-800 mb-3">영어 영역별 오답 수</h3>
             <div className="space-y-2.5">
               {AREA_ORDER.map(a => (
                 <div key={a}>
                   <div className="flex items-center justify-between mb-1">
                     <AreaBadge area={a} />
-                    <span className="text-[12px] font-bold text-[#6f6a80]">{areaCounts[a]}개</span>
+                    <span className="text-micro font-bold text-neutral-600">{areaCounts[a]}개</span>
                   </div>
                   <div className="h-2.5 bg-[#f0f3ee] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-[#734db8] rounded-full transition-all"
+                      className="h-full bg-primary-600 rounded-full transition-all"
                       style={{ width: `${(areaCounts[a] / maxArea) * 100}%` }}
                     />
                   </div>
@@ -654,18 +654,18 @@ function GroupStats({ students, onBack, embedded }: { students: StudentRow[]; on
           </div>
 
           {mathTotal > 0 && (
-            <div className="bg-white rounded-[20px] p-4 mt-4">
-              <h3 className="text-[14px] font-bold text-[#30253f] mb-3">수학 단원별 오답 수</h3>
+            <div className="bg-paper rounded-card p-4 mt-4">
+              <h3 className="text-body font-bold text-neutral-800 mb-3">수학 단원별 오답 수</h3>
               <div className="space-y-2.5">
                 {MATH_UNIT_NAMES.map(u => (
                   <div key={u}>
                     <div className="flex items-center justify-between mb-1">
                       <AreaBadge area={u} subject="math" />
-                      <span className="text-[12px] font-bold text-[#6f6a80]">{mathCounts[u]}개</span>
+                      <span className="text-micro font-bold text-neutral-600">{mathCounts[u]}개</span>
                     </div>
                     <div className="h-2.5 bg-[#f3f0f8] rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-[#8f6bd0] rounded-full transition-all"
+                        className="h-full bg-primary-600 rounded-full transition-all"
                         style={{ width: `${(mathCounts[u] / maxMath) * 100}%` }}
                       />
                     </div>
@@ -675,26 +675,26 @@ function GroupStats({ students, onBack, embedded }: { students: StudentRow[]; on
             </div>
           )}
 
-          <div className="bg-white rounded-[20px] p-4 mt-4">
+          <div className="bg-paper rounded-card p-4 mt-4">
             <div className="flex items-center gap-1.5 mb-3">
-              <TrendingUp size={16} className="text-[#4b2c83]" />
-              <h3 className="text-[14px] font-bold text-[#30253f]">오답 원인 Top</h3>
+              <TrendingUp size={16} className="text-primary-800" />
+              <h3 className="text-body font-bold text-neutral-800">오답 원인 Top</h3>
             </div>
             {causeCounts.length === 0 ? (
-              <p className="text-[12px] text-[#a39bb5]">원인 태그가 기록된 오답이 없어요.</p>
+              <p className="text-micro text-neutral-500">원인 태그가 기록된 오답이 없어요.</p>
             ) : (
               <div className="space-y-2">
                 {causeCounts.map(([cause, count], i) => (
                   <div key={cause} className="flex items-center gap-2">
-                    <span className="text-[12px] font-bold text-[#a39bb5] w-4">{i + 1}</span>
-                    <span className="text-[12px] font-bold text-[#6f6a80] flex-1 truncate">{cause}</span>
+                    <span className="text-micro font-bold text-neutral-500 w-4">{i + 1}</span>
+                    <span className="text-micro font-bold text-neutral-600 flex-1 truncate">{cause}</span>
                     <div className="w-24 h-2 bg-[#f0f3ee] rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-[#734db8] rounded-full"
+                        className="h-full bg-primary-600 rounded-full"
                         style={{ width: `${(count / maxCause) * 100}%` }}
                       />
                     </div>
-                    <span className="text-[12px] font-bold text-[#6f6a80] w-7 text-right">{count}</span>
+                    <span className="text-micro font-bold text-neutral-600 w-7 text-right">{count}</span>
                   </div>
                 ))}
               </div>
@@ -726,18 +726,18 @@ function profileSummary(p: Profile): string {
 function InfoLine({ label, value }: { label: string; value: string }) {
   if (!value) return null;
   return (
-    <div className="flex gap-2 text-[12px]">
-      <span className="w-14 shrink-0 font-bold text-[#6f6a80]">{label}</span>
-      <span className="text-[#6f6a80]">{value}</span>
+    <div className="flex gap-2 text-micro">
+      <span className="w-14 shrink-0 font-bold text-neutral-600">{label}</span>
+      <span className="text-neutral-600">{value}</span>
     </div>
   );
 }
 
 function StatBox({ label, value }: { label: string; value: number }) {
   return (
-    <div className="bg-white rounded-[20px] p-3.5 text-center">
-      <p className="text-[28px] font-bold text-[#1a1721]">{value}</p>
-      <p className="text-[11px] text-[#8b859b] mt-0.5">{label}</p>
+    <div className="bg-paper rounded-card p-3.5 text-center">
+      <p className="text-display font-bold text-neutral-900">{value}</p>
+      <p className="text-micro text-neutral-500 mt-0.5">{label}</p>
     </div>
   );
 }

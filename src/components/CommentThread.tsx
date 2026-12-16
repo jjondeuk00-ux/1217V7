@@ -146,20 +146,20 @@ export function CommentThread({ postId, subject = '', placeholder = '댓글 달�
     const editing = editId === c.id;
     const kids = childrenOf(c.id);
     return (
-      <div key={c.id} className={depth > 0 ? 'mt-1.5 pl-3.5 border-l-2 border-[#f1ecfa]' : ''}>
-        <div className="rounded-xl px-3 py-2.5 text-sm bg-[#f4f0fb]">
+      <div key={c.id} className={depth > 0 ? 'mt-1.5 pl-3.5 border-l-2 border-primary-100' : ''}>
+        <div className="rounded-xl px-3 py-2.5 text-sm bg-primary-50">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold text-[#30253f]">{c.author_name || '익명'}</span>
+            <span className="text-micro font-bold text-neutral-800">{c.author_name || '익명'}</span>
             <div className="flex items-center gap-2 shrink-0">
-              <span className="text-[10px] text-[#8b859b]">{fmt(c.created_at)}</span>
-              {!mine && <button onClick={() => setReportC(c)} className="text-[#b9a3e8] hover:text-[#734db8]" aria-label="댓글 신고·차단"><MoreHorizontal size={14} /></button>}
+              <span className="text-micro text-neutral-500">{fmt(c.created_at)}</span>
+              {!mine && <button onClick={() => setReportC(c)} className="text-[#b9a3e8] hover:text-primary-600" aria-label="댓글 신고·차단"><MoreHorizontal size={14} /></button>}
               {(mine || isMentor) && !editing && (
                 <>
                   {isMentor && c.body && (
                     <button
                       onClick={() => proofread(c)}
                       disabled={proofId === c.id}
-                      className="flex items-center gap-0.5 text-[10px] font-semibold text-[#734db8] hover:text-[#4b2c83] disabled:opacity-50"
+                      className="flex items-center gap-0.5 text-micro font-semibold text-primary-600 hover:text-primary-800 disabled:opacity-50"
                     >
                       {proofId === c.id ? <Loader2 size={11} className="animate-spin" /> : <Sparkles size={11} />}
                       AI 교정
@@ -167,43 +167,43 @@ export function CommentThread({ postId, subject = '', placeholder = '댓글 달�
                   )}
                   {isMentor && c.body && (
                     savedIds.has(c.id) ? (
-                      <span className="flex items-center gap-0.5 text-[10px] font-semibold text-[#734db8]"><BookmarkCheck size={11} /> 저장됨</span>
+                      <span className="flex items-center gap-0.5 text-micro font-semibold text-primary-600"><BookmarkCheck size={11} /> 저장됨</span>
                     ) : (
                       <button
                         onClick={() => saveToKnowledge(c)}
                         disabled={savingId === c.id}
-                        className="flex items-center gap-0.5 text-[10px] font-semibold text-[#734db8] hover:text-[#4b2c83] disabled:opacity-50"
+                        className="flex items-center gap-0.5 text-micro font-semibold text-primary-600 hover:text-primary-800 disabled:opacity-50"
                       >
                         {savingId === c.id ? <Loader2 size={11} className="animate-spin" /> : <BookmarkPlus size={11} />}
                         지식베이스 저장
                       </button>
                     )
                   )}
-                  <button onClick={() => { setEditId(c.id); setEditText(c.body); }} className="text-[10px] text-[#6f6a80] hover:text-[#734db8]">편집</button>
-                  <button onClick={() => remove(c.id)} className="text-[10px] text-[#d65454]">삭제</button>
+                  <button onClick={() => { setEditId(c.id); setEditText(c.body); }} className="text-micro text-neutral-600 hover:text-primary-600">편집</button>
+                  <button onClick={() => remove(c.id)} className="text-micro text-danger">삭제</button>
                 </>
               )}
             </div>
           </div>
           {editing ? (
             <div className="mt-1">
-              <textarea value={editText} onChange={e => setEditText(e.target.value)} rows={2} className="w-full border border-[#a06bdb] rounded-lg px-2 py-1 text-sm outline-none resize-y bg-white" />
+              <textarea value={editText} onChange={e => setEditText(e.target.value)} rows={2} className="w-full border border-primary-400 rounded-lg px-2 py-1 text-sm outline-none resize-y bg-paper" />
               <div className="flex gap-2 mt-1">
-                <button onClick={() => saveEdit(c.id)} className="text-[11px] font-bold text-[#734db8]">저장</button>
-                <button onClick={() => { setEditId(null); setEditText(''); }} className="text-[11px] text-[#6f6a80]">취소</button>
+                <button onClick={() => saveEdit(c.id)} className="text-micro font-bold text-primary-600">저장</button>
+                <button onClick={() => { setEditId(null); setEditText(''); }} className="text-micro text-neutral-600">취소</button>
               </div>
             </div>
           ) : (
-            <MathText text={c.body} className={`text-[#1a1721] mt-0.5 ${(c.author_name || '').includes('AI 멘토') ? '' : ''}`} />
+            <MathText text={c.body} className={`text-neutral-900 mt-0.5 ${(c.author_name || '').includes('AI 멘토') ? '' : ''}`} />
           )}
-          {knowErrId === c.id && <p className="mt-1 text-[11px] text-[#d65454]">{knowErrMsg}</p>}
-          {proofErrId === c.id && <p className="mt-1 text-[11px] text-[#d65454]">{proofErrMsg}</p>}
+          {knowErrId === c.id && <p className="mt-1 text-micro text-danger">{knowErrMsg}</p>}
+          {proofErrId === c.id && <p className="mt-1 text-micro text-danger">{proofErrMsg}</p>}
           {!editing && (
             <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
               <Reactions targetType="board_comment" targetId={c.id} />
               <button
                 onClick={() => { setReplyTo(v => v === c.id ? null : c.id); setReplyText(''); }}
-                className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#6f6a80] hover:text-[#734db8] ml-auto"
+                className="inline-flex items-center gap-0.5 text-micro font-semibold text-neutral-600 hover:text-primary-600 ml-auto"
               >
                 <CornerDownRight size={12} /> 답글
               </button>
@@ -219,12 +219,12 @@ export function CommentThread({ postId, subject = '', placeholder = '댓글 달�
               value={replyText}
               onChange={e => setReplyText(e.target.value)}
               placeholder="답글 달기"
-              className="flex-1 border border-[#f1ecfa] rounded-xl px-3 py-1.5 text-sm text-[#1a1721] outline-none focus:border-[#a06bdb] resize-y bg-white"
+              className="flex-1 border border-primary-100 rounded-xl px-3 py-1.5 text-sm text-neutral-900 outline-none focus:border-primary-400 resize-y bg-paper"
             />
             <button
               onClick={() => sendReply(c.id)}
               disabled={replySending || !replyText.trim()}
-              className="shrink-0 flex items-center justify-center w-8 h-8 rounded-xl bg-[#734db8] text-white transition-colors disabled:opacity-50"
+              className="shrink-0 flex items-center justify-center w-8 h-8 rounded-xl bg-primary-600 text-white transition-colors disabled:opacity-50"
               aria-label="답글 등록"
             >
               <Send size={13} />
@@ -238,8 +238,8 @@ export function CommentThread({ postId, subject = '', placeholder = '댓글 달�
   }
 
   return (
-    <div className="mt-3 pt-2.5 border-t border-dashed border-[#f1ecfa]">
-      <div className="flex items-center gap-1 text-xs font-bold text-[#6f6a80] mb-2">
+    <div className="mt-3 pt-2.5 border-t border-dashed border-primary-100">
+      <div className="flex items-center gap-1 text-xs font-bold text-neutral-600 mb-2">
         <MessageSquare size={13} /> 댓글{comments.length > 0 ? ` ${comments.length}` : ''}
       </div>
       <div className="space-y-1.5">
@@ -252,12 +252,12 @@ export function CommentThread({ postId, subject = '', placeholder = '댓글 달�
           value={body}
           onChange={e => setBody(e.target.value)}
           placeholder={placeholder}
-          className="flex-1 border border-[#f1ecfa] rounded-xl px-3 py-2 text-sm text-[#1a1721] outline-none focus:border-[#a06bdb] resize-y bg-white"
+          className="flex-1 border border-primary-100 rounded-xl px-3 py-2 text-sm text-neutral-900 outline-none focus:border-primary-400 resize-y bg-paper"
         />
         <button
           onClick={send}
           disabled={sending || !body.trim()}
-          className="shrink-0 flex items-center justify-center w-9 h-9 rounded-xl bg-[#734db8] text-white transition-colors disabled:opacity-50"
+          className="shrink-0 flex items-center justify-center w-9 h-9 rounded-xl bg-primary-600 text-white transition-colors disabled:opacity-50"
           aria-label="댓글 등록"
         >
           <Send size={15} />

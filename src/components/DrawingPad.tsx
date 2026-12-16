@@ -190,13 +190,13 @@ export function DrawingPad({
 
   const toolBtn = (active: boolean) =>
     `flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-colors ${
-      active ? 'bg-[#8f6bd0] text-white' : 'bg-white text-[#6f6a80] border border-[#eee7f8]'
+      active ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600 border border-line'
     }`;
 
   return createPortal(
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
       <div
-        className="relative bg-[#30253f] rounded-2xl flex flex-col overflow-hidden shadow-xl max-w-full max-h-full"
+        className="relative bg-neutral-800 rounded-2xl flex flex-col overflow-hidden shadow-xl max-w-full max-h-full"
         style={{ width: size.w, height: size.h }}
       >
         <div className="flex items-center gap-2 px-3 py-2 bg-[#241b30]">
@@ -206,60 +206,60 @@ export function DrawingPad({
           <button onClick={() => setTool('eraser')} className={toolBtn(tool === 'eraser')}>
             <Eraser size={16} /> 지우개
           </button>
-          <button onClick={clearAll} aria-label="전체 지우기" title="전체 지우기" className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-sm font-bold whitespace-nowrap bg-white text-[#d65454] border border-[#eee7f8]">
+          <button onClick={clearAll} aria-label="전체 지우기" title="전체 지우기" className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-sm font-bold whitespace-nowrap bg-paper text-danger border border-line">
             <Trash2 size={16} /> <span className="hidden sm:inline">전체 지우기</span>
           </button>
           <div className="ml-auto flex gap-2">
-            <button onClick={onClose} aria-label="취소" title="취소" className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-sm font-bold whitespace-nowrap bg-white/10 text-white">
+            <button onClick={onClose} aria-label="취소" title="취소" className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-sm font-bold whitespace-nowrap bg-paper/10 text-white">
               <X size={16} /> <span className="hidden sm:inline">취소</span>
             </button>
-            <button onClick={save} className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap bg-[#734db8] text-white hover:bg-[#734db8]">
+            <button onClick={save} className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap bg-primary-600 text-white hover:bg-primary-600">
               <Check size={16} /> 저장
             </button>
           </div>
         </div>
 
         {/* 펜 색·두께 / 지우개 크기 */}
-        <div className="flex items-center gap-3 flex-wrap px-3 py-2 bg-[#30253f] border-t border-white/5">
+        <div className="flex items-center gap-3 flex-wrap px-3 py-2 bg-neutral-800 border-t border-paper/5">
           {tool === 'pen' ? (
             <>
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] text-white/60 font-semibold mr-0.5">색</span>
+                <span className="text-micro text-white/60 font-semibold mr-0.5">색</span>
                 {PEN_COLORS.map(c => (
                   <button
                     key={c}
                     onClick={() => setPenColor(c)}
-                    className={`w-6 h-6 rounded-full border-2 transition-transform ${penColor === c ? 'border-white scale-110' : 'border-white/25'}`}
+                    className={`w-6 h-6 rounded-full border-2 transition-transform ${penColor === c ? 'border-paper scale-110' : 'border-paper/25'}`}
                     style={{ backgroundColor: c }}
                     aria-label={`펜 색 ${c}`}
                   />
                 ))}
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] text-white/60 font-semibold mr-0.5">두께</span>
+                <span className="text-micro text-white/60 font-semibold mr-0.5">두께</span>
                 {PEN_WIDTHS.map((w, i) => (
                   <button
                     key={w}
                     onClick={() => setPenIdx(i)}
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${penIdx === i ? 'bg-[#8f6bd0]' : 'bg-white/10'}`}
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${penIdx === i ? 'bg-primary-600' : 'bg-paper/10'}`}
                     aria-label={`펜 두께 ${i + 1}`}
                   >
-                    <span className="rounded-full bg-white block" style={{ width: Math.min(18, w + 3), height: Math.min(18, w + 3) }} />
+                    <span className="rounded-full bg-paper block" style={{ width: Math.min(18, w + 3), height: Math.min(18, w + 3) }} />
                   </button>
                 ))}
               </div>
             </>
           ) : (
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] text-white/60 font-semibold mr-0.5">지우개 크기</span>
+              <span className="text-micro text-white/60 font-semibold mr-0.5">지우개 크기</span>
               {ERASER_SIZES.map((w, i) => (
                 <button
                   key={w}
                   onClick={() => setEraserIdx(i)}
-                  className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${eraserIdx === i ? 'bg-[#8f6bd0]' : 'bg-white/10'}`}
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${eraserIdx === i ? 'bg-primary-600' : 'bg-paper/10'}`}
                   aria-label={`지우개 크기 ${i + 1}`}
                 >
-                  <span className="rounded-full border border-white/70 bg-white/30 block" style={{ width: Math.min(24, w / 3 + 6), height: Math.min(24, w / 3 + 6) }} />
+                  <span className="rounded-full border border-paper/70 bg-paper/30 block" style={{ width: Math.min(24, w / 3 + 6), height: Math.min(24, w / 3 + 6) }} />
                 </button>
               ))}
             </div>
@@ -267,8 +267,8 @@ export function DrawingPad({
         </div>
 
         {targets.length > 1 && (
-          <div className="flex items-center gap-1.5 flex-wrap px-3 py-2 bg-[#30253f] border-t border-white/5">
-            <span className="text-[11px] text-white/60 font-semibold mr-1">넣을 칸:</span>
+          <div className="flex items-center gap-1.5 flex-wrap px-3 py-2 bg-neutral-800 border-t border-paper/5">
+            <span className="text-micro text-white/60 font-semibold mr-1">넣을 칸:</span>
             {targets.map(t => {
               const on = selected.has(t.key);
               return (
@@ -276,7 +276,7 @@ export function DrawingPad({
                   key={t.key}
                   onClick={() => toggleTarget(t.key)}
                   className={`text-xs font-bold px-2.5 py-1 rounded-full border transition-colors ${
-                    on ? 'bg-[#f1ecfa] text-[#734db8] border-[#e0d5f3]' : 'bg-transparent text-white/70 border-white/25'
+                    on ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-transparent text-white/70 border-paper/25'
                   }`}
                 >
                   {on ? '✓ ' : ''}{t.label}
@@ -293,11 +293,11 @@ export function DrawingPad({
             onPointerMove={onMove}
             onPointerUp={onUp}
             onPointerLeave={onUp}
-            className="w-full h-full rounded-lg bg-white"
+            className="w-full h-full rounded-lg bg-paper"
             style={{ touchAction: 'none' }}
           />
         </div>
-        <p className="text-center text-[11px] text-white/50 pb-2">애플펜슬로 화면을 빠르게 두 번 톡 치면 지우개로 바뀌어요. 펜을 쓰면 손(손바닥)은 인식하지 않아요.</p>
+        <p className="text-center text-micro text-white/50 pb-2">애플펜슬로 화면을 빠르게 두 번 톡 치면 지우개로 바뀌어요. 펜을 쓰면 손(손바닥)은 인식하지 않아요.</p>
 
         {/* 우측 하단 리사이즈 손잡이 — 드래그해서 패널 크기 조절 */}
         <div

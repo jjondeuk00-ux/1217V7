@@ -18,14 +18,14 @@ export function SubTabs<T extends string>({ tabs, value, onChange, accent = 'gre
     setCollapsed(c => { const n = !c; try { localStorage.setItem('subnav_collapsed', n ? '1' : '0'); } catch { /* ignore */ } return n; });
   }
   const activeCls = accent === 'violet'
-    ? 'bg-[#f1ecfa] text-[#4b2c83] border-[#e0d5f3] sm:bg-[#f1ecfa] sm:text-[#4b2c83] sm:border-[#734db8]'
-    : 'bg-[#f1ecfa] text-[#4b2c83] border-[#e0d5f3] sm:bg-[#f1ecfa] sm:text-[#4b2c83] sm:border-[#734db8]';
+    ? 'bg-primary-100 text-primary-800 border-primary-200 sm:bg-primary-100 sm:text-primary-800 sm:border-primary-600'
+    : 'bg-primary-100 text-primary-800 border-primary-200 sm:bg-primary-100 sm:text-primary-800 sm:border-primary-600';
   return (
-    <div className={`flex flex-row gap-1.5 overflow-x-auto shrink-0 pb-1 mb-1 border-b border-[#eee7f8] sm:flex-col sm:gap-0 sm:pb-0 sm:mb-0 sm:border-b-0 sm:border-r ${collapsed ? 'sm:pr-1.5' : 'sm:pr-3'}`}>
+    <div className={`flex flex-row gap-1.5 overflow-x-auto shrink-0 pb-1 mb-1 border-b border-line sm:flex-col sm:gap-0 sm:pb-0 sm:mb-0 sm:border-b-0 sm:border-r ${collapsed ? 'sm:pr-1.5' : 'sm:pr-3'}`}>
       {collapsible && (
         <button
           onClick={toggle}
-          className="hidden sm:flex items-center justify-center text-[#a39bb5] hover:text-[#4b2c83] py-1.5 mb-1 transition-colors"
+          className="hidden sm:flex items-center justify-center text-neutral-500 hover:text-primary-800 py-1.5 mb-1 transition-colors"
           title={collapsed ? '메뉴 펼치기' : '메뉴 접기'}
           aria-label={collapsed ? '메뉴 펼치기' : '메뉴 접기'}
         >
@@ -40,12 +40,12 @@ export function SubTabs<T extends string>({ tabs, value, onChange, accent = 'gre
             key={t.id}
             onClick={() => onChange(t.id)}
             title={t.label}
-            className={`whitespace-nowrap shrink-0 text-[13px] font-bold transition-colors px-3 py-1.5 rounded-full border sm:rounded-r-lg sm:rounded-l-none sm:border-0 sm:border-l-[3px] sm:py-2 ${
+            className={`whitespace-nowrap shrink-0 text-caption font-bold transition-colors px-3 py-1.5 rounded-full border sm:rounded-r-lg sm:rounded-l-none sm:border-0 sm:border-l-[3px] sm:py-2 ${
               collapsed ? 'sm:px-2 sm:text-center' : 'sm:text-left sm:px-2.5'
             } ${
               active
                 ? activeCls
-                : 'bg-white text-[#8b859b] border-[#eee7f8] sm:bg-transparent sm:border-transparent hover:text-[#6f6a80] sm:hover:bg-[#f1ecfa]'
+                : 'bg-paper text-neutral-500 border-line sm:bg-transparent sm:border-transparent hover:text-neutral-600 sm:hover:bg-primary-100'
             }`}
           >
             <span className="sm:hidden">{t.label}</span>

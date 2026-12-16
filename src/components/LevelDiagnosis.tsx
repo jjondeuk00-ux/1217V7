@@ -52,27 +52,27 @@ export function DiagnosisHistory({ subject = 'english' }: { subject?: Subject })
   if (loading || !row) return null;
   const areaEntries = Object.entries(row.areas || {});
   return (
-    <div className="rounded-2xl border border-[#eee7f8] bg-white p-4">
+    <div className="rounded-2xl border border-line bg-paper p-4">
       <div className="flex items-baseline gap-2 mb-2">
-        <p className="text-[13px] font-extrabold text-[#30253f]">🧪 최근 실력 진단</p>
-        <span className="text-[11px] text-[#a39bb5]">{METHOD_LABEL[row.method] || row.method} · {new Date(row.created_at).toLocaleDateString('ko-KR')}</span>
+        <p className="text-caption font-extrabold text-neutral-800">🧪 최근 실력 진단</p>
+        <span className="text-micro text-neutral-500">{METHOD_LABEL[row.method] || row.method} · {new Date(row.created_at).toLocaleDateString('ko-KR')}</span>
       </div>
-      <p className="text-[20px] font-extrabold text-[#4b2c83] leading-none">{row.level}</p>
-      {row.note && <p className="text-[12px] text-[#6f6a80] mt-1">{row.note}</p>}
+      <p className="text-screen font-extrabold text-primary-800 leading-none">{row.level}</p>
+      {row.note && <p className="text-micro text-neutral-600 mt-1">{row.note}</p>}
       {areaEntries.length > 0 && (
         <div className="mt-2.5 space-y-1.5">
           {areaEntries.map(([area, v]) => (
-            <div key={area} className="flex items-center gap-2 text-[12px]">
-              <span className="w-9 shrink-0 font-bold text-[#6f6a80]">{area}</span>
+            <div key={area} className="flex items-center gap-2 text-micro">
+              <span className="w-9 shrink-0 font-bold text-neutral-600">{area}</span>
               {typeof v.pct === 'number' ? (
                 <>
-                  <div className="flex-1 h-2 rounded-full bg-[#f1ecfa] overflow-hidden">
+                  <div className="flex-1 h-2 rounded-full bg-primary-100 overflow-hidden">
                     <div className="h-full rounded-full" style={{ width: `${Math.max(3, v.pct)}%`, background: v.pct < 60 ? '#734db8' : '#734db8' }} />
                   </div>
-                  <span className="w-9 text-right font-bold text-[#6f6a80]">{v.pct}%</span>
+                  <span className="w-9 text-right font-bold text-neutral-600">{v.pct}%</span>
                 </>
               ) : (
-                <span className={`font-semibold ${v.label === '약함' ? 'text-[#734db8]' : v.label === '강함' ? 'text-[#4b2c83]' : 'text-[#6f6a80]'}`}>{v.label || '-'}</span>
+                <span className={`font-semibold ${v.label === '약함' ? 'text-primary-600' : v.label === '강함' ? 'text-primary-800' : 'text-neutral-600'}`}>{v.label || '-'}</span>
               )}
             </div>
           ))}
@@ -112,25 +112,25 @@ export function LevelDiagnosis({ subject = 'english', current, onLevel, defaultO
     <div className="w-full">
       {!hideToggle && (
         <button onClick={() => setOpen(o => !o)}
-          className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[#4b2c83] hover:text-[#4b2c83]">
+          className="inline-flex items-center gap-1.5 text-micro font-bold text-primary-800 hover:text-primary-800">
           <FlaskConical size={14} /> {open ? '진단 닫기' : '🧪 현재 상태 진단하기'}
-          <span className="text-[11px] font-medium text-[#8b859b]">현재: {current}</span>
+          <span className="text-micro font-medium text-neutral-500">현재: {current}</span>
         </button>
       )}
 
       {open && (
-        <div className={`rounded-xl border border-[#eee7f8] bg-[#f1ecfa] p-3 ${hideToggle ? '' : 'mt-2'}`}>
-          <div className="inline-flex gap-1 p-0.5 rounded-lg bg-[#f1ecfa] border border-[#eee7f8] mb-3">
+        <div className={`rounded-xl border border-line bg-primary-100 p-3 ${hideToggle ? '' : 'mt-2'}`}>
+          <div className="inline-flex gap-1 p-0.5 rounded-lg bg-primary-100 border border-line mb-3">
             {([['exam', '🏛️ 기출 기록'], ['score', '📄 토익·수능'], ['test', '📝 진단테스트']] as [Method, string][]).map(([m, l]) => (
               <button key={m} onClick={() => setMethod(m)}
-                className={`text-[12px] font-bold px-2.5 py-1 rounded-md ${method === m ? 'bg-white text-[#4b2c83] shadow-sm' : 'text-[#8b859b]'}`}>{l}</button>
+                className={`text-micro font-bold px-2.5 py-1 rounded-md ${method === m ? 'bg-paper text-primary-800 shadow-sm' : 'text-neutral-500'}`}>{l}</button>
             ))}
           </div>
 
           {method === 'exam' && <ExamMethod subject={subject} profileId={profile?.id} onApply={(l, a, n) => apply('exam', l, a, n)} />}
           {method === 'score' && <ScoreMethod onApply={(l, a, n) => apply('score', l, a, n)} />}
           {method === 'test' && <TestMethod subject={subject} onApply={(l, a, n) => apply('test', l, a, n)} />}
-          {saved && <p className="mt-2 text-[12px] font-bold text-[#4b2c83]">✅ 진단 결과를 대시보드에 저장했어.</p>}
+          {saved && <p className="mt-2 text-micro font-bold text-primary-800">✅ 진단 결과를 대시보드에 저장했어.</p>}
         </div>
       )}
     </div>
@@ -139,12 +139,12 @@ export function LevelDiagnosis({ subject = 'english', current, onLevel, defaultO
 
 function LevelResult({ level, note, onApply }: { level: string; note?: string; onApply: () => void }) {
   return (
-    <div className="mt-3 rounded-xl border border-[#e0d5f3] bg-[#f1ecfa] p-3">
-      <p className="text-[12px] text-[#6f6a80]">진단 결과 추정 실력</p>
-      <p className="text-[20px] font-extrabold text-[#4b2c83] leading-tight">{level}</p>
-      {note && <p className="text-[12px] text-[#6f6a80] mt-1 leading-relaxed">{note}</p>}
+    <div className="mt-3 rounded-xl border border-primary-200 bg-primary-100 p-3">
+      <p className="text-micro text-neutral-600">진단 결과 추정 실력</p>
+      <p className="text-screen font-extrabold text-primary-800 leading-tight">{level}</p>
+      {note && <p className="text-micro text-neutral-600 mt-1 leading-relaxed">{note}</p>}
       <button onClick={onApply}
-        className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[#734db8] text-white px-3 py-1.5 text-[12px] font-bold hover:bg-[#734db8]">
+        className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-primary-600 text-white px-3 py-1.5 text-micro font-bold hover:bg-primary-600">
         <CheckCircle2 size={14} /> 이 실력으로 계획 설정
       </button>
     </div>
@@ -175,8 +175,8 @@ function ExamMethod({ subject, profileId, onApply }: { subject: Subject; profile
     return { avg, weak: areas[0], strong: areas[areas.length - 1], areas };
   }, [rows]);
 
-  if (loading) return <p className="text-[12px] text-[#8b859b] py-3"><Loader2 size={14} className="animate-spin inline mr-1" /> 기출 기록 불러오는 중…</p>;
-  if (!stat) return <p className="text-[12px] text-[#8b859b] py-2 leading-relaxed">아직 채점한 기출 기록이 없어. <b>🏛️ 기출문제</b>에서 OMR 채점·기록을 저장하거나, 다른 방법으로 진단해봐.</p>;
+  if (loading) return <p className="text-micro text-neutral-500 py-3"><Loader2 size={14} className="animate-spin inline mr-1" /> 기출 기록 불러오는 중…</p>;
+  if (!stat) return <p className="text-micro text-neutral-500 py-2 leading-relaxed">아직 채점한 기출 기록이 없어. <b>🏛️ 기출문제</b>에서 OMR 채점·기록을 저장하거나, 다른 방법으로 진단해봐.</p>;
 
   const level = pctToLevel(stat.avg);
   const note = `기출 평균 ${stat.avg}점${stat.weak ? ` · 약점 ${stat.weak.area}(${stat.weak.pct}%)` : ''}${stat.strong && stat.strong.area !== stat.weak?.area ? ` · 강점 ${stat.strong.area}(${stat.strong.pct}%)` : ''}`;
@@ -184,12 +184,12 @@ function ExamMethod({ subject, profileId, onApply }: { subject: Subject; profile
     <div>
       <div className="space-y-1.5">
         {stat.areas.map(a => (
-          <div key={a.area} className="flex items-center gap-2 text-[12px]">
-            <span className="w-14 shrink-0 font-bold text-[#6f6a80]">{a.area}</span>
-            <div className="flex-1 h-2 rounded-full bg-[#f1ecfa] overflow-hidden">
+          <div key={a.area} className="flex items-center gap-2 text-micro">
+            <span className="w-14 shrink-0 font-bold text-neutral-600">{a.area}</span>
+            <div className="flex-1 h-2 rounded-full bg-primary-100 overflow-hidden">
               <div className="h-full rounded-full" style={{ width: `${Math.max(3, a.pct)}%`, background: a.pct < 60 ? '#734db8' : '#734db8' }} />
             </div>
-            <span className="w-9 text-right font-bold text-[#6f6a80]">{a.pct}%</span>
+            <span className="w-9 text-right font-bold text-neutral-600">{a.pct}%</span>
           </div>
         ))}
       </div>
@@ -226,14 +226,14 @@ function ScoreMethod({ onApply }: { onApply: (l: string, a: Areas, n: string) =>
     <div className="space-y-2.5">
       <div className="flex gap-2">
         <div className="flex-1">
-          <label className="block text-[12px] font-bold text-[#6f6a80] mb-1">토익 점수</label>
+          <label className="block text-micro font-bold text-neutral-600 mb-1">토익 점수</label>
           <input value={toeic} onChange={e => setToeic(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" placeholder="예: 720"
-            className="w-full border border-[#eee7f8] rounded-lg px-2.5 py-1.5 text-[13px] outline-none focus:border-[#8f6bd0] bg-white" />
+            className="w-full border border-line rounded-lg px-2.5 py-1.5 text-caption outline-none focus:border-primary-500 bg-paper" />
         </div>
         <div className="flex-1">
-          <label className="block text-[12px] font-bold text-[#6f6a80] mb-1">수능 영어 등급</label>
+          <label className="block text-micro font-bold text-neutral-600 mb-1">수능 영어 등급</label>
           <select value={suneung} onChange={e => setSuneung(e.target.value)}
-            className="w-full border border-[#eee7f8] rounded-lg px-2.5 py-1.5 text-[13px] outline-none focus:border-[#8f6bd0] bg-white">
+            className="w-full border border-line rounded-lg px-2.5 py-1.5 text-caption outline-none focus:border-primary-500 bg-paper">
             <option value="">선택 안 함</option>
             {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => <option key={n} value={n}>{n}등급</option>)}
           </select>
@@ -241,15 +241,15 @@ function ScoreMethod({ onApply }: { onApply: (l: string, a: Areas, n: string) =>
       </div>
 
       <div>
-        <label className="block text-[12px] font-bold text-[#6f6a80] mb-1.5">영역별 자기평가 <span className="text-[11px] font-medium text-[#a39bb5]">(문법·독해·논리·어휘 각각)</span></label>
+        <label className="block text-micro font-bold text-neutral-600 mb-1.5">영역별 자기평가 <span className="text-micro font-medium text-neutral-500">(문법·독해·논리·어휘 각각)</span></label>
         <div className="space-y-1.5">
           {AREAS4.map(a => (
             <div key={a} className="flex items-center gap-2">
-              <span className="w-9 shrink-0 text-[12px] font-bold text-[#6f6a80]">{a}</span>
-              <div className="inline-flex gap-1 p-0.5 rounded-lg bg-[#f1ecfa] border border-[#eee7f8]">
+              <span className="w-9 shrink-0 text-micro font-bold text-neutral-600">{a}</span>
+              <div className="inline-flex gap-1 p-0.5 rounded-lg bg-primary-100 border border-line">
                 {RATINGS.map(([v, l]) => (
                   <button key={v} onClick={() => setAreaRate(s => ({ ...s, [a]: v }))}
-                    className={`text-[12px] font-bold px-2.5 py-1 rounded-md ${areaRate[a] === v ? (v === 0 ? 'bg-white text-[#734db8] shadow-sm' : v === 2 ? 'bg-white text-[#4b2c83] shadow-sm' : 'bg-white text-[#6f6a80] shadow-sm') : 'text-[#8b859b]'}`}>{l}</button>
+                    className={`text-micro font-bold px-2.5 py-1 rounded-md ${areaRate[a] === v ? (v === 0 ? 'bg-paper text-primary-600 shadow-sm' : v === 2 ? 'bg-paper text-primary-800 shadow-sm' : 'bg-paper text-neutral-600 shadow-sm') : 'text-neutral-500'}`}>{l}</button>
                 ))}
               </div>
             </div>
@@ -262,7 +262,7 @@ function ScoreMethod({ onApply }: { onApply: (l: string, a: Areas, n: string) =>
           note={`${!isNaN(t) && t > 0 ? `토익 ${t}점` : g ? `수능 ${g}등급` : '영역 자기평가'} 기준${rated.length ? ` · ${rated.map(a => `${a} ${rateLabel(areaRate[a])}`).join(', ')}` : ''}`}
           onApply={() => onApply(level!, Object.fromEntries(rated.map(a => [a, { label: rateLabel(areaRate[a]) }])), `${!isNaN(t) && t > 0 ? `토익 ${t}점` : g ? `수능 ${g}등급` : '영역 자기평가'} 기준`)} />
       ) : (
-        <p className="text-[12px] text-[#8b859b]">토익·수능 또는 영역별 자기평가를 입력하면 추정 실력이 나와.</p>
+        <p className="text-micro text-neutral-500">토익·수능 또는 영역별 자기평가를 입력하면 추정 실력이 나와.</p>
       )}
     </div>
   );
@@ -354,13 +354,13 @@ function TestMethod({ subject, onApply }: { subject: Subject; onApply: (l: strin
     ];
     return (
       <div>
-        <p className="text-[12px] text-[#8b859b] mb-2 leading-relaxed">AI가 즉석에서 진단 문제를 내줘. <b>축</b>을 골라 — 종합/영역별/약점/학교별로 다르게 진단해.</p>
+        <p className="text-micro text-neutral-500 mb-2 leading-relaxed">AI가 즉석에서 진단 문제를 내줘. <b>축</b>을 골라 — 종합/영역별/약점/학교별로 다르게 진단해.</p>
         <div className="grid grid-cols-2 gap-1.5 mb-2">
           {MODES.map(([m, l, d]) => (
             <button key={m} onClick={() => { setMode(m); setErr(''); }}
-              className={`text-left rounded-lg border px-2.5 py-1.5 transition-colors ${mode === m ? 'border-[#8f6bd0] bg-[#f1ecfa]' : 'border-[#eee7f8] bg-white hover:border-[#e0d5f3]'}`}>
-              <div className={`text-[12px] font-bold ${mode === m ? 'text-[#4b2c83]' : 'text-[#6f6a80]'}`}>{l}</div>
-              <div className="text-[10px] text-[#a39bb5]">{d}</div>
+              className={`text-left rounded-lg border px-2.5 py-1.5 transition-colors ${mode === m ? 'border-primary-500 bg-primary-100' : 'border-line bg-paper hover:border-primary-200'}`}>
+              <div className={`text-micro font-bold ${mode === m ? 'text-primary-800' : 'text-neutral-600'}`}>{l}</div>
+              <div className="text-micro text-neutral-500">{d}</div>
             </button>
           ))}
         </div>
@@ -369,26 +369,26 @@ function TestMethod({ subject, onApply }: { subject: Subject; onApply: (l: strin
           <div className="flex flex-wrap gap-1.5 mb-2">
             {testAreas.map(a => (
               <button key={a} onClick={() => setArea(area === a ? '' : a)}
-                className={`text-[12px] font-semibold px-2.5 py-1 rounded-full border ${area === a ? 'border-[#8f6bd0] bg-[#f1ecfa] text-[#4b2c83]' : 'border-[#eee7f8] bg-white text-[#6f6a80]'}`}>{a}</button>
+                className={`text-micro font-semibold px-2.5 py-1 rounded-full border ${area === a ? 'border-primary-500 bg-primary-100 text-primary-800' : 'border-line bg-paper text-neutral-600'}`}>{a}</button>
             ))}
           </div>
         )}
         {mode === 'school' && (
           <input value={school} onChange={e => setSchool(e.target.value)} placeholder="지망 학교 (예: 한양대)"
-            className="w-full mb-2 border border-[#eee7f8] rounded-lg px-2.5 py-1.5 text-[13px] outline-none focus:border-[#8f6bd0]" />
+            className="w-full mb-2 border border-line rounded-lg px-2.5 py-1.5 text-caption outline-none focus:border-primary-500" />
         )}
-        {mode === 'weakness' && <p className="text-[11px] text-[#8b859b] mb-2">📝 내가 그동안 틀린 오답(원인·영역)을 분석해 약점을 집중 출제해.</p>}
+        {mode === 'weakness' && <p className="text-micro text-neutral-500 mb-2">📝 내가 그동안 틀린 오답(원인·영역)을 분석해 약점을 집중 출제해.</p>}
 
         <button onClick={start}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#734db8] text-white px-3 py-1.5 text-[13px] font-bold hover:bg-[#734db8]">
+          className="inline-flex items-center gap-1.5 rounded-lg bg-primary-600 text-white px-3 py-1.5 text-caption font-bold hover:bg-primary-600">
           <FlaskConical size={14} /> {mode === 'general' ? '종합' : mode === 'area' ? (area || '영역') : mode === 'weakness' ? '약점' : '학교별'} 진단 시작
         </button>
-        {err && <p className="text-[12px] text-red-500 mt-1.5">{err}</p>}
+        {err && <p className="text-micro text-red-500 mt-1.5">{err}</p>}
       </div>
     );
   }
   if (phase === 'loading') {
-    return <p className="text-[12px] text-[#8b859b] py-3"><Loader2 size={14} className="animate-spin inline mr-1" /> AI가 진단 문제 10개 만드는 중… (20~40초)</p>;
+    return <p className="text-micro text-neutral-500 py-3"><Loader2 size={14} className="animate-spin inline mr-1" /> AI가 진단 문제 10개 만드는 중… (20~40초)</p>;
   }
 
   const allAnswered = qs.every((_, i) => picks[i]);
@@ -402,18 +402,18 @@ function TestMethod({ subject, onApply }: { subject: Subject; onApply: (l: strin
           // 독해 꼬리문제: 같은 지문은 위 문항에서 한 번만 보여주고 이어지는 문항엔 생략
           const showPassage = !!q.passage && q.passage !== qs[i - 1]?.passage;
           return (
-            <div key={i} className="rounded-lg border border-[#eee7f8] bg-white p-3" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>
+            <div key={i} className="rounded-lg border border-line bg-paper p-3" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>
               <div className="flex items-center gap-1.5 mb-1.5">
-                <span className="text-[10px] font-bold text-white bg-[#734db8] rounded px-1.5 py-0.5" style={{ fontFamily: 'inherit' }}>{q.area || '기타'}</span>
-                <span className="text-[11px] font-bold text-[#a39bb5]">{i + 1} / {qs.length}</span>
+                <span className="text-micro font-bold text-white bg-primary-600 rounded px-1.5 py-0.5" style={{ fontFamily: 'inherit' }}>{q.area || '기타'}</span>
+                <span className="text-micro font-bold text-neutral-500">{i + 1} / {qs.length}</span>
               </div>
               {showPassage && (
-                <div className="mb-2 bg-[#faf9f4] rounded-lg p-3 border border-[#f1ecfa]">
-                  <p className="text-[14px] text-[#30253f] whitespace-pre-wrap leading-[1.7]">{q.passage}</p>
-                  <p className="mt-2 pt-2 border-t border-[#f1ecfa] text-[11px] text-[#6f6a80]">출처 · {q.source || '창작 지문'}</p>
+                <div className="mb-2 bg-[#faf9f4] rounded-lg p-3 border border-primary-100">
+                  <p className="text-body text-neutral-800 whitespace-pre-wrap leading-[1.7]">{q.passage}</p>
+                  <p className="mt-2 pt-2 border-t border-primary-100 text-micro text-neutral-600">출처 · {q.source || '창작 지문'}</p>
                 </div>
               )}
-              <p className="text-[14px] text-[#30253f] whitespace-pre-wrap leading-[1.7] mb-2 font-semibold">{q.question}</p>
+              <p className="text-body text-neutral-800 whitespace-pre-wrap leading-[1.7] mb-2 font-semibold">{q.question}</p>
               <div className="space-y-1">
                 {q.choices.map(c => {
                   const on = picks[i] === c.label;
@@ -422,11 +422,11 @@ function TestMethod({ subject, onApply }: { subject: Subject; onApply: (l: strin
                   return (
                     <button key={c.label} disabled={graded}
                       onClick={() => setPicks(p => ({ ...p, [i]: c.label }))}
-                      className={`w-full text-left flex gap-1.5 rounded-lg border px-2 py-1.5 text-[13px] transition-colors ${
-                        isAns ? 'border-[#734db8] bg-[#f1ecfa] text-[#4b2c83] font-bold'
+                      className={`w-full text-left flex gap-1.5 rounded-lg border px-2 py-1.5 text-caption transition-colors ${
+                        isAns ? 'border-primary-600 bg-primary-100 text-primary-800 font-bold'
                         : isWrongPick ? 'border-red-300 bg-red-50 text-red-600'
-                        : on ? 'border-[#8f6bd0] bg-[#f0f7f3] text-[#30253f]'
-                        : 'border-[#eee7f8] bg-white text-[#6f6a80] hover:border-[#e0d5f3]'}`}>
+                        : on ? 'border-primary-500 bg-[#f0f7f3] text-neutral-800'
+                        : 'border-line bg-paper text-neutral-600 hover:border-primary-200'}`}>
                       <span className="shrink-0 font-bold">{c.label}</span>
                       <span className="whitespace-pre-wrap">{c.text}</span>
                     </button>
@@ -434,7 +434,7 @@ function TestMethod({ subject, onApply }: { subject: Subject; onApply: (l: strin
                 })}
               </div>
               {graded && q.explanation && (
-                <p className="text-[12px] text-[#6f6a80] mt-1.5 leading-relaxed bg-[#f1ecfa] rounded p-2 border border-[#eee7f8]"><b className="text-[#4b2c83]">해설</b> · {q.explanation}</p>
+                <p className="text-micro text-neutral-600 mt-1.5 leading-relaxed bg-primary-100 rounded p-2 border border-line"><b className="text-primary-800">해설</b> · {q.explanation}</p>
               )}
             </div>
           );
@@ -444,57 +444,57 @@ function TestMethod({ subject, onApply }: { subject: Subject; onApply: (l: strin
 
       {phase === 'solving' && (
         <button onClick={() => setPhase('done')} disabled={!allAnswered}
-          className="w-full mt-3 py-2.5 rounded-xl bg-[#734db8] text-white text-[13px] font-bold hover:bg-[#734db8] disabled:opacity-50">
+          className="w-full mt-3 py-2.5 rounded-xl bg-primary-600 text-white text-caption font-bold hover:bg-primary-600 disabled:opacity-50">
           {allAnswered ? '제출하고 결과 보기' : `아직 ${qs.filter((_, i) => !picks[i]).length}문제 남았어`}
         </button>
       )}
 
       {phase === 'done' && result && (
         <div className="mt-3">
-          <div className="rounded-xl border border-[#e0d5f3] bg-[#f1ecfa] p-3">
-            <p className="text-[13px] font-extrabold text-[#4b2c83]">{result.correct} / {qs.length} 맞음 · {result.pct}점 <span className="text-[11px] font-bold text-[#6f6a80]">· 추정 실력 {result.level}</span></p>
+          <div className="rounded-xl border border-primary-200 bg-primary-100 p-3">
+            <p className="text-caption font-extrabold text-primary-800">{result.correct} / {qs.length} 맞음 · {result.pct}점 <span className="text-micro font-bold text-neutral-600">· 추정 실력 {result.level}</span></p>
             <div className="flex flex-wrap gap-1.5 mt-1.5">
               {result.areas.map(a => (
-                <span key={a.area} className="text-[11px] font-semibold rounded-full px-2 py-0.5 border" style={{ color: a.pct < 60 ? '#734db8' : '#734db8', borderColor: a.pct < 60 ? '#e0d5f3' : '#e0d5f3', background: a.pct < 60 ? '#f1ecfa' : '#fff' }}>
+                <span key={a.area} className="text-micro font-semibold rounded-full px-2 py-0.5 border" style={{ color: a.pct < 60 ? '#734db8' : '#734db8', borderColor: a.pct < 60 ? '#e0d5f3' : '#e0d5f3', background: a.pct < 60 ? '#f1ecfa' : '#fff' }}>
                   {a.area} {a.pct}%
                 </span>
               ))}
             </div>
-            <p className="text-[11px] text-[#4b2c83] mt-1.5 inline-flex items-center gap-1"><CheckCircle2 size={12} /> 진단 결과·영역별 데이터를 대시보드에 저장했어.</p>
+            <p className="text-micro text-primary-800 mt-1.5 inline-flex items-center gap-1"><CheckCircle2 size={12} /> 진단 결과·영역별 데이터를 대시보드에 저장했어.</p>
           </div>
 
           {/* 틀린 문제 오답노트 정리 (컴팩트) */}
           {wrongList.length > 0 && (
-            <div className="mt-3 rounded-xl border border-[#e0d5f3] bg-[#f1ecfa] p-3">
-              <p className="text-[13px] font-extrabold text-[#734db8] mb-2">📕 틀린 {wrongList.length}문제 오답노트 정리 <span className="text-[11px] font-medium text-[#a58ad6]">간단히 채우고 저장하면 오답노트로 넘어가</span></p>
+            <div className="mt-3 rounded-xl border border-primary-200 bg-primary-100 p-3">
+              <p className="text-caption font-extrabold text-primary-600 mb-2">📕 틀린 {wrongList.length}문제 오답노트 정리 <span className="text-micro font-medium text-primary-700">간단히 채우고 저장하면 오답노트로 넘어가</span></p>
               <div className="space-y-2.5">
                 {wrongList.map(({ q, i }) => {
                   const inp = wnote[i] || {};
                   const set = (patch: Partial<{ reason: string; syntax: string; words: string }>) => setWnote(w => ({ ...w, [i]: { ...w[i], ...patch } }));
                   return (
-                    <div key={i} className="rounded-lg border border-[#f1ecfa] bg-white p-2.5">
-                      <p className="text-[12px] text-[#6f6a80] mb-1.5"><b className="text-[#734db8]">{q.area}</b> · 내 답 {picks[i]} / 정답 {q.answer} — {q.question.slice(0, 46)}{q.question.length > 46 ? '…' : ''}</p>
+                    <div key={i} className="rounded-lg border border-primary-100 bg-paper p-2.5">
+                      <p className="text-micro text-neutral-600 mb-1.5"><b className="text-primary-600">{q.area}</b> · 내 답 {picks[i]} / 정답 {q.answer} — {q.question.slice(0, 46)}{q.question.length > 46 ? '…' : ''}</p>
                       <div className="space-y-1">
-                        <input disabled={notesSaved} value={inp.reason || ''} onChange={e => set({ reason: e.target.value })} placeholder="오답 고른 이유 (간단히)" className="w-full border border-[#eee7f8] rounded-md px-2 py-1.5 text-[12px] outline-none focus:border-[#a58ad6] bg-white disabled:bg-[#faf7f0]" />
-                        <input disabled={notesSaved} value={inp.syntax || ''} onChange={e => set({ syntax: e.target.value })} placeholder="몰랐던 구문 / 해석 안 된 문장" className="w-full border border-[#eee7f8] rounded-md px-2 py-1.5 text-[12px] outline-none focus:border-[#a58ad6] bg-white disabled:bg-[#faf7f0]" />
-                        <input disabled={notesSaved} value={inp.words || ''} onChange={e => set({ words: e.target.value })} placeholder="모르는 단어 (쉼표로 구분)" className="w-full border border-[#eee7f8] rounded-md px-2 py-1.5 text-[12px] outline-none focus:border-[#a58ad6] bg-white disabled:bg-[#faf7f0]" />
+                        <input disabled={notesSaved} value={inp.reason || ''} onChange={e => set({ reason: e.target.value })} placeholder="오답 고른 이유 (간단히)" className="w-full border border-line rounded-md px-2 py-1.5 text-micro outline-none focus:border-primary-400 bg-paper disabled:bg-[#faf7f0]" />
+                        <input disabled={notesSaved} value={inp.syntax || ''} onChange={e => set({ syntax: e.target.value })} placeholder="몰랐던 구문 / 해석 안 된 문장" className="w-full border border-line rounded-md px-2 py-1.5 text-micro outline-none focus:border-primary-400 bg-paper disabled:bg-[#faf7f0]" />
+                        <input disabled={notesSaved} value={inp.words || ''} onChange={e => set({ words: e.target.value })} placeholder="모르는 단어 (쉼표로 구분)" className="w-full border border-line rounded-md px-2 py-1.5 text-micro outline-none focus:border-primary-400 bg-paper disabled:bg-[#faf7f0]" />
                       </div>
                     </div>
                   );
                 })}
               </div>
               {notesSaved ? (
-                <p className="mt-2 text-[12px] font-bold text-[#4b2c83] inline-flex items-center gap-1"><BookmarkCheck size={13} /> 오답노트에 저장했어 · 오답노트 탭에서 수정할 수 있어</p>
+                <p className="mt-2 text-micro font-bold text-primary-800 inline-flex items-center gap-1"><BookmarkCheck size={13} /> 오답노트에 저장했어 · 오답노트 탭에서 수정할 수 있어</p>
               ) : (
                 <button onClick={saveNotes} disabled={savingNotes}
-                  className="mt-2 w-full py-2.5 rounded-xl bg-[#734db8] text-white text-[13px] font-bold hover:bg-[#734db8] disabled:opacity-60 inline-flex items-center justify-center gap-1.5">
+                  className="mt-2 w-full py-2.5 rounded-xl bg-primary-600 text-white text-caption font-bold hover:bg-primary-600 disabled:opacity-60 inline-flex items-center justify-center gap-1.5">
                   {savingNotes ? <Loader2 size={14} className="animate-spin" /> : <BookmarkCheck size={14} />} 오답노트에 저장
                 </button>
               )}
             </div>
           )}
 
-          <button onClick={start} className="mt-2 text-[12px] font-bold text-[#8b859b] hover:text-[#4b2c83]">🔄 다시 진단</button>
+          <button onClick={start} className="mt-2 text-micro font-bold text-neutral-500 hover:text-primary-800">🔄 다시 진단</button>
         </div>
       )}
     </div>

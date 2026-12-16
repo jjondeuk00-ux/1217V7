@@ -36,18 +36,18 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
   const isMath = subject === 'math';
   // 과목별 색: 영어=초록, 수학=보라
   const acc = {
-    t6: isMath ? 'text-[#734db8]' : 'text-[#4b2c83]',
-    t7: isMath ? 'text-[#734db8]' : 'text-[#4b2c83]',
-    t5: isMath ? 'text-[#734db8]' : 'text-[#4b2c83]',
-    th8: isMath ? 'hover:text-[#734db8]' : 'hover:text-[#4b2c83]',
-    b2: isMath ? 'border-[#f1ecfa]' : 'border-[#e0d5f3]',
-    bg50: isMath ? 'bg-[#f1ecfa]' : 'bg-[#f1ecfa]',
-    bh100: isMath ? 'hover:bg-[#f1ecfa]' : 'hover:bg-[#e9f4ee]',
-    s: isMath ? 'bg-[#8f6bd0]' : 'bg-[#734db8]',
-    sh: isMath ? 'hover:bg-[#8f6bd0]' : 'hover:bg-[#734db8]',
-    f4: isMath ? 'focus:border-[#e0d5f3]' : 'focus:border-[#8f6bd0]',
-    panel: isMath ? 'bg-[#f1ecfa]' : 'bg-[#f1ecfa]',
-    draw: isMath ? 'bg-[#f1ecfa] text-[#734db8] border border-[#e0d5f3] hover:bg-[#f1ecfa]' : 'bg-[#f1ecfa] text-[#4b2c83] border border-[#e0d5f3] hover:bg-[#f1ecfa]',
+    t6: isMath ? 'text-primary-600' : 'text-primary-800',
+    t7: isMath ? 'text-primary-600' : 'text-primary-800',
+    t5: isMath ? 'text-primary-600' : 'text-primary-800',
+    th8: isMath ? 'hover:text-primary-600' : 'hover:text-primary-800',
+    b2: isMath ? 'border-primary-100' : 'border-primary-200',
+    bg50: isMath ? 'bg-primary-100' : 'bg-primary-100',
+    bh100: isMath ? 'hover:bg-primary-100' : 'hover:bg-success-soft',
+    s: isMath ? 'bg-primary-600' : 'bg-primary-600',
+    sh: isMath ? 'hover:bg-primary-600' : 'hover:bg-primary-600',
+    f4: isMath ? 'focus:border-primary-200' : 'focus:border-primary-500',
+    panel: isMath ? 'bg-primary-100' : 'bg-primary-100',
+    draw: isMath ? 'bg-primary-100 text-primary-600 border border-primary-200 hover:bg-primary-100' : 'bg-primary-100 text-primary-800 border border-primary-200 hover:bg-primary-100',
   };
   const [comments, setComments] = useState<CommentRow[]>([]);
   const [body, setBody] = useState('');
@@ -293,16 +293,16 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
   function renderComment(c: CommentRow, depth: number) {
     const kids = childrenOf(c.id);
     return (
-      <div key={c.id} className={depth > 0 ? 'mt-1.5 pl-3.5 border-l-2 border-[#eee7f8]' : ''}>
+      <div key={c.id} className={depth > 0 ? 'mt-1.5 pl-3.5 border-l-2 border-line' : ''}>
         <div
           className={`rounded-lg px-3 py-2 text-sm ${
-            c.author_role === 'mentor' ? 'bg-[#eef5fb] border border-[#d5e6f5]' : 'bg-[#f1ecfa]'
+            c.author_role === 'mentor' ? 'bg-[#eef5fb] border border-[#d5e6f5]' : 'bg-primary-100'
           }`}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold text-[#6f6a80]">
+            <span className="text-micro font-bold text-neutral-600">
               {c.author_name || '익명'}
-              {c.author_role === 'mentor' && <span className="ml-1 text-[#4b2c83]">· 멘토</span>}
+              {c.author_role === 'mentor' && <span className="ml-1 text-primary-800">· 멘토</span>}
               {c.ai_generated && (
                 <span className={`ml-1 inline-flex items-center gap-0.5 ${acc.t6}`}>
                   <Sparkles size={10} /> AI
@@ -310,17 +310,17 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
               )}
             </span>
             <div className="flex items-center gap-2 shrink-0">
-              <span className="text-[10px] text-[#a39bb5]">{fmt(c.created_at)}</span>
+              <span className="text-micro text-neutral-500">{fmt(c.created_at)}</span>
               {(c.author_id === profile?.id || isMentor) && editId !== c.id && fixId !== c.id && (
                 <>
                   {isMentor && c.ai_generated && (
-                    <button onClick={() => { setFixId(c.id); setFixText(''); setFixErr(''); }} className={`text-[10px] font-semibold ${acc.t6} ${acc.th8}`}>AI로 고치기</button>
+                    <button onClick={() => { setFixId(c.id); setFixText(''); setFixErr(''); }} className={`text-micro font-semibold ${acc.t6} ${acc.th8}`}>AI로 고치기</button>
                   )}
                   {isMentor && c.body && (
                     <button
                       onClick={() => proofread(c)}
                       disabled={proofId === c.id}
-                      className={`flex items-center gap-0.5 text-[10px] font-semibold disabled:opacity-50 ${acc.t6} ${acc.th8}`}
+                      className={`flex items-center gap-0.5 text-micro font-semibold disabled:opacity-50 ${acc.t6} ${acc.th8}`}
                     >
                       {proofId === c.id ? <Loader2 size={11} className="animate-spin" /> : <Sparkles size={11} />}
                       AI 교정
@@ -328,21 +328,21 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
                   )}
                   {isMentor && c.body && (
                     savedIds.has(c.id) ? (
-                      <span className="flex items-center gap-0.5 text-[10px] font-semibold text-[#4b2c83]"><BookmarkCheck size={11} /> 저장됨</span>
+                      <span className="flex items-center gap-0.5 text-micro font-semibold text-primary-800"><BookmarkCheck size={11} /> 저장됨</span>
                     ) : (
                       <button
                         onClick={() => saveToKnowledge(c)}
                         disabled={savingId === c.id}
-                        className={`flex items-center gap-0.5 text-[10px] font-semibold ${acc.t6} ${acc.th8} disabled:opacity-50`}
+                        className={`flex items-center gap-0.5 text-micro font-semibold ${acc.t6} ${acc.th8} disabled:opacity-50`}
                       >
                         {savingId === c.id ? <Loader2 size={11} className="animate-spin" /> : <BookmarkPlus size={11} />}
                         지식베이스 저장
                       </button>
                     )
                   )}
-                  <button onClick={() => { setEditId(c.id); setEditText(c.body); }} className="text-[10px] text-[#8b859b] hover:text-[#4b2c83]">편집</button>
+                  <button onClick={() => { setEditId(c.id); setEditText(c.body); }} className="text-micro text-neutral-500 hover:text-primary-800">편집</button>
                   {isMentor && (
-                    <button onClick={() => remove(c.id)} className="text-[10px] text-red-400 hover:text-red-600">삭제</button>
+                    <button onClick={() => remove(c.id)} className="text-micro text-red-400 hover:text-red-600">삭제</button>
                   )}
                 </>
               )}
@@ -350,42 +350,42 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
           </div>
           {editId === c.id ? (
             <div className="mt-1">
-              <textarea value={editText} onChange={e => setEditText(e.target.value)} rows={3} className="w-full border border-[#8f6bd0] rounded-lg px-2 py-1 text-sm outline-none resize-y bg-white" />
+              <textarea value={editText} onChange={e => setEditText(e.target.value)} rows={3} className="w-full border border-primary-500 rounded-lg px-2 py-1 text-sm outline-none resize-y bg-paper" />
               <div className="flex gap-2 mt-1">
-                <button onClick={() => saveEdit(c.id)} className="text-[11px] font-bold text-[#4b2c83]">저장</button>
-                <button onClick={() => { setEditId(null); setEditText(''); }} className="text-[11px] text-[#8b859b]">취소</button>
+                <button onClick={() => saveEdit(c.id)} className="text-micro font-bold text-primary-800">저장</button>
+                <button onClick={() => { setEditId(null); setEditText(''); }} className="text-micro text-neutral-500">취소</button>
               </div>
             </div>
           ) : (
             <>
-              {c.body && <MathText text={c.body} className={`text-[#30253f] mt-0.5 ${c.ai_generated ? '' : ''}`} />}
+              {c.body && <MathText text={c.body} className={`text-neutral-800 mt-0.5 ${c.ai_generated ? '' : ''}`} />}
               {c.image_url && (
                 <div className="mt-1.5">
-                  <ZoomableImage src={c.image_url} alt="첨부" className="max-h-[70vh] rounded-lg border border-[#eee7f8] bg-[#f1ecfa]" />
+                  <ZoomableImage src={c.image_url} alt="첨부" className="max-h-[70vh] rounded-lg border border-line bg-primary-100" />
                 </div>
               )}
-              {knowErrId === c.id && <p className="mt-1 text-[11px] text-red-500">{knowErrMsg}</p>}
-              {proofErrId === c.id && <p className="mt-1 text-[11px] text-red-500">{proofErrMsg}</p>}
+              {knowErrId === c.id && <p className="mt-1 text-micro text-red-500">{knowErrMsg}</p>}
+              {proofErrId === c.id && <p className="mt-1 text-micro text-red-500">{proofErrMsg}</p>}
               {/* 멘토: 이 AI 답변이 부적절하면 지시를 입력해 다시 생성 */}
               {fixId === c.id && (
                 <div className={`mt-2 rounded-lg border ${acc.b2} ${acc.panel} p-2`}>
-                  <p className={`text-[11px] font-bold ${acc.t7} mb-1`}>AI에게 줄 지시 — 이대로 다시 첨삭해요</p>
+                  <p className={`text-micro font-bold ${acc.t7} mb-1`}>AI에게 줄 지시 — 이대로 다시 첨삭해요</p>
                   <textarea
                     value={fixText}
                     onChange={e => setFixText(e.target.value)}
                     rows={2}
                     placeholder="예: 정답은 ②가 맞아. 밑줄의 that of를 근거로 비교대상 단복수로 다시 설명해줘."
-                    className={`w-full border ${acc.b2} rounded-lg px-2 py-1.5 text-sm outline-none ${acc.f4} resize-y bg-white`}
+                    className={`w-full border ${acc.b2} rounded-lg px-2 py-1.5 text-sm outline-none ${acc.f4} resize-y bg-paper`}
                   />
                   <div className="flex gap-2 mt-1.5">
                     <button onClick={() => regenerate(c.id)} disabled={fixing || !fixText.trim()} className={`flex items-center gap-1 text-xs font-bold text-white ${acc.s} rounded-lg px-3 py-1.5 ${acc.sh} transition-colors disabled:opacity-50`}>
                       {fixing ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
                       {fixing ? '다시 생성 중…' : '이 지시로 다시 생성'}
                     </button>
-                    <button onClick={() => { setFixId(null); setFixText(''); setFixErr(''); }} disabled={fixing} className="text-xs font-bold text-[#8b859b] px-2 py-1.5">취소</button>
+                    <button onClick={() => { setFixId(null); setFixText(''); setFixErr(''); }} disabled={fixing} className="text-xs font-bold text-neutral-500 px-2 py-1.5">취소</button>
                   </div>
-                  {fixErr && <p className="text-[11px] text-red-500 mt-1">{fixErr}</p>}
-                  <p className="text-[11px] text-[#a39bb5] mt-1">생성되면 이 답변이 새 내용으로 교체돼요. (이후 '편집'으로 더 다듬을 수 있어요)</p>
+                  {fixErr && <p className="text-micro text-red-500 mt-1">{fixErr}</p>}
+                  <p className="text-micro text-neutral-500 mt-1">생성되면 이 답변이 새 내용으로 교체돼요. (이후 '편집'으로 더 다듬을 수 있어요)</p>
                 </div>
               )}
             </>
@@ -396,7 +396,7 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
               <Reactions targetType="note_comment" targetId={c.id} accent={isMath ? 'violet' : 'green'} />
               <button
                 onClick={() => { setReplyTo(v => v === c.id ? null : c.id); setReplyText(''); }}
-                className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#8b859b] hover:text-[#4b2c83] ml-auto"
+                className="inline-flex items-center gap-0.5 text-micro font-semibold text-neutral-500 hover:text-primary-800 ml-auto"
               >
                 <CornerDownRight size={12} /> 답글
               </button>
@@ -412,7 +412,7 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
               value={replyText}
               onChange={e => setReplyText(e.target.value)}
               placeholder="답글 달기"
-              className={`flex-1 border border-[#eee7f8] rounded-xl px-3 py-1.5 text-sm text-[#30253f] outline-none resize-y bg-white ${acc.f4}`}
+              className={`flex-1 border border-line rounded-xl px-3 py-1.5 text-sm text-neutral-800 outline-none resize-y bg-paper ${acc.f4}`}
             />
             <button
               onClick={() => sendReply(c.id)}
@@ -431,7 +431,7 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
   }
 
   return (
-    <div className="mt-3 pt-2.5 border-t border-dashed border-[#eee7f8]">
+    <div className="mt-3 pt-2.5 border-t border-dashed border-line">
       {/* AI 진단 — 내가 쓴 분석(원인·정답근거·교정)을 AI가 검증하고 사고/지식 판정 */}
       <div className="mb-3">
         <button
@@ -442,45 +442,45 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
           {diagLoading ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
           {diagLoading ? 'AI가 네 분석 검증 중…' : '🔎 AI 진단 (내 분석 검증)'}
         </button>
-        {diagErr && <p className="mt-1 text-[11px] text-red-500">{diagErr}</p>}
+        {diagErr && <p className="mt-1 text-micro text-red-500">{diagErr}</p>}
 
         {diag && (
           <div className={`mt-2 rounded-xl border ${acc.b2} ${acc.panel} p-3 space-y-2`}>
             <div className="flex items-center gap-1.5 flex-wrap">
-              {diag.subtype && <span className="text-[11px] font-black px-2 py-0.5 rounded-full bg-[#f1ecfa] text-[#4b2c83]">{diag.subtype}</span>}
-              {typeof diag.confidence === 'number' && <span className="text-[10px] text-[#a39bb5]">확신 {Math.round(diag.confidence * 100)}%</span>}
+              {diag.subtype && <span className="text-micro font-black px-2 py-0.5 rounded-full bg-primary-100 text-primary-800">{diag.subtype}</span>}
+              {typeof diag.confidence === 'number' && <span className="text-micro text-neutral-500">확신 {Math.round(diag.confidence * 100)}%</span>}
             </div>
-            {diag.answer && <p className="text-[13px] text-[#30253f]"><span className="font-bold">🎯 정답</span> {diag.answer}</p>}
+            {diag.answer && <p className="text-caption text-neutral-800"><span className="font-bold">🎯 정답</span> {diag.answer}</p>}
             {diag.cause_check?.say && (
-              <p className="text-[13px] text-[#30253f]"><span className="font-bold">{diag.cause_check.ok ? '✅' : '❌'} 체크한 원인</span> {diag.cause_check.say}</p>
+              <p className="text-caption text-neutral-800"><span className="font-bold">{diag.cause_check.ok ? '✅' : '❌'} 체크한 원인</span> {diag.cause_check.say}</p>
             )}
             {diag.evidence_check?.say && (
-              <p className="text-[13px] text-[#30253f]"><span className="font-bold">{diag.evidence_check.ok ? '✅' : '📝'} 정답근거</span> {diag.evidence_check.say}</p>
+              <p className="text-caption text-neutral-800"><span className="font-bold">{diag.evidence_check.ok ? '✅' : '📝'} 정답근거</span> {diag.evidence_check.say}</p>
             )}
             {diag.correction_check?.say && (
-              <p className="text-[13px] text-[#30253f]"><span className="font-bold">{diag.correction_check.ok ? '✅' : '🔧'} 네 교정</span> {diag.correction_check.say}</p>
+              <p className="text-caption text-neutral-800"><span className="font-bold">{diag.correction_check.ok ? '✅' : '🔧'} 네 교정</span> {diag.correction_check.say}</p>
             )}
-            {diag.solution && <p className="text-[13px] text-[#4b2c83] font-semibold"><span className="font-bold">💡 </span>{diag.solution}</p>}
+            {diag.solution && <p className="text-caption text-primary-800 font-semibold"><span className="font-bold">💡 </span>{diag.solution}</p>}
 
             {diagConfirmed === null ? (
               <div className="flex items-center gap-2 pt-1">
-                <span className="text-[11px] font-bold text-[#6f6a80]">이 진단 맞아?</span>
-                <button onClick={() => confirmDiag(true)} className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#f1ecfa] text-[#4b2c83] border border-[#e0d5f3]">⭕ 맞아</button>
-                <button onClick={() => confirmDiag(false)} className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white text-[#8b859b] border border-[#eee7f8]">❌ 아니야</button>
+                <span className="text-micro font-bold text-neutral-600">이 진단 맞아?</span>
+                <button onClick={() => confirmDiag(true)} className="text-micro font-bold px-2.5 py-1 rounded-lg bg-primary-100 text-primary-800 border border-primary-200">⭕ 맞아</button>
+                <button onClick={() => confirmDiag(false)} className="text-micro font-bold px-2.5 py-1 rounded-lg bg-paper text-neutral-500 border border-line">❌ 아니야</button>
               </div>
             ) : (
-              <p className="text-[11px] text-[#4b2c83] font-semibold pt-1">{diagConfirmed ? '좋아 — 같은 유형 또 틀리나 복습 때 확인할게.' : '알겠어 — 네 생각을 아래 코멘트로 남겨봐. 다시 봐줄게.'}</p>
+              <p className="text-micro text-primary-800 font-semibold pt-1">{diagConfirmed ? '좋아 — 같은 유형 또 틀리나 복습 때 확인할게.' : '알겠어 — 네 생각을 아래 코멘트로 남겨봐. 다시 봐줄게.'}</p>
             )}
           </div>
         )}
       </div>
 
-      <div className="flex items-center gap-1 text-xs font-bold text-[#6f6a80] mb-2">
+      <div className="flex items-center gap-1 text-xs font-bold text-neutral-600 mb-2">
         <MessageSquare size={13} /> 멘토 코멘트{comments.length > 0 ? ` (${comments.length})` : ''}
       </div>
 
       {loaded && comments.length === 0 && (
-        <p className="text-xs text-[#a39bb5] mb-2">
+        <p className="text-xs text-neutral-500 mb-2">
           {isMentor ? '아직 코멘트가 없어. 첫 피드백을 남겨줘.' : '아직 멘토 코멘트가 없어.'}
         </p>
       )}
@@ -501,16 +501,16 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
             {generating ? 'AI가 오답 분석 중…' : 'AI 자동답변 생성'}
           </button>
           {isAiDraft && !generating && (
-            <p className={`mt-1 text-[11px] ${acc.t5}`}>
+            <p className={`mt-1 text-micro ${acc.t5}`}>
               AI 초안이야. 검토·수정한 뒤 등록해. 등록하면 코멘트에 AI 표시가 붙어.
             </p>
           )}
-          {aiError && <p className="mt-1 text-[11px] text-red-500">{aiError}</p>}
+          {aiError && <p className="mt-1 text-micro text-red-500">{aiError}</p>}
         </div>
       )}
 
       {/* 입력칸: 타이핑 + (수학이면 기호 팔레트) + 손글씨/카메라/사진이 한 박스 안에 */}
-      <div className="mt-2 border border-[#eee7f8] rounded-xl bg-white overflow-hidden focus-within:border-[#8f6bd0] transition-colors">
+      <div className="mt-2 border border-line rounded-xl bg-paper overflow-hidden focus-within:border-primary-500 transition-colors">
         {isMath && (
           <div className="flex flex-wrap gap-1 px-2 pt-2">
             {MATH_SYMBOLS.map(s => (
@@ -518,7 +518,7 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
                 key={s}
                 type="button"
                 onClick={() => setBody(b => b + s)}
-                className={`w-7 h-7 text-sm rounded-md border border-[#eee7f8] bg-[#faf9fc] text-[#5b4b7a] hover:border-[#e0d5f3] hover:${acc.bg50} transition-colors`}
+                className={`w-7 h-7 text-sm rounded-md border border-line bg-[#faf9fc] text-[#5b4b7a] hover:border-primary-200 hover:${acc.bg50} transition-colors`}
               >
                 {s}
               </button>
@@ -533,17 +533,17 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
             if (!e.target.value.trim()) setIsAiDraft(false);
           }}
           placeholder={isMentor ? '학생에게 코멘트 남기기 (수식은 $...$ 로 쓰면 예쁘게 나와요)' : '멘토에게 질문·답글'}
-          className="w-full px-3 py-2 text-sm text-[#30253f] outline-none resize-y bg-transparent border-0"
+          className="w-full px-3 py-2 text-sm text-neutral-800 outline-none resize-y bg-transparent border-0"
         />
         {body.includes('$') && (
-          <div className="px-3 py-2 border-t border-dashed border-[#eee7f8] bg-[#f1ecfa]">
-            <p className="text-[10px] font-bold text-[#a39bb5] mb-1">미리보기</p>
-            <MathText text={body} className="text-sm text-[#30253f]" />
+          <div className="px-3 py-2 border-t border-dashed border-line bg-primary-100">
+            <p className="text-micro font-bold text-neutral-500 mb-1">미리보기</p>
+            <MathText text={body} className="text-sm text-neutral-800" />
           </div>
         )}
         {img && (
           <div className="px-2 pb-2 relative inline-block">
-            <PreviewThumb src={img.preview} alt="첨부한 손글씨/사진" className="max-h-56 rounded-lg border border-[#eee7f8] bg-[#f1ecfa]" />
+            <PreviewThumb src={img.preview} alt="첨부한 손글씨/사진" className="max-h-56 rounded-lg border border-line bg-primary-100" />
             <button
               type="button"
               onClick={() => setImg(null)}
@@ -554,18 +554,18 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
             </button>
           </div>
         )}
-        <div className="flex items-center gap-2 flex-wrap px-2 py-2 border-t border-[#f1ecfa] bg-[#fffaf4]">
-          <button type="button" onClick={() => setDrawOpen(true)} className={`flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#f1ecfa] ${acc.t7} border border-[#e0d5f3] text-xs font-bold hover:bg-[#f1ecfa] transition-colors`}>
+        <div className="flex items-center gap-2 flex-wrap px-2 py-2 border-t border-primary-100 bg-[#fffaf4]">
+          <button type="button" onClick={() => setDrawOpen(true)} className={`flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-100 ${acc.t7} border border-primary-200 text-xs font-bold hover:bg-primary-100 transition-colors`}>
             <PenLine size={13} /> 손글씨
           </button>
-          <button type="button" onClick={() => setCameraOpen(true)} className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white text-[#6f6a80] border border-[#eee7f8] text-xs font-bold hover:border-[#8f6bd0] transition-colors">
+          <button type="button" onClick={() => setCameraOpen(true)} className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-paper text-neutral-600 border border-line text-xs font-bold hover:border-primary-500 transition-colors">
             <Camera size={13} /> 카메라
           </button>
           <PhotoPickButton onPick={attachPhoto} />
           <button
             onClick={send}
             disabled={sending || (!body.trim() && !img)}
-            className="ml-auto shrink-0 flex items-center justify-center gap-1 px-3.5 h-9 rounded-xl bg-[#734db8] text-white text-sm font-bold hover:bg-[#734db8] transition-colors disabled:opacity-50"
+            className="ml-auto shrink-0 flex items-center justify-center gap-1 px-3.5 h-9 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-600 transition-colors disabled:opacity-50"
           >
             <Send size={15} /> 등록
           </button>

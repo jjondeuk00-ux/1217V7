@@ -1,3 +1,5 @@
+import { scrollAppTop } from '@/lib/appViewport';
+import { portalTarget } from '@/lib/appViewport';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Hand, Bookmark, ChevronLeft, FileText, Library, Loader2, Star, Upload, X, Check, Clock, Search } from 'lucide-react';
@@ -61,8 +63,8 @@ interface Review { buyer_id: string; rating: number; body: string; created_at: s
 type DoneInfo = { price: number; depositor: string };
 type View = { k: 'list' } | { k: 'detail'; id: string } | { k: 'library' } | { k: 'shelf' } | { k: 'register'; prefill?: RegisterPrefill } | { k: 'requests' } | { k: 'request-write' } | { k: 'mreq' } | { k: 'sales' } | { k: 'done'; title: string; pending?: boolean; info?: DoneInfo } | { k: 'transfers' } | { k: 'review' } | { k: 'payouts' } | { k: 'verify' };
 
-const card = 'rounded-[20px] bg-white p-[18px]';
-const primaryBtn = 'w-full py-3.5 rounded-[14px] bg-[#734db8] text-white text-[16px] font-bold disabled:opacity-50';
+const card = 'rounded-card bg-paper p-[18px]';
+const primaryBtn = 'w-full py-3.5 rounded-control bg-primary-600 text-white text-section font-bold disabled:opacity-50';
 const rating = (it: Item) => (it.rating_count ? (it.rating_sum / it.rating_count).toFixed(1) : null);
 const priceLabel = (p: number) => (p === 0 ? '무료' : won(p));
 const mb = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)}MB` : `${Math.max(1, Math.round(n / 1024))}KB`);
@@ -82,7 +84,7 @@ function Back({ label, onClick }: { label: string; onClick: () => void }) {
 }
 
 function PdfIcon() {
-  return <span className="w-10 h-10 rounded-xl bg-[#f1ecfa] text-[#734db8] flex items-center justify-center shrink-0"><FileText size={18} /></span>;
+  return <span className="w-10 h-10 rounded-xl bg-primary-100 text-primary-600 flex items-center justify-center shrink-0"><FileText size={18} /></span>;
 }
 
 export function Market({ onInner, openLibrary, openSales, onGoConsult, openItem }: { onInner?: (inner: boolean) => void; openLibrary?: number; openSales?: number; onGoConsult?: () => void; openItem?: { id: string; nonce: number } | null } = {}) {
@@ -101,7 +103,7 @@ export function Market({ onInner, openLibrary, openSales, onGoConsult, openItem 
     return () => window.removeEventListener('kkojib:go', h);
   }, []);
   useEffect(() => { if (openSales) setView({ k: 'sales' }); }, [openSales]); // 멘토 홈 정산현황 카드 → 판매·정산
-  useEffect(() => { onInner?.(view.k !== 'list'); window.scrollTo({ top: 0 }); }, [view.k, onInner]);
+  useEffect(() => { onInner?.(view.k !== 'list'); scrollAppTop(); }, [view.k, onInner]);
   const isMentor = profile?.role === 'mentor';
 
   if (view.k === 'detail') return <Detail id={view.id} onBack={() => setView({ k: 'list' })} onDone={(title, pending, info) => setView({ k: 'done', title, pending, info })} onLibrary={() => setView({ k: 'library' })} onShelf={() => setView({ k: 'shelf' })} onOpen={(id) => setView({ k: 'detail', id })} onGoConsult={onGoConsult} />;
@@ -152,63 +154,63 @@ function MarketList({ isMentor, targetSchool, onOpen, onLibrary, onRegister, onG
     return [...l].sort((a, b) => (sort === 'new' ? b.created_at.localeCompare(a.created_at) : b.sales_count - a.sales_count || b.created_at.localeCompare(a.created_at)));
   }, [items, sellers, cat, scope, sort, schoolKey, q]);
 
-  const chip = (on: boolean) => `shrink-0 text-[13px] font-bold px-3 py-1.5 rounded-full ${on ? 'bg-[#734db8] text-white' : 'bg-white text-[#6f6a80]'}`;
+  const chip = (on: boolean) => `shrink-0 text-caption font-bold px-3 py-1.5 rounded-full ${on ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`;
 
   return (
     <div>
       <div className="flex items-center gap-2 mb-3">
         <div className="ml-auto flex gap-1.5">
           {/* 멘토: 내 자료함 = 내가 판매하는 자료(판매·정산은 그 안에서). 준비생: 받은 자료 */}
-          <button onClick={onLibrary} className="inline-flex items-center gap-1 text-[13px] font-bold text-[#734db8] px-1 py-1.5"><Library size={13} /> 내 자료함</button>
-          {!isMentor && <button onClick={onRequests} className="inline-flex items-center gap-1 text-[13px] font-bold text-[#734db8] px-1 py-1.5"><Hand size={13} /> 필요한 자료 요청하기</button>}
+          <button onClick={onLibrary} className="inline-flex items-center gap-1 text-caption font-bold text-primary-600 px-1 py-1.5"><Library size={13} /> 내 자료함</button>
+          {!isMentor && <button onClick={onRequests} className="inline-flex items-center gap-1 text-caption font-bold text-primary-600 px-1 py-1.5"><Hand size={13} /> 필요한 자료 요청하기</button>}
         </div>
       </div>
       <div className="relative mb-2.5">
-        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8b859b]" />
+        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="자료·학교·멘토 이름으로 검색" aria-label="마켓 검색"
-          className="w-full rounded-[14px] bg-[#f6f3fb] pl-10 pr-9 py-2.5 text-[14px] outline-none border border-transparent focus:border-[#a58ad6]" />
-        {q && <button onClick={() => setQ('')} aria-label="검색어 지우기" className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8b859b]"><X size={15} /></button>}
+          className="w-full rounded-control bg-neutral-100 pl-10 pr-9 py-2.5 text-body outline-none border border-transparent focus:border-primary-400" />
+        {q && <button onClick={() => setQ('')} aria-label="검색어 지우기" className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500"><X size={15} /></button>}
       </div>
       <div className="flex items-center gap-1.5 mb-2">
         <button className={chip(scope === 'all')} onClick={() => setScope('all')}>전체</button>
         <button className={chip(scope === 'school')} onClick={() => setScope('school')} disabled={!schoolKey} title={schoolKey ? '' : '프로필에서 목표 학교를 정해 주세요'}>목표 학교</button>
-        <div className="ml-auto flex gap-2 text-[13px] font-bold">
+        <div className="ml-auto flex gap-2 text-caption font-bold">
           {([['popular', '인기순'], ['new', '최신순']] as const).map(([k, l]) => (
-            <button key={k} onClick={() => setSort(k)} className={sort === k ? 'text-[#4b2c83]' : 'text-[#8b859b]'}>{l}</button>
+            <button key={k} onClick={() => setSort(k)} className={sort === k ? 'text-primary-800' : 'text-neutral-500'}>{l}</button>
           ))}
         </div>
       </div>
       <div className="flex gap-1.5 overflow-x-auto pb-1 mb-3 -mx-0.5 px-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {['전체', ...MARKET_CATEGORIES].map((c) => (
-          <button key={c} onClick={() => setCat(c)} className={`shrink-0 text-[12px] font-semibold px-2.5 py-1 rounded-lg ${cat === c ? 'bg-[#f1ecfa] text-[#4b2c83]' : 'text-[#6f6a80]'}`}>{c}</button>
+          <button key={c} onClick={() => setCat(c)} className={`shrink-0 text-micro font-semibold px-2.5 py-1 rounded-lg ${cat === c ? 'bg-primary-100 text-primary-800' : 'text-neutral-600'}`}>{c}</button>
         ))}
       </div>
       <div className="flex items-center mb-2">
-        <p className="text-[14px] font-bold text-[#30253f]">합격자 자료</p>
-        {(cat !== '전체' || scope !== 'all' || !!q) && <button onClick={() => { setCat('전체'); setScope('all'); setQ(''); }} className="ml-auto text-[13px] font-bold text-[#734db8]">필터 해제</button>}
+        <p className="text-body font-bold text-neutral-800">합격자 자료</p>
+        {(cat !== '전체' || scope !== 'all' || !!q) && <button onClick={() => { setCat('전체'); setScope('all'); setQ(''); }} className="ml-auto text-caption font-bold text-primary-600">필터 해제</button>}
       </div>
       {items === null ? (
         <LoadingCards />
       ) : shown.length === 0 ? (
         items.length ? (
-          <EmptyState title={q.trim() ? `'${q.trim()}' 검색 결과가 없어요` : '조건에 맞는 자료가 없어요'} desc={q.trim() ? '다른 단어로 찾아보거나 분류를 전체로 바꿔 보세요.' : '다른 분류나 전체로 바꿔 보세요.'} action={<button onClick={() => { setCat('전체'); setScope('all'); setQ(''); }} className="px-5 py-3 rounded-[14px] bg-[#734db8] text-white text-[14px] font-bold">전체 자료 보기</button>} />
+          <EmptyState title={q.trim() ? `'${q.trim()}' 검색 결과가 없어요` : '조건에 맞는 자료가 없어요'} desc={q.trim() ? '다른 단어로 찾아보거나 분류를 전체로 바꿔 보세요.' : '다른 분류나 전체로 바꿔 보세요.'} action={<button onClick={() => { setCat('전체'); setScope('all'); setQ(''); }} className="px-5 py-3 rounded-control bg-primary-600 text-white text-body font-bold">전체 자료 보기</button>} />
         ) : isMentor ? (
-          <EmptyState title="첫 자료를 올려 보세요" desc="직접 만든 정리본·단어장·오답노트를 올리면 검수 후 마켓에 올라가요. 판매 금액의 80%를 정산해 드려요." action={<button onClick={onRegister} className="px-5 py-3 rounded-[14px] bg-[#734db8] text-white text-[14px] font-bold">자료 올리기</button>} />
+          <EmptyState title="첫 자료를 올려 보세요" desc="직접 만든 정리본·단어장·오답노트를 올리면 검수 후 마켓에 올라가요. 판매 금액의 80%를 정산해 드려요." action={<button onClick={onRegister} className="px-5 py-3 rounded-control bg-primary-600 text-white text-body font-bold">자료 올리기</button>} />
         ) : (
-          <EmptyState title="아직 올라온 자료가 없어요" desc="합격 선배들이 직접 만든 자료가 검수를 거쳐 여기에 올라와요. 그동안 필요한 자료가 있으면 선배에게 요청해 보세요." action={<div className="flex flex-col items-center gap-2"><button onClick={onRequests} className="px-5 py-3 rounded-[14px] bg-[#734db8] text-white text-[14px] font-bold">필요한 자료 요청하기</button>{onGoConsult && <button onClick={onGoConsult} className="text-[13px] font-bold text-[#734db8]">선배에게 상담 요청하기</button>}</div>} />
+          <EmptyState title="아직 올라온 자료가 없어요" desc="합격 선배들이 직접 만든 자료가 검수를 거쳐 여기에 올라와요. 그동안 필요한 자료가 있으면 선배에게 요청해 보세요." action={<div className="flex flex-col items-center gap-2"><button onClick={onRequests} className="px-5 py-3 rounded-control bg-primary-600 text-white text-body font-bold">필요한 자료 요청하기</button>{onGoConsult && <button onClick={onGoConsult} className="text-caption font-bold text-primary-600">선배에게 상담 요청하기</button>}</div>} />
         )
       ) : (
-        <div className="rounded-[20px] bg-white divide-y divide-[#f0ebf7]">
+        <div className="rounded-card bg-paper divide-y divide-line">
           {shown.map((it) => (
             <button key={it.id} onClick={() => onOpen(it.id)} className="w-full text-left flex gap-3 items-start px-[18px] py-3.5">
               <PdfIcon />
               <span className="min-w-0 flex-1">
-                <span className="block text-[16px] font-bold text-[#1a1721] truncate">{it.title}</span>
-                <span className="block text-[13px] text-[#6f6a80] mt-0.5 truncate">{it.official ? '꼬집 자체자료' : sellerLine(sellers[it.seller_id])} · {it.category}</span>
-                <span className="flex items-center gap-2 mt-1.5 text-[12px]">
-                  <span className={`font-bold ${it.price === 0 ? 'text-[#3d8f61]' : 'text-[#734db8]'}`}>{priceLabel(it.price)}</span>
-                  <span className="text-[#8b859b]">{it.price === 0 ? '받은 사람' : '판매'} {it.sales_count}{rating(it) ? ` · ★${rating(it)}` : ''}</span>
-                  <span className="text-[#a39bb5]">{formatLine(filesOf(it))}</span>
+                <span className="block text-section font-bold text-neutral-900 truncate">{it.title}</span>
+                <span className="block text-caption text-neutral-600 mt-0.5 truncate">{it.official ? '꼬집 자체자료' : sellerLine(sellers[it.seller_id])} · {it.category}</span>
+                <span className="flex items-center gap-2 mt-1.5 text-micro">
+                  <span className={`font-bold ${it.price === 0 ? 'text-success' : 'text-primary-600'}`}>{priceLabel(it.price)}</span>
+                  <span className="text-neutral-500">{it.price === 0 ? '받은 사람' : '판매'} {it.sales_count}{rating(it) ? ` · ★${rating(it)}` : ''}</span>
+                  <span className="text-neutral-500">{formatLine(filesOf(it))}</span>
                 </span>
               </span>
             </button>
@@ -298,11 +300,11 @@ function Detail({ id, onBack, onDone, onLibrary, onShelf, onOpen, onGoConsult }:
         <MentorProfileBody m={seller} verified={verified} />
         {others.length > 0 && (
           <div className={`${card} mt-3`}>
-            <p className="text-[16px] font-bold text-[#30253f] mb-1">이 멘토의 다른 자료</p>
+            <p className="text-section font-bold text-neutral-800 mb-1">이 멘토의 다른 자료</p>
             {others.map((o) => (
-              <button key={o.id} onClick={() => onOpen(o.id)} className="w-full flex items-center gap-3 py-2.5 border-t first:border-t-0 border-[#f0ebf7] text-left">
-                <PdfIcon /><span className="flex-1 min-w-0 text-[14px] font-bold text-[#1a1721] truncate">{o.title}</span>
-                <span className="shrink-0 text-[13px] font-bold text-[#734db8]">{priceLabel(o.price)}</span>
+              <button key={o.id} onClick={() => onOpen(o.id)} className="w-full flex items-center gap-3 py-2.5 border-t first:border-t-0 border-line text-left">
+                <PdfIcon /><span className="flex-1 min-w-0 text-body font-bold text-neutral-900 truncate">{o.title}</span>
+                <span className="shrink-0 text-caption font-bold text-primary-600">{priceLabel(o.price)}</span>
               </button>
             ))}
           </div>
@@ -316,79 +318,79 @@ function Detail({ id, onBack, onDone, onLibrary, onShelf, onOpen, onGoConsult }:
   return (
     <div className="pb-28">
       <Back label="자료 상세보기" onClick={onBack} />
-      <div className="rounded-[20px] bg-[#ebe4f8] h-36 flex flex-col items-center justify-center text-center">
-        <FileText size={26} className="text-[#734db8]" />
-        <p className="text-[13px] font-bold text-[#4b2c83] mt-1.5">{formatLine(filesOf(it))} · {mb(totalSize(filesOf(it)))}</p>
-        <p className="text-[12px] text-[#6f6a80] mt-0.5">{it.price === 0 ? '받으면 내 자료함에서 바로 열 수 있어요' : '구매 후 내 자료함에서 열려요'}</p>
+      <div className="rounded-card bg-primary-200 h-36 flex flex-col items-center justify-center text-center">
+        <FileText size={26} className="text-primary-600" />
+        <p className="text-caption font-bold text-primary-800 mt-1.5">{formatLine(filesOf(it))} · {mb(totalSize(filesOf(it)))}</p>
+        <p className="text-micro text-neutral-600 mt-0.5">{it.price === 0 ? '받으면 내 자료함에서 바로 열 수 있어요' : '구매 후 내 자료함에서 열려요'}</p>
       </div>
       <div className={`${card} mt-2.5`}>
         <div className="flex items-start justify-between gap-2">
-          <p className="text-[18px] font-bold text-[#1a1721]">{it.title}</p>
+          <p className="text-section font-bold text-neutral-900">{it.title}</p>
           {!mine && (
-            <button onClick={toggleSave} disabled={savingBm} aria-pressed={saved} aria-label={saved ? '저장 해제' : '저장'} className="shrink-0 flex flex-col items-center gap-0.5 px-1 text-[11px] font-bold text-[#734db8]">
-              <Bookmark size={22} className={saved ? 'fill-[#734db8] text-[#734db8]' : 'text-[#8b859b]'} />
+            <button onClick={toggleSave} disabled={savingBm} aria-pressed={saved} aria-label={saved ? '저장 해제' : '저장'} className="shrink-0 flex flex-col items-center gap-0.5 px-1 text-micro font-bold text-primary-600">
+              <Bookmark size={22} className={saved ? 'fill-[#734db8] text-primary-600' : 'text-neutral-500'} />
               {saved ? '저장됨' : '저장'}
             </button>
           )}
         </div>
-        <p className="flex items-center gap-1 text-[12px] text-[#6f6a80] mt-2">
-          {rating(it) ? <><Star size={12} className="fill-[#734db8] text-[#734db8]" /> {rating(it)} (리뷰 {it.rating_count})</> : <span className="ml-1">리뷰 없음</span>}
+        <p className="flex items-center gap-1 text-micro text-neutral-600 mt-2">
+          {rating(it) ? <><Star size={12} className="fill-[#734db8] text-primary-600" /> {rating(it)} (리뷰 {it.rating_count})</> : <span className="ml-1">리뷰 없음</span>}
           <span>· {it.category} · {it.price === 0 ? '받은 사람' : '판매'} {it.sales_count}</span>
         </p>
       </div>
       {/* 자료 소개 (멘토가 등록할 때 쓴 소개글) */}
       <div className={`${card} mt-2.5`}>
-        <p className="text-[16px] font-bold text-[#30253f] mb-1.5">자료 소개</p>
-        {it.description ? <p className="text-[14px] text-[#30253f] leading-relaxed whitespace-pre-line">{it.description}</p> : <p className="text-[13px] text-[#8b859b]">멘토가 아직 소개글을 쓰지 않았어요.</p>}
+        <p className="text-section font-bold text-neutral-800 mb-1.5">자료 소개</p>
+        {it.description ? <p className="text-body text-neutral-800 leading-relaxed whitespace-pre-line">{it.description}</p> : <p className="text-caption text-neutral-500">멘토가 아직 소개글을 쓰지 않았어요.</p>}
       </div>
       {/* 판매 멘토 (꼬집 자체자료는 멘토 대신 꼬집으로) */}
       {it.official ? (
         <div className={`${card} mt-2.5`}>
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center justify-center size-[46px] rounded-full bg-[#734db8] text-white text-[16px] font-black shrink-0">꼬집</span>
+            <span className="inline-flex items-center justify-center size-[46px] rounded-full bg-primary-600 text-white text-section font-black shrink-0">꼬집</span>
             <div className="min-w-0 flex-1">
-              <span className="text-[16px] font-bold text-[#1a1721]">꼬집 자체자료</span>
-              <p className="text-[12px] text-[#6f6a80] mt-0.5">꼬집 운영진이 기출을 분석해 직접 만든 자료예요</p>
+              <span className="text-section font-bold text-neutral-900">꼬집 자체자료</span>
+              <p className="text-micro text-neutral-600 mt-0.5">꼬집 운영진이 기출을 분석해 직접 만든 자료예요</p>
             </div>
           </div>
         </div>
       ) : (<>
       <div className={`${card} mt-2.5`}>
-        <p className="text-[12px] text-[#8b859b] mb-2">이 자료를 만든 멘토</p>
+        <p className="text-micro text-neutral-500 mb-2">이 자료를 만든 멘토</p>
         <div className="flex items-center gap-3">
           <Avatar name={sName} size={46} />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[16px] font-bold text-[#1a1721]">{sName} 멘토</span>
-              {verified && <span className="text-[11px] font-bold text-[#3d8f61] bg-[#e9f5ee] rounded-lg px-2 py-[3px]">합격자 인증</span>}
+              <span className="text-section font-bold text-neutral-900">{sName} 멘토</span>
+              {verified && <span className="text-micro font-bold text-success bg-success-soft rounded-lg px-2 py-[3px]">합격자 인증</span>}
             </div>
-            <p className="text-[13px] font-bold text-[#30253f] truncate">{[seller?.school, seller?.department].filter(Boolean).join(' ') || '학교 정보 없음'}</p>
-            <p className="text-[12px] text-[#6f6a80]">{[seller ? admitLine(seller) : '', `상담 ${seller?.consult_count ?? 0}회`].filter(Boolean).join(' · ')}</p>
+            <p className="text-caption font-bold text-neutral-800 truncate">{[seller?.school, seller?.department].filter(Boolean).join(' ') || '학교 정보 없음'}</p>
+            <p className="text-micro text-neutral-600">{[seller ? admitLine(seller) : '', `상담 ${seller?.consult_count ?? 0}회`].filter(Boolean).join(' · ')}</p>
           </div>
         </div>
-        {seller?.mentor_intro && <p className="text-[13px] text-[#30253f] leading-relaxed bg-[#f4f0fb] rounded-[14px] p-3 mt-3 line-clamp-3 whitespace-pre-wrap">{seller.mentor_intro}</p>}
-        <button onClick={() => setShowMentor(true)} disabled={!seller} className="mt-3 w-full py-2.5 rounded-[14px] bg-[#f1ecfa] text-[#4b2c83] text-[14px] font-bold disabled:opacity-50">멘토 프로필 보기</button>
+        {seller?.mentor_intro && <p className="text-caption text-neutral-800 leading-relaxed bg-primary-50 rounded-control p-3 mt-3 line-clamp-3 whitespace-pre-wrap">{seller.mentor_intro}</p>}
+        <button onClick={() => setShowMentor(true)} disabled={!seller} className="mt-3 w-full py-2.5 rounded-control bg-primary-100 text-primary-800 text-body font-bold disabled:opacity-50">멘토 프로필 보기</button>
       </div>
       {/* 합격 수기 */}
       {seller?.mentor_story ? <div className="mt-2.5"><StoryCard story={seller.mentor_story} title={`${sName} 멘토의 합격 수기`} /></div> : null}
       </>)}
       <div className={`${card} mt-2.5`}>
-        <p className="text-[14px] font-bold text-[#30253f] mb-1.5">후기</p>
-        {reviews.length === 0 ? <p className="text-[13px] text-[#8b859b]">아직 후기가 없어요.</p> : reviews.map((r) => (
-          <div key={r.buyer_id} className="py-1.5 border-t first:border-t-0 border-[#f0ebf7]">
-            <p className="text-[12px] text-[#a58ad6]">{'★'.repeat(r.rating)}<span className="text-[#e1dbea]">{'★'.repeat(5 - r.rating)}</span></p>
-            {r.body && <p className="text-[13px] text-[#30253f] mt-0.5">{r.body}</p>}
+        <p className="text-body font-bold text-neutral-800 mb-1.5">후기</p>
+        {reviews.length === 0 ? <p className="text-caption text-neutral-500">아직 후기가 없어요.</p> : reviews.map((r) => (
+          <div key={r.buyer_id} className="py-1.5 border-t first:border-t-0 border-line">
+            <p className="text-micro text-primary-700">{'★'.repeat(r.rating)}<span className="text-[#e1dbea]">{'★'.repeat(5 - r.rating)}</span></p>
+            {r.body && <p className="text-caption text-neutral-800 mt-0.5">{r.body}</p>}
           </div>
         ))}
       </div>
-      <p className="text-[12px] text-[#8b859b] mt-2.5">본인 제작 자료만 판매돼요 · 기출 원문 재판매 금지</p>
-      {err && <p className="text-[13px] text-[#d65454] mt-2">{err}</p>}
+      <p className="text-micro text-neutral-500 mt-2.5">본인 제작 자료만 판매돼요 · 기출 원문 재판매 금지</p>
+      {err && <p className="text-caption text-danger mt-2">{err}</p>}
 
-      <div className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#ebe4f8] px-5 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
+      <div className="fixed bottom-0 inset-x-0 z-40 bg-paper border-t border-primary-200 px-5 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
         <div className="max-w-[560px] mx-auto flex items-center gap-3">
           <div className="shrink-0">
-            <p className="text-[18px] font-bold text-[#1a1721]">{priceLabel(it.price)}</p>
-            {it.price > 0 && <p className="text-[11px] text-[#6f6a80]">계좌이체</p>}
+            <p className="text-section font-bold text-neutral-900">{priceLabel(it.price)}</p>
+            {it.price > 0 && <p className="text-micro text-neutral-600">계좌이체</p>}
           </div>
           {owned === 'pending' ? (
             <button disabled className={primaryBtn}>입금 확인 중이에요</button>
@@ -413,19 +415,19 @@ function Done({ title, pending, info, onMarket, onLibrary }: { title: string; pe
   return (
     <div className="pt-6">
       <Back label={pending ? '입금 확인 중' : '받기 완료'} onClick={onMarket} />
-      <span className="w-14 h-14 rounded-full border-[3px] border-[#734db8] text-[#734db8] mt-10 flex items-center justify-center">{pending ? <Clock size={26} /> : <Check size={26} />}</span>
-      <p className="text-[18px] font-bold text-[#1a1721] mt-4">{pending ? '입금 확인 중이에요' : '받기 완료'}</p>
-      <p className="text-[14px] text-[#6f6a80] mt-2 leading-relaxed">{pending ? <>운영진이 입금을 확인하면 {title}이(가)<br />내 자료함에서 열려요. 보통 하루 안에 확인해요.</> : `${title}을(를) 내 자료함에 넣어 뒀어요.`}</p>
+      <span className="w-14 h-14 rounded-full border-[3px] border-primary-600 text-primary-600 mt-10 flex items-center justify-center">{pending ? <Clock size={26} /> : <Check size={26} />}</span>
+      <p className="text-section font-bold text-neutral-900 mt-4">{pending ? '입금 확인 중이에요' : '받기 완료'}</p>
+      <p className="text-body text-neutral-600 mt-2 leading-relaxed">{pending ? <>운영진이 입금을 확인하면 {title}이(가)<br />내 자료함에서 열려요. 보통 하루 안에 확인해요.</> : `${title}을(를) 내 자료함에 넣어 뒀어요.`}</p>
       {pending && info && (
         <div className={`${card} mt-6 text-left space-y-2`}>
-          <div className="flex items-center"><span className="text-[13px] text-[#6f6a80]">입금할 금액</span><span className="ml-auto text-[16px] font-bold text-[#4b2c83]">{won(info.price)}</span></div>
-          <div className="flex items-center"><span className="text-[13px] text-[#6f6a80]">입금자명</span><span className="ml-auto text-[14px] font-bold text-[#1a1721]">{info.depositor}</span></div>
-          <div className="flex items-start"><span className="text-[13px] text-[#6f6a80] shrink-0">입금 계좌</span><span className="ml-auto pl-3 text-right text-[14px] font-bold text-[#1a1721]">{BANK.bank} {BANK.number}{BANK.holder ? <><br /><span className="font-medium text-[#6f6a80]">예금주 {BANK.holder}</span></> : null}</span></div>
+          <div className="flex items-center"><span className="text-caption text-neutral-600">입금할 금액</span><span className="ml-auto text-section font-bold text-primary-800">{won(info.price)}</span></div>
+          <div className="flex items-center"><span className="text-caption text-neutral-600">입금자명</span><span className="ml-auto text-body font-bold text-neutral-900">{info.depositor}</span></div>
+          <div className="flex items-start"><span className="text-caption text-neutral-600 shrink-0">입금 계좌</span><span className="ml-auto pl-3 text-right text-body font-bold text-neutral-900">{BANK.bank} {BANK.number}{BANK.holder ? <><br /><span className="font-medium text-neutral-600">예금주 {BANK.holder}</span></> : null}</span></div>
         </div>
       )}
       <div className={`${pending && info ? 'mt-5' : 'mt-8'} space-y-2`}>
         <button onClick={onLibrary} className={primaryBtn}>{pending ? '내 자료함 보기' : '내 자료함에서 열기'}</button>
-        <button onClick={onMarket} className="w-full py-3.5 rounded-[14px] bg-[#f1ecfa] text-[#4b2c83] text-[16px] font-bold">마켓 둘러보기</button>
+        <button onClick={onMarket} className="w-full py-3.5 rounded-control bg-primary-100 text-primary-800 text-section font-bold">마켓 둘러보기</button>
       </div>
     </div>
   );
@@ -488,19 +490,19 @@ function SellerShelf({ onRequests, onBack, onSales, onRegister, onLibrary, onOpe
   return (
     <div>
       <Back label="내 자료함" onClick={onBack} />
-      <p className="text-[13px] text-[#8b859b] -mt-2 mb-3 px-0.5">내가 판매하는 자료예요</p>
-      <div className="flex bg-[#ebe4f8] rounded-[14px] p-1 mb-3">
+      <p className="text-caption text-neutral-500 -mt-2 mb-3 px-0.5">내가 판매하는 자료예요</p>
+      <div className="flex bg-primary-200 rounded-control p-1 mb-3">
         {([['on', `판매 중 ${on.length}`], ['etc', `검수 중·반려·내림 ${etc.length}`]] as const).map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)} className={`flex-1 py-2 rounded-[11px] text-[13px] font-bold ${tab === k ? 'bg-white text-[#4b2c83]' : 'text-[#6f6a80]'}`}>{l}</button>
+          <button key={k} onClick={() => setTab(k)} className={`flex-1 py-2 rounded-[11px] text-caption font-bold ${tab === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{l}</button>
         ))}
       </div>
       {items === null ? <LoadingCards />
         : list.length === 0 ? (
           tab === 'on'
-            ? <EmptyState title="판매 중인 자료가 없어요" desc="직접 만든 정리본·단어장·오답노트를 올리면 검수 후 마켓에 올라가요." action={<button onClick={onRegister} className="px-5 py-3 rounded-[14px] bg-[#734db8] text-white text-[14px] font-bold">자료 올리기</button>} />
-            : <div className={card}><p className="text-[13px] text-[#6f6a80]">검수 중이거나 반려된 자료가 없어요.</p></div>
+            ? <EmptyState title="판매 중인 자료가 없어요" desc="직접 만든 정리본·단어장·오답노트를 올리면 검수 후 마켓에 올라가요." action={<button onClick={onRegister} className="px-5 py-3 rounded-control bg-primary-600 text-white text-body font-bold">자료 올리기</button>} />
+            : <div className={card}><p className="text-caption text-neutral-600">검수 중이거나 반려된 자료가 없어요.</p></div>
         ) : (
-          <div className="rounded-[20px] bg-white divide-y divide-[#f0ebf7]">
+          <div className="rounded-card bg-paper divide-y divide-line">
             {list.map((it) => {
               const [lab, cls] = STATUS[it.status] || ['', ''];
               return (
@@ -509,38 +511,38 @@ function SellerShelf({ onRequests, onBack, onSales, onRegister, onLibrary, onOpe
                   <button onClick={() => it.status === 'on_sale' && onOpen(it.id)} className="flex items-center gap-3 min-w-0 flex-1 text-left">
                     <PdfIcon />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[14px] font-bold text-[#1a1721] truncate">{it.title}</span>
-                      <span className="block text-[12px] text-[#6f6a80] truncate">
+                      <span className="block text-body font-bold text-neutral-900 truncate">{it.title}</span>
+                      <span className="block text-micro text-neutral-600 truncate">
                         {it.status === 'on_sale'
                           ? <>판매 {sum[it.id]?.sold ?? it.sales_count}{rating(it) ? ` · ★${rating(it)}` : ''} · {priceLabel(it.price)}</>
                           : <><span className={cls}>{lab}</span>{it.status === 'review' ? ' · 보통 1~2일' : ''}{it.status === 'rejected' && it.reject_reason ? ` · ${it.reject_reason}` : ''}</>}
                       </span>
                     </span>
                   </button>
-                  <button onClick={() => openFile(it)} className="shrink-0 text-[13px] font-bold text-[#734db8]">열기</button>
+                  <button onClick={() => openFile(it)} className="shrink-0 text-caption font-bold text-primary-600">열기</button>
                 </div>
                 <div className="flex gap-2 mt-2.5 pl-[52px]">
-                  <button disabled={busyId === it.id} onClick={() => setEditing(it)} className="flex-1 py-2 rounded-[12px] bg-[#f1ecfa] text-[#4b2c83] text-[13px] font-bold">수정</button>
+                  <button disabled={busyId === it.id} onClick={() => setEditing(it)} className="flex-1 py-2 rounded-[12px] bg-primary-100 text-primary-800 text-caption font-bold">수정</button>
                   {it.status === 'hidden'
-                    ? <button disabled={busyId === it.id} onClick={() => relist(it)} className="flex-1 py-2 rounded-[12px] bg-[#f1ecfa] text-[#4b2c83] text-[13px] font-bold">다시 올리기</button>
+                    ? <button disabled={busyId === it.id} onClick={() => relist(it)} className="flex-1 py-2 rounded-[12px] bg-primary-100 text-primary-800 text-caption font-bold">다시 올리기</button>
                     : null}
-                  <button disabled={busyId === it.id} onClick={() => remove(it)} className="flex-1 py-2 rounded-[12px] bg-[#fbeeee] text-[#d65454] text-[13px] font-bold">{busyId === it.id ? '처리 중…' : '삭제'}</button>
+                  <button disabled={busyId === it.id} onClick={() => remove(it)} className="flex-1 py-2 rounded-[12px] bg-[#fbeeee] text-danger text-caption font-bold">{busyId === it.id ? '처리 중…' : '삭제'}</button>
                 </div>
                 </div>
               );
             })}
           </div>
         )}
-      {msg && <p className="text-[13px] text-[#d65454] mt-2">{msg}</p>}
+      {msg && <p className="text-caption text-danger mt-2">{msg}</p>}
       {sheet && <FilesSheet title={sheet.title} files={filesOf(sheet)} onClose={() => setSheet(null)} />}
       <div className={`${card} mt-3`}>
-        <p className="text-[16px] font-bold text-[#1a1721]">이번 달 판매 {won(monthGross)} · 정산 예정 {won(settlement(monthGross).payout)}</p>
-        <p className="text-[13px] text-[#6f6a80] mt-1">월 2회 정산 · 수수료율 20%</p>
-        <button onClick={onSales} className="mt-3 w-full py-2.5 rounded-[14px] bg-[#f1ecfa] text-[#4b2c83] text-[14px] font-bold">판매·정산 보기</button>
+        <p className="text-section font-bold text-neutral-900">이번 달 판매 {won(monthGross)} · 정산 예정 {won(settlement(monthGross).payout)}</p>
+        <p className="text-caption text-neutral-600 mt-1">월 2회 정산 · 수수료율 20%</p>
+        <button onClick={onSales} className="mt-3 w-full py-2.5 rounded-control bg-primary-100 text-primary-800 text-body font-bold">판매·정산 보기</button>
       </div>
-      <div className="mt-4 px-1 text-[13px] text-[#6f6a80] space-y-1.5">
+      <div className="mt-4 px-1 text-caption text-neutral-600 space-y-1.5">
         <p>내가 올린 자료는 언제든 다시 열어 볼 수 있어요.</p>
-        <p className="flex flex-wrap gap-x-3"><button onClick={onRegister} className="font-bold text-[#734db8]">+ 자료 등록</button><button onClick={onRequests} className="font-bold text-[#734db8]">자료 요청 참고</button><button onClick={onLibrary} className="font-bold text-[#734db8]">내가 받은 자료 보기</button></p>
+        <p className="flex flex-wrap gap-x-3"><button onClick={onRegister} className="font-bold text-primary-600">+ 자료 등록</button><button onClick={onRequests} className="font-bold text-primary-600">자료 요청 참고</button><button onClick={onLibrary} className="font-bold text-primary-600">내가 받은 자료 보기</button></p>
       </div>
     </div>
   );
@@ -552,23 +554,23 @@ function FilesSheet({ title, files, onClose, onOpened }: { title: string; files:
   const [err, setErr] = useState('');
   return createPortal(
     <div className="fixed inset-0 z-[70] bg-[rgba(26,20,36,0.45)] flex items-end justify-center" onClick={onClose} role="dialog" aria-modal="true" aria-label="자료 파일">
-      <div className="w-full max-w-[560px] bg-white rounded-t-3xl px-5 pt-4 pb-[calc(20px+env(safe-area-inset-bottom))] max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-        <p className="text-[16px] font-bold text-[#1a1721] truncate">{title}</p>
-        <p className="text-[13px] text-[#6f6a80] mt-0.5">{formatLine(files)} · {mb(totalSize(files))} · PDF·이미지는 바로 열리고, 한글·워드 같은 파일은 내려받아요</p>
-        <div className="mt-3 divide-y divide-[#f0ebf7]">
+      <div className="w-full max-w-[560px] bg-paper rounded-t-3xl px-5 pt-4 pb-[calc(20px+env(safe-area-inset-bottom))] max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <p className="text-section font-bold text-neutral-900 truncate">{title}</p>
+        <p className="text-caption text-neutral-600 mt-0.5">{formatLine(files)} · {mb(totalSize(files))} · PDF·이미지는 바로 열리고, 한글·워드 같은 파일은 내려받아요</p>
+        <div className="mt-3 divide-y divide-line">
           {files.map((f) => (
             <div key={f.path} className="flex items-center gap-3 py-2.5">
               <PdfIcon />
-              <span className="min-w-0 flex-1"><span className="block text-[14px] font-bold text-[#1a1721] truncate">{f.name}</span><span className="block text-[12px] text-[#6f6a80]">{kindOf(f.name)} · {mb(f.size || 0)}</span></span>
+              <span className="min-w-0 flex-1"><span className="block text-body font-bold text-neutral-900 truncate">{f.name}</span><span className="block text-micro text-neutral-600">{kindOf(f.name)} · {mb(f.size || 0)}</span></span>
               <button disabled={busy === f.path} onClick={async () => { setBusy(f.path); setErr(''); const ok = await openMarketFile(f); setBusy(''); if (ok) onOpened?.(); else setErr('파일을 열지 못했어요. 잠시 후 다시 해 주세요.'); }}
-                className="shrink-0 text-[13px] font-bold text-[#734db8] disabled:opacity-50">{['pdf', 'jpg', 'jpeg', 'png', 'webp', 'gif', 'txt'].includes(extOf(f.name)) ? '열기' : '받기'}</button>
+                className="shrink-0 text-caption font-bold text-primary-600 disabled:opacity-50">{['pdf', 'jpg', 'jpeg', 'png', 'webp', 'gif', 'txt'].includes(extOf(f.name)) ? '열기' : '받기'}</button>
             </div>
           ))}
         </div>
-        {err && <p className="text-[13px] text-[#d65454] mt-1">{err}</p>}
+        {err && <p className="text-caption text-danger mt-1">{err}</p>}
         <button onClick={onClose} className={`${primaryBtn} mt-3`}>닫기</button>
       </div>
-    </div>, document.body);
+    </div>, portalTarget());
 }
 
 // ───────── 65 · 내 자료함 ─────────
@@ -608,47 +610,47 @@ function MyLibrary({ onBack, onOpen }: { onBack: () => void; onOpen: (id: string
   return (
     <div>
       <Back label="내 자료함" onClick={onBack} />
-      <div className="flex rounded-2xl bg-[#f1ecfa] p-1 mb-3">
+      <div className="flex rounded-2xl bg-primary-100 p-1 mb-3">
         {([['owned', '구매한 자료'], ['saved', '북마크']] as const).map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)} className={`flex-1 py-2 rounded-xl text-[14px] font-bold ${tab === k ? 'bg-white text-[#734db8]' : 'text-[#6f6a80]'}`}>{l}</button>
+          <button key={k} onClick={() => setTab(k)} className={`flex-1 py-2 rounded-xl text-body font-bold ${tab === k ? 'bg-paper text-primary-600' : 'text-neutral-600'}`}>{l}</button>
         ))}
       </div>
       {tab === 'saved' ? <SavedItems onBack={onBack} onOpen={onOpen} /> : (<>
       {(() => {
         const toReview = (rows || []).find((r) => r.status === 'active' && r.market_items && !reviewed.has(r.item_id));
         return toReview ? (
-          <div className="rounded-2xl bg-[#f1ecfa] p-4 mb-3">
-            <p className="text-[14px] font-bold text-[#30253f]">후기를 남겨 주세요</p>
-            <p className="text-[13px] text-[#6f6a80] mt-0.5">내 후기가 다른 준비생의 자료 선택에 도움이 돼요</p>
-            <p className="text-[12px] text-[#8b859b] mt-0.5 truncate">{toReview.market_items?.title}</p>
-            <button onClick={() => setReviewing(toReview)} className="mt-2.5 px-4 py-2 rounded-xl bg-white text-[#4b2c83] text-[13px] font-bold">후기 작성하기</button>
+          <div className="rounded-2xl bg-primary-100 p-4 mb-3">
+            <p className="text-body font-bold text-neutral-800">후기를 남겨 주세요</p>
+            <p className="text-caption text-neutral-600 mt-0.5">내 후기가 다른 준비생의 자료 선택에 도움이 돼요</p>
+            <p className="text-micro text-neutral-500 mt-0.5 truncate">{toReview.market_items?.title}</p>
+            <button onClick={() => setReviewing(toReview)} className="mt-2.5 px-4 py-2 rounded-xl bg-paper text-primary-800 text-caption font-bold">후기 작성하기</button>
           </div>
         ) : null;
       })()}
       {rows === null ? <LoadingCards />
-        : rows.length === 0 ? <EmptyState title="받은 자료가 없어요" desc="마켓에서 합격자 자료를 받으면 여기에 모여요." action={<button onClick={onBack} className="px-5 py-3 rounded-[14px] bg-[#734db8] text-white text-[14px] font-bold">마켓 둘러보기</button>} />
+        : rows.length === 0 ? <EmptyState title="받은 자료가 없어요" desc="마켓에서 합격자 자료를 받으면 여기에 모여요." action={<button onClick={onBack} className="px-5 py-3 rounded-control bg-primary-600 text-white text-body font-bold">마켓 둘러보기</button>} />
         : (
-          <div className="rounded-[20px] bg-white divide-y divide-[#f0ebf7]">
+          <div className="rounded-card bg-paper divide-y divide-line">
             {rows.map((r) => (
               <div key={r.item_id} className="flex items-center gap-3 p-4">
                 <PdfIcon />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[14px] font-bold text-[#1a1721] truncate">{r.market_items?.title || '내려간 자료'}</p>
-                  <p className="text-[12px] text-[#6f6a80] truncate">{r.market_items?.official ? '꼬집 자체자료' : sellerLine(sellers[r.market_items?.seller_id || ''])} {r.market_items ? ` · ${formatLine(filesOf(r.market_items))} ${mb(totalSize(filesOf(r.market_items)))}` : ''} · {new Date(r.created_at).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })} {r.status === 'pending' ? '신청' : '구매'}</p>
+                  <p className="text-body font-bold text-neutral-900 truncate">{r.market_items?.title || '내려간 자료'}</p>
+                  <p className="text-micro text-neutral-600 truncate">{r.market_items?.official ? '꼬집 자체자료' : sellerLine(sellers[r.market_items?.seller_id || ''])} {r.market_items ? ` · ${formatLine(filesOf(r.market_items))} ${mb(totalSize(filesOf(r.market_items)))}` : ''} · {new Date(r.created_at).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })} {r.status === 'pending' ? '신청' : '구매'}</p>
                 </div>
                 {r.status === 'pending' ? (
-                  <span className="text-[13px] font-bold text-[#734db8] shrink-0">입금 확인 중</span>
+                  <span className="text-caption font-bold text-primary-600 shrink-0">입금 확인 중</span>
                 ) : (<>
-                  {reviewed.has(r.item_id) ? <span className="text-[12px] text-[#8b859b]">후기 완료</span> : <button onClick={() => setReviewing(r)} className="text-[13px] font-semibold text-[#6f6a80]">후기</button>}
-                  <button onClick={() => open(r)} className="text-[13px] font-bold text-[#734db8]">열기</button>
+                  {reviewed.has(r.item_id) ? <span className="text-micro text-neutral-500">후기 완료</span> : <button onClick={() => setReviewing(r)} className="text-caption font-semibold text-neutral-600">후기</button>}
+                  <button onClick={() => open(r)} className="text-caption font-bold text-primary-600">열기</button>
                 </>)}
               </div>
             ))}
           </div>
         )}
-      {msg && <p className="text-[13px] text-[#d65454] mt-2">{msg}</p>}
+      {msg && <p className="text-caption text-danger mt-2">{msg}</p>}
       {sheet?.market_items && <FilesSheet title={sheet.market_items.title} files={filesOf(sheet.market_items)} onClose={() => setSheet(null)} onOpened={() => markOpened(sheet)} />}
-      <p className="text-[12px] text-[#8b859b] mt-3 leading-relaxed">받은 자료는 언제든 다시 열 수 있어요. 열어 보지 않은 유료 자료는 구매 후 7일 안에 환불돼요.</p>
+      <p className="text-micro text-neutral-500 mt-3 leading-relaxed">받은 자료는 언제든 다시 열 수 있어요. 열어 보지 않은 유료 자료는 구매 후 7일 안에 환불돼요.</p>
       </>)}
       {reviewing && <ReviewSheet row={reviewing} onClose={() => { setReviewing(null); load(); }} />}
     </div>
@@ -672,15 +674,15 @@ function SavedItems({ onBack, onOpen }: { onBack: () => void; onOpen: (id: strin
     return () => { alive = false; };
   }, [profile?.id]);
   if (items === null) return <LoadingCards />;
-  if (items.length === 0) return <EmptyState title="저장한 자료가 없어요" desc="마음에 드는 자료에서 저장을 누르면 여기에 모여요." action={<button onClick={onBack} className="px-5 py-3 rounded-[14px] bg-[#734db8] text-white text-[14px] font-bold">마켓 둘러보기</button>} />;
+  if (items.length === 0) return <EmptyState title="저장한 자료가 없어요" desc="마음에 드는 자료에서 저장을 누르면 여기에 모여요." action={<button onClick={onBack} className="px-5 py-3 rounded-control bg-primary-600 text-white text-body font-bold">마켓 둘러보기</button>} />;
   return (
-    <div className="rounded-[20px] bg-white divide-y divide-[#f0ebf7]">
+    <div className="rounded-card bg-paper divide-y divide-line">
       {items.map((x) => (
         <button key={x.id} onClick={() => onOpen(x.id)} className="flex items-center gap-3 p-4 w-full text-left">
           <PdfIcon />
           <span className="min-w-0 flex-1">
-            <span className="block text-[14px] font-bold text-[#1a1721] truncate">{x.title}</span>
-            <span className="block text-[12px] text-[#6f6a80] truncate">{[x.category, x.school].filter(Boolean).join(' · ')} · {priceLabel(x.price)}</span>
+            <span className="block text-body font-bold text-neutral-900 truncate">{x.title}</span>
+            <span className="block text-micro text-neutral-600 truncate">{[x.category, x.school].filter(Boolean).join(' · ')} · {priceLabel(x.price)}</span>
           </span>
         </button>
       ))}
@@ -700,19 +702,19 @@ function ReviewSheet({ row, onClose }: { row: Owned; onClose: () => void }) {
   }
   return createPortal(
     <div className="fixed inset-0 z-[70] bg-[rgba(26,20,36,0.45)] flex items-end justify-center" onClick={onClose} role="dialog" aria-modal="true" aria-label="후기 쓰기">
-      <div className="w-full max-w-[560px] bg-white rounded-t-3xl px-5 pt-4 pb-[calc(20px+env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
-        <p className="text-[18px] font-bold text-[#1a1721]">후기 쓰기</p>
-        <p className="text-[13px] text-[#6f6a80] mt-0.5 truncate">{row.market_items?.title}</p>
+      <div className="w-full max-w-[560px] bg-paper rounded-t-3xl px-5 pt-4 pb-[calc(20px+env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
+        <p className="text-section font-bold text-neutral-900">후기 쓰기</p>
+        <p className="text-caption text-neutral-600 mt-0.5 truncate">{row.market_items?.title}</p>
         <div className="flex gap-1 mt-3">
           {[1, 2, 3, 4, 5].map((n) => (
-            <button key={n} onClick={() => setStars(n)} aria-label={`${n}점`}><Star size={28} className={n <= stars ? 'fill-[#734db8] text-[#734db8]' : 'text-[#ddd4ee]'} /></button>
+            <button key={n} onClick={() => setStars(n)} aria-label={`${n}점`}><Star size={28} className={n <= stars ? 'fill-[#734db8] text-primary-600' : 'text-[#ddd4ee]'} /></button>
           ))}
         </div>
-        <textarea value={body} onChange={(e) => setBody(e.target.value.slice(0, 300))} rows={3} placeholder="어떤 점이 도움이 됐나요? (선택)" className="w-full mt-3 rounded-xl bg-[#f8f5fd] p-3 text-[14px] outline-none" />
-        {state === 'err' && <p className="text-[13px] text-[#d65454] mt-1">저장하지 못했어요.</p>}
+        <textarea value={body} onChange={(e) => setBody(e.target.value.slice(0, 300))} rows={3} placeholder="어떤 점이 도움이 됐나요? (선택)" className="w-full mt-3 rounded-xl bg-[#f8f5fd] p-3 text-body outline-none" />
+        {state === 'err' && <p className="text-caption text-danger mt-1">저장하지 못했어요.</p>}
         <button onClick={save} disabled={state === 'saving'} className={`${primaryBtn} mt-3`}>{state === 'ok' ? '고마워요!' : state === 'saving' ? '저장 중…' : '후기 남기기'}</button>
       </div>
-    </div>, document.body);
+    </div>, portalTarget());
 }
 
 // ───────── M7 · 자료 등록 (멘토) ─────────
@@ -794,34 +796,34 @@ function Register({ onBack, prefill, onRequests }: { onBack: () => void; prefill
   if (state === 'done') return (
     <div className="pt-6">
       <Back label="검수 요청" onClick={onBack} />
-      <span className="w-14 h-14 rounded-full border-[3px] border-[#734db8] text-[#734db8] mt-10 flex items-center justify-center"><Check size={26} /></span>
-      <p className="text-[18px] font-bold text-[#1a1721] mt-4">검수 요청했어요</p>
-      <p className="text-[14px] text-[#6f6a80] mt-1.5">보통 1~2일 안에 확인하고, 통과하면 마켓에 올라가요.</p>
+      <span className="w-14 h-14 rounded-full border-[3px] border-primary-600 text-primary-600 mt-10 flex items-center justify-center"><Check size={26} /></span>
+      <p className="text-section font-bold text-neutral-900 mt-4">검수 요청했어요</p>
+      <p className="text-body text-neutral-600 mt-1.5">보통 1~2일 안에 확인하고, 통과하면 마켓에 올라가요.</p>
       <button onClick={onBack} className={`${primaryBtn} mt-8`}>확인</button>
     </div>
   );
 
-  const label = 'text-[13px] font-bold text-[#30253f] mb-1.5 block';
-  const input = 'w-full rounded-[14px] bg-[#f6f3fb] px-3.5 py-3 text-[14px] outline-none border border-transparent focus:border-[#a58ad6]';
+  const label = 'text-caption font-bold text-neutral-800 mb-1.5 block';
+  const input = 'w-full rounded-control bg-neutral-100 px-3.5 py-3 text-body outline-none border border-transparent focus:border-primary-400';
   return (
     <div className="pb-28">
       <Back label="자료 등록" onClick={onBack} />
-      <p className="text-[13px] text-[#6f6a80] -mt-1 mb-3">직접 만든 자료만 올릴 수 있어요. 기출 원문은 판매할 수 없어요.</p>
-      {prefill ? <p className="text-[13px] font-bold text-[#4b2c83] bg-[#f4f0fb] rounded-xl px-3.5 py-2.5 mb-3">학생 요청에 맞춰 올리는 자료예요. 검수를 통과하면 요청한 학생들에게 알림이 가요.</p>
-        : onRequests && <button onClick={onRequests} className="inline-flex items-center gap-1 text-[13px] font-bold text-[#734db8] px-1 py-1.5 mb-3"><Hand size={13} /> 자료 요청 참고</button>}
+      <p className="text-caption text-neutral-600 -mt-1 mb-3">직접 만든 자료만 올릴 수 있어요. 기출 원문은 판매할 수 없어요.</p>
+      {prefill ? <p className="text-caption font-bold text-primary-800 bg-primary-50 rounded-xl px-3.5 py-2.5 mb-3">학생 요청에 맞춰 올리는 자료예요. 검수를 통과하면 요청한 학생들에게 알림이 가요.</p>
+        : onRequests && <button onClick={onRequests} className="inline-flex items-center gap-1 text-caption font-bold text-primary-600 px-1 py-1.5 mb-3"><Hand size={13} /> 자료 요청 참고</button>}
       <label
         onDragEnter={(e) => { e.preventDefault(); setDrag(true); }}
         onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; if (!drag) setDrag(true); }}
         onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag(false); }}
         onDrop={(e) => { e.preventDefault(); setDrag(false); pick(e.dataTransfer.files); }}
-        className={`block rounded-[20px] p-[18px] cursor-pointer transition-colors ${drag ? 'bg-[#e3d9f5]' : 'bg-[#ebe4f8]'}`}>
+        className={`block rounded-card p-[18px] cursor-pointer transition-colors ${drag ? 'bg-[#e3d9f5]' : 'bg-primary-200'}`}>
         <input type="file" accept={FILE_ACCEPT} multiple className="hidden" onChange={(e) => { pick(e.target.files); e.target.value = ''; }} />
         {drag ? (
-          <span className="flex items-center justify-center gap-2 py-2 text-[16px] font-bold text-[#734db8]"><Upload size={17} /> 여기에 놓으면 올라가요</span>
+          <span className="flex items-center justify-center gap-2 py-2 text-section font-bold text-primary-600"><Upload size={17} /> 여기에 놓으면 올라가요</span>
         ) : (
           <>
-            <span className="flex items-center gap-2 text-[16px] font-bold text-[#4b2c83]"><Upload size={17} /> {files.length ? `파일 ${files.length}개 첨부됨 · 더 올리기` : '파일 올리기'}</span>
-            <span className="block text-[12px] text-[#6f6a80] mt-1">여러 개를 한 번에 끌어다 놓거나 눌러서 골라 주세요 · PDF·이미지·한글·워드·PPT·엑셀·ZIP · 파일당 50MB · 최대 {MAX_FILES}개</span>
+            <span className="flex items-center gap-2 text-section font-bold text-primary-800"><Upload size={17} /> {files.length ? `파일 ${files.length}개 첨부됨 · 더 올리기` : '파일 올리기'}</span>
+            <span className="block text-micro text-neutral-600 mt-1">여러 개를 한 번에 끌어다 놓거나 눌러서 골라 주세요 · PDF·이미지·한글·워드·PPT·엑셀·ZIP · 파일당 50MB · 최대 {MAX_FILES}개</span>
           </>
         )}
       </label>
@@ -829,7 +831,7 @@ function Register({ onBack, prefill, onRequests }: { onBack: () => void; prefill
         <AttachedFiles className="mt-2" items={files.map((f, i) => ({ id: `${i}-${f.name}-${f.size}`, name: f.name, size: f.size }))}
           onRemove={(id) => setFiles((a) => a.filter((f, i) => `${i}-${f.name}-${f.size}` !== id))} />
       )}
-      {err && <p className="text-[13px] text-[#d65454] mt-1.5 px-1">{err}</p>}
+      {err && <p className="text-caption text-danger mt-1.5 px-1">{err}</p>}
       <div className={`${card} mt-3 space-y-4`}>
       <div><span className={label}>제목</span><input className={input} value={title} onChange={(e) => setTitle(e.target.value.slice(0, 60))} placeholder="예: 한양대 영어 핵심 어휘 1200" /></div>
       <div><span className={label}>자료 설명</span><textarea className={input} rows={3} value={desc} onChange={(e) => setDesc(e.target.value.slice(0, 1000))} placeholder="어떤 내용인지, 누구에게 도움이 되는지 적어 주세요" /></div>
@@ -837,33 +839,33 @@ function Register({ onBack, prefill, onRequests }: { onBack: () => void; prefill
       <div><span className={label}>분류</span>
         <div className="relative w-1/2 min-w-[176px]">
           <select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="분류"
-            className="w-full appearance-none rounded-[14px] bg-[#f6f3fb] pl-3.5 pr-9 py-2.5 text-[14px] font-semibold text-[#734db8] outline-none border border-transparent focus:border-[#a58ad6]">
+            className="w-full appearance-none rounded-control bg-neutral-100 pl-3.5 pr-9 py-2.5 text-body font-semibold text-primary-600 outline-none border border-transparent focus:border-primary-400">
             {MARKET_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
-          <ChevronLeft size={15} className="absolute right-3 top-1/2 -translate-y-1/2 -rotate-90 text-[#734db8] pointer-events-none" />
+          <ChevronLeft size={15} className="absolute right-3 top-1/2 -translate-y-1/2 -rotate-90 text-primary-600 pointer-events-none" />
         </div>
       </div>
       <div><span className={label}>가격</span>
         <div className="flex gap-1.5 mb-2">
-          {([[true, '무료'], [false, '유료']] as const).map(([v, l]) => (<button key={l} onClick={() => setFree(v)} className={`text-[13px] font-semibold px-3.5 py-1.5 rounded-full ${free === v ? 'bg-[#734db8] text-white' : 'bg-white text-[#6f6a80]'}`}>{l}</button>))}
+          {([[true, '무료'], [false, '유료']] as const).map(([v, l]) => (<button key={l} onClick={() => setFree(v)} className={`text-caption font-semibold px-3.5 py-1.5 rounded-full ${free === v ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`}>{l}</button>))}
         </div>
         {!free && <input className={input} inputMode="numeric" value={price ? price.toLocaleString('ko-KR') : ''} onChange={(e) => setPrice(Number(e.target.value.replace(/[^0-9]/g, '')) || 0)} placeholder="1,000원 ~ 100,000원" />}
       </div>
       </div>
-      <div className="mt-3 rounded-[20px] bg-[#ebe4f8] p-[18px] text-[13px]">
-        {free ? <p className="text-[#4b2c83] font-bold">무료 자료는 바로 받을 수 있어서 처음 이름을 알리기에 좋아요.</p> : (
+      <div className="mt-3 rounded-card bg-primary-200 p-[18px] text-caption">
+        {free ? <p className="text-primary-800 font-bold">무료 자료는 바로 받을 수 있어서 처음 이름을 알리기에 좋아요.</p> : (
           <>
-            <p className="font-bold text-[#30253f]">예상 정산액 {won(st.payout)} <span className="font-medium text-[#6f6a80]">(판매가 {won(st.price)}, 수수료 {Math.round(st.rate * 100)}%)</span></p>
-            <p className="text-[#6f6a80] mt-0.5">수수료에 결제 수수료·부가세가 포함돼요. 정산은 월 2회(1~15일분은 말일, 16일~말일분은 다음 달 15일), 1만원부터 지급해요. 지금 구매는 꼬집 계좌로 계좌이체를 받고, 입금이 확인되면 판매로 잡혀요.</p>
-            {!priceOk && <p className="text-[#d65454] mt-1">가격은 1,000원~100,000원으로 정해 주세요.</p>}
+            <p className="font-bold text-neutral-800">예상 정산액 {won(st.payout)} <span className="font-medium text-neutral-600">(판매가 {won(st.price)}, 수수료 {Math.round(st.rate * 100)}%)</span></p>
+            <p className="text-neutral-600 mt-0.5">수수료에 결제 수수료·부가세가 포함돼요. 정산은 월 2회(1~15일분은 말일, 16일~말일분은 다음 달 15일), 1만원부터 지급해요. 지금 구매는 꼬집 계좌로 계좌이체를 받고, 입금이 확인되면 판매로 잡혀요.</p>
+            {!priceOk && <p className="text-danger mt-1">가격은 1,000원~100,000원으로 정해 주세요.</p>}
           </>
         )}
       </div>
-      <button onClick={() => setAgree((v) => !v)} className="mt-3 w-full rounded-[20px] bg-white p-[18px] flex items-start gap-2.5 text-left">
-        <span className={`w-5 h-5 mt-0.5 rounded-md shrink-0 flex items-center justify-center ${agree ? 'bg-[#734db8] text-white' : 'bg-[#ebe4f8]'}`}>{agree && <Check size={13} />}</span>
-        <span className="text-[13px] text-[#30253f]">직접 만든 자료이며, 기출 원문을 그대로 담지 않았어요.</span>
+      <button onClick={() => setAgree((v) => !v)} className="mt-3 w-full rounded-card bg-paper p-[18px] flex items-start gap-2.5 text-left">
+        <span className={`w-5 h-5 mt-0.5 rounded-md shrink-0 flex items-center justify-center ${agree ? 'bg-primary-600 text-white' : 'bg-primary-200'}`}>{agree && <Check size={13} />}</span>
+        <span className="text-caption text-neutral-800">직접 만든 자료이며, 기출 원문을 그대로 담지 않았어요.</span>
       </button>
-      <div className="fixed bottom-0 inset-x-0 z-40 bg-white/95 border-t border-[#ebe4f8] px-5 pt-3 pb-[calc(30px+env(safe-area-inset-bottom))]"><div className="max-w-[560px] mx-auto"><button onClick={submit} disabled={!ok || state === 'saving'} className={primaryBtn}>{state === 'saving' ? (progress || '올리는 중…') : '검수 요청하기'}</button></div></div>
+      <div className="fixed bottom-0 inset-x-0 z-40 bg-paper/95 border-t border-primary-200 px-5 pt-3 pb-[calc(30px+env(safe-area-inset-bottom))]"><div className="max-w-[560px] mx-auto"><button onClick={submit} disabled={!ok || state === 'saving'} className={primaryBtn}>{state === 'saving' ? (progress || '올리는 중…') : '검수 요청하기'}</button></div></div>
     </div>
   );
 }
@@ -923,13 +925,13 @@ function EditItem({ item, onBack, onSaved }: { item: Item; onBack: () => void; o
     toast(data === 'review' ? '수정했어요. 다시 검수 후 마켓에 올라가요.' : '수정했어요');
     onSaved();
   }
-  const label = 'text-[13px] font-bold text-[#30253f] mb-1.5 block';
-  const input = 'w-full rounded-[14px] bg-[#f6f3fb] px-3.5 py-3 text-[14px] outline-none border border-transparent focus:border-[#a58ad6]';
+  const label = 'text-caption font-bold text-neutral-800 mb-1.5 block';
+  const input = 'w-full rounded-control bg-neutral-100 px-3.5 py-3 text-body outline-none border border-transparent focus:border-primary-400';
   const cur = filesOf(item);
   return (
     <div className="pb-28">
       <Back label="자료 수정" onClick={onBack} />
-      {!isOp && item.status === 'on_sale' && <p className="text-[13px] text-[#6f6a80] -mt-1 mb-3">파일을 바꾸면 다시 검수를 받아요. 제목·소개·가격만 고치면 바로 반영돼요.</p>}
+      {!isOp && item.status === 'on_sale' && <p className="text-caption text-neutral-600 -mt-1 mb-3">파일을 바꾸면 다시 검수를 받아요. 제목·소개·가격만 고치면 바로 반영돼요.</p>}
       <div className={`${card} space-y-4`}>
         <div>
           <span className={label}>제목</span>
@@ -943,39 +945,39 @@ function EditItem({ item, onBack, onSaved }: { item: Item; onBack: () => void; o
           <span className={label}>분류</span>
           <div className="flex flex-wrap gap-1.5">
             {MARKET_CATEGORIES.map((c) => (
-              <button key={c} onClick={() => setCat(c)} className={`text-[13px] font-semibold px-3 py-1.5 rounded-xl ${cat === c ? 'bg-[#734db8] text-white' : 'bg-[#f1ecfa] text-[#4b2c83]'}`}>{c}</button>
+              <button key={c} onClick={() => setCat(c)} className={`text-caption font-semibold px-3 py-1.5 rounded-xl ${cat === c ? 'bg-primary-600 text-white' : 'bg-primary-100 text-primary-800'}`}>{c}</button>
             ))}
           </div>
         </div>
         <div>
           <span className={label}>가격</span>
           <div className="flex gap-2 mb-2">
-            <button onClick={() => setFree(true)} className={`flex-1 py-2.5 rounded-xl text-[13px] font-bold ${free ? 'bg-[#734db8] text-white' : 'bg-[#f1ecfa] text-[#4b2c83]'}`}>무료</button>
-            <button onClick={() => setFree(false)} className={`flex-1 py-2.5 rounded-xl text-[13px] font-bold ${!free ? 'bg-[#734db8] text-white' : 'bg-[#f1ecfa] text-[#4b2c83]'}`}>유료</button>
+            <button onClick={() => setFree(true)} className={`flex-1 py-2.5 rounded-xl text-caption font-bold ${free ? 'bg-primary-600 text-white' : 'bg-primary-100 text-primary-800'}`}>무료</button>
+            <button onClick={() => setFree(false)} className={`flex-1 py-2.5 rounded-xl text-caption font-bold ${!free ? 'bg-primary-600 text-white' : 'bg-primary-100 text-primary-800'}`}>유료</button>
           </div>
           {!free && <input type="number" inputMode="numeric" value={price} onChange={(e) => setPrice(Number(e.target.value) || 0)} className={input} />}
-          {!priceOk && <p className="text-[12px] text-[#d65454] mt-1">1,000원~100,000원 사이로 정해 주세요.</p>}
+          {!priceOk && <p className="text-micro text-danger mt-1">1,000원~100,000원 사이로 정해 주세요.</p>}
         </div>
         <div>
           <span className={label}>파일</span>
           <div className="space-y-1.5">
             {(newFiles.length ? newFiles.map((f) => ({ name: f.name, size: f.size })) : cur).map((f) => (
-              <div key={f.name + f.size} className="flex items-center gap-2 rounded-xl bg-[#f6f3fb] px-3 py-2.5">
-                <FileText size={15} className="text-[#734db8] shrink-0" />
-                <span className="text-[13px] text-[#30253f] truncate">{f.name}</span>
-                <span className="ml-auto text-[11px] text-[#8b859b] shrink-0">{mb(f.size)}</span>
+              <div key={f.name + f.size} className="flex items-center gap-2 rounded-xl bg-neutral-100 px-3 py-2.5">
+                <FileText size={15} className="text-primary-600 shrink-0" />
+                <span className="text-caption text-neutral-800 truncate">{f.name}</span>
+                <span className="ml-auto text-micro text-neutral-500 shrink-0">{mb(f.size)}</span>
               </div>
             ))}
           </div>
-          <label className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-bold text-[#734db8] cursor-pointer">
+          <label className="mt-2 inline-flex items-center gap-1.5 text-caption font-bold text-primary-600 cursor-pointer">
             <Upload size={14} /> {newFiles.length ? '다른 파일로 다시 고르기' : '파일 바꾸기'}
             <input type="file" multiple accept={FILE_ACCEPT} className="hidden" onChange={(e) => pick(e.target.files)} />
           </label>
-          {newFiles.length > 0 && <button onClick={() => setNewFiles([])} className="ml-3 text-[13px] font-bold text-[#8b859b]">바꾸기 취소</button>}
+          {newFiles.length > 0 && <button onClick={() => setNewFiles([])} className="ml-3 text-caption font-bold text-neutral-500">바꾸기 취소</button>}
         </div>
       </div>
-      {err && <p className="text-[13px] text-[#d65454] mt-2">{err}</p>}
-      <div className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#ebe4f8] px-5 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
+      {err && <p className="text-caption text-danger mt-2">{err}</p>}
+      <div className="fixed bottom-0 inset-x-0 z-40 bg-paper border-t border-primary-200 px-5 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
         <div className="max-w-[560px] mx-auto">
           <button onClick={save} disabled={!ok} className={primaryBtn}>{saving ? (progress || '저장 중…') : '저장하기'}</button>
         </div>
@@ -985,7 +987,7 @@ function EditItem({ item, onBack, onSaved }: { item: Item; onBack: () => void; o
 }
 
 const STATUS: Record<string, [string, string]> = {
-  review: ['검수 중', 'text-[#734db8]'], on_sale: ['판매 중', 'text-[#3d8f61]'], rejected: ['반려', 'text-[#d65454]'], hidden: ['내림', 'text-[#8b859b]'],
+  review: ['검수 중', 'text-primary-600'], on_sale: ['판매 중', 'text-success'], rejected: ['반려', 'text-danger'], hidden: ['내림', 'text-neutral-500'],
 };
 function Sales({ onBack, onRegister }: { onBack: () => void; onRegister: () => void }) {
   const { profile } = useAuth();
@@ -1026,42 +1028,42 @@ function Sales({ onBack, onRegister }: { onBack: () => void; onRegister: () => v
     <div>
       <Back label="판매·정산" onClick={onBack} />
       <div className="grid grid-cols-2 gap-2">
-        <div className={card}><p className="text-[24px] font-bold text-[#1a1721]">{won(monthGross)}</p><p className="text-[12px] text-[#6f6a80] mt-0.5">이번 달 판매</p></div>
-        <div className={card}><p className="text-[24px] font-bold text-[#1a1721]">{won(monthPayout)}</p><p className="text-[12px] text-[#6f6a80] mt-0.5">정산 예정 (수수료 뺀 금액)</p></div>
+        <div className={card}><p className="text-screen font-bold text-neutral-900">{won(monthGross)}</p><p className="text-micro text-neutral-600 mt-0.5">이번 달 판매</p></div>
+        <div className={card}><p className="text-screen font-bold text-neutral-900">{won(monthPayout)}</p><p className="text-micro text-neutral-600 mt-0.5">정산 예정 (수수료 뺀 금액)</p></div>
       </div>
-      <div className="flex items-center mt-5 mb-2 px-1"><p className="text-[14px] font-bold text-[#30253f]">내 자료</p><button onClick={onRegister} className="ml-auto text-[13px] font-bold text-[#734db8]">+ 자료 등록</button></div>
+      <div className="flex items-center mt-5 mb-2 px-1"><p className="text-body font-bold text-neutral-800">내 자료</p><button onClick={onRegister} className="ml-auto text-caption font-bold text-primary-600">+ 자료 등록</button></div>
       {items === null ? <LoadingCards />
-        : items.length === 0 ? <EmptyState title="아직 올린 자료가 없어요" desc="직접 만든 정리본·단어장·오답노트를 올려 보세요." action={<button onClick={onRegister} className="px-5 py-3 rounded-[14px] bg-[#734db8] text-white text-[14px] font-bold">자료 올리기</button>} />
+        : items.length === 0 ? <EmptyState title="아직 올린 자료가 없어요" desc="직접 만든 정리본·단어장·오답노트를 올려 보세요." action={<button onClick={onRegister} className="px-5 py-3 rounded-control bg-primary-600 text-white text-body font-bold">자료 올리기</button>} />
         : (
-          <div className="rounded-[20px] bg-white divide-y divide-[#f0ebf7]">
+          <div className="rounded-card bg-paper divide-y divide-line">
             {items.map((it) => {
               const [lab, cls] = STATUS[it.status] || ['', ''];
               return (
                 <div key={it.id} className="flex items-center gap-3 p-4">
                   <PdfIcon />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[14px] font-bold text-[#1a1721] truncate">{it.title}</p>
-                    <p className="text-[12px] text-[#6f6a80] truncate">받은 사람 {sum[it.id]?.sold ?? it.sales_count}{rating(it) ? ` · ★${rating(it)}` : ''} · <span className={cls}>{lab}</span>{it.status === 'review' ? ' · 보통 1~2일' : ''}{it.status === 'rejected' && it.reject_reason ? ` · ${it.reject_reason}` : ''}</p>
+                    <p className="text-body font-bold text-neutral-900 truncate">{it.title}</p>
+                    <p className="text-micro text-neutral-600 truncate">받은 사람 {sum[it.id]?.sold ?? it.sales_count}{rating(it) ? ` · ★${rating(it)}` : ''} · <span className={cls}>{lab}</span>{it.status === 'review' ? ' · 보통 1~2일' : ''}{it.status === 'rejected' && it.reject_reason ? ` · ${it.reject_reason}` : ''}</p>
                   </div>
-                  <span className="text-[13px] font-bold text-[#734db8] shrink-0">{priceLabel(it.price)}</span>
+                  <span className="text-caption font-bold text-primary-600 shrink-0">{priceLabel(it.price)}</span>
                 </div>
               );
             })}
           </div>
         )}
-      <p className="text-[14px] font-bold text-[#30253f] mt-5 mb-2 px-1">상담 수익</p>
+      <p className="text-body font-bold text-neutral-800 mt-5 mb-2 px-1">상담 수익</p>
       <div className={card}>
         {consult && consult.n > 0 ? (
-          <div className="flex items-center"><div><p className="text-[14px] font-bold text-[#1a1721]">이번 달 상담 {consult.n}건</p><p className="text-[12px] text-[#6f6a80]">입금 확인된 상담료 · 정산 때 수수료를 빼고 보내 드려요</p></div><span className="ml-auto text-[14px] font-bold text-[#734db8]">{won(consult.gross)}</span></div>
-        ) : <p className="text-[13px] text-[#6f6a80]">학생이 꼬집 계좌로 상담료를 보내고 운영진이 확인하면 여기에 쌓여요. 정산할 때 수수료를 빼고 같이 보내 드려요.</p>}
+          <div className="flex items-center"><div><p className="text-body font-bold text-neutral-900">이번 달 상담 {consult.n}건</p><p className="text-micro text-neutral-600">입금 확인된 상담료 · 정산 때 수수료를 빼고 보내 드려요</p></div><span className="ml-auto text-body font-bold text-primary-600">{won(consult.gross)}</span></div>
+        ) : <p className="text-caption text-neutral-600">학생이 꼬집 계좌로 상담료를 보내고 운영진이 확인하면 여기에 쌓여요. 정산할 때 수수료를 빼고 같이 보내 드려요.</p>}
       </div>
-      <p className="text-[14px] font-bold text-[#30253f] mt-5 mb-2 px-1">정산 내역</p>
-      {payouts.length === 0 ? <div className={card}><p className="text-[13px] text-[#6f6a80]">아직 받은 정산금이 없어요.</p></div> : (
-        <div className="rounded-[20px] bg-white divide-y divide-[#f0ebf7]">
+      <p className="text-body font-bold text-neutral-800 mt-5 mb-2 px-1">정산 내역</p>
+      {payouts.length === 0 ? <div className={card}><p className="text-caption text-neutral-600">아직 받은 정산금이 없어요.</p></div> : (
+        <div className="rounded-card bg-paper divide-y divide-line">
           {payouts.map((p) => (
             <div key={p.id} className="flex items-center px-4 py-3">
-              <div><p className="text-[14px] font-bold text-[#1a1721]">{new Date(p.paid_at).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })} 정산</p><p className="text-[12px] text-[#6f6a80]">판매 {won(p.gross)}{p.memo ? ` · ${p.memo}` : ''}</p></div>
-              <span className="ml-auto text-[14px] font-bold text-[#3d8f61]">{won(p.amount)}</span>
+              <div><p className="text-body font-bold text-neutral-900">{new Date(p.paid_at).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })} 정산</p><p className="text-micro text-neutral-600">판매 {won(p.gross)}{p.memo ? ` · ${p.memo}` : ''}</p></div>
+              <span className="ml-auto text-body font-bold text-success">{won(p.amount)}</span>
             </div>
           ))}
         </div>
@@ -1092,19 +1094,19 @@ function Transfers({ onBack }: { onBack: () => void }) {
   return (
     <div>
       <Back label="입금 확인" onClick={onBack} />
-      <p className="text-[13px] text-[#6f6a80] -mt-1 mb-3">입금자명·금액이 맞는 입금은 자동으로 확인돼요. 여기 남은 건 자동으로 못 맞춘 신청이에요. 통장에서 확인하고 눌러 주세요.</p>
+      <p className="text-caption text-neutral-600 -mt-1 mb-3">입금자명·금액이 맞는 입금은 자동으로 확인돼요. 여기 남은 건 자동으로 못 맞춘 신청이에요. 통장에서 확인하고 눌러 주세요.</p>
       {rows === null ? <LoadingCards />
         : rows.length === 0 ? <EmptyState title="확인할 입금이 없어요" desc="새 신청이 들어오면 여기에 보여요." />
         : (
           <div className="space-y-2">
             {rows.map((r) => (
               <div key={r.id} className={card}>
-                <p className="text-[14px] font-bold text-[#1a1721]">{r.item_title}</p>
-                <p className="text-[13px] text-[#6f6a80] mt-0.5">입금자명 <b className="text-[#30253f]">{r.depositor || '-'}</b> · {won(r.price)} · {r.guest ? <>비회원 · 확인코드 <b className="text-[#30253f]">{r.code}</b>{r.contact ? ` · ${r.contact}` : ''}</> : <>회원 {r.buyer_name || '-'}</>}</p>
-                <p className="text-[12px] text-[#8b859b] mt-0.5">{new Date(r.created_at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} 신청</p>
+                <p className="text-body font-bold text-neutral-900">{r.item_title}</p>
+                <p className="text-caption text-neutral-600 mt-0.5">입금자명 <b className="text-neutral-800">{r.depositor || '-'}</b> · {won(r.price)} · {r.guest ? <>비회원 · 확인코드 <b className="text-neutral-800">{r.code}</b>{r.contact ? ` · ${r.contact}` : ''}</> : <>회원 {r.buyer_name || '-'}</>}</p>
+                <p className="text-micro text-neutral-500 mt-0.5">{new Date(r.created_at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} 신청</p>
                 <div className="flex gap-2 mt-2.5">
-                  <button disabled={busy === r.id} onClick={() => decide(r, false)} className="flex-1 py-2.5 rounded-xl bg-[#f1ecfa] text-[#4b2c83] text-[13px] font-bold">취소</button>
-                  <button disabled={busy === r.id} onClick={() => decide(r, true)} className="flex-1 py-2.5 rounded-xl bg-[#734db8] text-white text-[13px] font-bold">입금 확인</button>
+                  <button disabled={busy === r.id} onClick={() => decide(r, false)} className="flex-1 py-2.5 rounded-xl bg-primary-100 text-primary-800 text-caption font-bold">취소</button>
+                  <button disabled={busy === r.id} onClick={() => decide(r, true)} className="flex-1 py-2.5 rounded-xl bg-primary-600 text-white text-caption font-bold">입금 확인</button>
                 </div>
               </div>
             ))}
@@ -1142,28 +1144,28 @@ function ReviewQueue({ onBack }: { onBack: () => void }) {
     <div>
       <Back label="자료 검수" onClick={onBack} />
       {sheet && <FilesSheet title={sheet.title} files={filesOf(sheet)} onClose={() => setSheet(null)} />}
-      <p className="text-[13px] text-[#6f6a80] -mt-1 mb-3">파일을 열어 보고 직접 만든 자료인지, 기출 원문을 그대로 옮기지 않았는지 확인해 주세요. 결과는 판매자에게 알림으로 가요.</p>
+      <p className="text-caption text-neutral-600 -mt-1 mb-3">파일을 열어 보고 직접 만든 자료인지, 기출 원문을 그대로 옮기지 않았는지 확인해 주세요. 결과는 판매자에게 알림으로 가요.</p>
       {rows === null ? <LoadingCards />
         : rows.length === 0 ? <EmptyState title="검수할 자료가 없어요" desc="멘토가 새 자료를 올리면 여기에 보여요." />
         : (
           <div className="space-y-2">
             {rows.map((it) => (
               <div key={it.id} className={card}>
-                <p className="text-[14px] font-bold text-[#1a1721]">{it.title}</p>
-                <p className="text-[13px] text-[#6f6a80] mt-0.5">{it.official ? '꼬집 자체자료' : sellerLine(sellers[it.seller_id])} · {it.category} · {priceLabel(it.price)} · {formatLine(filesOf(it))} {mb(totalSize(filesOf(it)))}</p>
-                {it.description && <p className="text-[13px] text-[#6f6a80] mt-1 whitespace-pre-line">{it.description}</p>}
+                <p className="text-body font-bold text-neutral-900">{it.title}</p>
+                <p className="text-caption text-neutral-600 mt-0.5">{it.official ? '꼬집 자체자료' : sellerLine(sellers[it.seller_id])} · {it.category} · {priceLabel(it.price)} · {formatLine(filesOf(it))} {mb(totalSize(filesOf(it)))}</p>
+                {it.description && <p className="text-caption text-neutral-600 mt-1 whitespace-pre-line">{it.description}</p>}
                 <div className="flex gap-2 mt-2.5">
-                  <button onClick={() => openFile(it)} className="flex-1 py-2.5 rounded-xl bg-[#f1ecfa] text-[#4b2c83] text-[13px] font-bold">{filesOf(it).length > 1 ? `파일 ${filesOf(it).length}개 보기` : '파일 열기'}</button>
-                  <button disabled={busy === it.id} onClick={() => setRejecting(it)} className="flex-1 py-2.5 rounded-xl bg-[#f1ecfa] text-[#4b2c83] text-[13px] font-bold">반려</button>
-                  <button disabled={busy === it.id} onClick={() => decide(it, 'on_sale')} className="flex-1 py-2.5 rounded-xl bg-[#734db8] text-white text-[13px] font-bold">승인</button>
+                  <button onClick={() => openFile(it)} className="flex-1 py-2.5 rounded-xl bg-primary-100 text-primary-800 text-caption font-bold">{filesOf(it).length > 1 ? `파일 ${filesOf(it).length}개 보기` : '파일 열기'}</button>
+                  <button disabled={busy === it.id} onClick={() => setRejecting(it)} className="flex-1 py-2.5 rounded-xl bg-primary-100 text-primary-800 text-caption font-bold">반려</button>
+                  <button disabled={busy === it.id} onClick={() => decide(it, 'on_sale')} className="flex-1 py-2.5 rounded-xl bg-primary-600 text-white text-caption font-bold">승인</button>
                 </div>
                 {rejecting?.id === it.id && (
                   <div className="mt-2.5 rounded-xl bg-[#f8f5fd] p-2.5 space-y-1.5">
-                    <p className="text-[13px] font-bold text-[#30253f]">반려 사유를 골라 주세요</p>
+                    <p className="text-caption font-bold text-neutral-800">반려 사유를 골라 주세요</p>
                     {REJECT_REASONS.map((r) => (
-                      <button key={r} onClick={() => decide(it, 'rejected', r)} className="block w-full text-left text-[13px] text-[#30253f] bg-white rounded-lg px-3 py-2">{r}</button>
+                      <button key={r} onClick={() => decide(it, 'rejected', r)} className="block w-full text-left text-caption text-neutral-800 bg-paper rounded-lg px-3 py-2">{r}</button>
                     ))}
-                    <button onClick={() => setRejecting(null)} className="text-[12px] text-[#6f6a80] px-1">취소</button>
+                    <button onClick={() => setRejecting(null)} className="text-micro text-neutral-600 px-1">취소</button>
                   </div>
                 )}
               </div>
@@ -1197,8 +1199,8 @@ function Payouts({ onBack }: { onBack: () => void }) {
   return (
     <div>
       <Back label="멘토 정산" onClick={onBack} />
-      <p className="text-[13px] text-[#6f6a80] -mt-1 mb-3">지난 정산 뒤로 입금이 확인된 자료 판매와 상담료예요. 멘토에게 계좌이체한 다음 '이체했어요'를 눌러 기록해 주세요.</p>
-      {done && <p className="text-[13px] text-[#3d8f61] mb-2">{done}님 정산을 기록했어요.</p>}
+      <p className="text-caption text-neutral-600 -mt-1 mb-3">지난 정산 뒤로 입금이 확인된 자료 판매와 상담료예요. 멘토에게 계좌이체한 다음 '이체했어요'를 눌러 기록해 주세요.</p>
+      {done && <p className="text-caption text-success mb-2">{done}님 정산을 기록했어요.</p>}
       {rows === null ? <LoadingCards />
         : rows.length === 0 ? <EmptyState title="정산할 금액이 없어요" desc="입금이 확인된 자료 판매나 상담료가 생기면 여기에 보여요." />
         : (
@@ -1208,18 +1210,18 @@ function Payouts({ onBack }: { onBack: () => void }) {
               const st = settlement(dueGross(r), { individual: ind });
               return (
                 <div key={r.mentor_id} className={card}>
-                  <p className="text-[14px] font-bold text-[#1a1721]">{r.mentor_name || '멘토'} <span className="text-[12px] font-medium text-[#6f6a80]">· {[r.market_n ? `자료 ${r.market_n}건` : '', r.consult_n ? `상담 ${r.consult_n}건` : ''].filter(Boolean).join(' · ')}{r.since ? ` · ${new Date(r.since).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })} 정산 이후` : ''}</span></p>
-                  <div className="mt-2 text-[13px] space-y-1">
-                    {r.market_gross > 0 && <p className="flex text-[#6f6a80]"><span>자료 판매</span><span className="ml-auto">{won(r.market_gross)}</span></p>}
-                    {r.consult_gross > 0 && <p className="flex text-[#6f6a80]"><span>상담료</span><span className="ml-auto">{won(r.consult_gross)}</span></p>}
-                    <p className="flex text-[#6f6a80]"><span>꼬집 수수료 {Math.round(st.rate * 100)}%</span><span className="ml-auto">−{won(st.fee)}</span></p>
-                    {ind && <p className="flex text-[#6f6a80]"><span>원천징수 3.3%</span><span className="ml-auto">−{won(st.tax)}</span></p>}
-                    <p className="flex font-bold text-[#4b2c83]"><span>보낼 금액</span><span className="ml-auto">{won(st.payout)}</span></p>
+                  <p className="text-body font-bold text-neutral-900">{r.mentor_name || '멘토'} <span className="text-micro font-medium text-neutral-600">· {[r.market_n ? `자료 ${r.market_n}건` : '', r.consult_n ? `상담 ${r.consult_n}건` : ''].filter(Boolean).join(' · ')}{r.since ? ` · ${new Date(r.since).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })} 정산 이후` : ''}</span></p>
+                  <div className="mt-2 text-caption space-y-1">
+                    {r.market_gross > 0 && <p className="flex text-neutral-600"><span>자료 판매</span><span className="ml-auto">{won(r.market_gross)}</span></p>}
+                    {r.consult_gross > 0 && <p className="flex text-neutral-600"><span>상담료</span><span className="ml-auto">{won(r.consult_gross)}</span></p>}
+                    <p className="flex text-neutral-600"><span>꼬집 수수료 {Math.round(st.rate * 100)}%</span><span className="ml-auto">−{won(st.fee)}</span></p>
+                    {ind && <p className="flex text-neutral-600"><span>원천징수 3.3%</span><span className="ml-auto">−{won(st.tax)}</span></p>}
+                    <p className="flex font-bold text-primary-800"><span>보낼 금액</span><span className="ml-auto">{won(st.payout)}</span></p>
                   </div>
-                  <label className="flex items-center gap-2 mt-2 text-[12px] text-[#6f6a80]">
+                  <label className="flex items-center gap-2 mt-2 text-micro text-neutral-600">
                     <input type="checkbox" checked={ind} onChange={(e) => setIndividual((m) => ({ ...m, [r.mentor_id]: e.target.checked }))} /> 개인(사업자 아님) · 3.3% 떼기
                   </label>
-                  <button disabled={busy === r.mentor_id} onClick={() => pay(r)} className="w-full mt-2.5 py-2.5 rounded-xl bg-[#734db8] text-white text-[13px] font-bold">이체했어요</button>
+                  <button disabled={busy === r.mentor_id} onClick={() => pay(r)} className="w-full mt-2.5 py-2.5 rounded-xl bg-primary-600 text-white text-caption font-bold">이체했어요</button>
                 </div>
               );
             })}
@@ -1262,24 +1264,24 @@ function VerifyQueue({ onBack }: { onBack: () => void }) {
   return (
     <div>
       <Back label="멘토 인증" onClick={onBack} />
-      <p className="text-[13px] text-[#6f6a80] -mt-1 mb-3">합격증·학생증 같은 서류를 열어 보고 이름·학교가 맞는지 확인해 주세요. 결과는 멘토에게 알림으로 가요.</p>
+      <p className="text-caption text-neutral-600 -mt-1 mb-3">합격증·학생증 같은 서류를 열어 보고 이름·학교가 맞는지 확인해 주세요. 결과는 멘토에게 알림으로 가요.</p>
       {rows === null ? <LoadingCards />
         : rows.length === 0 ? <EmptyState title="확인할 인증 요청이 없어요" desc="합격자가 서류를 올리면 여기에 보여요." />
         : (
           <div className="space-y-2">
             {rows.map((r) => (
               <div key={r.id} className={card}>
-                <p className="text-[14px] font-bold text-[#1a1721]">{names[r.mentor_id] || '멘토'} · {r.school_dept}</p>
-                <p className="text-[13px] text-[#6f6a80] mt-0.5">{[r.admit_year ? `${r.admit_year}학년도` : '', r.admission_type, r.prev_school_type].filter(Boolean).join(' · ')}</p>
+                <p className="text-body font-bold text-neutral-900">{names[r.mentor_id] || '멘토'} · {r.school_dept}</p>
+                <p className="text-caption text-neutral-600 mt-0.5">{[r.admit_year ? `${r.admit_year}학년도` : '', r.admission_type, r.prev_school_type].filter(Boolean).join(' · ')}</p>
                 <div className="flex gap-2 mt-2.5">
-                  <button onClick={() => openDoc(r)} className="flex-1 py-2.5 rounded-xl bg-[#f1ecfa] text-[#4b2c83] text-[13px] font-bold">서류 열기</button>
-                  <button disabled={busy === r.id} onClick={() => setRejecting(r.id)} className="flex-1 py-2.5 rounded-xl bg-[#f1ecfa] text-[#4b2c83] text-[13px] font-bold">보완 요청</button>
-                  <button disabled={busy === r.id} onClick={() => decide(r, true)} className="flex-1 py-2.5 rounded-xl bg-[#734db8] text-white text-[13px] font-bold">승인</button>
+                  <button onClick={() => openDoc(r)} className="flex-1 py-2.5 rounded-xl bg-primary-100 text-primary-800 text-caption font-bold">서류 열기</button>
+                  <button disabled={busy === r.id} onClick={() => setRejecting(r.id)} className="flex-1 py-2.5 rounded-xl bg-primary-100 text-primary-800 text-caption font-bold">보완 요청</button>
+                  <button disabled={busy === r.id} onClick={() => decide(r, true)} className="flex-1 py-2.5 rounded-xl bg-primary-600 text-white text-caption font-bold">승인</button>
                 </div>
                 {rejecting === r.id && (
                   <div className="mt-2.5 rounded-xl bg-[#f8f5fd] p-2.5 space-y-1.5">
-                    {VERIFY_REJECT.map((x) => <button key={x} onClick={() => decide(r, false, x)} className="block w-full text-left text-[13px] text-[#30253f] bg-white rounded-lg px-3 py-2">{x}</button>)}
-                    <button onClick={() => setRejecting('')} className="text-[12px] text-[#6f6a80] px-1">취소</button>
+                    {VERIFY_REJECT.map((x) => <button key={x} onClick={() => decide(r, false, x)} className="block w-full text-left text-caption text-neutral-800 bg-paper rounded-lg px-3 py-2">{x}</button>)}
+                    <button onClick={() => setRejecting('')} className="text-micro text-neutral-600 px-1">취소</button>
                   </div>
                 )}
               </div>
@@ -1323,20 +1325,20 @@ export function OperatorTools({ onClose }: { onClose: () => void }) {
         {k === 'menu' ? (
           <>
             <Back label="운영진 도구" onClick={onClose} />
-            <p className="text-[13px] text-[#6f6a80] -mt-1 mb-3">운영진 계정에만 보이는 메뉴예요. 처리하면 당사자에게 알림이 가요.</p>
-            <div className="rounded-[20px] bg-white">
+            <p className="text-caption text-neutral-600 -mt-1 mb-3">운영진 계정에만 보이는 메뉴예요. 처리하면 당사자에게 알림이 가요.</p>
+            <div className="rounded-card bg-paper">
               {items.map(([key, t, d, n]) => (
-                <button key={key} onClick={() => setK(key)} className="w-full flex items-center gap-3 px-4 py-3.5 text-left border-b last:border-b-0 border-[#f0ebf7]">
-                  <span className="flex-1 min-w-0"><span className="block text-[14px] font-bold text-[#1a1721]">{t}</span><span className="block text-[12px] text-[#6f6a80] mt-0.5">{d}</span></span>
-                  {!!n && <span className="min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#d65454] text-white text-[12px] font-bold flex items-center justify-center">{n}</span>}
-                  <ChevronLeft size={17} className="rotate-180 text-[#c9bce6] shrink-0" />
+                <button key={key} onClick={() => setK(key)} className="w-full flex items-center gap-3 px-4 py-3.5 text-left border-b last:border-b-0 border-line">
+                  <span className="flex-1 min-w-0"><span className="block text-body font-bold text-neutral-900">{t}</span><span className="block text-micro text-neutral-600 mt-0.5">{d}</span></span>
+                  {!!n && <span className="min-w-[22px] h-[22px] px-1.5 rounded-full bg-danger text-white text-micro font-bold flex items-center justify-center">{n}</span>}
+                  <ChevronLeft size={17} className="rotate-180 text-neutral-500 shrink-0" />
                 </button>
               ))}
             </div>
           </>
         ) : k === 'transfers' ? <Transfers onBack={back} /> : k === 'consult' ? <ConsultTransfers onBack={back} /> : k === 'review' ? <ReviewQueue onBack={back} /> : k === 'verify' ? <VerifyQueue onBack={back} /> : k === 'groups' ? <AllGroups onBack={back} /> : <Payouts onBack={back} />}
       </div>
-    </div>, document.body);
+    </div>, portalTarget());
 }
 
 // ───────── 운영진 · 스터디그룹 전체 (운영진은 모든 그룹·멤버 기록을 읽을 수 있어요: 20261207120000) ─────────
@@ -1364,19 +1366,19 @@ function ConsultTransfers({ onBack }: { onBack: () => void }) {
   return (
     <div>
       <Back label="상담료 확인" onClick={onBack} />
-      <p className="text-[13px] text-[#6f6a80] -mt-1 mb-3">통장에서 입금자명과 금액을 확인하고 눌러 주세요. 확인하면 학생과 멘토에게 알림이 가고, 멘토 정산에 상담료가 잡혀요.</p>
+      <p className="text-caption text-neutral-600 -mt-1 mb-3">통장에서 입금자명과 금액을 확인하고 눌러 주세요. 확인하면 학생과 멘토에게 알림이 가고, 멘토 정산에 상담료가 잡혀요.</p>
       {rows === null ? <LoadingCards />
         : rows.length === 0 ? <EmptyState title="확인할 상담료가 없어요" desc="학생이 '입금했어요'를 누르면 여기에 보여요." />
         : (
           <div className="space-y-2">
             {rows.map((r) => (
               <div key={r.id} className={card}>
-                <p className="text-[14px] font-bold text-[#1a1721] truncate">{r.title || '멘토 상담'}</p>
-                <p className="text-[13px] text-[#6f6a80] mt-0.5">입금자명 <b className="text-[#30253f]">{r.depositor || '-'}</b> · {won(r.amount)} · 학생 {r.student_name || '-'} · 멘토 {r.mentor_name || '-'}</p>
-                <p className="text-[12px] text-[#8b859b] mt-0.5">{new Date(r.created_at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} 신청</p>
+                <p className="text-body font-bold text-neutral-900 truncate">{r.title || '멘토 상담'}</p>
+                <p className="text-caption text-neutral-600 mt-0.5">입금자명 <b className="text-neutral-800">{r.depositor || '-'}</b> · {won(r.amount)} · 학생 {r.student_name || '-'} · 멘토 {r.mentor_name || '-'}</p>
+                <p className="text-micro text-neutral-500 mt-0.5">{new Date(r.created_at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} 신청</p>
                 <div className="flex gap-2 mt-2.5">
-                  <button disabled={busy === r.id} onClick={() => decide(r.id, false)} className="flex-1 py-2.5 rounded-xl bg-[#f1ecfa] text-[#4b2c83] text-[13px] font-bold">취소</button>
-                  <button disabled={busy === r.id} onClick={() => decide(r.id, true)} className="flex-1 py-2.5 rounded-xl bg-[#734db8] text-white text-[13px] font-bold">입금 확인</button>
+                  <button disabled={busy === r.id} onClick={() => decide(r.id, false)} className="flex-1 py-2.5 rounded-xl bg-primary-100 text-primary-800 text-caption font-bold">취소</button>
+                  <button disabled={busy === r.id} onClick={() => decide(r.id, true)} className="flex-1 py-2.5 rounded-xl bg-primary-600 text-white text-caption font-bold">입금 확인</button>
                 </div>
               </div>
             ))}

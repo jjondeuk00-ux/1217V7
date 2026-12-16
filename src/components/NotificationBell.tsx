@@ -1,3 +1,4 @@
+import { portalTarget } from '@/lib/appViewport';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { createPortal } from 'react-dom';
@@ -72,9 +73,9 @@ export function NotificationBell({ onNavigate }: { onNavigate?: (t: NotiTarget) 
   const close = () => setOpen(false);
   return (
     <div className="relative" ref={ref}>
-      <button onClick={toggle} className="relative w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#734db8]" aria-label="알림">
+      <button onClick={toggle} className="relative size-touch rounded-full bg-paper flex items-center justify-center text-primary-600" aria-label="알림" aria-expanded={open}>
         <Bell size={20} />
-        {unread > 0 && <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-[#d65454]" />}
+        {unread > 0 && <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-danger" />}
       </button>
       {open && <NotificationsPage items={items} onClose={close} onPick={(i) => { close(); if (onNavigate && (i.post_id || i.type === 'message' || (i.type.startsWith('market') || i.type.startsWith('mentor') || i.type.startsWith('consult')))) onNavigate({ type: i.type, postId: i.post_id }); }} />}
     </div>
@@ -97,31 +98,31 @@ function NotificationsPage({ items, onClose, onPick }: { items: Noti[]; onClose:
   const ago = (ts: string) => { const m = Math.floor((now - new Date(ts).getTime()) / 60000); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : fmt(ts); };
   const Icon = (t: string) => (KIND(t) === 'mentor' ? MessageCircle : KIND(t) === 'learn' ? FileText : CalendarDays);
   return createPortal(
-    <div className="fixed inset-0 z-[60] bg-[#f4f0fb] overflow-y-auto" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
+    <div className="fixed inset-0 z-[60] bg-primary-50 overflow-y-auto" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
       <div className="max-w-[480px] mx-auto px-6 pb-10">
-        <button onClick={onClose} className="mt-4 mb-4 inline-flex items-center gap-2.5 text-[24px] font-bold text-[#1a1721]"><ChevronLeft size={24} /> 알림</button>
-        <div className="flex bg-[#ebe4f8] rounded-[14px] p-1 mb-4">
+        <button onClick={onClose} className="mt-4 mb-4 inline-flex items-center gap-2.5 text-screen font-bold text-neutral-900"><ChevronLeft size={24} /> 알림</button>
+        <div className="flex bg-primary-200 rounded-control p-1 mb-4">
           {([['all', '전체'], ['learn', '학습'], ['mentor', '멘토']] as const).map(([k, l]) => (
-            <button key={k} onClick={() => setTab(k)} className={`flex-1 py-2 rounded-[11px] text-[13px] font-bold ${tab === k ? 'bg-white text-[#4b2c83]' : 'text-[#6f6a80]'}`}>{l}</button>
+            <button key={k} onClick={() => setTab(k)} className={`flex-1 py-2 rounded-[11px] text-caption font-bold ${tab === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{l}</button>
           ))}
         </div>
-        {list.length === 0 ? <p className="text-[13px] text-[#8b859b] text-center py-16">아직 알림이 없어요.</p> : groups.filter(([, g]) => g.length).map(([label, g]) => (
+        {list.length === 0 ? <p className="text-caption text-neutral-500 text-center py-16">아직 알림이 없어요.</p> : groups.filter(([, g]) => g.length).map(([label, g]) => (
           <div key={label} className="mb-5">
-            <p className="text-[14px] font-bold text-[#30253f] mb-2 px-1">{label}</p>
-            <div className="rounded-[20px] bg-white">
+            <p className="text-body font-bold text-neutral-800 mb-2 px-1">{label}</p>
+            <div className="rounded-card bg-paper">
               {g.map((i) => { const Ic = Icon(i.type); const can = !!(i.post_id || i.type === 'message' || (i.type.startsWith('market') || i.type.startsWith('mentor') || i.type.startsWith('consult'))); return (
-                <button key={i.id} onClick={() => can && onPick(i)} className="w-full flex items-start gap-3 px-4 py-3.5 text-left border-b last:border-b-0 border-[#f0ebf7]">
-                  <span className="w-10 h-10 rounded-xl bg-[#f1ecfa] text-[#734db8] flex items-center justify-center shrink-0"><Ic size={18} /></span>
+                <button key={i.id} onClick={() => can && onPick(i)} className="w-full flex items-start gap-3 px-4 py-3.5 text-left border-b last:border-b-0 border-line">
+                  <span className="w-10 h-10 rounded-xl bg-primary-100 text-primary-600 flex items-center justify-center shrink-0"><Ic size={18} /></span>
                   <span className="flex-1 min-w-0">
-                    <span className={`block text-[14px] leading-snug whitespace-pre-wrap ${i.read ? 'text-[#30253f]' : 'font-bold text-[#1a1721]'}`}>{i.message}</span>
-                    <span className="block text-[12px] text-[#8b859b] mt-1">{ago(i.created_at)}</span>
+                    <span className={`block text-body leading-snug whitespace-pre-wrap ${i.read ? 'text-neutral-800' : 'font-bold text-neutral-900'}`}>{i.message}</span>
+                    <span className="block text-micro text-neutral-500 mt-1">{ago(i.created_at)}</span>
                   </span>
                 </button>
               ); })}
             </div>
           </div>
         ))}
-        <p className="text-[12px] text-[#8b859b] px-1">알림 설정은 프로필 &gt; 설정에서 바꿀 수 있어요.</p>
+        <p className="text-micro text-neutral-500 px-1">알림 설정은 프로필 &gt; 설정에서 바꿀 수 있어요.</p>
       </div>
-    </div>, document.body);
+    </div>, portalTarget());
 }

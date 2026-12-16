@@ -30,12 +30,12 @@ export function MentorNoteCard({ note, onDeleted }: { note: Note; onDeleted?: ()
   }
 
   return (
-    <div className="border border-[#eee7f8] rounded-xl p-3.5 mt-2.5 bg-white">
+    <div className="border border-line rounded-xl p-3.5 mt-2.5 bg-paper">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <AreaBadge area={note.area} subject={note.subject} />
           {note.subject === 'math' && note.topic && (
-            <span className="text-[11px] text-[#734db8] font-semibold truncate">{note.topic}</span>
+            <span className="text-micro text-primary-600 font-semibold truncate">{note.topic}</span>
           )}
           <span
             className={`text-lg leading-none ${note.pass ? 'text-amber-400' : 'text-[#d7d7d7]'}`}
@@ -43,10 +43,10 @@ export function MentorNoteCard({ note, onDeleted }: { note: Note; onDeleted?: ()
           >
             ★
           </span>
-          <span className="text-[11px] text-[#8b859b] font-semibold">복습 {note.review_count}/5</span>
+          <span className="text-micro text-neutral-500 font-semibold">복습 {note.review_count}/5</span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <span className="text-xs text-[#8b859b]">{fmt(note.created_at)}</span>
+          <span className="text-xs text-neutral-500">{fmt(note.created_at)}</span>
           <button
             onClick={handleDelete}
             disabled={deleting}
@@ -61,7 +61,7 @@ export function MentorNoteCard({ note, onDeleted }: { note: Note; onDeleted?: ()
       {/* 멘티가 올린 원본 사진/문제는 항상 그대로 남겨둔다. '시험지 제공하기'는 그 아래에 추가로 열릴 뿐 원본을 대체하지 않는다. */}
       {images.length > 0 && (
         <div className="mt-2">
-          <ImageGallery urls={images} alt="문제" className="w-full max-h-[60vh] object-contain rounded-lg border border-[#eee7f8] bg-white" />
+          <ImageGallery urls={images} alt="문제" className="w-full max-h-[60vh] object-contain rounded-lg border border-line bg-paper" />
         </div>
       )}
       {note.problem_text && (
@@ -71,12 +71,12 @@ export function MentorNoteCard({ note, onDeleted }: { note: Note; onDeleted?: ()
       )}
 
       {!showSheet ? (
-        <button onClick={() => setShowSheet(true)} className="mt-2 inline-flex items-center gap-1 text-[12px] font-bold text-white bg-[#734db8] rounded-lg px-3 py-1.5 hover:bg-[#734db8]">
+        <button onClick={() => setShowSheet(true)} className="mt-2 inline-flex items-center gap-1 text-micro font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 hover:bg-primary-600">
           <FileText size={13} /> 시험지 제공하기 · 해설하기
         </button>
       ) : (
         <div className="mt-2 border-t border-[#eef2ef] pt-2">
-          <button onClick={() => setShowSheet(false)} className="text-[12px] font-bold text-[#8b859b] hover:text-[#4b2c83] mb-1">시험지 접기 ▲</button>
+          <button onClick={() => setShowSheet(false)} className="text-micro font-bold text-neutral-500 hover:text-primary-800 mb-1">시험지 접기 ▲</button>
           <ExamSheetView note={note} hidePhoto />
         </div>
       )}
@@ -84,14 +84,14 @@ export function MentorNoteCard({ note, onDeleted }: { note: Note; onDeleted?: ()
       {note.causes.length > 0 && (
         <div className="mt-1.5 flex flex-wrap gap-1">
           {note.causes.map(c => (
-            <span key={c} className="text-[11px] bg-[#f1ecfa] text-[#6f6a80] rounded-md px-2 py-0.5 font-semibold">{c}</span>
+            <span key={c} className="text-micro bg-primary-100 text-neutral-600 rounded-md px-2 py-0.5 font-semibold">{c}</span>
           ))}
         </div>
       )}
 
       <button
         onClick={() => setOpen(o => !o)}
-        className="flex items-center gap-1 text-[#4b2c83] font-bold text-sm mt-2 hover:text-[#30253f] transition-colors"
+        className="flex items-center gap-1 text-primary-800 font-bold text-sm mt-2 hover:text-neutral-800 transition-colors"
       >
         {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
         자세히
@@ -105,14 +105,14 @@ export function MentorNoteCard({ note, onDeleted }: { note: Note; onDeleted?: ()
             if (!val && !img) return null;
             return (
               <div key={f.k} className="text-sm">
-                <span className="font-bold text-[#6f6a80]">{f.label}</span>
+                <span className="font-bold text-neutral-600">{f.label}</span>
                 {val && <p className="text-[#444] mt-0.5 whitespace-pre-wrap">{val}</p>}
-                {img && <ZoomableImage src={img} alt={f.label} className="mt-1 max-h-56 rounded-lg border border-[#eee7f8]" />}
+                {img && <ZoomableImage src={img} alt={f.label} className="mt-1 max-h-56 rounded-lg border border-line" />}
               </div>
             );
           })}
           {note.one_line && (
-            <div className="bg-[#f1ecfa] rounded-lg px-3 py-2 text-sm text-[#6f6a80] font-semibold">
+            <div className="bg-primary-100 rounded-lg px-3 py-2 text-sm text-neutral-600 font-semibold">
               ✍️ {note.one_line}
             </div>
           )}

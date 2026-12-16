@@ -67,10 +67,10 @@ export function DrawCanvas({ onDone, onClose }: { onDone: (file: File) => void; 
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-3" onClick={onClose}>
-      <div className="w-full max-w-md bg-white rounded-2xl p-3" onClick={e => e.stopPropagation()}>
+      <div className="w-full max-w-md bg-paper rounded-2xl p-3" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-bold text-[#6f6a80]">✏️ 손글씨로 풀이 쓰기</span>
-          <button onClick={onClose} className="text-[#8b859b] hover:text-[#6f6a80]"><X size={18} /></button>
+          <span className="text-sm font-bold text-neutral-600">✏️ 손글씨로 풀이 쓰기</span>
+          <button onClick={onClose} className="text-neutral-500 hover:text-neutral-600"><X size={18} /></button>
         </div>
         <canvas
           ref={canvasRef}
@@ -78,20 +78,20 @@ export function DrawCanvas({ onDone, onClose }: { onDone: (file: File) => void; 
           onPointerMove={move}
           onPointerUp={up}
           onPointerLeave={up}
-          className="w-full h-64 rounded-xl border border-[#eee7f8] touch-none bg-white"
+          className="w-full h-64 rounded-xl border border-line touch-none bg-paper"
           style={{ touchAction: 'none' }}
         />
         <div className="flex items-center gap-2 mt-2">
-          <button onClick={() => setErase(v => !v)} className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-2 rounded-lg border ${erase ? 'bg-[#fff4ee] border-[#f6c1a8] text-[#734db8]' : 'bg-white border-[#eee7f8] text-[#6f6a80]'}`}>
+          <button onClick={() => setErase(v => !v)} className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-2 rounded-lg border ${erase ? 'bg-[#fff4ee] border-[#f6c1a8] text-primary-600' : 'bg-paper border-line text-neutral-600'}`}>
             <Eraser size={13} /> 지우개
           </button>
-          <button onClick={clear} className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-2 rounded-lg border bg-white border-[#eee7f8] text-[#6f6a80]">
+          <button onClick={clear} className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-2 rounded-lg border bg-paper border-line text-neutral-600">
             <RotateCcw size={13} /> 전체 지우기
           </button>
           <button
             onClick={done}
             disabled={!dirty}
-            className="ml-auto inline-flex items-center gap-1 text-sm font-bold px-4 py-2 rounded-xl bg-[#8f6bd0] text-white hover:bg-[#8f6bd0] disabled:opacity-50"
+            className="ml-auto inline-flex items-center gap-1 text-sm font-bold px-4 py-2 rounded-xl bg-primary-600 text-white hover:bg-primary-600 disabled:opacity-50"
           >
             <Check size={15} /> 이 풀이로 답하기
           </button>

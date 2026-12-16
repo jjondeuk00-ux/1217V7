@@ -126,17 +126,17 @@ export function SentenceBook({ onStartReview, streak }: { onStartReview?: () => 
   return (
     <div className="space-y-3">
       {/* 통계 3칸 — 피그마 WF23 */}
-      <div className="flex items-stretch rounded-[20px] bg-white py-4">
-        <div className="flex-1 flex flex-col items-center gap-0.5"><span className="text-[24px] font-bold text-[#1a1721] leading-tight">{onStartReview ? dueN : todo}개</span><span className="text-[12px] text-[#8b859b]">오늘 복습</span></div>
-        <div className="flex-1 flex flex-col items-center gap-0.5 "><span className="text-[24px] font-bold text-[#1a1721] leading-tight">{rows.length}개</span><span className="text-[12px] text-[#8b859b]">보관 구문</span></div>
+      <div className="flex items-stretch rounded-card bg-paper py-4">
+        <div className="flex-1 flex flex-col items-center gap-0.5"><span className="text-screen font-bold text-neutral-900 leading-tight">{onStartReview ? dueN : todo}개</span><span className="text-micro text-neutral-500">오늘 복습</span></div>
+        <div className="flex-1 flex flex-col items-center gap-0.5 "><span className="text-screen font-bold text-neutral-900 leading-tight">{rows.length}개</span><span className="text-micro text-neutral-500">보관 구문</span></div>
         {streak != null
-          ? <div className="flex-1 flex flex-col items-center gap-0.5"><span className="text-[24px] font-bold text-[#1a1721] leading-tight">{streak}일</span><span className="text-[12px] text-[#8b859b]">연속</span></div>
-          : <div className="flex-1 flex flex-col items-center gap-0.5"><span className="text-[24px] font-bold text-[#1a1721] leading-tight">{done}개</span><span className="text-[12px] text-[#8b859b]">외운 구문</span></div>}
+          ? <div className="flex-1 flex flex-col items-center gap-0.5"><span className="text-screen font-bold text-neutral-900 leading-tight">{streak}일</span><span className="text-micro text-neutral-500">연속</span></div>
+          : <div className="flex-1 flex flex-col items-center gap-0.5"><span className="text-screen font-bold text-neutral-900 leading-tight">{done}개</span><span className="text-micro text-neutral-500">외운 구문</span></div>}
       </div>
 
       {/* CTA — 복습 필요만 보기 */}
       <button onClick={() => (onStartReview ? onStartReview() : setFilter(filter === 'todo' ? 'all' : 'todo'))}
-        className="w-full flex items-center justify-center gap-2 rounded-2xl py-[15px] text-white text-[16px] font-bold bg-[#734db8]">
+        className="w-full flex items-center justify-center gap-2 rounded-2xl py-[15px] text-white text-section font-bold bg-primary-600">
         <Sparkles size={16} /> {onStartReview ? '오늘 구문 복습 (해석 입력)' : filter === 'todo' ? `복습 필요 ${todo}개 · 전체 보기` : '복습 필요한 구문만 보기'}
       </button>
 
@@ -144,22 +144,22 @@ export function SentenceBook({ onStartReview, streak }: { onStartReview?: () => 
       {folders.length > 0 && (
         <div>
           <div className="flex items-center gap-1.5 mb-2 px-0.5">
-            <p className="text-[14px] font-bold text-[#30253f]">폴더별 복습</p>
-            {examFilter !== 'all' && <button onClick={() => setExamFilter('all')} className="ml-auto text-[12px] font-bold text-[#8b859b] hover:text-[#734db8]">전체 보기</button>}
+            <p className="text-body font-bold text-neutral-800">폴더별 복습</p>
+            {examFilter !== 'all' && <button onClick={() => setExamFilter('all')} className="ml-auto text-micro font-bold text-neutral-500 hover:text-primary-600">전체 보기</button>}
           </div>
-          <div className="rounded-[20px] bg-white overflow-hidden">
+          <div className="rounded-card bg-paper overflow-hidden">
           {folders.map((f, i) => {
             const tone = TONES[i % TONES.length];
             const on = examFilter === f.id;
             return (
               <button key={f.id} onClick={() => setExamFilter(on ? 'all' : f.id)}
-                className={`w-full flex items-center gap-3 px-4 py-3.5 ${i > 0 ? 'border-t border-[#f0ebf7]' : ''} ${on ? 'bg-[#f6f3fb]' : 'bg-white'}`}>
+                className={`w-full flex items-center gap-3 px-4 py-3.5 ${i > 0 ? 'border-t border-line' : ''} ${on ? 'bg-neutral-100' : 'bg-paper'}`}>
                 <span className="shrink-0 w-10 h-10 rounded-[12px] flex items-center justify-center" style={{ background: tone.bg }}><Layers size={19} style={{ color: tone.fg }} /></span>
                 <span className="flex-1 min-w-0 text-left">
-                  <span className="block text-[16px] font-bold text-[#1a1721] truncate">{f.name}</span>
-                  <span className="block text-[13px] text-[#6f6a80]">구문 {f.total} · 복습 {f.total - f.done}</span>
+                  <span className="block text-section font-bold text-neutral-900 truncate">{f.name}</span>
+                  <span className="block text-caption text-neutral-600">구문 {f.total} · 복습 {f.total - f.done}</span>
                 </span>
-                <ChevronRight size={17} className="shrink-0 text-[#c9bce6]" />
+                <ChevronRight size={17} className="shrink-0 text-neutral-500" />
               </button>
             );
           })}
@@ -169,60 +169,60 @@ export function SentenceBook({ onStartReview, streak }: { onStartReview?: () => 
 
       {/* 최근 구문 */}
       <div className="flex items-center gap-2">
-        <p className="text-[14px] font-bold text-[#30253f]">최근 구문</p>
-        <span className="text-[13px] text-[#a39bb5]">{shown.length}개</span>
+        <p className="text-body font-bold text-neutral-800">최근 구문</p>
+        <span className="text-caption text-neutral-500">{shown.length}개</span>
         <div className="ml-auto inline-flex gap-1">
           {([['all', '전체'], ['todo', '복습 필요']] as ['all' | 'todo', string][]).map(([f, l]) => (
             <button key={f} onClick={() => setFilter(f)}
-              className={`text-[12px] font-bold rounded-full px-3 py-1 transition-colors ${filter === f ? 'bg-[#734db8] text-white' : 'bg-white text-[#6f6a80]'}`}>{l}</button>
+              className={`text-micro font-bold rounded-full px-3 py-1 transition-colors ${filter === f ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`}>{l}</button>
           ))}
         </div>
       </div>
 
       {shown.length === 0 ? (
-        <div className="text-center py-10 text-[#a39bb5]">
-          <BookOpen size={28} className="mx-auto mb-2 text-[#c9bce6]" />
-          <p className="text-sm font-bold text-[#6f6a80]">아직 구문이 없어요</p>
+        <div className="text-center py-10 text-neutral-500">
+          <BookOpen size={28} className="mx-auto mb-2 text-neutral-500" />
+          <p className="text-sm font-bold text-neutral-600">아직 구문이 없어요</p>
           <p className="text-xs mt-1">오답노트 작성 시 "해석이 안 됐던 문장" 칸에 넣으면 여기로 와요.</p>
         </div>
       ) : (
-        <div className="rounded-[20px] bg-white overflow-hidden">
+        <div className="rounded-card bg-paper overflow-hidden">
           {shown.map((s, si) => {
             const open = openId === s.id;
             const summary = [s.grammar, s.structure].map(v => (v || '').split('\n')[0].trim()).filter(Boolean).join(' · ');
             return (
-              <div key={s.id} className={`p-4 space-y-2.5 ${si > 0 ? 'border-t border-[#f0ebf7]' : ''}`}>
+              <div key={s.id} className={`p-4 space-y-2.5 ${si > 0 ? 'border-t border-line' : ''}`}>
                 {/* 문장 + 완료/삭제 */}
                 <div className="flex items-start gap-2.5">
                   <button onClick={() => toggleLearned(s)} title={s.learned ? '복습 완료' : '복습 필요'}
-                    className={`shrink-0 mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${s.learned ? 'bg-[#3d8f61] border-[#3d8f61] text-white' : 'bg-white border-[#ddd5ec] text-transparent'}`}><Check size={13} /></button>
-                  <p className="flex-1 text-[14px] font-medium text-[#1a1721] leading-[1.5] break-words">{s.sentence}</p>
-                  <button onClick={() => remove(s.id)} className="shrink-0 text-[#cbb6e0] hover:text-[#d65454]" aria-label="삭제"><Trash2 size={14} /></button>
+                    className={`shrink-0 mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${s.learned ? 'bg-success border-success text-white' : 'bg-paper border-[#ddd5ec] text-transparent'}`}><Check size={13} /></button>
+                  <p className="flex-1 text-body font-medium text-neutral-900 leading-[1.5] break-words">{s.sentence}</p>
+                  <button onClick={() => remove(s.id)} className="shrink-0 text-[#cbb6e0] hover:text-danger" aria-label="삭제"><Trash2 size={14} /></button>
                 </div>
 
                 {/* 분석 요약 인셋(피그마) 또는 구문 분석 버튼 */}
                 {s.analyzed ? (
-                  <button onClick={() => setOpenId(open ? null : s.id)} className="w-full flex items-center gap-2 bg-[#f6f3fb] rounded-[11px] px-3 py-2.5">
-                    <span className="shrink-0 w-[22px] h-[22px] rounded-[7px] flex items-center justify-center bg-[#f1ecfa]"><Layers size={12} className="text-[#734db8]" /></span>
-                    <span className="flex-1 min-w-0 text-left text-[13px] text-[#6f6a80] truncate">{summary || '구문 분석 보기'}</span>
-                    {open ? <ChevronDown size={14} className="shrink-0 text-[#a39bb5]" /> : <ChevronRight size={14} className="shrink-0 text-[#a39bb5]" />}
+                  <button onClick={() => setOpenId(open ? null : s.id)} className="w-full flex items-center gap-2 bg-neutral-100 rounded-[11px] px-3 py-2.5">
+                    <span className="shrink-0 w-[22px] h-[22px] rounded-[7px] flex items-center justify-center bg-primary-100"><Layers size={12} className="text-primary-600" /></span>
+                    <span className="flex-1 min-w-0 text-left text-caption text-neutral-600 truncate">{summary || '구문 분석 보기'}</span>
+                    {open ? <ChevronDown size={14} className="shrink-0 text-neutral-500" /> : <ChevronRight size={14} className="shrink-0 text-neutral-500" />}
                   </button>
                 ) : (
                   <button onClick={() => analyze(s)} disabled={busyId === s.id}
-                    className="inline-flex items-center gap-1.5 text-[12px] font-bold text-white bg-[#734db8] rounded-[11px] px-3 py-2 disabled:opacity-50">
+                    className="inline-flex items-center gap-1.5 text-micro font-bold text-white bg-primary-600 rounded-[11px] px-3 py-2 disabled:opacity-50">
                     {busyId === s.id ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />} {busyId === s.id ? '분석 중…' : '구문 분석'}
                   </button>
                 )}
 
-                {errId === s.id && <p className="text-[12px] text-[#d65454]">{errMsg}</p>}
+                {errId === s.id && <p className="text-micro text-danger">{errMsg}</p>}
 
                 {open && s.analyzed && (
-                  <div className="border-t border-[#f0ebf7] pt-2.5 space-y-2.5 text-[13px]">
+                  <div className="border-t border-line pt-2.5 space-y-2.5 text-caption">
                     <Section label="문장 구조" value={s.structure} />
                     <Section label="쓰인 문법" value={s.grammar} />
                     <Section label="단어" value={s.vocab} />
                     <Section label="해석" value={s.translation} accent />
-                    <button onClick={() => analyze(s)} disabled={busyId === s.id} className="inline-flex items-center gap-1 text-[12px] font-bold text-[#734db8] disabled:opacity-50"><RotateCw size={11} /> 다시 분석</button>
+                    <button onClick={() => analyze(s)} disabled={busyId === s.id} className="inline-flex items-center gap-1 text-micro font-bold text-primary-600 disabled:opacity-50"><RotateCw size={11} /> 다시 분석</button>
                   </div>
                 )}
               </div>
@@ -238,8 +238,8 @@ function Section({ label, value, accent }: { label: string; value: string | null
   if (!value) return null;
   return (
     <div>
-      <p className={`text-[12px] font-bold mb-0.5 ${accent ? 'text-[#734db8]' : 'text-[#6f6a80]'}`}>{label}</p>
-      <div className={`whitespace-pre-wrap leading-relaxed ${accent ? 'text-[#1a1721]' : 'text-[#30253f]'}`}>
+      <p className={`text-micro font-bold mb-0.5 ${accent ? 'text-primary-600' : 'text-neutral-600'}`}>{label}</p>
+      <div className={`whitespace-pre-wrap leading-relaxed ${accent ? 'text-neutral-900' : 'text-neutral-800'}`}>
         <MathText text={value} />
       </div>
     </div>

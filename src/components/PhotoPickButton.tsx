@@ -35,7 +35,7 @@ export function PhotoPickButton({
     files.forEach(onPick);
   }
 
-  const hover = color === 'violet' ? 'hover:border-[#e0d5f3]' : 'hover:border-[#8f6bd0]';
+  const hover = color === 'violet' ? 'hover:border-primary-200' : 'hover:border-primary-500';
 
   return (
     <div className="relative" ref={ref}>
@@ -43,23 +43,23 @@ export function PhotoPickButton({
         type="button"
         disabled={disabled}
         onClick={() => setOpen(o => !o)}
-        className={`flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white text-[#6f6a80] border border-[#eee7f8] text-xs font-bold ${hover} transition-colors disabled:opacity-60`}
+        className={`flex items-center gap-1 px-3 py-1.5 rounded-lg bg-paper text-neutral-600 border border-line text-xs font-bold ${hover} transition-colors disabled:opacity-60`}
       >
         <ImageIcon size={13} /> 사진 <ChevronDown size={11} />
       </button>
       {open && (
-        <div className="absolute left-0 bottom-full mb-1 z-30 w-40 bg-white border border-[#eee7f8] rounded-lg shadow-lg overflow-hidden">
+        <div className="absolute left-0 bottom-full mb-1 z-30 w-40 bg-paper border border-line rounded-lg shadow-lg overflow-hidden">
           <button
             type="button"
             onClick={() => albumRef.current?.click()}
-            className="flex items-center gap-2 w-full px-3 py-2.5 text-xs font-semibold text-[#6f6a80] hover:bg-[#f2f6f0]"
+            className="flex items-center gap-2 w-full px-3 py-2.5 text-xs font-semibold text-neutral-600 hover:bg-[#f2f6f0]"
           >
             <Images size={14} /> 앨범(사진)에서
           </button>
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="flex items-center gap-2 w-full px-3 py-2.5 text-xs font-semibold text-[#6f6a80] hover:bg-[#f2f6f0] border-t border-[#f0f2ee]"
+            className="flex items-center gap-2 w-full px-3 py-2.5 text-xs font-semibold text-neutral-600 hover:bg-[#f2f6f0] border-t border-[#f0f2ee]"
           >
             <FolderOpen size={14} /> 파일·PDF에서
           </button>

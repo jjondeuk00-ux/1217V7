@@ -39,19 +39,19 @@ export function LegalViewer({ doc, onClose }: { doc: LegalDoc; onClose: () => vo
   const d = current === 'privacy' ? PRIVACY : TERMS;
 
   return (
-    <div className="fixed inset-0 z-[60] bg-[#f4f0fb] flex flex-col max-w-[460px] mx-auto">
-      <div className="sticky top-0 z-10 bg-[#f4f0fb] px-5 pt-4 pb-2">
-        <button onClick={onClose} className="inline-flex items-center gap-2.5 text-[24px] font-bold text-[#1a1721]">
+    <div className="fixed inset-0 z-[60] bg-primary-50 flex flex-col max-w-[460px] mx-auto">
+      <div className="sticky top-0 z-10 bg-primary-50 px-5 pt-4 pb-2">
+        <button onClick={onClose} className="inline-flex items-center gap-2.5 text-screen font-bold text-neutral-900">
           <ChevronLeft size={24} className="shrink-0" />{d.title}
         </button>
-        <p className="text-[13px] text-[#8b859b] mt-1">{d.effective} · {d.version}</p>
+        <p className="text-caption text-neutral-500 mt-1">{d.effective} · {d.version}</p>
       </div>
 
       <div className="px-5 pt-1 pb-3">
-        <div className="flex gap-1 bg-[#ebe4f8] rounded-[14px] p-1">
+        <div className="flex gap-1 bg-primary-200 rounded-control p-1">
           {(['privacy', 'terms'] as LegalDoc[]).map(k => (
             <button key={k} onClick={() => setCurrent(k)}
-              className={`flex-1 py-2 rounded-[11px] text-[13px] font-bold transition-colors ${current === k ? 'bg-white text-[#4b2c83]' : 'text-[#6f6a80]'}`}>
+              className={`flex-1 py-2 rounded-[11px] text-caption font-bold transition-colors ${current === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>
               {k === 'privacy' ? '개인정보 처리방침' : '이용약관'}
             </button>
           ))}
@@ -59,11 +59,11 @@ export function LegalViewer({ doc, onClose }: { doc: LegalDoc; onClose: () => vo
       </div>
 
       <div className="flex-1 overflow-y-auto px-5 pb-8">
-        <div className="rounded-[20px] bg-white">
+        <div className="rounded-card bg-paper">
           {d.sections.map((s, i) => (
-            <div key={s.h} className={`px-[18px] py-4 ${i < d.sections.length - 1 ? 'border-b border-[#f0ebf7]' : ''}`}>
-              <p className="text-[14px] font-bold text-[#1a1721] mb-1.5">{s.h}</p>
-              <p className="text-[13px] text-[#6f6a80] leading-relaxed">{s.body}</p>
+            <div key={s.h} className={`px-[18px] py-4 ${i < d.sections.length - 1 ? 'border-b border-line' : ''}`}>
+              <p className="text-body font-bold text-neutral-900 mb-1.5">{s.h}</p>
+              <p className="text-caption text-neutral-600 leading-relaxed">{s.body}</p>
             </div>
           ))}
         </div>

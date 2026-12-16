@@ -77,12 +77,12 @@ export function MaterialsTab() {
     await deleteMaterial(r.id); load();
   }
 
-  const inCls = 'w-full px-4 py-3 rounded-[14px] bg-[#f6f3fb] border border-transparent text-[14px] text-[#1a1721] placeholder:text-[#a39bb5] focus:outline-none focus:border-[#a58ad6]';
+  const inCls = 'w-full px-4 py-3 rounded-control bg-neutral-100 border border-transparent text-body text-neutral-900 placeholder:text-neutral-500 focus:outline-none focus:border-primary-400';
   const kindLabel = (k: string) => (k === 'vocab' ? '단어장' : '교재');
   const step = (n: number, label: string) => (
-    <p className="text-[13px] font-bold text-[#6f6a80] mb-1.5" data-step={n}>{label}</p>
+    <p className="text-caption font-bold text-neutral-600 mb-1.5" data-step={n}>{label}</p>
   );
-  const pill = (on: boolean) => `text-[13px] font-bold px-4 py-2 rounded-full transition-colors ${on ? 'bg-[#734db8] text-white' : 'bg-[#f6f3fb] text-[#6f6a80]'}`;
+  const pill = (on: boolean) => `text-caption font-bold px-4 py-2 rounded-full transition-colors ${on ? 'bg-primary-600 text-white' : 'bg-neutral-100 text-neutral-600'}`;
   const totalN = Number(total) || 0;
   const setTotalN = (n: number) => setTotal(n > 0 ? String(n) : '');
   const open = true; // 프로토타입(WF50)처럼 등록 폼을 처음부터 열어 둬요
@@ -90,25 +90,25 @@ export function MaterialsTab() {
   return (
     <div className="mt-4">
       {msg && (
-        <div className="mb-3 flex items-center justify-between gap-2 rounded-[14px] bg-[#f1ecfa] px-4 py-3">
-          <p className="text-[13px] font-bold text-[#4b2c83]">{msg}</p>
-          <button onClick={() => setMsg('')} className="text-[#6f6a80]" aria-label="닫기"><X size={15} /></button>
+        <div className="mb-3 flex items-center justify-between gap-2 rounded-control bg-primary-100 px-4 py-3">
+          <p className="text-caption font-bold text-primary-800">{msg}</p>
+          <button onClick={() => setMsg('')} className="text-neutral-600" aria-label="닫기"><X size={15} /></button>
         </div>
       )}
 
       <div className="flex items-start justify-between gap-3 mb-4">
         <div>
-          <p className="text-[24px] font-bold text-[#1a1721]">자료 등록</p>
-          <p className="text-[13px] text-[#6f6a80] mt-0.5">교재·단어장을 등록하면 플랜에 자동으로 할 일이 잡혀요</p>
+          <p className="text-screen font-bold text-neutral-900">자료 등록</p>
+          <p className="text-caption text-neutral-600 mt-0.5">교재·단어장을 등록하면 플랜에 자동으로 할 일이 잡혀요</p>
         </div>
       </div>
 
       {open && (
-        <div className="rounded-[20px] bg-white p-4 space-y-4 mb-5">
+        <div className="rounded-card bg-paper p-4 space-y-4 mb-5">
           {/* 자료 유형 */}
-          <div className="flex bg-[#ebe4f8] rounded-[14px] p-1">
+          <div className="flex bg-primary-200 rounded-control p-1">
             {(['book', 'vocab'] as MaterialKind[]).map((k) => (
-              <button key={k} onClick={() => pickKind(k)} className={`flex-1 inline-flex items-center justify-center gap-1.5 text-[14px] font-bold py-2.5 rounded-[11px] transition-colors ${kind === k ? 'bg-white text-[#4b2c83]' : 'text-[#6f6a80]'}`}>
+              <button key={k} onClick={() => pickKind(k)} className={`flex-1 inline-flex items-center justify-center gap-1.5 text-body font-bold py-2.5 rounded-[11px] transition-colors ${kind === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>
                 {k === 'book' ? <BookOpen size={15} /> : <Languages size={15} />}{kindLabel(k)}
               </button>
             ))}
@@ -132,36 +132,36 @@ export function MaterialsTab() {
             {step(kind === 'book' ? 3 : 2, '범위 · 단위')}
             {kind === 'book' && (
               <div className="flex gap-2 mb-2.5">
-                {BOOK_UNITS.map((u) => <button key={u} onClick={() => setUnit(u)} className={`text-[13px] font-bold px-4 py-1.5 rounded-full ${unit === u ? 'bg-[#734db8] text-white' : 'bg-[#f6f3fb] text-[#6f6a80]'}`}>{u}</button>)}
+                {BOOK_UNITS.map((u) => <button key={u} onClick={() => setUnit(u)} className={`text-caption font-bold px-4 py-1.5 rounded-full ${unit === u ? 'bg-primary-600 text-white' : 'bg-neutral-100 text-neutral-600'}`}>{u}</button>)}
               </div>
             )}
-            <div className="flex items-center gap-2 rounded-[14px] bg-[#f6f3fb] pl-4 pr-1.5 py-1.5">
-              <span className="text-[14px] text-[#6f6a80] flex-1">총 {unit} 수</span>
-              <button onClick={() => setTotalN(Math.max(0, totalN - 1))} className="w-9 h-9 rounded-[10px] bg-white text-[#4b2c83] text-[18px] font-bold" aria-label="줄이기">−</button>
+            <div className="flex items-center gap-2 rounded-control bg-neutral-100 pl-4 pr-1.5 py-1.5">
+              <span className="text-body text-neutral-600 flex-1">총 {unit} 수</span>
+              <button onClick={() => setTotalN(Math.max(0, totalN - 1))} className="w-9 h-9 rounded-[10px] bg-paper text-primary-800 text-section font-bold" aria-label="줄이기">−</button>
               <input value={total} onChange={(e) => setTotal(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="0" aria-label={`총 ${unit} 수`}
-                className="w-14 text-center text-[16px] font-bold text-[#30253f] bg-transparent focus:outline-none" />
-              <button onClick={() => setTotalN(totalN + 1)} className="w-9 h-9 rounded-[10px] bg-[#734db8] text-white text-[18px] font-bold" aria-label="늘리기">+</button>
+                className="w-14 text-center text-section font-bold text-neutral-800 bg-transparent focus:outline-none" />
+              <button onClick={() => setTotalN(totalN + 1)} className="w-9 h-9 rounded-[10px] bg-primary-600 text-white text-section font-bold" aria-label="늘리기">+</button>
             </div>
           </div>
 
           <div>
             {step(kind === 'book' ? 4 : 3, '목표 · 기간')}
-            <div className="flex items-center gap-2 rounded-[14px] bg-[#f6f3fb] px-4 py-1.5 mb-2">
-              <span className="text-[14px] text-[#6f6a80]">하루</span>
+            <div className="flex items-center gap-2 rounded-control bg-neutral-100 px-4 py-1.5 mb-2">
+              <span className="text-body text-neutral-600">하루</span>
               <input value={daily} onChange={(e) => setDaily(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="선택"
-                className="w-16 py-1.5 text-[14px] font-bold text-[#30253f] bg-transparent focus:outline-none" />
-              <span className="text-[14px] text-[#6f6a80]">{unit}</span>
+                className="w-16 py-1.5 text-body font-bold text-neutral-800 bg-transparent focus:outline-none" />
+              <span className="text-body text-neutral-600">{unit}</span>
             </div>
-            <p className="text-[12px] text-[#6f6a80] mb-1.5 px-0.5">기간을 정하면 월간·주간·일간 플랜에 나눠서 잡아 드려요</p>
+            <p className="text-micro text-neutral-600 mb-1.5 px-0.5">기간을 정하면 월간·주간·일간 플랜에 나눠서 잡아 드려요</p>
             <div className="flex items-center gap-2">
-              <input type="date" value={start} onChange={(e) => setStart(e.target.value)} aria-label="시작일" className="flex-1 min-w-0 px-3 py-2.5 rounded-[14px] bg-[#f6f3fb] border border-transparent text-[13px] text-[#30253f] focus:outline-none focus:border-[#a58ad6]" />
-              <span className="text-[#8b859b] text-[13px]">~</span>
-              <input type="date" value={end} min={start} onChange={(e) => setEnd(e.target.value)} aria-label="종료일" className="flex-1 min-w-0 px-3 py-2.5 rounded-[14px] bg-[#f6f3fb] border border-transparent text-[13px] text-[#30253f] focus:outline-none focus:border-[#a58ad6]" />
+              <input type="date" value={start} onChange={(e) => setStart(e.target.value)} aria-label="시작일" className="flex-1 min-w-0 px-3 py-2.5 rounded-control bg-neutral-100 border border-transparent text-caption text-neutral-800 focus:outline-none focus:border-primary-400" />
+              <span className="text-neutral-500 text-caption">~</span>
+              <input type="date" value={end} min={start} onChange={(e) => setEnd(e.target.value)} aria-label="종료일" className="flex-1 min-w-0 px-3 py-2.5 rounded-control bg-neutral-100 border border-transparent text-caption text-neutral-800 focus:outline-none focus:border-primary-400" />
             </div>
           </div>
 
-          {err && <p className="text-[13px] font-bold text-[#d65454]">{err}</p>}
-          <button onClick={submit} disabled={busy} className="w-full py-[15px] rounded-2xl bg-[#734db8] text-white text-[16px] font-bold disabled:opacity-60">{busy ? '등록하는 중…' : '+ 자료 등록'}</button>
+          {err && <p className="text-caption font-bold text-danger">{err}</p>}
+          <button onClick={submit} disabled={busy} className="w-full py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold disabled:opacity-60">{busy ? '등록하는 중…' : '+ 자료 등록'}</button>
         </div>
       )}
 
@@ -170,38 +170,38 @@ export function MaterialsTab() {
         <LoadingCards />
       ) : rows.length > 0 && (
         <>
-          <p className="text-[14px] font-bold text-[#30253f] mb-2 px-0.5">등록한 자료 <span className="text-[#a39bb5] font-medium">{rows.length}</span></p>
-          <div className="rounded-[20px] bg-white overflow-hidden">
+          <p className="text-body font-bold text-neutral-800 mb-2 px-0.5">등록한 자료 <span className="text-neutral-500 font-medium">{rows.length}</span></p>
+          <div className="rounded-card bg-paper overflow-hidden">
             {rows.map((r, ri) => {
               const t = r.total_lectures || 0;
               const unitL = r.unit_label || (r.kind === 'vocab' ? '단어' : '단원');
               const pct = t ? Math.round((r.done_lectures / t) * 100) : 0;
               const left = Math.max(0, t - r.done_lectures);
               return (
-                <div key={r.id} className={`p-4 ${ri > 0 ? 'border-t border-[#f0ebf7]' : ''}`}>
+                <div key={r.id} className={`p-4 ${ri > 0 ? 'border-t border-line' : ''}`}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-3 min-w-0">
-                      <span className={`shrink-0 w-10 h-10 rounded-xl inline-flex items-center justify-center bg-[#f1ecfa] text-[#734db8]`}>
+                      <span className={`shrink-0 w-10 h-10 rounded-xl inline-flex items-center justify-center bg-primary-100 text-primary-600`}>
                         {r.kind === 'vocab' ? <Languages size={18} /> : <BookOpen size={18} />}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-[16px] font-bold text-[#30253f] truncate">{r.title}</p>
-                        <p className="text-[13px] text-[#6f6a80] mt-0.5">{kindLabel(r.kind)} · {r.subject_area || '전체'} · 총 {t || '-'}{unitL}</p>
+                        <p className="text-section font-bold text-neutral-800 truncate">{r.title}</p>
+                        <p className="text-caption text-neutral-600 mt-0.5">{kindLabel(r.kind)} · {r.subject_area || '전체'} · 총 {t || '-'}{unitL}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[14px] font-bold text-[#734db8] tabular-nums">{r.done_lectures}/{t || '-'}</span>
-                      <button onClick={() => del(r)} className="text-[#8b859b] hover:text-[#d65454]" aria-label="자료 삭제"><Trash2 size={15} /></button>
+                      <span className="text-body font-bold text-primary-600 tabular-nums">{r.done_lectures}/{t || '-'}</span>
+                      <button onClick={() => del(r)} className="text-neutral-500 hover:text-danger" aria-label="자료 삭제"><Trash2 size={15} /></button>
                     </div>
                   </div>
-                  <div className="h-1.5 rounded-full bg-[#f1ecfa] mt-3 overflow-hidden">
-                    <div className="h-full rounded-full bg-[#734db8]" style={{ width: `${pct}%` }} />
+                  <div className="h-1.5 rounded-full bg-primary-100 mt-3 overflow-hidden">
+                    <div className="h-full rounded-full bg-primary-600" style={{ width: `${pct}%` }} />
                   </div>
                   <div className="flex items-center justify-between mt-2">
-                    <span className="text-[12px] text-[#6f6a80]">{left}{unitL} 남음</span>
+                    <span className="text-micro text-neutral-600">{left}{unitL} 남음</span>
                     <div className="flex gap-1.5">
-                      <button onClick={() => bump(r, -1)} className="w-8 h-8 rounded-[10px] bg-[#f1ecfa] text-[#4b2c83] font-bold" aria-label="한 만큼 줄이기">−</button>
-                      <button onClick={() => bump(r, 1)} className="w-8 h-8 rounded-[10px] bg-[#734db8] text-white font-bold" aria-label="한 만큼 늘리기">+</button>
+                      <button onClick={() => bump(r, -1)} className="w-8 h-8 rounded-[10px] bg-primary-100 text-primary-800 font-bold" aria-label="한 만큼 줄이기">−</button>
+                      <button onClick={() => bump(r, 1)} className="w-8 h-8 rounded-[10px] bg-primary-600 text-white font-bold" aria-label="한 만큼 늘리기">+</button>
                     </div>
                   </div>
                 </div>

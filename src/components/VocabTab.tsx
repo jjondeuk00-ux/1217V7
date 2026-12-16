@@ -1263,9 +1263,9 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
               <div key={f.id}>
                 {i > 0 && <Divider inset={0} />}
                 <div className="flex items-center gap-3 min-h-[52px]">
-                  <Folder size={20} strokeWidth={1.8} className="shrink-0 text-[#8f6bd0]" />
-                  <span className="flex-1 text-[16px] text-[#1a1721] truncate">{f.name}</span>
-                  <button onClick={() => { unhideFolder(f.id); if (hiddenTopFolders.length <= 1) setSheet(null); }} className="min-h-[36px] px-2 text-[14px] font-bold text-[#734db8]">다시 보기</button>
+                  <Folder size={20} strokeWidth={1.8} className="shrink-0 text-primary-700" />
+                  <span className="flex-1 text-section text-neutral-900 truncate">{f.name}</span>
+                  <button onClick={() => { unhideFolder(f.id); if (hiddenTopFolders.length <= 1) setSheet(null); }} className="min-h-[36px] px-2 text-body font-bold text-primary-600">다시 보기</button>
                 </div>
               </div>
             ))}
@@ -1281,15 +1281,15 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
   const metaText = isList
     ? `${countIn(active)}단어 · ${kidLabel} ${kids.length}개 · 오늘 복습 ${dueCount}`
     : `${parentFolder ? `${displayName(parentFolder)} · ` : ''}${countIn(active)}단어 · 외운 ${knownTotal}`;
-  const hbtn = 'shrink-0 w-[38px] h-[38px] rounded-[12px] bg-white flex items-center justify-center text-[#4b2c83]';
+  const hbtn = 'shrink-0 w-[38px] h-[38px] rounded-[12px] bg-paper flex items-center justify-center text-primary-800';
   const sectionHead = (label: string, n: number, list: VocabRow[], right?: React.ReactNode) => {
     const all = list.length > 0 && list.every(r => selected.has(r.id));
     return (
       <div className="flex items-center mt-6 mb-2 px-0.5">
-        <p className="text-[14px] font-bold text-[#1a1721]">{label} <span className="text-[#8b859b] font-medium">{n}</span></p>
+        <p className="text-body font-bold text-neutral-900">{label} <span className="text-neutral-500 font-medium">{n}</span></p>
         <div className="ml-auto">
           {selectMode ? (
-            <button onClick={() => setSelected(prev => { const nx = new Set(prev); list.forEach(r => (all ? nx.delete(r.id) : nx.add(r.id))); return nx; })} className="min-h-[36px] px-1 text-[13px] font-bold text-[#734db8]">{all ? '전체 해제' : '전체 선택'}</button>
+            <button onClick={() => setSelected(prev => { const nx = new Set(prev); list.forEach(r => (all ? nx.delete(r.id) : nx.add(r.id))); return nx; })} className="min-h-[36px] px-1 text-caption font-bold text-primary-600">{all ? '전체 해제' : '전체 선택'}</button>
           ) : right}
         </div>
       </div>
@@ -1299,7 +1299,7 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
     const lim = shown[key];
     return (
       <>
-        <div className="rounded-[20px] bg-white overflow-hidden">
+        <div className="rounded-card bg-paper overflow-hidden">
           {list.slice(0, lim).map((r, i) => (
             <div key={r.id}>
               {i > 0 && <Divider />}
@@ -1310,7 +1310,7 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
           ))}
         </div>
         {list.length > lim && (
-          <button onClick={() => setShown(s => ({ ...s, [key]: s[key] + 50 }))} className="mt-2 w-full min-h-[40px] text-[13px] font-bold text-[#734db8]">더 보기 ({list.length - lim})</button>
+          <button onClick={() => setShown(s => ({ ...s, [key]: s[key] + 50 }))} className="mt-2 w-full min-h-[40px] text-caption font-bold text-primary-600">더 보기 ({list.length - lim})</button>
         )}
       </>
     );
@@ -1321,21 +1321,21 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
       <ScreenHeader hideTopBar={!standalone}>
         {selectMode ? (
           <div className="flex items-center min-h-[40px]">
-            <h2 className="flex-1 text-[24px] font-bold text-[#1a1721] tracking-[-0.01em]">{selected.size}개 선택</h2>
-            <button onClick={resetSelect} className="min-h-[36px] px-1 text-[14px] font-bold text-[#4b2c83]">완료</button>
+            <h2 className="flex-1 text-screen font-bold text-neutral-900 tracking-[-0.01em]">{selected.size}개 선택</h2>
+            <button onClick={resetSelect} className="min-h-[36px] px-1 text-body font-bold text-primary-800">완료</button>
           </div>
         ) : (
           <>
             <div className="flex items-center gap-2">
-              {showBack && <button onClick={goBack} aria-label="뒤로" className="-ml-2 w-10 h-10 shrink-0 flex items-center justify-center text-[#1a1721]"><ChevronLeft size={22} /></button>}
-              <h2 className={`flex-1 min-w-0 truncate text-[24px] font-bold text-[#1a1721] tracking-[-0.01em] ${showBack ? '-ml-2' : ''}`}>{title}</h2>
+              {showBack && <button onClick={goBack} aria-label="뒤로" className="-ml-2 w-10 h-10 shrink-0 flex items-center justify-center text-neutral-900"><ChevronLeft size={22} /></button>}
+              <h2 className={`flex-1 min-w-0 truncate text-screen font-bold text-neutral-900 tracking-[-0.01em] ${showBack ? '-ml-2' : ''}`}>{title}</h2>
               {!readOnly && <button onClick={() => setSheet('add')} aria-label="단어 추가" className={hbtn}><Plus size={20} /></button>}
               <button onClick={() => setSheet('menu')} aria-label="폴더 메뉴" className={hbtn}><MoreHorizontal size={20} /></button>
             </div>
-            <p className={`text-[13px] text-[#8b859b] mt-0.5 ${showBack ? 'pl-8' : ''}`}>{metaText}</p>
+            <p className={`text-caption text-neutral-500 mt-0.5 ${showBack ? 'pl-8' : ''}`}>{metaText}</p>
             {activeFolder?.mentor_note && (
-              <p className={`flex items-start gap-1.5 mt-1.5 text-[13px] text-[#6f6a80] leading-relaxed ${showBack ? 'pl-8' : ''}`}>
-                <MessageCircle size={13} className="shrink-0 mt-[3px] text-[#734db8]" /><span className="whitespace-pre-wrap break-words">{activeFolder.mentor_note}</span>
+              <p className={`flex items-start gap-1.5 mt-1.5 text-caption text-neutral-600 leading-relaxed ${showBack ? 'pl-8' : ''}`}>
+                <MessageCircle size={13} className="shrink-0 mt-[3px] text-primary-600" /><span className="whitespace-pre-wrap break-words">{activeFolder.mentor_note}</span>
               </p>
             )}
           </>
@@ -1346,28 +1346,28 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
         <div className="mt-4"><LoadingCards /></div>
       ) : loadErr ? (
         <div className="text-center py-8">
-          <p className="text-[13px] text-[#d65454] mb-2">단어를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>
-          <button onClick={() => loadAll({ current: false })} className="min-h-[36px] text-[13px] font-bold text-white bg-[#734db8] rounded-[12px] px-4">다시 시도</button>
+          <p className="text-caption text-danger mb-2">단어를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>
+          <button onClick={() => loadAll({ current: false })} className="min-h-[36px] text-caption font-bold text-white bg-primary-600 rounded-[12px] px-4">다시 시도</button>
         </div>
       ) : isList ? (
         /* ── Day 목록 ── */
         <div>
-          <div className="mt-4 flex items-center gap-2 rounded-[14px] bg-white px-4 min-h-[46px]">
-            <Search size={18} className="shrink-0 text-[#a39bb5]" />
-            <input value={q} onChange={e => setQ(e.target.value)} placeholder={`${kidLabel}나 단어 찾기`} className="flex-1 min-w-0 bg-transparent outline-none text-[16px] text-[#1a1721] placeholder:text-[#b8b1c8]" />
-            {q && <button onClick={() => setQ('')} aria-label="지우기" className="shrink-0 -mr-2 w-9 h-9 flex items-center justify-center text-[#a39bb5]"><X size={16} /></button>}
+          <div className="mt-4 flex items-center gap-2 rounded-control bg-paper px-4 min-h-[46px]">
+            <Search size={18} className="shrink-0 text-neutral-500" />
+            <input value={q} onChange={e => setQ(e.target.value)} placeholder={`${kidLabel}나 단어 찾기`} className="flex-1 min-w-0 bg-transparent outline-none text-section text-neutral-900 placeholder:text-[#b8b1c8]" />
+            {q && <button onClick={() => setQ('')} aria-label="지우기" className="shrink-0 -mr-2 w-9 h-9 flex items-center justify-center text-neutral-500"><X size={16} /></button>}
           </div>
 
           {wordHits.length > 0 && (
             <>
-              <p className="mt-5 mb-2 px-0.5 text-[14px] font-bold text-[#1a1721]">단어 <span className="text-[#8b859b] font-medium">{wordHits.length}</span></p>
-              <div className="rounded-[20px] bg-white overflow-hidden">
+              <p className="mt-5 mb-2 px-0.5 text-body font-bold text-neutral-900">단어 <span className="text-neutral-500 font-medium">{wordHits.length}</span></p>
+              <div className="rounded-card bg-paper overflow-hidden">
                 {wordHits.map((r, i) => (
                   <div key={r.id}>
                     {i > 0 && <Divider />}
                     <button onClick={() => selectFolder(r.folder_id || NONE)} className="w-full text-left px-[18px] py-3 min-h-[56px]">
-                      <span className="flex items-baseline gap-2 min-w-0"><span className="text-[16px] font-bold text-[#1a1721] truncate">{r.en}</span>{r.ko && <span className="text-[13px] text-[#6f6a80] truncate">{r.ko}</span>}</span>
-                      <span className="block text-[12px] text-[#a39bb5] mt-0.5">{r.folder_id ? (folders.find(f => f.id === r.folder_id)?.name ?? '') : '미분류'}</span>
+                      <span className="flex items-baseline gap-2 min-w-0"><span className="text-section font-bold text-neutral-900 truncate">{r.en}</span>{r.ko && <span className="text-caption text-neutral-600 truncate">{r.ko}</span>}</span>
+                      <span className="block text-micro text-neutral-500 mt-0.5">{r.folder_id ? (folders.find(f => f.id === r.folder_id)?.name ?? '') : '미분류'}</span>
                     </button>
                   </div>
                 ))}
@@ -1376,33 +1376,33 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
           )}
 
           {!qq && (
-            <button onClick={() => setForceSet(true)} className="mt-4 w-full rounded-[20px] bg-white px-4 py-3.5 flex items-center gap-3.5 text-left">
-              <span className="shrink-0 w-10 h-10 rounded-[12px] bg-[#734db8] flex items-center justify-center"><GraduationCap size={22} className="text-white" /></span>
+            <button onClick={() => setForceSet(true)} className="mt-4 w-full rounded-card bg-paper px-4 py-3.5 flex items-center gap-3.5 text-left">
+              <span className="shrink-0 w-10 h-10 rounded-[12px] bg-primary-600 flex items-center justify-center"><GraduationCap size={22} className="text-white" /></span>
               <span className="flex-1 min-w-0">
-                <span className="block text-[16px] font-bold text-[#1a1721]">전체 단어로 공부하기</span>
-                <span className="block text-[13px] text-[#a39bb5] mt-0.5">{countIn(active)}단어 · 외운 {knownTotal}</span>
+                <span className="block text-section font-bold text-neutral-900">전체 단어로 공부하기</span>
+                <span className="block text-caption text-neutral-500 mt-0.5">{countIn(active)}단어 · 외운 {knownTotal}</span>
               </span>
-              <ChevronRight size={18} className="shrink-0 text-[#c9bce6]" />
+              <ChevronRight size={18} className="shrink-0 text-neutral-500" />
             </button>
           )}
 
           <div className="flex items-center mt-6 mb-2 px-0.5">
-            <p className="text-[14px] font-bold text-[#1a1721]">{kidLabel} <span className="text-[#8b859b] font-medium">{shownKids.length}</span></p>
-            <button onClick={() => setKidSort(s => (s === 'num' ? 'name' : s === 'name' ? 'recent' : 'num'))} className="ml-auto min-h-[36px] px-1 inline-flex items-center gap-0.5 text-[13px] font-bold text-[#734db8]">{KSORT_LABEL[kidSort]} <ChevronDown size={14} /></button>
+            <p className="text-body font-bold text-neutral-900">{kidLabel} <span className="text-neutral-500 font-medium">{shownKids.length}</span></p>
+            <button onClick={() => setKidSort(s => (s === 'num' ? 'name' : s === 'name' ? 'recent' : 'num'))} className="ml-auto min-h-[36px] px-1 inline-flex items-center gap-0.5 text-caption font-bold text-primary-600">{KSORT_LABEL[kidSort]} <ChevronDown size={14} /></button>
           </div>
-          <div className="rounded-[20px] bg-white overflow-hidden">
-            {shownKids.length === 0 && <p className="py-8 text-center text-[14px] text-[#a39bb5]">{qq ? '찾는 이름이 없어요' : '아직 없어요'}</p>}
+          <div className="rounded-card bg-paper overflow-hidden">
+            {shownKids.length === 0 && <p className="py-8 text-center text-body text-neutral-500">{qq ? '찾는 이름이 없어요' : '아직 없어요'}</p>}
             {shownKids.map((k, i) => (
               <div key={k.id}>
                 {i > 0 && <Divider />}
                 <button onClick={() => selectFolder(k.id)} className="w-full text-left px-[18px] py-3.5 min-h-[68px] flex items-center gap-3">
                   <span className="flex-1 min-w-0">
-                    <span className="block text-[16px] font-bold text-[#1a1721] truncate">{k.name}</span>
-                    <span className="block text-[13px] text-[#a39bb5] mt-0.5">{k.subs > 0 ? `${labelFor(k.id)} ${k.subs}개 · ` : ''}{k.n}단어 · 외운 {k.known}</span>
-                    <span className="block mt-2 h-1 w-[120px] rounded-full bg-[#ebe4f8] overflow-hidden"><span className="block h-full rounded-full bg-[#734db8]" style={{ width: `${k.n ? Math.round((k.known / k.n) * 100) : 0}%` }} /></span>
+                    <span className="block text-section font-bold text-neutral-900 truncate">{k.name}</span>
+                    <span className="block text-caption text-neutral-500 mt-0.5">{k.subs > 0 ? `${labelFor(k.id)} ${k.subs}개 · ` : ''}{k.n}단어 · 외운 {k.known}</span>
+                    <span className="block mt-2 h-1 w-[120px] rounded-full bg-primary-200 overflow-hidden"><span className="block h-full rounded-full bg-primary-600" style={{ width: `${k.n ? Math.round((k.known / k.n) * 100) : 0}%` }} /></span>
                   </span>
-                  {k.n > 0 && k.known === k.n && <span className="shrink-0 text-[12px] font-bold text-[#734db8]">완료</span>}
-                  <ChevronRight size={18} className="shrink-0 text-[#c9bce6]" />
+                  {k.n > 0 && k.known === k.n && <span className="shrink-0 text-micro font-bold text-primary-600">완료</span>}
+                  <ChevronRight size={18} className="shrink-0 text-neutral-500" />
                 </button>
               </div>
             ))}
@@ -1423,12 +1423,12 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
                 onPointerCancel={() => { swipeX.current = null; }}
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setCardFlip(f => !f); if (e.key === 'ArrowRight') moveCard(1); if (e.key === 'ArrowLeft') moveCard(-1); }}
                 style={{ touchAction: 'pan-y' }}
-                className="relative h-[200px] rounded-[24px] bg-white shadow-[0_8px_28px_rgba(75,44,131,0.10)] flex items-center justify-center px-14 text-center cursor-pointer select-none">
-                <div><p className={`break-words max-w-full font-bold ${cardFlip ? 'text-[20px] text-[#4b2c83] leading-snug' : 'text-[28px] text-[#1a1721]'}`}>{cardFlip ? (cardWord.ko || '뜻 없음') : cardWord.en}</p>{!cardFlip && <p className="text-[12px] text-[#a39bb5] mt-2">눌러서 뜻 보기</p>}</div>
+                className="relative h-[200px] rounded-[24px] bg-paper shadow-[0_8px_28px_rgba(75,44,131,0.10)] flex items-center justify-center px-14 text-center cursor-pointer select-none">
+                <div><p className={`break-words max-w-full font-bold ${cardFlip ? 'text-screen text-primary-800 leading-snug' : 'text-display text-neutral-900'}`}>{cardFlip ? (cardWord.ko || '뜻 없음') : cardWord.en}</p>{!cardFlip && <p className="text-micro text-neutral-500 mt-2">눌러서 뜻 보기</p>}</div>
                 <button onPointerDown={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()} onClick={() => moveCard(-1)} disabled={ci === 0} aria-label="이전" className="absolute left-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-[#c3b8db] disabled:opacity-30"><ChevronLeft size={22} /></button>
                 <button onPointerDown={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()} onClick={() => moveCard(1)} disabled={ci >= deck.length - 1} aria-label="다음" className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-[#c3b8db] disabled:opacity-30"><ChevronRight size={22} /></button>
               </div>
-              <p className="text-center text-[13px] text-[#8b859b] mt-2.5 tabular-nums">{ci + 1} / {deck.length}</p>
+              <p className="text-center text-caption text-neutral-500 mt-2.5 tabular-nums">{ci + 1} / {deck.length}</p>
 
               <div className="grid grid-cols-2 gap-3 mt-4">
                 {([
@@ -1437,10 +1437,10 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
                   { icon: <PenLine size={22} />, t: '예문 밑줄', s: '예문 속 밑줄 단어 뜻 맞히기', go: () => launchQuiz(deck, false, 'example') },
                   { icon: <ListChecks size={22} />, t: '골라서 시험', s: '원하는 단어만', go: () => setSelectMode(true) },
                 ]).map(t => (
-                  <button key={t.t} onClick={t.go} className="rounded-[18px] bg-white p-4 text-left min-h-[88px]">
-                    <span className="block text-[#734db8]">{t.icon}</span>
-                    <span className="block text-[14px] font-bold text-[#1a1721] mt-2">{t.t}</span>
-                    <span className="block text-[12px] text-[#8b859b] mt-0.5">{t.s}</span>
+                  <button key={t.t} onClick={t.go} className="rounded-[18px] bg-paper p-4 text-left min-h-[88px]">
+                    <span className="block text-primary-600">{t.icon}</span>
+                    <span className="block text-body font-bold text-neutral-900 mt-2">{t.t}</span>
+                    <span className="block text-micro text-neutral-500 mt-0.5">{t.s}</span>
                   </button>
                 ))}
               </div>
@@ -1448,9 +1448,9 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
           )}
 
           {!readOnly && emptyKoCount > 0 && (
-            <div className="mt-5 flex items-center gap-2 rounded-[14px] bg-[#ebe4f8]/55 px-4 py-3">
-              <p className="flex-1 text-[14px] font-bold text-[#1a1721]">뜻이 빈 단어 {emptyKoCount}개</p>
-              <button onClick={fillMissingKo} disabled={!!fillingKo} className="min-h-[36px] px-1 text-[14px] font-bold text-[#734db8] disabled:opacity-70">
+            <div className="mt-5 flex items-center gap-2 rounded-control bg-primary-200/55 px-4 py-3">
+              <p className="flex-1 text-body font-bold text-neutral-900">뜻이 빈 단어 {emptyKoCount}개</p>
+              <button onClick={fillMissingKo} disabled={!!fillingKo} className="min-h-[36px] px-1 text-body font-bold text-primary-600 disabled:opacity-70">
                 {fillingKo ? <span className="inline-flex items-center gap-1.5"><Loader2 size={14} className="animate-spin" /> 채우는 중…{fillingKo.remaining > 0 ? ` 남은 ${fillingKo.remaining}` : ''}</span> : 'AI로 채우기'}
               </button>
             </div>
@@ -1459,7 +1459,7 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
           {unknownAll.length > 0 && (
             <>
               {sectionHead('외우는 중', unknownAll.length, unknownAll,
-                unknownAll.length > 1 ? <button onClick={() => setWsort(s => (s === 'orig' ? 'abc' : s === 'abc' ? 'due' : 'orig'))} className="min-h-[36px] px-1 inline-flex items-center gap-0.5 text-[13px] font-bold text-[#734db8]">{WSORT_LABEL[wsort]} <ChevronDown size={14} /></button> : null)}
+                unknownAll.length > 1 ? <button onClick={() => setWsort(s => (s === 'orig' ? 'abc' : s === 'abc' ? 'due' : 'orig'))} className="min-h-[36px] px-1 inline-flex items-center gap-0.5 text-caption font-bold text-primary-600">{WSORT_LABEL[wsort]} <ChevronDown size={14} /></button> : null)}
               {wordCard(unknownSorted, 'unknown')}
             </>
           )}
@@ -1475,7 +1475,7 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
       {/* 선택 모드 아래 바 */}
       {selectMode && !isList && (
         <div className={`${stickyCls} z-20`}>
-          <div className="rounded-[22px] bg-white shadow-[0_4px_20px_rgba(75,44,131,0.14)] grid grid-cols-4 py-1.5">
+          <div className="rounded-[22px] bg-paper shadow-[0_4px_20px_rgba(75,44,131,0.14)] grid grid-cols-4 py-1.5">
             {([
               { key: 'move', icon: <FolderInput size={22} />, label: '옮기기', color: '#4b2c83', onClick: () => { if (!selected.size) { toast('옮길 단어를 먼저 골라 주세요.'); return; } setSheet('moveWords'); } },
               { key: 'quiz', icon: <GraduationCap size={22} />, label: '시험', color: '#4b2c83', onClick: () => { if (!selected.size) { toast('시험 볼 단어를 먼저 골라 주세요.'); return; } setSetupOpen(true); } },
@@ -1483,7 +1483,7 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
               { key: 'del', icon: <Trash2 size={22} />, label: '삭제', color: '#d65454', onClick: () => { if (!selected.size) { toast('삭제할 단어를 먼저 골라 주세요.'); return; } deleteSelectedWords(); } },
             ]).map(b => (
               <button key={b.key} onClick={b.onClick} disabled={b.disabled} className="flex flex-col items-center justify-center gap-1 min-h-[52px] disabled:opacity-60" style={{ color: b.color }}>
-                {b.icon}<span className="text-[12px] font-bold">{b.label}</span>
+                {b.icon}<span className="text-micro font-bold">{b.label}</span>
               </button>
             ))}
           </div>
@@ -1611,30 +1611,30 @@ function QuizSetup({ counts, folders, initialActive, picked = [], loadWords, onC
   return (
     <div className="mt-4">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-[24px] font-bold text-[#1a1721]">시험 설정</h2>
-        <button onClick={onCancel} className="inline-flex items-center gap-1 text-[13px] font-bold text-[#6f6a80] hover:text-[#6f6a80]"><X size={14} /> 닫기</button>
+        <h2 className="text-screen font-bold text-neutral-900">시험 설정</h2>
+        <button onClick={onCancel} className="inline-flex items-center gap-1 text-caption font-bold text-neutral-600 hover:text-neutral-600"><X size={14} /> 닫기</button>
       </div>
 
-      <div className="bg-white border border-[#eee7f8] rounded-2xl p-4 space-y-4">
+      <div className="bg-paper border border-line rounded-2xl p-4 space-y-4">
         {picked.length > 0 && (
           <div>
-            <p className="text-xs font-bold text-[#6f6a80] mb-2">시험 범위</p>
+            <p className="text-xs font-bold text-neutral-600 mb-2">시험 범위</p>
             <div className="flex gap-2">
               {([[true, `고른 단어 ${picked.length}개`], [false, '단어장으로 고르기']] as const).map(([v, label]) => (
                 <button key={String(v)} onClick={() => { setUsePicked(v); setChosen(null); }}
-                  className={`flex-1 text-sm font-bold py-2.5 rounded-xl border transition-colors ${usePicked === v ? 'bg-[#f1ecfa] text-[#734db8] border-[#e0d5f3]' : 'bg-white text-[#6f6a80] border-[#eee7f8]'}`}>{label}</button>
+                  className={`flex-1 text-sm font-bold py-2.5 rounded-xl border transition-colors ${usePicked === v ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}>{label}</button>
               ))}
             </div>
           </div>
         )}
         {!usePicked && <div>
-          <p className="text-xs font-bold text-[#6f6a80] mb-2">시험 볼 단어장 (여러 개 선택 가능)</p>
+          <p className="text-xs font-bold text-neutral-600 mb-2">시험 볼 단어장 (여러 개 선택 가능)</p>
           {openBook === null ? (
             <div className="space-y-1.5">
               {(counts.get(NONE)?.total ?? 0) > 0 && (
                 <button
                   onClick={() => toggle(NONE)}
-                  className={`w-full flex items-center justify-between text-left text-sm font-bold px-3 py-2 rounded-xl border transition-colors ${pick.has(NONE) ? 'bg-[#f1ecfa] text-[#734db8] border-[#e0d5f3]' : 'bg-white text-[#6f6a80] border-[#eee7f8]'}`}
+                  className={`w-full flex items-center justify-between text-left text-sm font-bold px-3 py-2 rounded-xl border transition-colors ${pick.has(NONE) ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}
                 >
                   <span className="inline-flex items-center gap-1"><Folder size={13} /> 미분류</span>
                   <span className="text-xs font-normal opacity-70">{cntOf(NONE)}개</span>
@@ -1648,7 +1648,7 @@ function QuizSetup({ counts, folders, initialActive, picked = [], loadWords, onC
                   <div key={f.id} className="flex items-center gap-1.5">
                     <button
                       onClick={() => toggle(f.id)}
-                      className={`flex-1 flex items-center justify-between text-left text-sm font-bold px-3 py-2 rounded-xl border transition-colors ${full ? 'bg-[#f1ecfa] text-[#734db8] border-[#e0d5f3]' : partial ? 'bg-[#faf7ff] text-[#734db8] border-[#e0d5f3]' : 'bg-white text-[#6f6a80] border-[#eee7f8]'}`}
+                      className={`flex-1 flex items-center justify-between text-left text-sm font-bold px-3 py-2 rounded-xl border transition-colors ${full ? 'bg-primary-100 text-primary-600 border-primary-200' : partial ? 'bg-[#faf7ff] text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}
                     >
                       <span className="inline-flex items-center gap-1"><BookOpen size={13} /> {f.name}</span>
                       <span className="text-xs font-normal opacity-70">{cntOf(f.id)}개</span>
@@ -1656,7 +1656,7 @@ function QuizSetup({ counts, folders, initialActive, picked = [], loadWords, onC
                     {hasKids && (
                       <button
                         onClick={() => setOpenBook(f.id)}
-                        className="shrink-0 inline-flex items-center gap-0.5 text-xs font-bold text-[#6f6a80] border border-[#eee7f8] rounded-xl px-2.5 py-2 hover:border-[#a58ad6]"
+                        className="shrink-0 inline-flex items-center gap-0.5 text-xs font-bold text-neutral-600 border border-line rounded-xl px-2.5 py-2 hover:border-primary-400"
                       >
                         폴더 <ChevronRight size={12} />
                       </button>
@@ -1667,14 +1667,14 @@ function QuizSetup({ counts, folders, initialActive, picked = [], loadWords, onC
             </div>
           ) : (
             <div className="space-y-1.5">
-              <button onClick={() => setOpenBook(null)} className="inline-flex items-center gap-1 text-xs font-bold text-[#6f6a80] hover:text-[#734db8] mb-1">
+              <button onClick={() => setOpenBook(null)} className="inline-flex items-center gap-1 text-xs font-bold text-neutral-600 hover:text-primary-600 mb-1">
                 <ChevronLeft size={13} /> 단어장 목록
               </button>
-              <p className="inline-flex items-center gap-1 text-xs text-[#6f6a80] mb-1"><BookOpen size={12} /> {currentBook?.name} <ChevronRight size={11} className="inline" /> 폴더 선택</p>
+              <p className="inline-flex items-center gap-1 text-xs text-neutral-600 mb-1"><BookOpen size={12} /> {currentBook?.name} <ChevronRight size={11} className="inline" /> 폴더 선택</p>
               {currentBook && (
                 <button
                   onClick={() => toggle(currentBook.id)}
-                  className={`w-full flex items-center justify-between text-left text-sm font-bold px-3 py-2 rounded-xl border transition-colors ${fullyPicked(currentBook.id) ? 'bg-[#f1ecfa] text-[#734db8] border-[#e0d5f3]' : 'bg-white text-[#6f6a80] border-[#eee7f8]'}`}
+                  className={`w-full flex items-center justify-between text-left text-sm font-bold px-3 py-2 rounded-xl border transition-colors ${fullyPicked(currentBook.id) ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}
                 >
                   <span>전체 챕터</span>
                   <span className="text-xs font-normal opacity-70">{cntOf(currentBook.id)}개</span>
@@ -1686,7 +1686,7 @@ function QuizSetup({ counts, folders, initialActive, picked = [], loadWords, onC
                   <button
                     key={c.id}
                     onClick={() => toggle(c.id)}
-                    className={`w-full flex items-center justify-between text-left text-sm font-bold px-3 py-2 rounded-xl border transition-colors ${on ? 'bg-[#f1ecfa] text-[#734db8] border-[#e0d5f3]' : 'bg-white text-[#6f6a80] border-[#eee7f8]'}`}
+                    className={`w-full flex items-center justify-between text-left text-sm font-bold px-3 py-2 rounded-xl border transition-colors ${on ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}
                   >
                     <span>└ {c.name}</span>
                     <span className="text-xs font-normal opacity-70">{cntOf(c.id)}개</span>
@@ -1701,29 +1701,29 @@ function QuizSetup({ counts, folders, initialActive, picked = [], loadWords, onC
         {base.length > 0 && (
           <div>
             <button onClick={() => setListOpen(v => !v)} className="w-full flex items-center justify-between text-left">
-              <span className="text-xs font-bold text-[#6f6a80]">시험 볼 단어 <span className="text-[#734db8]">{words.length}</span> / {base.length}개</span>
-              <span className="inline-flex items-center gap-0.5 text-xs font-bold text-[#734db8]">단어 고르기 {listOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />}</span>
+              <span className="text-xs font-bold text-neutral-600">시험 볼 단어 <span className="text-primary-600">{words.length}</span> / {base.length}개</span>
+              <span className="inline-flex items-center gap-0.5 text-xs font-bold text-primary-600">단어 고르기 {listOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />}</span>
             </button>
             {listOpen && (
-              <div className="mt-2 rounded-xl border border-[#eee7f8]">
-                <div className="flex items-center gap-3 px-3 py-2 border-b border-[#f1ecfa] text-xs font-bold">
-                  <button onClick={() => setChosen(null)} className="text-[#734db8]">전체 선택</button>
-                  <button onClick={() => setChosen(new Set())} className="text-[#6f6a80]">전체 해제</button>
-                  <button onClick={() => setChosen(new Set(base.filter(r => !r.learned).map(r => r.id)))} className="text-[#6f6a80]">모르는 단어만</button>
-                  <button onClick={() => setChosen(new Set(base.filter(r => (r.wrong_count ?? 0) > 0).map(r => r.id)))} className="text-[#6f6a80]">틀린 단어만</button>
+              <div className="mt-2 rounded-xl border border-line">
+                <div className="flex items-center gap-3 px-3 py-2 border-b border-primary-100 text-xs font-bold">
+                  <button onClick={() => setChosen(null)} className="text-primary-600">전체 선택</button>
+                  <button onClick={() => setChosen(new Set())} className="text-neutral-600">전체 해제</button>
+                  <button onClick={() => setChosen(new Set(base.filter(r => !r.learned).map(r => r.id)))} className="text-neutral-600">모르는 단어만</button>
+                  <button onClick={() => setChosen(new Set(base.filter(r => (r.wrong_count ?? 0) > 0).map(r => r.id)))} className="text-neutral-600">틀린 단어만</button>
                 </div>
                 <div className="max-h-[300px] overflow-y-auto divide-y divide-[#f6f2fb]">
                   {base.map(r => (
                     <label key={r.id} className="flex items-center gap-2.5 px-3 py-2 cursor-pointer">
-                      <input type="checkbox" checked={isOn(r.id)} onChange={() => flip(r.id)} className="accent-[#734db8] w-4 h-4 shrink-0" />
+                      <input type="checkbox" checked={isOn(r.id)} onChange={() => flip(r.id)} className="accent-primary-600 w-4 h-4 shrink-0" />
                       <span className="flex-1 min-w-0">
                         <span className="flex items-baseline gap-2 min-w-0">
-                          <span className="text-sm font-bold text-[#30253f] truncate">{r.en}</span>
-                          <span className="text-xs text-[#6f6a80] truncate">{r.ko}</span>
+                          <span className="text-sm font-bold text-neutral-800 truncate">{r.en}</span>
+                          <span className="text-xs text-neutral-600 truncate">{r.ko}</span>
                         </span>
-                        <span className="block text-[11px] text-[#8b859b] mt-0.5">{r.learned ? '외운 단어' : (r.wrong_count ?? 0) > 0 ? `틀린 적 ${r.wrong_count}회` : '아직 외우는 중'}</span>
+                        <span className="block text-micro text-neutral-500 mt-0.5">{r.learned ? '외운 단어' : (r.wrong_count ?? 0) > 0 ? `틀린 적 ${r.wrong_count}회` : '아직 외우는 중'}</span>
                       </span>
-                      {r.learned && <span className="text-[11px] font-bold text-[#3d8f61] shrink-0">외움</span>}
+                      {r.learned && <span className="text-micro font-bold text-success shrink-0">외움</span>}
                     </label>
                   ))}
                 </div>
@@ -1733,13 +1733,13 @@ function QuizSetup({ counts, folders, initialActive, picked = [], loadWords, onC
         )}
 
         <div>
-          <p className="text-xs font-bold text-[#6f6a80] mb-2">출제 순서</p>
+          <p className="text-xs font-bold text-neutral-600 mb-2">출제 순서</p>
           <div className="flex gap-2">
             {([['random', '랜덤', Shuffle], ['seq', '순서대로', ListOrdered]] as const).map(([v, label, Icon]) => (
               <button
                 key={v}
                 onClick={() => setOrder(v)}
-                className={`flex-1 inline-flex items-center justify-center gap-1.5 text-sm font-bold py-2.5 rounded-xl border transition-colors ${order === v ? 'bg-[#f1ecfa] text-[#734db8] border-[#e0d5f3]' : 'bg-white text-[#6f6a80] border-[#eee7f8]'}`}
+                className={`flex-1 inline-flex items-center justify-center gap-1.5 text-sm font-bold py-2.5 rounded-xl border transition-colors ${order === v ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}
               >
                 <Icon size={15} /> {label}
               </button>
@@ -1748,22 +1748,22 @@ function QuizSetup({ counts, folders, initialActive, picked = [], loadWords, onC
         </div>
 
         <div className="mb-3">
-          <p className="text-xs font-bold text-[#6f6a80] mb-2">시험 유형</p>
+          <p className="text-xs font-bold text-neutral-600 mb-2">시험 유형</p>
           <div className="flex gap-2">
             {([['meaning', '뜻 맞히기'], ['example', '예문 밑줄']] as ['meaning' | 'example', string][]).map(([v, label]) => (
               <button key={v} onClick={() => setTestMode(v)}
-                className={`flex-1 text-sm font-bold py-2.5 rounded-xl border transition-colors ${testMode === v ? 'bg-[#f1ecfa] text-[#734db8] border-[#e0d5f3]' : 'bg-white text-[#6f6a80] border-[#eee7f8]'}`}>
+                className={`flex-1 text-sm font-bold py-2.5 rounded-xl border transition-colors ${testMode === v ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}>
                 {label}
               </button>
             ))}
           </div>
-          {testMode === 'example' && <p className="text-[11px] text-[#6f6a80] mt-1.5">예문 속 그 단어에 밑줄이 쳐져 나와요. 예문이 없는 단어는 자동으로 뜻 맞히기로 대체돼요.</p>}
+          {testMode === 'example' && <p className="text-micro text-neutral-600 mt-1.5">예문 속 그 단어에 밑줄이 쳐져 나와요. 예문이 없는 단어는 자동으로 뜻 맞히기로 대체돼요.</p>}
         </div>
 
         <button
           onClick={() => onStart(words, order === 'random', testMode)}
           disabled={words.length === 0}
-          className="w-full py-3 rounded-xl bg-[#734db8] text-white text-sm font-bold hover:bg-[#4b2c83] transition-colors disabled:opacity-40"
+          className="w-full py-3 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-800 transition-colors disabled:opacity-40"
         >
           {words.length > 0 ? `${words.length}개 단어로 시험 시작` : '고른 단어가 없어요'}
         </button>
@@ -1789,7 +1789,7 @@ function QuizView({ words, shuffle, onExit, record, mode }: {
       const parts = ex.split(new RegExp('(\\b' + esc + '\\w*)', 'gi'));
       const isHit = new RegExp('^' + esc + '\\w*$', 'i');
       return parts.map((p, i) => (isHit.test(p)
-        ? <u key={i} className="font-extrabold text-[#734db8] decoration-2 underline-offset-4">{p}</u>
+        ? <u key={i} className="font-extrabold text-primary-600 decoration-2 underline-offset-4">{p}</u>
         : <span key={i}>{p}</span>));
     } catch { return ex; }
   };
@@ -1846,42 +1846,42 @@ function QuizView({ words, shuffle, onExit, record, mode }: {
   return (
     <div className="mt-4">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-[24px] font-bold text-[#1a1721]">단어 시험</h2>
-        <button onClick={onExit} className="inline-flex items-center gap-1 text-[13px] font-bold text-[#6f6a80] hover:text-[#6f6a80]"><X size={14} /> 나가기</button>
+        <h2 className="text-screen font-bold text-neutral-900">단어 시험</h2>
+        <button onClick={onExit} className="inline-flex items-center gap-1 text-caption font-bold text-neutral-600 hover:text-neutral-600"><X size={14} /> 나가기</button>
       </div>
 
       {done ? (
         <div>
-          <div className="bg-white border border-[#eee7f8] rounded-[20px] p-5 text-center">
-            <p className="text-[28px] font-bold text-[#734db8]">{correctCnt} / {order.length}</p>
-            <p className="text-[13px] text-[#6f6a80] mt-1">맞힌 개수</p>
+          <div className="bg-paper border border-line rounded-card p-5 text-center">
+            <p className="text-display font-bold text-primary-600">{correctCnt} / {order.length}</p>
+            <p className="text-caption text-neutral-600 mt-1">맞힌 개수</p>
             {wrongWords.length > 0 && (
               <div className="mt-4 text-left">
-                <p className="text-[12px] font-bold text-[#d65454] mb-1.5">틀린 단어 ({wrongWords.length})</p>
+                <p className="text-micro font-bold text-danger mb-1.5">틀린 단어 ({wrongWords.length})</p>
                 <div className="space-y-1">
                   {wrongWords.map(w => (
-                    <div key={w.id} className="text-[14px] bg-[#fdf4f4] rounded-[10px] px-3 py-2"><b className="text-[#30253f]">{w.en}</b> <span className="text-[#8b7a7a]">— {w.ko}</span></div>
+                    <div key={w.id} className="text-body bg-[#fdf4f4] rounded-[10px] px-3 py-2"><b className="text-neutral-800">{w.en}</b> <span className="text-[#8b7a7a]">— {w.ko}</span></div>
                   ))}
                 </div>
               </div>
             )}
-            <button onClick={onExit} className="mt-4 w-full py-3 rounded-[12px] bg-[#734db8] text-white text-[14px] font-bold hover:bg-[#4b2c83]">단어장으로 돌아가기</button>
+            <button onClick={onExit} className="mt-4 w-full py-3 rounded-[12px] bg-primary-600 text-white text-body font-bold hover:bg-primary-800">단어장으로 돌아가기</button>
           </div>
         </div>
       ) : cur ? (
         <div>
-          <p className="text-[13px] text-[#6f6a80] font-bold mb-2 text-center">{step + 1} / {order.length}</p>
-          <div className="h-[6px] rounded-full bg-[#e5ddf3] overflow-hidden mb-4"><div className="h-full rounded-full bg-[#734db8] transition-all" style={{ width: `${(step / Math.max(1, order.length)) * 100}%` }} /></div>
+          <p className="text-caption text-neutral-600 font-bold mb-2 text-center">{step + 1} / {order.length}</p>
+          <div className="h-[6px] rounded-full bg-[#e5ddf3] overflow-hidden mb-4"><div className="h-full rounded-full bg-primary-600 transition-all" style={{ width: `${(step / Math.max(1, order.length)) * 100}%` }} /></div>
 
           <div className="relative select-none">
             {drag < -30 && (
               <div className="absolute inset-0 z-20 flex items-center justify-start pl-4 pointer-events-none">
-                <span className="text-red-500 font-extrabold text-[16px] border-2 border-red-400 rounded-lg px-2 py-1 -rotate-[8deg] bg-white/80">모르는 ✕</span>
+                <span className="text-red-500 font-extrabold text-section border-2 border-red-400 rounded-lg px-2 py-1 -rotate-[8deg] bg-paper/80">모르는 ✕</span>
               </div>
             )}
             {drag > 30 && (
               <div className="absolute inset-0 z-20 flex items-center justify-end pr-4 pointer-events-none">
-                <span className="text-[#734db8] font-extrabold text-[16px] border-2 border-[#734db8] rounded-lg px-2 py-1 rotate-[8deg] bg-white/80">아는 ✓</span>
+                <span className="text-primary-600 font-extrabold text-section border-2 border-primary-600 rounded-lg px-2 py-1 rotate-[8deg] bg-paper/80">아는 ✓</span>
               </div>
             )}
             <div
@@ -1896,43 +1896,43 @@ function QuizView({ words, shuffle, onExit, record, mode }: {
                 className="relative w-full min-h-[300px] cursor-grab active:cursor-grabbing"
                 style={{ transformStyle: 'preserve-3d', transition: 'transform 0.5s', transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
               >
-                <div className="absolute inset-0 flex flex-col items-center justify-center rounded-[20px] border border-[#eee7f8] bg-white px-14 py-5 shadow-[0_8px_24px_rgba(107,77,158,0.08)]" style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}>
+                <div className="absolute inset-0 flex flex-col items-center justify-center rounded-card border border-line bg-paper px-14 py-5 shadow-[0_8px_24px_rgba(107,77,158,0.08)]" style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}>
                   {mode === 'example' && cur.example ? (
                     <>
-                      <p className="text-lg font-semibold text-[#30253f] text-center leading-relaxed whitespace-pre-wrap">{underlineWord(cur.example, cur.en)}</p>
-                      <p className="text-[11px] text-[#8b859b] mt-3">밑줄 친 단어의 뜻을 떠올린 뒤, 카드를 눌러 확인하세요</p>
+                      <p className="text-lg font-semibold text-neutral-800 text-center leading-relaxed whitespace-pre-wrap">{underlineWord(cur.example, cur.en)}</p>
+                      <p className="text-micro text-neutral-500 mt-3">밑줄 친 단어의 뜻을 떠올린 뒤, 카드를 눌러 확인하세요</p>
                     </>
                   ) : (
                     <>
-                      <p className="text-[28px] font-bold text-[#30253f] text-center break-words max-w-full">{cur.en}</p>
-                      <p className="text-[12px] text-[#8b859b] mt-4 text-center">{mode === 'example' ? '(예문이 없어 단어로 표시) 뜻을 떠올린 뒤 확인하세요' : '뜻을 소리 내어 말한 뒤, 카드를 눌러 확인하세요'}</p>
+                      <p className="text-display font-bold text-neutral-800 text-center break-words max-w-full">{cur.en}</p>
+                      <p className="text-micro text-neutral-500 mt-4 text-center">{mode === 'example' ? '(예문이 없어 단어로 표시) 뜻을 떠올린 뒤 확인하세요' : '뜻을 소리 내어 말한 뒤, 카드를 눌러 확인하세요'}</p>
                     </>
                   )}
                 </div>
-                <div className="absolute inset-0 flex flex-col items-center justify-center rounded-[20px] border border-[#e0d5f3] bg-[#f1ecfa] px-14 py-5 shadow-[0_8px_24px_rgba(107,77,158,0.08)]" style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>
+                <div className="absolute inset-0 flex flex-col items-center justify-center rounded-card border border-primary-200 bg-primary-100 px-14 py-5 shadow-[0_8px_24px_rgba(107,77,158,0.08)]" style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>
                   {mode === 'example' ? (
                     <>
-                      <p className="text-2xl font-bold text-[#734db8] text-center">{cur.en}</p>
-                      {cur.ko && <p className="text-sm text-[#6f6a80] mt-1 text-center">{cur.ko}</p>}
-                      {cur.example && <p className="text-xs text-[#6f6a80] mt-3 text-center whitespace-pre-wrap">{cur.example}</p>}
+                      <p className="text-2xl font-bold text-primary-600 text-center">{cur.en}</p>
+                      {cur.ko && <p className="text-sm text-neutral-600 mt-1 text-center">{cur.ko}</p>}
+                      {cur.example && <p className="text-xs text-neutral-600 mt-3 text-center whitespace-pre-wrap">{cur.example}</p>}
                     </>
                   ) : (
                     <>
-                      <p className="text-[20px] font-bold text-[#30253f] text-center leading-relaxed">{cur.ko || '(뜻 없음)'}</p>
-                      {cur.example && <p className="text-xs text-[#6f6a80] mt-3 text-center whitespace-pre-wrap">{cur.example}</p>}
+                      <p className="text-screen font-bold text-neutral-800 text-center leading-relaxed">{cur.ko || '(뜻 없음)'}</p>
+                      {cur.example && <p className="text-xs text-neutral-600 mt-3 text-center whitespace-pre-wrap">{cur.example}</p>}
                     </>
                   )}
                 </div>
               </div>
             </div>
 
-            <button onPointerDown={e => { e.preventDefault(); e.stopPropagation(); mark(false); }} onClick={e => { if (e.detail === 0) mark(false); }} className="absolute left-2 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center rounded-full bg-white border border-[#f3c4c4] text-[#e07a7a] w-11 h-11 shadow-sm hover:bg-[#fdf4f4] transition-colors" aria-label="못 외움" style={{ transform: "translateY(-50%) translateZ(200px)" }}><X size={20} /></button>
-            <span className="absolute left-2 top-1/2 mt-[30px] w-11 text-center text-[10px] font-bold text-[#e07a7a] z-10 pointer-events-none">못 외움</span>
-            <button onPointerDown={e => { e.preventDefault(); e.stopPropagation(); mark(true); }} onClick={e => { if (e.detail === 0) mark(true); }} className="absolute right-2 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center rounded-full bg-white border border-[#e0d5f3] text-[#734db8] w-11 h-11 shadow-sm hover:bg-[#f1ecfa] transition-colors" aria-label="외움" style={{ transform: "translateY(-50%) translateZ(200px)" }}><Check size={20} /></button>
-            <span className="absolute right-2 top-1/2 mt-[30px] w-11 text-center text-[10px] font-bold text-[#734db8] z-10 pointer-events-none">외움</span>
+            <button onPointerDown={e => { e.preventDefault(); e.stopPropagation(); mark(false); }} onClick={e => { if (e.detail === 0) mark(false); }} className="absolute left-2 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center rounded-full bg-paper border border-[#f3c4c4] text-[#e07a7a] w-11 h-11 shadow-sm hover:bg-[#fdf4f4] transition-colors" aria-label="못 외움" style={{ transform: "translateY(-50%) translateZ(200px)" }}><X size={20} /></button>
+            <span className="absolute left-2 top-1/2 mt-[30px] w-11 text-center text-micro font-bold text-[#e07a7a] z-10 pointer-events-none">못 외움</span>
+            <button onPointerDown={e => { e.preventDefault(); e.stopPropagation(); mark(true); }} onClick={e => { if (e.detail === 0) mark(true); }} className="absolute right-2 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center rounded-full bg-paper border border-primary-200 text-primary-600 w-11 h-11 shadow-sm hover:bg-primary-100 transition-colors" aria-label="외움" style={{ transform: "translateY(-50%) translateZ(200px)" }}><Check size={20} /></button>
+            <span className="absolute right-2 top-1/2 mt-[30px] w-11 text-center text-micro font-bold text-primary-600 z-10 pointer-events-none">외움</span>
           </div>
 
-          <p className="text-center text-[12px] text-[#8b859b] mt-5">카드 <b className="text-[#e07a7a]">왼쪽=모르는</b> · <b className="text-[#734db8]">오른쪽=아는</b> 단어로 밀기 · 탭=뒤집기</p>
+          <p className="text-center text-micro text-neutral-500 mt-5">카드 <b className="text-[#e07a7a]">왼쪽=모르는</b> · <b className="text-primary-600">오른쪽=아는</b> 단어로 밀기 · 탭=뒤집기</p>
         </div>
       ) : null}
     </div>
@@ -1951,21 +1951,21 @@ function PastQuizView({ session, onExit }: {
   return (
     <div className="mt-4">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-[24px] font-bold text-[#1a1721]">지난 시험 결과</h2>
-        <button onClick={onExit} className="inline-flex items-center gap-1 text-[13px] font-bold text-[#6f6a80] hover:text-[#6f6a80]"><ChevronLeft size={14} /> 목록</button>
+        <h2 className="text-screen font-bold text-neutral-900">지난 시험 결과</h2>
+        <button onClick={onExit} className="inline-flex items-center gap-1 text-caption font-bold text-neutral-600 hover:text-neutral-600"><ChevronLeft size={14} /> 목록</button>
       </div>
-      <div className="bg-white border border-[#eee7f8] rounded-[20px] p-5">
-        <p className="text-[28px] font-bold text-[#734db8] text-center">{correct} / {done || session.total}</p>
-        <p className="text-[13px] text-center text-[#6f6a80] mt-1">맞힌 개수{done < session.total ? ` · 응답 ${done}/${session.total}` : ''}</p>
+      <div className="bg-paper border border-line rounded-card p-5">
+        <p className="text-display font-bold text-primary-600 text-center">{correct} / {done || session.total}</p>
+        <p className="text-caption text-center text-neutral-600 mt-1">맞힌 개수{done < session.total ? ` · 응답 ${done}/${session.total}` : ''}</p>
         {(() => {
           const wrongW = words.filter(w => results[w.id] === false);
           const rightW = words.filter(w => results[w.id] === true);
           const skipW = words.filter(w => results[w.id] === undefined);
           const Row = ({ w, tone }: { w: { id: string; en: string; ko: string }; tone: 'wrong' | 'right' | 'skip' }) => (
-            <div key={w.id} className={`flex items-center gap-2 text-[14px] rounded-[10px] px-3 py-2 ${tone === 'wrong' ? 'bg-[#fdf4f4]' : tone === 'right' ? 'bg-[#f1ecfa]' : 'bg-[#faf8fd]'}`}>
-              <span className={`font-bold w-4 shrink-0 text-center ${tone === 'wrong' ? 'text-red-500' : tone === 'right' ? 'text-[#734db8]' : 'text-[#8b859b]'}`}>{tone === 'wrong' ? '✕' : tone === 'right' ? '✓' : '·'}</span>
-              <b className="text-[#30253f]">{w.en}</b>
-              <span className="text-[#6f6a80] truncate">— {w.ko}</span>
+            <div key={w.id} className={`flex items-center gap-2 text-body rounded-[10px] px-3 py-2 ${tone === 'wrong' ? 'bg-[#fdf4f4]' : tone === 'right' ? 'bg-primary-100' : 'bg-neutral-50'}`}>
+              <span className={`font-bold w-4 shrink-0 text-center ${tone === 'wrong' ? 'text-red-500' : tone === 'right' ? 'text-primary-600' : 'text-neutral-500'}`}>{tone === 'wrong' ? '✕' : tone === 'right' ? '✓' : '·'}</span>
+              <b className="text-neutral-800">{w.en}</b>
+              <span className="text-neutral-600 truncate">— {w.ko}</span>
             </div>
           );
           return (
@@ -1978,13 +1978,13 @@ function PastQuizView({ session, onExit }: {
               )}
               {rightW.length > 0 && (
                 <div>
-                  <p className="text-xs font-bold text-[#734db8] mb-1.5">✓ 맞춘 단어 ({rightW.length})</p>
+                  <p className="text-xs font-bold text-primary-600 mb-1.5">✓ 맞춘 단어 ({rightW.length})</p>
                   <div className="space-y-1">{rightW.map(w => <Row key={w.id} w={w} tone="right" />)}</div>
                 </div>
               )}
               {skipW.length > 0 && (
                 <div>
-                  <p className="text-xs font-bold text-[#8b859b] mb-1.5">· 응답 안 함 ({skipW.length})</p>
+                  <p className="text-xs font-bold text-neutral-500 mb-1.5">· 응답 안 함 ({skipW.length})</p>
                   <div className="space-y-1">{skipW.map(w => <Row key={w.id} w={w} tone="skip" />)}</div>
                 </div>
               )}

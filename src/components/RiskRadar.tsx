@@ -78,25 +78,25 @@ export function RiskRadar({ notes, onGo }: { notes: Note[]; onGo: (t: GoTab) => 
   if (flags.length === 0) return null;
 
   return (
-    <div className="rounded-2xl border border-[#eee7f8] bg-white p-4">
+    <div className="rounded-2xl border border-line bg-paper p-4">
       <div className="flex items-center gap-2 mb-1.5">
-        <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[#f1ecfa] text-[#734db8]"><Target size={15} /></span>
-        <p className="text-[16px] font-bold text-[#30253f] tracking-tight">오늘 조심할 유형</p>
-        <span className="ml-auto text-[11px] font-semibold text-[#734db8] bg-[#f1ecfa] rounded-full px-2.5 py-1">오답 예측</span>
+        <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary-100 text-primary-600"><Target size={15} /></span>
+        <p className="text-section font-bold text-neutral-800 tracking-tight">오늘 조심할 유형</p>
+        <span className="ml-auto text-micro font-semibold text-primary-600 bg-primary-100 rounded-full px-2.5 py-1">오답 예측</span>
       </div>
-      <p className="text-[12px] text-[#8b859b] mb-3 leading-relaxed">기록상 <b className="font-semibold text-[#6f6a80]">또 틀릴 위험</b>이 높은 유형이에요. 시험장에서 만나기 전에 지금 잡아요.</p>
+      <p className="text-micro text-neutral-500 mb-3 leading-relaxed">기록상 <b className="font-semibold text-neutral-600">또 틀릴 위험</b>이 높은 유형이에요. 시험장에서 만나기 전에 지금 잡아요.</p>
 
       <div className="space-y-2">
         {flags.map((f, i) => (
-          <div key={i} className="rounded-xl border border-[#f1ecfa] bg-white p-2.5">
+          <div key={i} className="rounded-xl border border-primary-100 bg-paper p-2.5">
             <div className="flex items-center gap-1.5 mb-1">
-              <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded ${f.level === '높음' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>
+              <span className={`text-micro font-extrabold px-1.5 py-0.5 rounded ${f.level === '높음' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>
                 위험 {f.level}
               </span>
-              <span className="text-[13px] font-bold text-[#30253f] truncate">{f.isMath ? '📐' : '📘'} {f.area} · {f.cause}</span>
+              <span className="text-caption font-bold text-neutral-800 truncate">{f.isMath ? '📐' : '📘'} {f.area} · {f.cause}</span>
             </div>
-            <p className="text-[11px] text-[#6f6a80] inline-flex items-center gap-1">
-              <AlertTriangle size={11} className="text-[#734db8] shrink-0" /> {f.reason}
+            <p className="text-micro text-neutral-600 inline-flex items-center gap-1">
+              <AlertTriangle size={11} className="text-primary-600 shrink-0" /> {f.reason}
             </p>
           </div>
         ))}
@@ -105,7 +105,7 @@ export function RiskRadar({ notes, onGo }: { notes: Note[]; onGo: (t: GoTab) => 
       <div className="mt-3">
         <button
           onClick={() => onGo('write')}
-          className="w-full inline-flex items-center justify-center gap-1 text-[12px] font-bold text-white bg-[#734db8] hover:bg-[#734db8] rounded-xl py-2.5 transition-colors"
+          className="w-full inline-flex items-center justify-center gap-1 text-micro font-bold text-white bg-primary-600 hover:bg-primary-600 rounded-xl py-2.5 transition-colors"
         >
           <ShieldCheck size={14} /> 핵심복습으로 잡기
         </button>

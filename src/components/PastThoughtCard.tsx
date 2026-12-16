@@ -21,36 +21,36 @@ export function PastThoughtCard({ note, defaultOpen = false }: { note: Note; def
     isMath ? <MathText text={t} className={cls} /> : <p className={`whitespace-pre-wrap leading-relaxed ${cls}`}>{t}</p>;
 
   return (
-    <div className="rounded-xl border border-[#eee7f8] bg-[#f1ecfa] overflow-hidden">
+    <div className="rounded-xl border border-line bg-primary-100 overflow-hidden">
       <button
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center gap-1.5 px-3 py-2 text-left"
       >
-        <Brain size={14} className="text-[#734db8] shrink-0" />
-        <span className="text-[12px] font-extrabold text-[#734db8]">지난번 내 사고 — 같은 함정 다시 안 빠지기</span>
-        <ChevronDown size={15} className={`ml-auto text-[#a58ad6] transition-transform ${open ? 'rotate-180' : ''}`} />
+        <Brain size={14} className="text-primary-600 shrink-0" />
+        <span className="text-micro font-extrabold text-primary-600">지난번 내 사고 — 같은 함정 다시 안 빠지기</span>
+        <ChevronDown size={15} className={`ml-auto text-primary-700 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <div className="px-3 pb-3 pt-0.5 space-y-2">
           {wrong && (
-            <div className="rounded-lg bg-white border-l-[4px] border-[#a58ad6] px-3 py-2">
-              <p className="text-[11px] font-bold text-[#734db8] mb-0.5 inline-flex items-center gap-1">
+            <div className="rounded-lg bg-paper border-l-[4px] border-primary-400 px-3 py-2">
+              <p className="text-micro font-bold text-primary-600 mb-0.5 inline-flex items-center gap-1">
                 <AlertTriangle size={11} /> 그때 이렇게 생각해서 틀렸어요
               </p>
-              <Body t={wrong} cls="text-[13px] text-[#30253f]" />
+              <Body t={wrong} cls="text-caption text-neutral-800" />
             </div>
           )}
           {fix && (
-            <div className="rounded-lg bg-white border-l-[4px] border-[#3d8f61] px-3 py-2">
-              <p className="text-[11px] font-bold text-[#4b2c83] mb-0.5 inline-flex items-center gap-1">
+            <div className="rounded-lg bg-paper border-l-[4px] border-success px-3 py-2">
+              <p className="text-micro font-bold text-primary-800 mb-0.5 inline-flex items-center gap-1">
                 <Check size={11} /> 그때 내가 세운 교정
               </p>
-              <Body t={fix} cls="text-[13px] text-[#30253f]" />
+              <Body t={fix} cls="text-caption text-neutral-800" />
             </div>
           )}
           {memo && (
-            <p className="text-[12px] text-[#734db8] bg-[#f1ecfa] rounded-lg px-2.5 py-1.5">
-              시험장 메모: <span className="text-[#30253f]">{memo}</span>
+            <p className="text-micro text-primary-600 bg-primary-100 rounded-lg px-2.5 py-1.5">
+              시험장 메모: <span className="text-neutral-800">{memo}</span>
             </p>
           )}
         </div>

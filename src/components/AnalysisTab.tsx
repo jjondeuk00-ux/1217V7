@@ -11,24 +11,24 @@ import { Sparkles, Loader2, TrendingUp, Repeat, CheckCircle2, ListChecks } from 
 
 function Bar({ label, count, max, accent }: { label: string; count: number; max: number; accent: 'green' | 'violet' }) {
   const pct = max > 0 ? Math.round((count / max) * 100) : 0;
-  const barCls = accent === 'violet' ? 'bg-[#8f6bd0]' : 'bg-[#734db8]';
+  const barCls = accent === 'violet' ? 'bg-primary-600' : 'bg-primary-600';
   return (
     <div className="flex items-center gap-2">
-      <span className="w-24 shrink-0 text-[12px] text-[#6f6a80] truncate text-right">{label}</span>
+      <span className="w-24 shrink-0 text-micro text-neutral-600 truncate text-right">{label}</span>
       <div className="flex-1 h-4 rounded-full bg-[#f0f2ed] overflow-hidden">
         <div className={`h-full rounded-full ${barCls}`} style={{ width: `${Math.max(pct, count > 0 ? 8 : 0)}%` }} />
       </div>
-      <span className="w-7 shrink-0 text-[12px] font-bold text-[#6f6a80] text-right">{count}</span>
+      <span className="w-7 shrink-0 text-micro font-bold text-neutral-600 text-right">{count}</span>
     </div>
   );
 }
 
 function Stat({ icon: Icon, label, value, tone }: { icon: typeof Repeat; label: string; value: number; tone: string }) {
   return (
-    <div className="flex-1 rounded-xl border border-[#eee7f8] bg-white px-3 py-2.5 text-center">
+    <div className="flex-1 rounded-xl border border-line bg-paper px-3 py-2.5 text-center">
       <Icon size={16} className={`mx-auto mb-1 ${tone}`} />
-      <div className="text-[16px] font-extrabold text-[#30253f] leading-none">{value}</div>
-      <div className="text-[11px] text-[#8b859b] mt-1">{label}</div>
+      <div className="text-section font-extrabold text-neutral-800 leading-none">{value}</div>
+      <div className="text-micro text-neutral-500 mt-1">{label}</div>
     </div>
   );
 }
@@ -100,15 +100,15 @@ export function AnalysisTab({ notes, subject, onSubjectChange }: { notes: Note[]
   return (
     <div className="mt-4">
       {/* 과목 토글 */}
-      <div className="inline-flex gap-1 mb-3 p-0.5 rounded-lg bg-[#f1ecfa] border border-[#eee7f8]">
+      <div className="inline-flex gap-1 mb-3 p-0.5 rounded-lg bg-primary-100 border border-line">
         {([['english', '영어'], ['math', '수학']] as [Subject, string][]).map(([s, l]) => (
           <button
             key={s}
             onClick={() => { onSubjectChange(s); setCoach(''); setErr(''); }}
-            className={`text-[13px] font-bold px-3.5 py-1 rounded-md transition-colors ${
+            className={`text-caption font-bold px-3.5 py-1 rounded-md transition-colors ${
               subject === s
-                ? (s === 'math' ? 'bg-white text-[#734db8] shadow-sm' : 'bg-white text-[#4b2c83] shadow-sm')
-                : 'text-[#8b859b] hover:text-[#6f6a80]'
+                ? (s === 'math' ? 'bg-paper text-primary-600 shadow-sm' : 'bg-paper text-primary-800 shadow-sm')
+                : 'text-neutral-500 hover:text-neutral-600'
             }`}
           >
             {l}
@@ -122,25 +122,25 @@ export function AnalysisTab({ notes, subject, onSubjectChange }: { notes: Note[]
         <div className="space-y-3">
           {/* 요약 카드 */}
           <div className="flex gap-2">
-            <Stat icon={ListChecks} label="총 오답" value={agg.total} tone="text-[#8b859b]" />
-            <Stat icon={CheckCircle2} label={`PASS (${passRate}%)`} value={agg.passCount} tone="text-[#4b2c83]" />
+            <Stat icon={ListChecks} label="총 오답" value={agg.total} tone="text-neutral-500" />
+            <Stat icon={CheckCircle2} label={`PASS (${passRate}%)`} value={agg.passCount} tone="text-primary-800" />
             <Stat icon={TrendingUp} label="복습 필요" value={agg.todo} tone="text-amber-500" />
             <Stat icon={Repeat} label="반복 오답" value={agg.repeat} tone="text-red-500" />
           </div>
 
           {/* 영역별 */}
-          <div className="rounded-2xl border border-[#eee7f8] bg-white p-4">
-            <p className="text-[13px] font-extrabold text-[#6f6a80] mb-2.5">영역별 오답</p>
+          <div className="rounded-2xl border border-line bg-paper p-4">
+            <p className="text-caption font-extrabold text-neutral-600 mb-2.5">영역별 오답</p>
             <div className="space-y-1.5">
               {agg.byArea.map(([a, c]) => <Bar key={a} label={a} count={c} max={maxArea} accent={accent} />)}
             </div>
           </div>
 
           {/* 원인별 */}
-          <div className="rounded-2xl border border-[#eee7f8] bg-white p-4">
-            <p className="text-[13px] font-extrabold text-[#6f6a80] mb-2.5">가장 자주 하는 실수 (원인)</p>
+          <div className="rounded-2xl border border-line bg-paper p-4">
+            <p className="text-caption font-extrabold text-neutral-600 mb-2.5">가장 자주 하는 실수 (원인)</p>
             {agg.byCause.length === 0 ? (
-              <p className="text-[12px] text-[#a39bb5]">원인 태그가 기록된 오답이 아직 없어요.</p>
+              <p className="text-micro text-neutral-500">원인 태그가 기록된 오답이 아직 없어요.</p>
             ) : (
               <div className="space-y-1.5">
                 {agg.byCause.slice(0, 7).map(([c, n]) => <Bar key={c} label={c} count={n} max={maxCause} accent={accent} />)}
@@ -149,25 +149,25 @@ export function AnalysisTab({ notes, subject, onSubjectChange }: { notes: Note[]
           </div>
 
           {/* AI 코치 */}
-          <div className="rounded-2xl border border-[#eee7f8] bg-white p-4">
+          <div className="rounded-2xl border border-line bg-paper p-4">
             <div className="flex items-center justify-between gap-2 mb-1">
-              <p className="text-[13px] font-extrabold text-[#6f6a80]">AI 코치 분석</p>
+              <p className="text-caption font-extrabold text-neutral-600">AI 코치 분석</p>
               <button
                 onClick={runCoach}
                 disabled={loading}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-bold text-white transition-colors disabled:opacity-60 ${
-                  accent === 'violet' ? 'bg-[#8f6bd0] hover:bg-[#8f6bd0]' : 'bg-[#734db8] hover:bg-[#734db8]'
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-micro font-bold text-white transition-colors disabled:opacity-60 ${
+                  accent === 'violet' ? 'bg-primary-600 hover:bg-primary-600' : 'bg-primary-600 hover:bg-primary-600'
                 }`}
               >
                 {loading ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
                 {loading ? '분석 중…' : coach ? '다시 분석' : '내 오답 분석 받기'}
               </button>
             </div>
-            {err && <p className="text-[12px] text-red-500 mt-1">{err}</p>}
+            {err && <p className="text-micro text-red-500 mt-1">{err}</p>}
             {coach ? (
-              <MathText text={coach} className="text-[14px] text-[#30253f] mt-2" />
+              <MathText text={coach} className="text-body text-neutral-800 mt-2" />
             ) : !err && !loading ? (
-              <p className="text-[12px] text-[#a39bb5] mt-1">버튼을 누르면 네 오답 패턴을 분석해서 이번 주 훈련을 처방해줘.</p>
+              <p className="text-micro text-neutral-500 mt-1">버튼을 누르면 네 오답 패턴을 분석해서 이번 주 훈련을 처방해줘.</p>
             ) : null}
           </div>
         </div>

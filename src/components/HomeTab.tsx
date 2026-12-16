@@ -3,6 +3,7 @@ import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import type { Note } from '@/types';
 import { TodayReview } from '@/components/TodayReview';
+import { CountUp } from '@/components/CommonControls';
 import { pickReviewNotes } from '@/components/ProblemReview';
 import { normSchool } from '@/components/plan/planShared';
 import { GrammarQuiz, grammarQuizStatus, prefetchGrammarQuiz } from '@/components/GrammarQuiz';
@@ -134,7 +135,7 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
   // 플랜·알림에서 '오늘의 복습 시작'을 누르면 바로 복습 화면을 열어요 (같은 요청은 한 번만)
   useEffect(() => { if (openReview && openReview !== lastOpenReview) { lastOpenReview = openReview; setView('review'); setActive('review'); } }, [openReview]);
 
-  const card = 'rounded-[20px] bg-white';
+  const card = 'rounded-card bg-paper';
   // 꼬집 시작하기 (피그마 WF 28b): 처음 온 사람에게 첫 행동 4가지. 다 하면 사라져요.
   const guide = started ? [
     { k: 'school', title: '목표 학교 정하기', desc: '원서·시험 D-day를 맞춰 드려요', done: !!profile?.target_school, go: () => onGo('profile') },
@@ -150,32 +151,32 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
   if (active === 'review' || view === 'plan') {
     return (
       <div className="mt-4 space-y-3">
-        {!(view !== 'plan' && reviewDrill) && <button onClick={backHome} className="inline-flex items-center gap-1.5 text-[24px] font-bold text-[#1a1721] tracking-[-0.01em]"><ChevronLeft size={24} className="shrink-0" /> {view === 'plan' ? '오늘의 학습계획' : '오늘의 복습'}</button>}
+        {!(view !== 'plan' && reviewDrill) && <button onClick={backHome} className="inline-flex items-center gap-1.5 text-screen font-bold text-neutral-900 tracking-[-0.01em]"><ChevronLeft size={24} className="shrink-0" /> {view === 'plan' ? '오늘의 학습계획' : '오늘의 복습'}</button>}
         {view === 'plan' ? (
           tasks.length === 0 ? (
             <div className={`${card} px-5 py-8 text-center`}>
-              <p className="text-[16px] font-bold text-[#30253f]">오늘 계획된 할 일이 없어요</p>
-              <p className="text-[13px] text-[#6f6a80] mt-1">플랜 탭에서 할 일을 추가해 보세요</p>
+              <p className="text-section font-bold text-neutral-800">오늘 계획된 할 일이 없어요</p>
+              <p className="text-caption text-neutral-600 mt-1">플랜 탭에서 할 일을 추가해 보세요</p>
             </div>
           ) : (
             <div className={`${card} px-4`}>
               {tasks.map((t, i) => (
-                <div key={t.id} className={`py-3.5 ${i < tasks.length - 1 ? 'border-b border-[#f0ebf7]' : ''}`}>
+                <div key={t.id} className={`py-3.5 ${i < tasks.length - 1 ? 'border-b border-line' : ''}`}>
                   <div className="flex items-center gap-3">
                     <button onClick={() => cycleTask(t)} title="한 번=완료 · 두 번=일부 · 세 번=안 함" aria-label="완료 표시 바꾸기"
-                      className={`w-6 h-6 rounded-[7px] border-2 flex items-center justify-center shrink-0 text-[12px] font-black leading-none ${t.done ? 'bg-[#734db8] border-[#734db8] text-white' : t.status === 'partial' ? 'bg-[#f1ecfa] border-[#734db8] text-[#734db8]' : 'border-[#c9bce6] text-transparent'}`}>
+                      className={`w-6 h-6 rounded-[7px] border-2 flex items-center justify-center shrink-0 text-micro font-black leading-none ${t.done ? 'bg-primary-600 border-primary-600 text-white' : t.status === 'partial' ? 'bg-primary-100 border-primary-600 text-primary-600' : 'border-primary-300 text-transparent'}`}>
                       {t.status === 'partial' && !t.done ? '△' : <Check size={14} strokeWidth={3} />}
                     </button>
                     <span className="flex-1 min-w-0">
-                      <span className={`block text-[14px] font-bold truncate ${t.done ? 'line-through text-[#a39bb5]' : 'text-[#30253f]'}`}>{t.title}</span>
-                      {t.detail && <span className="block text-[12px] text-[#6f6a80] truncate">{t.detail.split('\n')[0]}</span>}
+                      <span className={`block text-body font-bold truncate ${t.done ? 'line-through text-neutral-500' : 'text-neutral-800'}`}>{t.title}</span>
+                      {t.detail && <span className="block text-micro text-neutral-600 truncate">{t.detail.split('\n')[0]}</span>}
                     </span>
                   </div>
                   {t.status === 'partial' && !t.done && (
                     <div className="flex items-center gap-2 mt-2 pl-9">
-                      <span className="text-[11px] font-bold text-[#734db8] shrink-0">한 만큼</span>
+                      <span className="text-micro font-bold text-primary-600 shrink-0">한 만큼</span>
                       <input defaultValue={t.progress || ''} onBlur={(e) => setTaskProgress(t, e.target.value)} placeholder="예: 3강 중 1강"
-                        className="flex-1 min-w-0 px-2.5 py-1.5 rounded-[10px] bg-[#f6f3fb] text-[12px] focus:outline-none focus:ring-1 focus:ring-[#a58ad6]" />
+                        className="flex-1 min-w-0 px-2.5 py-1.5 rounded-[10px] bg-neutral-100 text-micro focus:outline-none focus:ring-1 focus:ring-primary-400" />
                     </div>
                   )}
                 </div>
@@ -194,35 +195,35 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
       {/* 인사 */}
       <div className="px-0.5 pt-1">
         <div className="flex items-center gap-3 min-h-[44px]">
-          <p className="flex-1 min-w-0 text-[14px] font-bold text-[#734db8] truncate">{profile?.name ? `${profile.name}님` : ''}</p>
+          <p className="flex-1 min-w-0 text-body font-bold text-primary-600 truncate">{profile?.name ? `${profile.name}님` : ''}</p>
           {right}
         </div>
-        <h2 className="mt-1 text-[24px] font-bold text-[#1a1721] leading-snug tracking-[-0.02em]">
+        <h2 className="mt-1 text-display font-bold text-neutral-900 max-[390px]:text-screen">
           {isNew ? '꼬집에 오신 걸 환영해요' : left3 === 0 ? '오늘 할 일을 다 했어요' : `오늘 할 일 ${left3}개 남았어요`}
         </h2>
-        <p className="text-[13px] text-[#8b859b] mt-1">{dateLabel}{dday != null && profile?.target_school ? ` · ${profile.target_school}까지 D-${dday}` : ''}</p>
+        <p className="text-caption text-neutral-500 mt-1">{dateLabel}{dday != null && profile?.target_school ? ` · ${profile.target_school}까지 D-${dday}` : ''}</p>
       </div>
 
       {showGuide && (
         <div className={`${card} px-4 pt-4 pb-2`}>
           <div className="flex items-center">
-            <p className="text-[14px] font-bold text-[#30253f]">꼬집 시작하기</p>
-            <p className="ml-auto text-[13px] text-[#a39bb5] tabular-nums">{guideDone} / {guide.length} 완료</p>
+            <p className="text-body font-bold text-neutral-800">꼬집 시작하기</p>
+            <p className="ml-auto text-caption text-neutral-500 tabular-nums">{guideDone} / {guide.length} 완료</p>
           </div>
-          <p className="text-[13px] text-[#6f6a80] mt-0.5">하나씩 해 보면 꼬집이 내 공부에 맞춰져요</p>
+          <p className="text-caption text-neutral-600 mt-0.5">하나씩 해 보면 꼬집이 내 공부에 맞춰져요</p>
           <div className="mt-1.5">
             {guide.map((g) => (
               <button key={g.k} onClick={g.go} disabled={g.done} className="w-full flex items-center gap-3 py-2.5 text-left">
-                <span className={`w-[22px] h-[22px] rounded-full shrink-0 flex items-center justify-center ${g.done ? 'bg-[#734db8] text-white' : 'border-[1.5px] border-[#c9bce6]'}`}>{g.done && <Check size={13} strokeWidth={3} />}</span>
+                <span className={`w-[22px] h-[22px] rounded-full shrink-0 flex items-center justify-center ${g.done ? 'bg-primary-600 text-white' : 'border-[1.5px] border-primary-300'}`}>{g.done && <Check size={13} strokeWidth={3} />}</span>
                 <span className="flex-1 min-w-0">
-                  <span className={`block text-[14px] font-bold ${g.done ? 'text-[#a39bb5]' : 'text-[#1a1721]'}`}>{g.title}</span>
-                  <span className="block text-[12px] text-[#6f6a80]">{g.desc}</span>
+                  <span className={`block text-body font-bold ${g.done ? 'text-neutral-500' : 'text-neutral-900'}`}>{g.title}</span>
+                  <span className="block text-micro text-neutral-600">{g.desc}</span>
                 </span>
-                <span className={`text-[13px] font-bold ${g.done ? 'text-[#a39bb5]' : 'text-[#734db8]'}`}>{g.done ? '완료' : '시작'}</span>
+                <span className={`text-caption font-bold ${g.done ? 'text-neutral-500' : 'text-primary-600'}`}>{g.done ? '완료' : '시작'}</span>
               </button>
             ))}
           </div>
-          <button onClick={() => { setGuideHidden(true); try { localStorage.setItem('kkojib_start_guide_hidden', '1'); } catch { /* ignore */ } }} className="w-full py-2 text-[12px] font-medium text-[#8b859b]">다음에 할게요 · 숨기기</button>
+          <button onClick={() => { setGuideHidden(true); try { localStorage.setItem('kkojib_start_guide_hidden', '1'); } catch { /* ignore */ } }} className="w-full py-2 text-micro font-medium text-neutral-500">다음에 할게요 · 숨기기</button>
         </div>
       )}
 
@@ -231,44 +232,44 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
       {/* 포도알 */}
       <div className={`${card} px-[18px] py-[18px]`}>
         <div className="flex items-center">
-          <p className="text-[14px] font-bold text-[#30253f]">포도알</p>
-          <button onClick={onOpenPoints} className="ml-auto inline-flex items-center gap-0.5 text-[13px] font-medium text-[#6f6a80]">모은 포도 {bunches}송이 <ChevronRight size={14} /></button>
+          <p className="text-body font-bold text-neutral-800">포도알</p>
+          <button onClick={onOpenPoints} className="kk-text ml-auto">모은 포도 <CountUp value={bunches} />송이 <ChevronRight size={14} /></button>
         </div>
         <div className="flex items-center mt-3.5">
           <div className="flex gap-[7px]" aria-label={`포도알 ${inBunch}개 / 7개`}>
             {Array.from({ length: DAILY_GRAPE_GOAL }, (_, i) => (
-              <span key={i} className={`relative w-[26px] h-[26px] rounded-full ${i < inBunch ? 'bg-[#8c66cf]' : i === inBunch ? 'bg-[#fbf9fe] border border-dashed border-[#a58ad6]' : 'bg-[#f1ecfa]'}`}>
+              <span key={i} className={`relative w-[26px] h-[26px] rounded-full ${i < inBunch ? 'bg-[#8c66cf]' : i === inBunch ? 'bg-[#fbf9fe] border border-dashed border-primary-400' : 'bg-primary-100'}`}>
                 
               </span>
             ))}
           </div>
-          <p className="ml-auto leading-none"><span className="text-[24px] font-bold text-[#734db8] tabular-nums">{inBunch}</span><span className="text-[13px] text-[#a39bb5]">/7</span></p>
+          <p className="ml-auto leading-none"><span className="text-screen font-bold text-primary-600 tabular-nums">{inBunch}</span><span className="text-caption text-neutral-500">/7</span></p>
         </div>
-        <p className="text-[13px] text-[#6f6a80] mt-3">{left > 0 && inBunch > 0 ? `${left}알 더 모으면 한 송이 완성` : inBunch === 0 && bunches > 0 ? '새 송이를 시작했어요' : `미션을 끝낼 때마다 한 알씩 모여요`}</p>
+        <p className="text-caption text-neutral-600 mt-3">{left > 0 && inBunch > 0 ? `${left}알 더 모으면 한 송이 완성` : inBunch === 0 && bunches > 0 ? '새 송이를 시작했어요' : `미션을 끝낼 때마다 한 알씩 모여요`}</p>
       </div>
 
       {/* 오늘 미션 */}
       <div className="flex items-center px-0.5 pt-1.5">
-        <p className="text-[14px] font-bold text-[#30253f]">오늘 미션</p>
-        <p className="ml-auto text-[13px] text-[#a39bb5] tabular-nums">{doneN} / {rows.length} 완료</p>
+        <p className="text-body font-bold text-neutral-800">오늘 미션</p>
+        <p className="ml-auto text-caption text-neutral-500 tabular-nums">{doneN} / {rows.length} 완료</p>
       </div>
       <div className={`${card} px-4`}>
         {rows.map((r, i) => {
           const Icon = r.icon;
           return (
             <button key={r.id} onClick={() => openRow(r.id)}
-              className={`w-full flex items-center gap-3 py-3.5 text-left ${i < rows.length - 1 ? 'border-b border-[#f0ebf7]' : ''}`}>
+              className={`w-full flex items-center gap-3 py-3.5 text-left ${i < rows.length - 1 ? 'border-b border-line' : ''}`}>
               <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: r.tint, color: r.fg }}>
                 {r.done ? <Check size={20} strokeWidth={2.6} /> : <Icon size={20} strokeWidth={2} />}
               </span>
               <span className="flex-1 min-w-0">
                 <span className="flex items-center gap-1.5">
-                  <span className={`text-[16px] font-bold ${r.done ? 'text-[#a39bb5]' : 'text-[#30253f]'}`}>{r.title}</span>
-                  {r.grape && !r.done && <span className="px-2 py-[3px] rounded-lg bg-[#f1ecfa] text-[11px] font-bold text-[#734db8]">+1알</span>}
+                  <span className={`text-section font-bold ${r.done ? 'text-neutral-500' : 'text-neutral-800'}`}>{r.title}</span>
+                  {r.grape && !r.done && <span className="px-2 py-[3px] rounded-lg bg-primary-100 text-micro font-bold text-primary-600">+1알</span>}
                 </span>
-                <span className="block text-[12px] text-[#6f6a80] mt-0.5 truncate">{r.sub}</span>
+                <span className="block text-micro text-neutral-600 mt-0.5 truncate">{r.sub}</span>
               </span>
-              <span className={`shrink-0 px-3.5 py-2 rounded-full text-[13px] font-bold ${r.done || r.id === 'plan' ? 'bg-[#f1ecfa] text-[#4b2c83]' : 'bg-[#734db8] text-white'}`}>{r.act}</span>
+              <span className={`shrink-0 px-3.5 py-2 rounded-full text-caption font-bold ${r.done || r.id === 'plan' ? 'bg-primary-100 text-primary-800' : 'bg-primary-600 text-white'}`}>{r.act}</span>
             </button>
           );
         })}
@@ -277,26 +278,26 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
       </> : <>
       {/* 오늘 미션 */}
       <div className="flex items-center px-0.5 pt-1.5">
-        <p className="text-[14px] font-bold text-[#30253f]">오늘 미션</p>
-        <p className="ml-auto text-[13px] text-[#a39bb5] tabular-nums">{doneN} / {rows.length} 완료</p>
+        <p className="text-body font-bold text-neutral-800">오늘 미션</p>
+        <p className="ml-auto text-caption text-neutral-500 tabular-nums">{doneN} / {rows.length} 완료</p>
       </div>
       <div className={`${card} px-4`}>
         {rows.map((r, i) => {
           const Icon = r.icon;
           return (
             <button key={r.id} onClick={() => openRow(r.id)}
-              className={`w-full flex items-center gap-3 py-3.5 text-left ${i < rows.length - 1 ? 'border-b border-[#f0ebf7]' : ''}`}>
+              className={`w-full flex items-center gap-3 py-3.5 text-left ${i < rows.length - 1 ? 'border-b border-line' : ''}`}>
               <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: r.tint, color: r.fg }}>
                 {r.done ? <Check size={20} strokeWidth={2.6} /> : <Icon size={20} strokeWidth={2} />}
               </span>
               <span className="flex-1 min-w-0">
                 <span className="flex items-center gap-1.5">
-                  <span className={`text-[16px] font-bold ${r.done ? 'text-[#a39bb5]' : 'text-[#30253f]'}`}>{r.title}</span>
-                  {r.grape && !r.done && <span className="px-2 py-[3px] rounded-lg bg-[#f1ecfa] text-[11px] font-bold text-[#734db8]">+1알</span>}
+                  <span className={`text-section font-bold ${r.done ? 'text-neutral-500' : 'text-neutral-800'}`}>{r.title}</span>
+                  {r.grape && !r.done && <span className="px-2 py-[3px] rounded-lg bg-primary-100 text-micro font-bold text-primary-600">+1알</span>}
                 </span>
-                <span className="block text-[12px] text-[#6f6a80] mt-0.5 truncate">{r.sub}</span>
+                <span className="block text-micro text-neutral-600 mt-0.5 truncate">{r.sub}</span>
               </span>
-              <span className={`shrink-0 px-3.5 py-2 rounded-full text-[13px] font-bold ${r.done || r.id === 'plan' ? 'bg-[#f1ecfa] text-[#4b2c83]' : 'bg-[#734db8] text-white'}`}>{r.act}</span>
+              <span className={`shrink-0 px-3.5 py-2 rounded-full text-caption font-bold ${r.done || r.id === 'plan' ? 'bg-primary-100 text-primary-800' : 'bg-primary-600 text-white'}`}>{r.act}</span>
             </button>
           );
         })}
@@ -305,20 +306,20 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
       {/* 포도알 */}
       <div className={`${card} px-[18px] py-[18px]`}>
         <div className="flex items-center">
-          <p className="text-[14px] font-bold text-[#30253f]">포도알</p>
-          <button onClick={onOpenPoints} className="ml-auto inline-flex items-center gap-0.5 text-[13px] font-medium text-[#6f6a80]">모은 포도 {bunches}송이 <ChevronRight size={14} /></button>
+          <p className="text-body font-bold text-neutral-800">포도알</p>
+          <button onClick={onOpenPoints} className="kk-text ml-auto">모은 포도 <CountUp value={bunches} />송이 <ChevronRight size={14} /></button>
         </div>
         <div className="flex items-center mt-3.5">
           <div className="flex gap-[7px]" aria-label={`포도알 ${inBunch}개 / 7개`}>
             {Array.from({ length: DAILY_GRAPE_GOAL }, (_, i) => (
-              <span key={i} className={`relative w-[26px] h-[26px] rounded-full ${i < inBunch ? 'bg-[#8c66cf]' : i === inBunch ? 'bg-[#fbf9fe] border border-dashed border-[#a58ad6]' : 'bg-[#f1ecfa]'}`}>
+              <span key={i} className={`relative w-[26px] h-[26px] rounded-full ${i < inBunch ? 'bg-[#8c66cf]' : i === inBunch ? 'bg-[#fbf9fe] border border-dashed border-primary-400' : 'bg-primary-100'}`}>
                 
               </span>
             ))}
           </div>
-          <p className="ml-auto leading-none"><span className="text-[24px] font-bold text-[#734db8] tabular-nums">{inBunch}</span><span className="text-[13px] text-[#a39bb5]">/7</span></p>
+          <p className="ml-auto leading-none"><span className="text-screen font-bold text-primary-600 tabular-nums">{inBunch}</span><span className="text-caption text-neutral-500">/7</span></p>
         </div>
-        <p className="text-[13px] text-[#6f6a80] mt-3">{left > 0 && inBunch > 0 ? `${left}알 더 모으면 한 송이 완성` : inBunch === 0 && bunches > 0 ? '새 송이를 시작했어요' : `미션을 끝낼 때마다 한 알씩 모여요`}</p>
+        <p className="text-caption text-neutral-600 mt-3">{left > 0 && inBunch > 0 ? `${left}알 더 모으면 한 송이 완성` : inBunch === 0 && bunches > 0 ? '새 송이를 시작했어요' : `미션을 끝낼 때마다 한 알씩 모여요`}</p>
       </div>
 
       </>}
@@ -326,12 +327,12 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
       {/* 다가오는 일정: 목표 학교의 가장 가까운 공식 일정 (없으면 확정 시험일) */}
       {profile?.target_school && (nextEvent || dday != null) && (
         <button onClick={() => onGo('plan')} className={`${card} w-full px-4 py-3.5 flex items-center gap-3 text-left`}>
-          <span className="px-2 py-[3px] rounded-lg bg-[#fdf0f0] text-[11px] font-bold text-[#d65454] tabular-nums shrink-0">D-{nextEvent ? nextEvent.d : dday}</span>
+          <span className="px-2 py-[3px] rounded-lg bg-danger-soft text-micro font-bold text-danger tabular-nums shrink-0">D-{nextEvent ? nextEvent.d : dday}</span>
           <span className="flex-1 min-w-0">
-            <span className="block text-[14px] font-bold text-[#30253f] truncate">{profile.target_school} {nextEvent ? nextEvent.label : '편입시험'}</span>
-            <span className="block text-[12px] text-[#6f6a80]">{nextEvent ? (nextEvent.sub ?? nextEvent.date.replace(/-/g, '.')) : '다가오는 목표 시험일'}</span>
+            <span className="block text-body font-bold text-neutral-800 truncate">{profile.target_school} {nextEvent ? nextEvent.label : '편입시험'}</span>
+            <span className="block text-micro text-neutral-600">{nextEvent ? (nextEvent.sub ?? nextEvent.date.replace(/-/g, '.')) : '다가오는 목표 시험일'}</span>
           </span>
-          <ChevronRight size={18} className="text-[#c9bce6] shrink-0" />
+          <ChevronRight size={18} className="text-neutral-500 shrink-0" />
         </button>
       )}
 

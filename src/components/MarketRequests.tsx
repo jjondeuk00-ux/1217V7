@@ -17,9 +17,9 @@ export interface MarketRequest {
 }
 export interface RegisterPrefill { category: string; title: string; requestId: string }
 
-const card = 'rounded-[20px] bg-white p-4';
-const primaryBtn = 'w-full py-3.5 rounded-[14px] bg-[#734db8] text-white text-[16px] font-bold disabled:opacity-50';
-const catChip = (on: boolean) => `shrink-0 text-[12px] font-semibold px-2.5 py-1 rounded-lg ${on ? 'bg-[#f1ecfa] text-[#4b2c83]' : 'text-[#6f6a80]'}`;
+const card = 'rounded-card bg-paper p-4';
+const primaryBtn = 'w-full py-3.5 rounded-control bg-primary-600 text-white text-section font-bold disabled:opacity-50';
+const catChip = (on: boolean) => `shrink-0 text-micro font-semibold px-2.5 py-1 rounded-lg ${on ? 'bg-primary-100 text-primary-800' : 'text-neutral-600'}`;
 
 function useRequests() {
   const [rows, setRows] = useState<MarketRequest[] | null>(null);
@@ -67,34 +67,34 @@ export function RequestsList({ onBack, onWrite, onOpenItem }: { onBack: () => vo
   return (
     <div className="pb-6">
       <SubHeader title="자료 요청" onBack={onBack} />
-      <p className="text-[13px] text-[#6f6a80] -mt-2 mb-3 px-0.5">필요한 자료를 적어 두면, 멘토가 참고해서 자료를 올려요</p>
-      <div className="flex bg-[#ebe4f8] rounded-[14px] p-1 mb-3">
+      <p className="text-caption text-neutral-600 -mt-2 mb-3 px-0.5">필요한 자료를 적어 두면, 멘토가 참고해서 자료를 올려요</p>
+      <div className="flex bg-primary-200 rounded-control p-1 mb-3">
         {([['all', `전체 ${rows?.length ?? 0}`], ['mine', `내 요청 ${mineCount}`]] as const).map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)} className={`flex-1 py-2 rounded-[11px] text-[13px] font-bold ${tab === k ? 'bg-white text-[#4b2c83]' : 'text-[#6f6a80]'}`}>{l}</button>
+          <button key={k} onClick={() => setTab(k)} className={`flex-1 py-2 rounded-[11px] text-caption font-bold ${tab === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{l}</button>
         ))}
       </div>
       <CatChips cat={cat} setCat={setCat} />
       {rows === null ? <LoadingCards /> : shown.length === 0 ? (
         <EmptyState title={tab === 'mine' ? '아직 올린 요청이 없어요' : '아직 올라온 요청이 없어요'} desc="필요한 자료를 적어 두면 멘토가 참고해서 자료를 올려요." />
       ) : (
-        <div className="rounded-[20px] bg-white divide-y divide-[#f0ebf7]">
+        <div className="rounded-card bg-paper divide-y divide-line">
           {shown.map((r) => {
             const done = r.status === 'fulfilled' || r.items.length > 0;
             return (
               <div key={r.id} className="px-[18px] py-4">
                 <div className="flex items-start gap-2">
-                  <p className="flex-1 text-[16px] font-bold text-[#1a1721]">{r.title}</p>
-                  <span className={`shrink-0 text-[11px] font-bold rounded-lg px-2 py-[3px] ${done ? 'text-[#3d8f61] bg-[#e9f5ee]' : 'text-[#734db8] bg-[#f1ecfa]'}`}>{done ? '자료 올라옴' : '요청 중'}</span>
+                  <p className="flex-1 text-section font-bold text-neutral-900">{r.title}</p>
+                  <span className={`shrink-0 text-micro font-bold rounded-lg px-2 py-[3px] ${done ? 'text-success bg-success-soft' : 'text-primary-600 bg-primary-100'}`}>{done ? '자료 올라옴' : '요청 중'}</span>
                 </div>
-                <p className="text-[13px] text-[#6f6a80] mt-0.5">{[r.category, r.school, r.mine ? '내 요청' : null].filter(Boolean).join(' · ')}</p>
-                {r.body && <p className="text-[13px] text-[#6f6a80] mt-1 whitespace-pre-line">{r.body}</p>}
+                <p className="text-caption text-neutral-600 mt-0.5">{[r.category, r.school, r.mine ? '내 요청' : null].filter(Boolean).join(' · ')}</p>
+                {r.body && <p className="text-caption text-neutral-600 mt-1 whitespace-pre-line">{r.body}</p>}
                 <div className="flex items-center mt-3 gap-2">
                   <button onClick={() => toggle(r)} aria-pressed={r.my_vote}
-                    className={`inline-flex items-center gap-1.5 text-[13px] font-bold rounded-full px-3 py-1.5 ${r.my_vote ? 'bg-[#734db8] text-white' : 'bg-[#f1ecfa] text-[#4b2c83]'}`}>
+                    className={`inline-flex items-center gap-1.5 text-caption font-bold rounded-full px-3 py-1.5 ${r.my_vote ? 'bg-primary-600 text-white' : 'bg-primary-100 text-primary-800'}`}>
                     <Hand size={13} /> 나도 필요해요 {r.vote_count}
                   </button>
                   {done && r.items[0] && (
-                    <button onClick={() => onOpenItem(r.items[0].id)} className="ml-auto text-[13px] font-bold text-[#734db8]">
+                    <button onClick={() => onOpenItem(r.items[0].id)} className="ml-auto text-caption font-bold text-primary-600">
                       {r.mine ? '자료 확인하기' : '마켓에서 보기'}
                     </button>
                   )}
@@ -118,8 +118,8 @@ export function RequestWrite({ onBack, onDone }: { onBack: () => void; onDone: (
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
   const ok = title.trim().length >= 2 && body.trim().length >= 2 && !saving;
-  const label = 'text-[13px] font-bold text-[#30253f] mb-1.5 block';
-  const input = 'w-full rounded-[14px] bg-[#f6f3fb] px-3.5 py-3 text-[14px] outline-none border border-transparent focus:border-[#a58ad6]';
+  const label = 'text-caption font-bold text-neutral-800 mb-1.5 block';
+  const input = 'w-full rounded-control bg-neutral-100 px-3.5 py-3 text-body outline-none border border-transparent focus:border-primary-400';
 
   async function submit() {
     if (!ok) return;
@@ -134,11 +134,11 @@ export function RequestWrite({ onBack, onDone }: { onBack: () => void; onDone: (
   return (
     <div className="pb-6">
       <SubHeader title="필요한 자료 요청" onBack={onBack} />
-      <p className="text-[13px] text-[#6f6a80] -mt-2 mb-4 px-0.5">어떤 자료가 있으면 좋을지 적어 주세요</p>
+      <p className="text-caption text-neutral-600 -mt-2 mb-4 px-0.5">어떤 자료가 있으면 좋을지 적어 주세요</p>
       <span className={label}>분류</span>
       <div className="flex flex-wrap gap-1.5 mb-4">
         {MARKET_CATEGORIES.map((c) => (
-          <button key={c} onClick={() => setCat(c)} className={`text-[13px] font-bold px-3 py-1.5 rounded-full ${cat === c ? 'bg-[#734db8] text-white' : 'bg-white text-[#6f6a80]'}`}>{c}</button>
+          <button key={c} onClick={() => setCat(c)} className={`text-caption font-bold px-3 py-1.5 rounded-full ${cat === c ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`}>{c}</button>
         ))}
       </div>
       <label className="block mb-4"><span className={label}>제목</span>
@@ -150,8 +150,8 @@ export function RequestWrite({ onBack, onDone }: { onBack: () => void; onDone: (
       <label className="block mb-4"><span className={label}>목표 학교 (선택)</span>
         <input className={input} value={school} maxLength={40} onChange={(e) => setSchool(e.target.value)} placeholder="예: 한양대학교" />
       </label>
-      <p className="text-[12px] text-[#6f6a80] mb-4 px-1 leading-relaxed">멘토에게 바로 전달되지 않고, 멘토가 요청 목록을 참고해 자료를 올려요. 자료가 올라오면 알림이 가요. 기출 원문은 요청할 수 없어요.</p>
-      {err && <p className="text-[13px] text-[#d65454] mb-2">{err}</p>}
+      <p className="text-micro text-neutral-600 mb-4 px-1 leading-relaxed">멘토에게 바로 전달되지 않고, 멘토가 요청 목록을 참고해 자료를 올려요. 자료가 올라오면 알림이 가요. 기출 원문은 요청할 수 없어요.</p>
+      {err && <p className="text-caption text-danger mb-2">{err}</p>}
       <button onClick={submit} disabled={!ok} className={primaryBtn}>{saving ? '올리는 중' : '요청 올리기'}</button>
     </div>
   );
@@ -169,28 +169,28 @@ export function MentorRequests({ onBack, onRegister }: { onBack: () => void; onR
   return (
     <div className="pb-6">
       <SubHeader title="자료 요청 참고" onBack={onBack} />
-      <p className="text-[13px] text-[#6f6a80] -mt-2 mb-3 px-0.5">학생들이 필요하다고 한 자료예요. 참고해서 자료를 올려 보세요</p>
-      <div className="flex gap-3 text-[13px] font-bold mb-2 px-0.5">
+      <p className="text-caption text-neutral-600 -mt-2 mb-3 px-0.5">학생들이 필요하다고 한 자료예요. 참고해서 자료를 올려 보세요</p>
+      <div className="flex gap-3 text-caption font-bold mb-2 px-0.5">
         {([['votes', '많이 필요해요 순'], ['new', '최신순']] as const).map(([k, l]) => (
-          <button key={k} onClick={() => setSort(k)} className={sort === k ? 'text-[#4b2c83]' : 'text-[#8b859b]'}>{l}</button>
+          <button key={k} onClick={() => setSort(k)} className={sort === k ? 'text-primary-800' : 'text-neutral-500'}>{l}</button>
         ))}
       </div>
       <CatChips cat={cat} setCat={setCat} />
       {rows === null ? <LoadingCards /> : shown.length === 0 ? (
         <EmptyState title="참고할 요청이 아직 없어요" desc="학생들이 자료를 요청하면 여기에 모여요." />
       ) : (
-        <div className="rounded-[20px] bg-white divide-y divide-[#f0ebf7]">
+        <div className="rounded-card bg-paper divide-y divide-line">
           {shown.map((r) => (
             <div key={r.id} className="px-[18px] py-4">
               <div className="flex items-start gap-2">
-                <p className="flex-1 text-[16px] font-bold text-[#1a1721]">{r.title}</p>
-                <span className="shrink-0 text-[11px] font-bold rounded-lg px-2 py-[3px] text-[#734db8] bg-[#f1ecfa]">{r.vote_count}명 필요</span>
+                <p className="flex-1 text-section font-bold text-neutral-900">{r.title}</p>
+                <span className="shrink-0 text-micro font-bold rounded-lg px-2 py-[3px] text-primary-600 bg-primary-100">{r.vote_count}명 필요</span>
               </div>
-              <p className="text-[13px] text-[#6f6a80] mt-0.5">{r.category}</p>
-              {r.body && <p className="text-[13px] text-[#6f6a80] mt-1 whitespace-pre-line">{r.body}</p>}
+              <p className="text-caption text-neutral-600 mt-0.5">{r.category}</p>
+              {r.body && <p className="text-caption text-neutral-600 mt-1 whitespace-pre-line">{r.body}</p>}
               {r.my_item
-                ? <p className="mt-3 inline-flex items-center gap-1 text-[13px] font-bold text-[#3d8f61]"><Check size={14} /> 내가 올린 자료 연결됨</p>
-                : <button onClick={() => onRegister({ category: r.category, title: r.title, requestId: r.id })} className="mt-3 w-full py-2.5 rounded-[14px] bg-[#f1ecfa] text-[#4b2c83] text-[13px] font-bold">이 요청으로 자료 올리기</button>}
+                ? <p className="mt-3 inline-flex items-center gap-1 text-caption font-bold text-success"><Check size={14} /> 내가 올린 자료 연결됨</p>
+                : <button onClick={() => onRegister({ category: r.category, title: r.title, requestId: r.id })} className="mt-3 w-full py-2.5 rounded-control bg-primary-100 text-primary-800 text-caption font-bold">이 요청으로 자료 올리기</button>}
             </div>
           ))}
         </div>

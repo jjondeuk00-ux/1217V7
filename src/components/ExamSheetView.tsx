@@ -78,16 +78,16 @@ export function ExamSheetView({ note, hidePhoto = false }: { note: Note; hidePho
   const solutionArea = (
     <div className="mt-2">
       <div className="flex items-center gap-2 mb-1 flex-wrap">
-        <span className="text-[11px] font-bold text-[#7c6aa6]">멘토 해설</span>
+        <span className="text-micro font-bold text-[#7c6aa6]">멘토 해설</span>
         {canSolve && (
-          <button onClick={() => setShowDraw(true)} disabled={solBusy} className="inline-flex items-center gap-1 text-[11px] font-bold text-[#7c6aa6] bg-white border border-[#d9cfec] rounded-md px-2 py-1 hover:bg-[#f4f0fb] disabled:opacity-50">
+          <button onClick={() => setShowDraw(true)} disabled={solBusy} className="inline-flex items-center gap-1 text-micro font-bold text-[#7c6aa6] bg-paper border border-[#d9cfec] rounded-md px-2 py-1 hover:bg-primary-50 disabled:opacity-50">
             {solBusy ? <Loader2 size={12} className="animate-spin" /> : <ImageIcon size={12} />} 그림판 해설(선택)
           </button>
         )}
-        {solErr && <span className="text-[11px] text-red-500">{solErr}</span>}
+        {solErr && <span className="text-micro text-red-500">{solErr}</span>}
       </div>
       {canSolve && (
-        <p className="text-[11px] text-[#a094bd] mb-1.5">
+        <p className="text-micro text-[#a094bd] mb-1.5">
           {sheet ? "위 ‘해설하기’를 누르면 지문·문제를 넘겨가며 문제 위에 직접 필기해 해설할 수 있어요(멘티에게 바로 보여요)." : "‘시험지 제공하기’로 시험지를 먼저 만들면, 지문·문제 위에 직접 필기해 해설할 수 있어요."}
         </p>
       )}
@@ -95,8 +95,8 @@ export function ExamSheetView({ note, hidePhoto = false }: { note: Note; hidePho
         <div className="space-y-2">
           {solutions.map((p, i) => (
             <div key={i} className="relative">
-              <ZoomableImage src={p} alt="멘토 해설" className="w-full max-h-[70vh] object-contain rounded-lg border border-[#e6def3] bg-white" />
-              <button onClick={() => removeSolution(p)} className="absolute top-1 right-1 bg-white/85 border border-[#e6def3] rounded-md w-6 h-6 flex items-center justify-center text-red-400 hover:text-red-600" aria-label="해설 삭제"><Trash2 size={13} /></button>
+              <ZoomableImage src={p} alt="멘토 해설" className="w-full max-h-[70vh] object-contain rounded-lg border border-[#e6def3] bg-paper" />
+              <button onClick={() => removeSolution(p)} className="absolute top-1 right-1 bg-paper/85 border border-[#e6def3] rounded-md w-6 h-6 flex items-center justify-center text-red-400 hover:text-red-600" aria-label="해설 삭제"><Trash2 size={13} /></button>
             </div>
           ))}
         </div>
@@ -127,7 +127,7 @@ export function ExamSheetView({ note, hidePhoto = false }: { note: Note; hidePho
     (qlist.length ? qlist : all).forEach((q, qi) => {
       ps.push(
         <div>
-          {(qlist.length ? qlist : all).length > 1 || q.number ? <div className="font-sans text-[12px] font-extrabold text-[#4b2c83] mb-1.5">{q.number ? `${q.number}번` : `문항 ${qi + 1}`}</div> : null}
+          {(qlist.length ? qlist : all).length > 1 || q.number ? <div className="font-sans text-micro font-extrabold text-primary-800 mb-1.5">{q.number ? `${q.number}번` : `문항 ${qi + 1}`}</div> : null}
           <div className="font-semibold mb-2 break-words">{T(q.question)}</div>
           {q.hasChoices && q.choices && q.choices.length > 0 && (
             <ol className="space-y-1.5">
@@ -172,20 +172,20 @@ export function ExamSheetView({ note, hidePhoto = false }: { note: Note; hidePho
     return (
       <div className="mt-2">
         {!hidePhoto && images.length > 0 && (
-          <ImageGallery urls={images} alt="문제" className="w-full max-h-[60vh] object-contain rounded-lg border border-[#eee7f8] bg-white" />
+          <ImageGallery urls={images} alt="문제" className="w-full max-h-[60vh] object-contain rounded-lg border border-line bg-paper" />
         )}
         {note.problem_text && <p className="text-sm text-[#444] mt-2 whitespace-pre-wrap leading-relaxed">{note.problem_text.slice(0, 200)}{note.problem_text.length > 200 ? '…' : ''}</p>}
-        {err && <p className="text-[12px] text-red-500 mt-1">{err}</p>}
+        {err && <p className="text-micro text-red-500 mt-1">{err}</p>}
         {/* 시험지로 만들기 전에 '지문당 문항 수'를 먼저 받는다. 2개 이상이면 만든 뒤 오답 문항을 고른다. */}
         <div className="mt-2 flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] text-[#8b859b] font-semibold">지문당 문항 수</span>
-          <select value={cnt} onChange={e => setCnt(Number(e.target.value))} className="rounded-lg px-2 py-1 bg-[#f6f3fb] text-[#6f6a80] font-bold text-[12px] outline-none">
+          <span className="text-micro text-neutral-500 font-semibold">지문당 문항 수</span>
+          <select value={cnt} onChange={e => setCnt(Number(e.target.value))} className="rounded-lg px-2 py-1 bg-neutral-100 text-neutral-600 font-bold text-micro outline-none">
             {[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}개</option>)}
           </select>
-          <button onClick={() => build(false, cnt > 1 ? cnt : undefined)} className="inline-flex items-center gap-1 text-[12px] font-bold text-white bg-[#734db8] rounded-lg px-3 py-1.5 hover:bg-[#734db8]">
+          <button onClick={() => build(false, cnt > 1 ? cnt : undefined)} className="inline-flex items-center gap-1 text-micro font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 hover:bg-primary-600">
             <FileText size={13} /> {isOwner ? '시험지로 보기' : '시험지 제공하기'}
           </button>
-          {cnt > 1 && <span className="text-[11px] text-[#a39bb5]">만든 뒤 오답 문항을 고를 수 있어요</span>}
+          {cnt > 1 && <span className="text-micro text-neutral-500">만든 뒤 오답 문항을 고를 수 있어요</span>}
         </div>
         {solutionArea}
       </div>
@@ -195,25 +195,25 @@ export function ExamSheetView({ note, hidePhoto = false }: { note: Note; hidePho
   return (
     <div className="mt-2">
       <div className="flex items-center gap-2 mb-1.5">
-        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4b2c83]"><FileText size={12} /> 시험지</span>
+        <span className="inline-flex items-center gap-1 text-micro font-bold text-primary-800"><FileText size={12} /> 시험지</span>
         <div className="ml-auto flex items-center gap-2">
           {sheet && !loading && !showOriginal && !canSolve && (
-            <button onClick={() => { setAnnot(v => !v); setSolAnnot(false); setErase(false); }} className={`inline-flex items-center gap-1 text-[11px] font-bold rounded-md px-1.5 py-0.5 ${annot ? 'bg-[#734db8] text-white' : 'text-[#8b859b] hover:text-[#4b2c83]'}`}>
+            <button onClick={() => { setAnnot(v => !v); setSolAnnot(false); setErase(false); }} className={`inline-flex items-center gap-1 text-micro font-bold rounded-md px-1.5 py-0.5 ${annot ? 'bg-primary-600 text-white' : 'text-neutral-500 hover:text-primary-800'}`}>
               <Pencil size={12} /> 필기
             </button>
           )}
           {sheet && !loading && !showOriginal && canSolve && (
-            <button onClick={() => { setSolAnnot(v => !v); setAnnot(false); setErase(false); }} className={`inline-flex items-center gap-1 text-[11px] font-bold rounded-md px-1.5 py-0.5 ${solAnnot ? 'bg-[#7c6aa6] text-white' : 'text-[#7c6aa6] hover:text-[#6a5992]'}`}>
+            <button onClick={() => { setSolAnnot(v => !v); setAnnot(false); setErase(false); }} className={`inline-flex items-center gap-1 text-micro font-bold rounded-md px-1.5 py-0.5 ${solAnnot ? 'bg-[#7c6aa6] text-white' : 'text-[#7c6aa6] hover:text-[#6a5992]'}`}>
               <PenLine size={12} /> {solAnnot ? '해설 필기중' : '해설하기'}
             </button>
           )}
           {!hidePhoto && images.length > 0 && (
-            <button onClick={() => { setShowOriginal(v => !v); setAnnot(false); }} className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8b859b] hover:text-[#6f6a80]">
+            <button onClick={() => { setShowOriginal(v => !v); setAnnot(false); }} className="inline-flex items-center gap-1 text-micro font-semibold text-neutral-500 hover:text-neutral-600">
               <ImageIcon size={12} /> {showOriginal ? '시험지로' : '원본 사진'}
             </button>
           )}
           {sheet && !loading && (
-            <button onClick={() => build(true, cnt > 1 ? cnt : undefined)} className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8b859b] hover:text-[#4b2c83]">
+            <button onClick={() => build(true, cnt > 1 ? cnt : undefined)} className="inline-flex items-center gap-1 text-micro font-semibold text-neutral-500 hover:text-primary-800">
               <RotateCw size={12} /> 다시 재구성
             </button>
           )}
@@ -222,30 +222,30 @@ export function ExamSheetView({ note, hidePhoto = false }: { note: Note; hidePho
 
       {/* 잘못 만들어졌을 때 — ①지문당 문항 수 인식 → ②오답 문항 체크 → ③(선택) 요청사항 */}
       {sheet && !loading && !showOriginal && (
-        <div className="mb-3 rounded-[20px] bg-white p-3.5 space-y-3">
-          <div className="flex items-center gap-1.5 text-[11px] flex-wrap">
-            <span className="text-[#8b859b] font-semibold">지문당 문항 수</span>
-            <select value={cnt} onChange={e => setCnt(Number(e.target.value))} className="rounded-lg px-2 py-1 bg-[#f6f3fb] text-[#6f6a80] font-bold outline-none">
+        <div className="mb-3 rounded-card bg-paper p-3.5 space-y-3">
+          <div className="flex items-center gap-1.5 text-micro flex-wrap">
+            <span className="text-neutral-500 font-semibold">지문당 문항 수</span>
+            <select value={cnt} onChange={e => setCnt(Number(e.target.value))} className="rounded-lg px-2 py-1 bg-neutral-100 text-neutral-600 font-bold outline-none">
               {[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}개</option>)}
             </select>
-            <button onClick={() => build(true, cnt)} className="inline-flex items-center gap-1 font-bold text-white bg-[#734db8] rounded-md px-2 py-1 hover:bg-[#734db8]">문항 인식</button>
+            <button onClick={() => build(true, cnt)} className="inline-flex items-center gap-1 font-bold text-white bg-primary-600 rounded-md px-2 py-1 hover:bg-primary-600">문항 인식</button>
           </div>
 
           {/* 인식된 문항이 여러 개면 오답 문항을 체크로 선택 */}
           {(sheet.questions?.length ?? 0) > 1 && (
-            <div className="flex items-center gap-2 text-[11px] flex-wrap">
-              <span className="text-[#8b859b] font-semibold">오답한 문항 선택</span>
+            <div className="flex items-center gap-2 text-micro flex-wrap">
+              <span className="text-neutral-500 font-semibold">오답한 문항 선택</span>
               {sheet.questions!.map((q, i) => {
                 const k = qKey(q, i);
                 const on = selected.includes(k);
                 return (
-                  <label key={k} className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border cursor-pointer ${on ? 'border-transparent bg-[#734db8] text-white font-bold' : 'border-transparent bg-[#f6f3fb] text-[#6f6a80]'}`}>
-                    <input type="checkbox" checked={on} onChange={() => toggleSelected(k)} className="accent-[#734db8]" />
+                  <label key={k} className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border cursor-pointer ${on ? 'border-transparent bg-primary-600 text-white font-bold' : 'border-transparent bg-neutral-100 text-neutral-600'}`}>
+                    <input type="checkbox" checked={on} onChange={() => toggleSelected(k)} className="accent-primary-600" />
                     {q.number ? `${q.number}번` : `문항 ${i + 1}`}
                   </label>
                 );
               })}
-              {selected.length > 0 && <button onClick={() => saveSelected([])} className="text-[#a39bb5] hover:text-[#6f6a80]">전체 보기</button>}
+              {selected.length > 0 && <button onClick={() => saveSelected([])} className="text-neutral-500 hover:text-neutral-600">전체 보기</button>}
             </div>
           )}
 
@@ -256,12 +256,12 @@ export function ExamSheetView({ note, hidePhoto = false }: { note: Note; hidePho
               onChange={e => setReq(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && req.trim()) build(true, undefined, req.trim()); }}
               placeholder="요청사항 (예: 선지 ⑤가 빠졌어요 · 22번 발문이 잘렸어요)"
-              className="flex-1 min-w-0 rounded-[12px] px-3 py-2 text-[12px] bg-[#f6f3fb] outline-none focus:ring-1 focus:ring-[#a58ad6]"
+              className="flex-1 min-w-0 rounded-[12px] px-3 py-2 text-micro bg-neutral-100 outline-none focus:ring-1 focus:ring-primary-400"
             />
             <button
               onClick={() => build(true, undefined, req.trim())}
               disabled={!req.trim()}
-              className="shrink-0 text-[12px] font-bold text-white bg-[#734db8] rounded-md px-2.5 py-1.5 hover:bg-[#734db8] disabled:opacity-40"
+              className="shrink-0 text-micro font-bold text-white bg-primary-600 rounded-md px-2.5 py-1.5 hover:bg-primary-600 disabled:opacity-40"
             >요청대로 다시</button>
           </div>
         </div>
@@ -272,47 +272,47 @@ export function ExamSheetView({ note, hidePhoto = false }: { note: Note; hidePho
         <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
           {PEN_COLORS.map(c => (
             <button key={c} onClick={() => { setPenColor(c); setErase(false); }} aria-label="펜 색"
-              className={`w-6 h-6 rounded-full border-2 ${!erase && penColor === c ? 'border-[#734db8] scale-110' : 'border-white'} shadow`} style={{ background: c }} />
+              className={`w-6 h-6 rounded-full border-2 ${!erase && penColor === c ? 'border-primary-600 scale-110' : 'border-paper'} shadow`} style={{ background: c }} />
           ))}
           {/* 펜 굵기 */}
           <div className="inline-flex items-center gap-1 mx-0.5">
             {[2, 3.5, 6].map(w => (
               <button key={w} onClick={() => { setPenWidth(w); setErase(false); }} aria-label="펜 굵기"
-                className={`w-6 h-6 rounded-lg border flex items-center justify-center ${!erase && penWidth === w ? 'border-[#734db8] bg-[#f1ecfa]' : 'border-[#eee7f8] bg-white'}`}>
+                className={`w-6 h-6 rounded-lg border flex items-center justify-center ${!erase && penWidth === w ? 'border-primary-600 bg-primary-100' : 'border-line bg-paper'}`}>
                 <span className="rounded-full bg-[#333]" style={{ width: w + 1, height: w + 1 }} />
               </button>
             ))}
           </div>
-          <button onClick={() => setErase(e => !e)} className={`inline-flex items-center gap-1 text-[11px] font-bold rounded-lg px-2 py-1 border ${erase ? 'bg-[#f1ecfa] border-[#a58ad6] text-[#4b2c83]' : 'bg-white border-[#eee7f8] text-[#6f6a80]'}`}>
+          <button onClick={() => setErase(e => !e)} className={`inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2 py-1 border ${erase ? 'bg-primary-100 border-primary-400 text-primary-800' : 'bg-paper border-line text-neutral-600'}`}>
             <Eraser size={13} /> 지우개
           </button>
-          <button onClick={() => inkRef.current?.undo()} className="inline-flex items-center gap-1 text-[11px] font-bold rounded-lg px-2 py-1 bg-white border border-[#eee7f8] text-[#6f6a80]"><Undo2 size={13} /> 실행취소</button>
-          <button onClick={() => { if (confirm('이 페이지 필기를 지울까요?')) inkRef.current?.clear(); }} className="inline-flex items-center gap-1 text-[11px] font-bold rounded-lg px-2 py-1 bg-white border border-[#f3d3d3] text-red-500"><Trash2 size={13} /> 전체지우기</button>
-          <span className="text-[11px] text-[#a39bb5]">{solAnnot ? '지문·문제를 넘겨가며 문제 위에 바로 해설을 필기하세요. 자동 저장돼 멘티에게 보여요.' : '애플펜슬·손가락으로 시험지 위에 바로 필기'}</span>
+          <button onClick={() => inkRef.current?.undo()} className="inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2 py-1 bg-paper border border-line text-neutral-600"><Undo2 size={13} /> 실행취소</button>
+          <button onClick={() => { if (confirm('이 페이지 필기를 지울까요?')) inkRef.current?.clear(); }} className="inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2 py-1 bg-paper border border-danger-soft text-red-500"><Trash2 size={13} /> 전체지우기</button>
+          <span className="text-micro text-neutral-500">{solAnnot ? '지문·문제를 넘겨가며 문제 위에 바로 해설을 필기하세요. 자동 저장돼 멘티에게 보여요.' : '애플펜슬·손가락으로 시험지 위에 바로 필기'}</span>
         </div>
       )}
 
       {showOriginal && images.length > 0 ? (
-        <ImageGallery urls={images} alt="원본 문제" className="w-full max-h-[60vh] object-contain rounded-lg border border-[#eee7f8] bg-white" />
+        <ImageGallery urls={images} alt="원본 문제" className="w-full max-h-[60vh] object-contain rounded-lg border border-line bg-paper" />
       ) : loading ? (
-        <div className="flex items-center justify-center gap-2 py-8 text-[#8b859b] rounded-[20px] bg-white">
-          <Loader2 size={15} className="animate-spin" /> <span className="text-[13px]">시험지로 정리하는 중…</span>
+        <div className="flex items-center justify-center gap-2 py-8 text-neutral-500 rounded-card bg-paper">
+          <Loader2 size={15} className="animate-spin" /> <span className="text-caption">시험지로 정리하는 중…</span>
         </div>
       ) : err ? (
-        <div className="rounded-[20px] bg-white p-4 text-center">
-          <p className="text-[13px] text-red-500 mb-2">{err}</p>
-          <button onClick={() => build(false)} className="text-[12px] font-bold text-white bg-[#734db8] rounded-lg px-3 py-1.5">다시 시도</button>
-          {images.length > 0 && <button onClick={() => setShowOriginal(true)} className="ml-2 text-[12px] font-bold text-[#6f6a80]">원본 사진 보기</button>}
+        <div className="rounded-card bg-paper p-4 text-center">
+          <p className="text-caption text-red-500 mb-2">{err}</p>
+          <button onClick={() => build(false)} className="text-micro font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5">다시 시도</button>
+          {images.length > 0 && <button onClick={() => setShowOriginal(true)} className="ml-2 text-micro font-bold text-neutral-600">원본 사진 보기</button>}
         </div>
       ) : sheet ? (
-        <div className="rounded-[20px] bg-white overflow-hidden">
+        <div className="rounded-card bg-paper overflow-hidden">
           {sheet.directions && pageIdx === 0 && (
-            <p className="text-[13px] font-sans font-semibold text-[#6f6a80] px-4 pt-3">{sheet.directions}</p>
+            <p className="text-caption font-sans font-semibold text-neutral-600 px-4 pt-3">{sheet.directions}</p>
           )}
           {/* 고정 높이 페이지 — 좌우로 스와이프하거나 화살표로 넘김. 필기 모드면 위에 캔버스 오버레이 */}
           <div
             onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}
-            className={`relative px-4 py-3.5 text-[#1a1721] ${inking ? 'overflow-hidden' : 'overflow-y-auto'}`}
+            className={`relative px-4 py-3.5 text-neutral-900 ${inking ? 'overflow-hidden' : 'overflow-y-auto'}`}
             style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 16, lineHeight: 1.9, letterSpacing: '0.01em', height: '44vh' }}
           >
             {pages[pageIdx]}
@@ -323,26 +323,26 @@ export function ExamSheetView({ note, hidePhoto = false }: { note: Note; hidePho
           </div>
           {/* 페이지 네비 */}
           {pages.length > 1 && (
-            <div className="flex items-center justify-between gap-2 px-3 py-2 border-t border-[#f0ebf7] bg-white">
+            <div className="flex items-center justify-between gap-2 px-3 py-2 border-t border-line bg-paper">
               <button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={pageIdx === 0}
-                className="inline-flex items-center justify-center w-8 h-8 rounded-[10px] bg-[#f1ecfa] text-[#734db8] disabled:opacity-30">
+                className="inline-flex items-center justify-center w-8 h-8 rounded-[10px] bg-primary-100 text-primary-600 disabled:opacity-30">
                 <ChevronLeft size={16} />
               </button>
               <div className="flex items-center gap-1.5">
                 {pages.map((_, i) => (
-                  <button key={i} onClick={() => setPage(i)} className={`rounded-full transition-all ${i === pageIdx ? 'w-4 h-2 bg-[#734db8]' : 'w-2 h-2 bg-[#ebe4f8]'}`} aria-label={`${i + 1}쪽`} />
+                  <button key={i} onClick={() => setPage(i)} className={`rounded-full transition-all ${i === pageIdx ? 'w-4 h-2 bg-primary-600' : 'w-2 h-2 bg-primary-200'}`} aria-label={`${i + 1}쪽`} />
                 ))}
-                <span className="ml-1 text-[11px] font-bold text-[#8b859b]">{pageIdx + 1}/{pages.length}</span>
+                <span className="ml-1 text-micro font-bold text-neutral-500">{pageIdx + 1}/{pages.length}</span>
               </div>
               <button onClick={() => setPage(p => Math.min(pages.length - 1, p + 1))} disabled={pageIdx >= pages.length - 1}
-                className="inline-flex items-center justify-center w-8 h-8 rounded-[10px] bg-[#f1ecfa] text-[#734db8] disabled:opacity-30">
+                className="inline-flex items-center justify-center w-8 h-8 rounded-[10px] bg-primary-100 text-primary-600 disabled:opacity-30">
                 <ChevronRight size={16} />
               </button>
             </div>
           )}
         </div>
       ) : (
-        <p className="text-[12px] text-[#a39bb5] py-2">재구성할 문제 내용이 없어요.</p>
+        <p className="text-micro text-neutral-500 py-2">재구성할 문제 내용이 없어요.</p>
       )}
 
       {!showOriginal && solutionArea}

@@ -48,22 +48,22 @@ export function DailyProverb() {
     : '독해·어휘에서 관용 표현으로 자주 나와요. 문자 그대로가 아니라 실제 뜻으로 파악하세요.';
 
   return (
-    <div className="rounded-2xl border border-[#eee7f8] bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-line bg-paper p-5 shadow-sm">
       <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
-        <h2 className="text-[16px] font-black text-[#6f6a80] inline-flex items-center gap-1.5">
-          <Quote size={17} className="text-[#734db8]" /> {title}
+        <h2 className="text-section font-black text-neutral-600 inline-flex items-center gap-1.5">
+          <Quote size={17} className="text-primary-600" /> {title}
         </h2>
         <div className="flex items-center gap-1.5">
           {/* 속담 / 숙어 전환 */}
-          <div className="inline-flex bg-white/70 border border-[#eee7f8] rounded-lg p-0.5">
+          <div className="inline-flex bg-paper/70 border border-line rounded-lg p-0.5">
             {(['proverb', 'idiom'] as Kind[]).map(k => (
               <button key={k} onClick={() => pickKind(k)}
-                className={`text-[11px] font-bold px-2 py-0.5 rounded-md transition-colors ${kind === k ? 'bg-[#8f6bd0] text-white' : 'text-[#6f6a80]'}`}>
+                className={`text-micro font-bold px-2 py-0.5 rounded-md transition-colors ${kind === k ? 'bg-primary-600 text-white' : 'text-neutral-600'}`}>
                 {k === 'proverb' ? '속담' : '숙어'}{k === todayKind() ? '·오늘' : ''}
               </button>
             ))}
           </div>
-          <button onClick={shuffle} className="inline-flex items-center gap-1 text-[11px] font-bold text-[#6f6a80] bg-white/70 border border-[#eee7f8] rounded-lg px-2 py-1 hover:border-[#a39bb5]">
+          <button onClick={shuffle} className="inline-flex items-center gap-1 text-micro font-bold text-neutral-600 bg-paper/70 border border-line rounded-lg px-2 py-1 hover:border-neutral-500">
             <Shuffle size={12} /> 랜덤
           </button>
         </div>
@@ -71,34 +71,34 @@ export function DailyProverb() {
 
       {browsing && (
         <button onClick={() => { setKind(todayKind()); load(todayKind(), todayId(), false); }}
-          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#6f6a80] hover:text-[#6f6a80] mb-2">
+          className="inline-flex items-center gap-1 text-micro font-bold text-neutral-600 hover:text-neutral-600 mb-2">
           <CalendarDays size={12} /> 오늘 것으로
         </button>
       )}
 
       {loading || !item ? (
-        <div className="py-8 flex justify-center"><Loader2 size={20} className="animate-spin text-[#a39bb5]" /></div>
+        <div className="py-8 flex justify-center"><Loader2 size={20} className="animate-spin text-neutral-500" /></div>
       ) : (
         <div>
-          <span className="inline-block text-[11px] font-bold text-[#734db8] bg-[#f1ecfa] rounded-full px-2.5 py-0.5 mb-2.5">{item.category}</span>
-          <p className="text-[20px] sm:text-[24px] font-black leading-snug text-[#30253f] tracking-tight" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>
+          <span className="inline-block text-micro font-bold text-primary-600 bg-primary-100 rounded-full px-2.5 py-0.5 mb-2.5">{item.category}</span>
+          <p className="text-screen sm:text-screen font-black leading-snug text-neutral-800 tracking-tight" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>
             “{item.en}”
           </p>
-          <p className="text-[14px] text-[#6f6a80] mt-2 font-semibold">{item.literal}</p>
+          <p className="text-body text-neutral-600 mt-2 font-semibold">{item.literal}</p>
 
-          <div className="mt-3 rounded-xl bg-white/70 border border-[#eee7f8] px-3.5 py-3">
-            <p className="text-[11px] font-extrabold text-[#734db8] mb-0.5">{meaningLabel}</p>
-            <p className="text-[14px] font-bold text-[#30253f] leading-relaxed">{item.meaning}</p>
+          <div className="mt-3 rounded-xl bg-paper/70 border border-line px-3.5 py-3">
+            <p className="text-micro font-extrabold text-primary-600 mb-0.5">{meaningLabel}</p>
+            <p className="text-body font-bold text-neutral-800 leading-relaxed">{item.meaning}</p>
           </div>
 
           {item.theme && (
             <div className="mt-2.5 flex items-start gap-1.5">
-              <span className="text-[11px] font-bold text-[#6f6a80] shrink-0 mt-0.5">{themeLabel}</span>
-              <p className="text-[13px] text-[#6f6a80] leading-relaxed">{item.theme}</p>
+              <span className="text-micro font-bold text-neutral-600 shrink-0 mt-0.5">{themeLabel}</span>
+              <p className="text-caption text-neutral-600 leading-relaxed">{item.theme}</p>
             </div>
           )}
 
-          <p className="text-[11px] text-[#a58ad6] mt-3">{tip}</p>
+          <p className="text-micro text-primary-700 mt-3">{tip}</p>
         </div>
       )}
     </div>

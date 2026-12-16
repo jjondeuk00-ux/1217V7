@@ -47,17 +47,17 @@ export function PyeonipQA() {
 
   return (
     <div className="mt-4">
-      <div className="rounded-2xl border border-[#eee7f8] bg-white p-4 shadow-sm">
+      <div className="rounded-2xl border border-line bg-paper p-4 shadow-sm">
         <div className="flex items-center justify-between mb-1">
-          <h2 className="text-sm font-bold text-[#30253f] inline-flex items-center gap-1.5"><Sparkles size={16} className="text-[#4b2c83]" /> 편입 Q&A</h2>
-          <span className="text-[11px] font-bold text-[#8b859b]">오늘 남은 질문 <b className="text-[#4b2c83]">{remaining ?? '-'}</b>/{DAILY_LIMIT}</span>
+          <h2 className="text-sm font-bold text-neutral-800 inline-flex items-center gap-1.5"><Sparkles size={16} className="text-primary-800" /> 편입 Q&A</h2>
+          <span className="text-micro font-bold text-neutral-500">오늘 남은 질문 <b className="text-primary-800">{remaining ?? '-'}</b>/{DAILY_LIMIT}</span>
         </div>
-        <p className="text-[12px] text-[#8b859b] mb-3">편입 전형·자격·공부 방법·학교 선택 등 무엇이든 물어봐. (학교별 모집인원·경쟁률 같은 정확한 수치는 공식 모집요강을 꼭 확인해줘)</p>
+        <p className="text-micro text-neutral-500 mb-3">편입 전형·자격·공부 방법·학교 선택 등 무엇이든 물어봐. (학교별 모집인원·경쟁률 같은 정확한 수치는 공식 모집요강을 꼭 확인해줘)</p>
 
         {msgs.length === 0 && (
           <div className="flex flex-wrap gap-1.5 mb-3">
             {EXAMPLES.map(e => (
-              <button key={e} onClick={() => ask(e)} className="text-[12px] font-semibold text-[#6f6a80] border border-[#eee7f8] bg-[#f1ecfa] rounded-full px-2.5 py-1 hover:border-[#8f6bd0]">{e}</button>
+              <button key={e} onClick={() => ask(e)} className="text-micro font-semibold text-neutral-600 border border-line bg-primary-100 rounded-full px-2.5 py-1 hover:border-primary-500">{e}</button>
             ))}
           </div>
         )}
@@ -65,24 +65,24 @@ export function PyeonipQA() {
         <div className="space-y-2 max-h-[52vh] overflow-y-auto">
           {msgs.map((m, i) => (
             <div key={i} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
-              <div className={`max-w-[86%] rounded-2xl px-3.5 py-2 text-[14px] leading-relaxed whitespace-pre-wrap ${m.role === 'user' ? 'bg-[#734db8] text-white' : 'bg-[#f1ecfa] text-[#30253f]'}`}>{m.text}</div>
+              <div className={`max-w-[86%] rounded-2xl px-3.5 py-2 text-body leading-relaxed whitespace-pre-wrap ${m.role === 'user' ? 'bg-primary-600 text-white' : 'bg-primary-100 text-neutral-800'}`}>{m.text}</div>
               {m.role === 'ai' && <AnswerFeedback sourceType="qa" sourceId={String(i)} label="이 답변 도움됐어?" />}
             </div>
           ))}
-          {loading && <div className="flex justify-start"><div className="rounded-2xl px-3.5 py-2 bg-[#f1ecfa] text-[#8b859b] text-[13px] inline-flex items-center gap-1.5"><Loader2 size={13} className="animate-spin" /> 생각 중…</div></div>}
+          {loading && <div className="flex justify-start"><div className="rounded-2xl px-3.5 py-2 bg-primary-100 text-neutral-500 text-caption inline-flex items-center gap-1.5"><Loader2 size={13} className="animate-spin" /> 생각 중…</div></div>}
           <div ref={endRef} />
         </div>
 
-        {err && <p className="text-[12px] text-red-500 mt-2">{err}</p>}
+        {err && <p className="text-micro text-red-500 mt-2">{err}</p>}
 
         <div className="flex items-end gap-1.5 mt-3">
           <textarea rows={1} value={input} onChange={e => setInput(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(input); } }}
             placeholder={remaining !== null && remaining <= 0 ? '오늘 질문을 다 썼어 (내일 다시)' : '편입 관련 질문을 적어줘'}
             disabled={loading || (remaining !== null && remaining <= 0)}
-            className="flex-1 border border-[#eee7f8] rounded-xl px-3 py-2 text-sm text-[#30253f] outline-none focus:border-[#8f6bd0] resize-y bg-white disabled:bg-[#f1ecfa]" />
+            className="flex-1 border border-line rounded-xl px-3 py-2 text-sm text-neutral-800 outline-none focus:border-primary-500 resize-y bg-paper disabled:bg-primary-100" />
           <button onClick={() => ask(input)} disabled={loading || !input.trim() || (remaining !== null && remaining <= 0)}
-            className="shrink-0 flex items-center justify-center w-10 h-10 rounded-xl bg-[#734db8] text-white hover:bg-[#734db8] disabled:opacity-50" aria-label="질문">
+            className="shrink-0 flex items-center justify-center w-10 h-10 rounded-xl bg-primary-600 text-white hover:bg-primary-600 disabled:opacity-50" aria-label="질문">
             {loading ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
           </button>
         </div>

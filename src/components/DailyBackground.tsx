@@ -31,19 +31,19 @@ export function DailyBackground() {
   const keywords = (item?.keywords || '').split(',').map(k => k.trim()).filter(Boolean);
 
   return (
-    <div className="rounded-2xl border border-[#eee7f8] bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-line bg-paper p-5 shadow-sm">
       <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
-        <h2 className="text-[16px] font-black text-[#30253f] inline-flex items-center gap-1.5">
-          <BookMarked size={16} className="text-[#734db8]" /> 오늘의 편입 배경지식
+        <h2 className="text-section font-black text-neutral-800 inline-flex items-center gap-1.5">
+          <BookMarked size={16} className="text-primary-600" /> 오늘의 편입 배경지식
         </h2>
-        <button onClick={shuffle} className="inline-flex items-center gap-1 text-[11px] font-bold text-[#6f6a80] bg-white/70 border border-[#eee7f8] rounded-lg px-2 py-1 hover:border-[#9fbdd6]">
+        <button onClick={shuffle} className="inline-flex items-center gap-1 text-micro font-bold text-neutral-600 bg-paper/70 border border-line rounded-lg px-2 py-1 hover:border-[#9fbdd6]">
           <Shuffle size={12} /> 랜덤
         </button>
       </div>
 
       {browsing && (
         <button onClick={() => load(todayId(), false)}
-          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#6f6a80] hover:text-[#30253f] mb-2">
+          className="inline-flex items-center gap-1 text-micro font-bold text-neutral-600 hover:text-neutral-800 mb-2">
           <CalendarDays size={12} /> 오늘 것으로
         </button>
       )}
@@ -52,24 +52,24 @@ export function DailyBackground() {
         <div className="py-8 flex justify-center"><Loader2 size={20} className="animate-spin text-[#9fbdd6]" /></div>
       ) : (
         <div>
-          <span className="inline-block text-[11px] font-bold text-[#3f6487] bg-[#dce7f1] rounded-full px-2.5 py-0.5 mb-2.5">{item.category}</span>
-          <p className="text-[18px] sm:text-[20px] font-black leading-snug text-[#23384a] tracking-tight">{item.title_ko}</p>
-          <p className="text-[13px] mt-0.5 font-semibold" style={{ fontFamily: "'Noto Sans KR', sans-serif", color: '#6f6a80' }}>{item.title_en}</p>
+          <span className="inline-block text-micro font-bold text-[#3f6487] bg-[#dce7f1] rounded-full px-2.5 py-0.5 mb-2.5">{item.category}</span>
+          <p className="text-section sm:text-screen font-black leading-snug text-[#23384a] tracking-tight">{item.title_ko}</p>
+          <p className="text-caption mt-0.5 font-semibold" style={{ fontFamily: "'Noto Sans KR', sans-serif", color: '#6f6a80' }}>{item.title_en}</p>
 
-          <p className="mt-3 text-[14px] text-[#2d4254] leading-relaxed">{item.summary}</p>
+          <p className="mt-3 text-body text-[#2d4254] leading-relaxed">{item.summary}</p>
 
           {keywords.length > 0 && (
             <div className="mt-3">
-              <p className="text-[11px] font-extrabold text-[#734db8] mb-1.5">핵심 키워드</p>
+              <p className="text-micro font-extrabold text-primary-600 mb-1.5">핵심 키워드</p>
               <div className="flex flex-wrap gap-1.5">
                 {keywords.map(k => (
-                  <span key={k} className="text-[12px] font-semibold text-[#30253f] bg-white/70 border border-[#eee7f8] rounded-full px-2.5 py-0.5">{k}</span>
+                  <span key={k} className="text-micro font-semibold text-neutral-800 bg-paper/70 border border-line rounded-full px-2.5 py-0.5">{k}</span>
                 ))}
               </div>
             </div>
           )}
 
-          <p className="text-[11px] text-[#86a0b7] mt-3">편입 독해는 배경지식 지문이 많아요. 주제의 큰 흐름과 영어 키워드를 미리 알아두면 지문이 훨씬 빨리 읽혀요.</p>
+          <p className="text-micro text-[#86a0b7] mt-3">편입 독해는 배경지식 지문이 많아요. 주제의 큰 흐름과 영어 키워드를 미리 알아두면 지문이 훨씬 빨리 읽혀요.</p>
         </div>
       )}
     </div>

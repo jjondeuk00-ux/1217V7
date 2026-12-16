@@ -35,7 +35,7 @@ export function GroupSwitcher({ className = '' }: { className?: string }) {
       value={profile?.group_code || ''}
       onChange={e => switchTo(e.target.value)}
       disabled={busy}
-      className={`text-xs font-bold border border-[#eee7f8] rounded-lg px-2 py-1.5 bg-white outline-none focus:border-[#8f6bd0] disabled:opacity-50 ${className}`}
+      className={`text-xs font-bold border border-line rounded-lg px-2 py-1.5 bg-paper outline-none focus:border-primary-500 disabled:opacity-50 ${className}`}
       aria-label="스터디그룹 선택"
     >
       {codes.map(c => <option key={c} value={c}>📁 {c}</option>)}

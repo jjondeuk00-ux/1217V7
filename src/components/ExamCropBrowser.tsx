@@ -364,7 +364,7 @@ export function ExamCropBrowser() {
   if (write) {
     return (
       <div className="fixed inset-0 z-50 bg-black/40 overflow-y-auto">
-        <div className="min-h-full bg-[#f4f0fb] max-w-xl mx-auto">
+        <div className="min-h-full bg-primary-50 max-w-xl mx-auto">
           <div className="px-4 pt-4 pb-3">
             <SubHeader title={wrapTitle(`오답노트 ${write.examSchool} ${write.examYear}`)} sub={`${write.sourcePage}번 문항`} onBack={() => setWrite(null)} className="mb-0" />
           </div>
@@ -379,7 +379,7 @@ export function ExamCropBrowser() {
   return (
     <div className="mt-2">
       {toast && (
-        <div className="mb-2 text-[13px] font-bold text-[#4b2c83] bg-[#e9f5ee] rounded-[14px] px-3.5 py-2.5">{toast}</div>
+        <div className="mb-2 text-caption font-bold text-primary-800 bg-success-soft rounded-control px-3.5 py-2.5">{toast}</div>
       )}
       {(sel || schoolSel) && (
         <SubHeader
@@ -398,12 +398,12 @@ export function ExamCropBrowser() {
           const shown = kw ? schools.filter((s) => s.school.includes(kw)) : schools;
           return (
             <div>
-              <p className="text-[13px] text-[#6f6a80] mb-3">학교를 고르고, 문항을 누르면 오답노트를 쓸 수 있어요</p>
+              <p className="text-caption text-neutral-600 mb-3">학교를 고르고, 문항을 누르면 오답노트를 쓸 수 있어요</p>
               <div className="mb-3">
-                <div className="inline-flex gap-1 p-1 rounded-[14px] bg-[#ebe4f8]">
+                <div className="inline-flex gap-1 p-1 rounded-control bg-primary-200">
                   {([['english', '영어'], ['math', '수학']] as [Subject, string][]).map(([s2, l]) => (
                     <button key={s2} onClick={() => { setSubject(s2); setSel(null); setSchoolSel(null); setQ(''); }}
-                      className={`text-[13px] font-bold px-4 py-1.5 rounded-[11px] transition-colors ${subject === s2 ? 'bg-white text-[#4b2c83]' : 'text-[#6f6a80]'}`}>{l}</button>
+                      className={`text-caption font-bold px-4 py-1.5 rounded-[11px] transition-colors ${subject === s2 ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{l}</button>
                   ))}
                 </div>
               </div>
@@ -413,36 +413,36 @@ export function ExamCropBrowser() {
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="학교 검색 (예: 한양대)"
-                  className="w-full bg-[#f6f3fb] rounded-[14px] pl-9 pr-9 py-3 text-[14px] text-[#30253f] outline-none focus:ring-1 focus:ring-[#a58ad6] placeholder:text-[#a39bb5]"
+                  className="w-full bg-neutral-100 rounded-control pl-9 pr-9 py-3 text-body text-neutral-800 outline-none focus:ring-1 focus:ring-primary-400 placeholder:text-neutral-500"
                 />
                 {q && (
-                  <button onClick={() => setQ('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#b6abc7] hover:text-[#734db8]"><X size={14} /></button>
+                  <button onClick={() => setQ('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#b6abc7] hover:text-primary-600"><X size={14} /></button>
                 )}
               </div>
               {schools.length === 0 ? (
                 <div className="text-center py-12 px-4">
-                  <p className="text-[14px] text-[#8b859b]">아직 등록된 {subject === 'math' ? '수학' : '영어'} 기출이 없어요.</p>
-                  <p className="text-[12px] text-[#a39bb5] mt-1">기출이 올라오면 여기에 학교별로 보여요.</p>
+                  <p className="text-body text-neutral-500">아직 등록된 {subject === 'math' ? '수학' : '영어'} 기출이 없어요.</p>
+                  <p className="text-micro text-neutral-500 mt-1">기출이 올라오면 여기에 학교별로 보여요.</p>
                 </div>
               ) : shown.length === 0 ? (
-                <p className="text-[13px] text-[#8b859b] text-center py-10">'{kw}' 학교가 없어요. 다른 이름으로 검색해 보세요.</p>
+                <p className="text-caption text-neutral-500 text-center py-10">'{kw}' 학교가 없어요. 다른 이름으로 검색해 보세요.</p>
               ) : (
-                <div className="bg-white rounded-[20px] overflow-hidden">
+                <div className="bg-paper rounded-card overflow-hidden">
                   {shown.map((s, i) => {
                     const ys = index.filter((x) => x.school === s.school).map((x) => x.year);
                     const mn = Math.min(...ys), mx = Math.max(...ys);
                     const mine = index.some((x) => x.school === s.school && x.track.endsWith(REG));
                     return (
                       <button key={s.school} onClick={() => setSchoolSel(s.school)}
-                        className={`w-full flex items-center gap-3 text-left px-4 py-3.5 ${i > 0 ? 'border-t border-[#f0ebf7]' : ''}`}>
+                        className={`w-full flex items-center gap-3 text-left px-4 py-3.5 ${i > 0 ? 'border-t border-line' : ''}`}>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="text-[16px] font-bold text-[#1a1721] leading-tight">{s.school}</span>
-                            {mine && <span className="shrink-0 text-[11px] font-bold text-[#734db8] bg-[#f1ecfa] rounded-[8px] px-2 py-[3px]">{REG}</span>}
+                            <span className="text-section font-bold text-neutral-900 leading-tight">{s.school}</span>
+                            {mine && <span className="shrink-0 text-micro font-bold text-primary-600 bg-primary-100 rounded-[8px] px-2 py-[3px]">{REG}</span>}
                           </div>
-                          <div className="text-[13px] text-[#8b859b] mt-0.5">시험지 {s.papers}개 · {mn === mx ? mn : `${mn}~${mx}`}</div>
+                          <div className="text-caption text-neutral-500 mt-0.5">시험지 {s.papers}개 · {mn === mx ? mn : `${mn}~${mx}`}</div>
                         </div>
-                        <ChevronRight size={18} className="shrink-0 text-[#c9bce6]" />
+                        <ChevronRight size={18} className="shrink-0 text-neutral-500" />
                       </button>
                     );
                   })}
@@ -452,50 +452,50 @@ export function ExamCropBrowser() {
           );
         })()
       ) : schoolSel && !sel ? (
-        <div className="bg-white rounded-[20px] overflow-hidden">
+        <div className="bg-paper rounded-card overflow-hidden">
           {papers.map((it, i) => {
             const isReg = it.track.endsWith(REG);
             const trackLabel = isReg ? it.track.replace(REG, '').replace(/ · $/, '') : it.track;
             return (
               <button key={`${it.year}|${it.track}`} onClick={() => setSel({ school: it.school, year: it.year, track: it.track })}
-                className={`w-full flex items-center gap-3 text-left px-4 py-3.5 ${i > 0 ? 'border-t border-[#f0ebf7]' : ''}`}>
+                className={`w-full flex items-center gap-3 text-left px-4 py-3.5 ${i > 0 ? 'border-t border-line' : ''}`}>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[16px] font-bold text-[#1a1721] leading-tight">{it.year}학년도</span>
-                    {trackLabel && <span className="text-[11px] font-bold text-[#734db8] bg-[#f1ecfa] rounded-[8px] px-2 py-[3px]">{trackLabel}</span>}
-                    {isReg && <span className="text-[11px] font-bold text-[#734db8] bg-[#f1ecfa] rounded-[8px] px-2 py-[3px]">{REG}</span>}
+                    <span className="text-section font-bold text-neutral-900 leading-tight">{it.year}학년도</span>
+                    {trackLabel && <span className="text-micro font-bold text-primary-600 bg-primary-100 rounded-[8px] px-2 py-[3px]">{trackLabel}</span>}
+                    {isReg && <span className="text-micro font-bold text-primary-600 bg-primary-100 rounded-[8px] px-2 py-[3px]">{REG}</span>}
                   </div>
-                  <div className="text-[13px] text-[#8b859b] mt-0.5">{paperCount(it.school, it.year, it.track)}문항</div>
+                  <div className="text-caption text-neutral-500 mt-0.5">{paperCount(it.school, it.year, it.track)}문항</div>
                 </div>
-                <ChevronRight size={18} className="shrink-0 text-[#c9bce6]" />
+                <ChevronRight size={18} className="shrink-0 text-neutral-500" />
               </button>
             );
           })}
         </div>
       ) : (
         <div>
-          <div className="mb-3 bg-white rounded-[20px] px-4 py-3.5">
+          <div className="mb-3 bg-paper rounded-card px-4 py-3.5">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-2">
-                <span className="text-[14px] font-bold text-[#1a1721]">내 점수</span>
+                <span className="text-body font-bold text-neutral-900">내 점수</span>
                 {(() => {
                   const sc = Number(score), tt = Number(total);
                   if (score.trim() !== '' && total.trim() !== '' && tt > 0 && Number.isFinite(sc) && Number.isFinite(tt)) {
                     const pct = Math.round((sc / tt) * 100);
-                    return <span className="text-[11px] font-bold text-[#734db8] bg-[#f1ecfa] rounded-[8px] px-2 py-[3px]">{sc} / {tt} · {pct}%</span>;
+                    return <span className="text-micro font-bold text-primary-600 bg-primary-100 rounded-[8px] px-2 py-[3px]">{sc} / {tt} · {pct}%</span>;
                   }
-                  if (score.trim() !== '' && Number.isFinite(sc)) return <span className="text-[11px] font-bold text-[#734db8] bg-[#f1ecfa] rounded-[8px] px-2 py-[3px]">{sc}점</span>;
+                  if (score.trim() !== '' && Number.isFinite(sc)) return <span className="text-micro font-bold text-primary-600 bg-primary-100 rounded-[8px] px-2 py-[3px]">{sc}점</span>;
                   return null;
                 })()}
               </div>
               <div className="flex items-center gap-2">
                 <input type="number" inputMode="decimal" value={score} onChange={(e) => { setScore(e.target.value); setScoreSaved(false); }}
-                  placeholder="점수" className="w-20 text-[14px] text-center bg-[#f6f3fb] rounded-[14px] px-2 py-2.5 outline-none focus:ring-1 focus:ring-[#a58ad6]" />
-                <span className="text-[14px] text-[#b3a7c4]">/</span>
+                  placeholder="점수" className="w-20 text-body text-center bg-neutral-100 rounded-control px-2 py-2.5 outline-none focus:ring-1 focus:ring-primary-400" />
+                <span className="text-body text-[#b3a7c4]">/</span>
                 <input type="number" inputMode="decimal" value={total} onChange={(e) => { setTotal(e.target.value); setScoreSaved(false); }}
-                  placeholder="만점" className="w-20 text-[14px] text-center bg-[#f6f3fb] rounded-[14px] px-2 py-2.5 outline-none focus:ring-1 focus:ring-[#a58ad6]" />
+                  placeholder="만점" className="w-20 text-body text-center bg-neutral-100 rounded-control px-2 py-2.5 outline-none focus:ring-1 focus:ring-primary-400" />
                 <button onClick={saveScore} disabled={scoreSaving}
-                  className={`text-[14px] font-bold rounded-[14px] px-4 py-2.5 transition ${scoreSaved ? 'bg-[#f1ecfa] text-[#4b2c83]' : 'bg-[#734db8] text-white disabled:opacity-50'}`}>
+                  className={`text-body font-bold rounded-control px-4 py-2.5 transition ${scoreSaved ? 'bg-primary-100 text-primary-800' : 'bg-primary-600 text-white disabled:opacity-50'}`}>
                   {scoreSaving ? '저장 중' : scoreSaved ? '저장됨' : '저장'}
                 </button>
               </div>
@@ -505,34 +505,34 @@ export function ExamCropBrowser() {
             <div className="mb-4 flex gap-2">
               {paperPdf && (
                 <button onClick={() => downloadPdf('paper')} disabled={pdfBusy}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-3.5 rounded-[16px] bg-[#f1ecfa] text-[#4b2c83] text-[14px] font-bold disabled:opacity-50">
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-3.5 rounded-card bg-primary-100 text-primary-800 text-body font-bold disabled:opacity-50">
                   <Download size={16} /> {pdfBusy ? '준비 중' : '시험지 PDF'}
                 </button>
               )}
               {answerPdf && (
                 <button onClick={() => downloadPdf('answer')} disabled={pdfBusy}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-3.5 rounded-[16px] bg-[#f1ecfa] text-[#4b2c83] text-[14px] font-bold disabled:opacity-50">
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-3.5 rounded-card bg-primary-100 text-primary-800 text-body font-bold disabled:opacity-50">
                   <Download size={16} /> {pdfBusy ? '준비 중' : '정답·해설 PDF'}
                 </button>
               )}
             </div>
           )}
           <div className="mb-3 px-0.5">
-            <p className="text-[14px] font-bold text-[#1a1721]">문항 {crops.length}개</p>
-            <p className="text-[12px] text-[#8b859b] mt-0.5">번호를 누르면 오답노트를 쓸 수 있어요</p>
+            <p className="text-body font-bold text-neutral-900">문항 {crops.length}개</p>
+            <p className="text-micro text-neutral-500 mt-0.5">번호를 누르면 오답노트를 쓸 수 있어요</p>
           </div>
           <div className="space-y-4">
             {groups.map((g, gi) => (
               <div key={gi}>
-                {g.label && <p className="text-[12px] font-bold text-[#6f6a80] mb-2 px-0.5">{g.label}</p>}
+                {g.label && <p className="text-micro font-bold text-neutral-600 mb-2 px-0.5">{g.label}</p>}
                 <div className="grid grid-cols-8 gap-2">
                   {g.items.map((c) => {
                     const done = noted.has(`${c.exam_id}|${c.no}`);
                     return (
                       <button key={c.id} onClick={() => openCrop(c)} title={`${c.no}번${done ? ' · 오답노트함' : ''}`}
-                        className="relative aspect-square rounded-[12px] bg-white text-[14px] font-bold text-[#4b2c83] flex items-center justify-center">
+                        className="relative aspect-square rounded-[12px] bg-paper text-body font-bold text-primary-800 flex items-center justify-center">
                         {c.no}
-                        {done && <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#3d8f61] text-white flex items-center justify-center"><Check size={10} strokeWidth={3} /></span>}
+                        {done && <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-success text-white flex items-center justify-center"><Check size={10} strokeWidth={3} /></span>}
                       </button>
                     );
                   })}
@@ -541,8 +541,8 @@ export function ExamCropBrowser() {
             ))}
           </div>
           {noted.size > 0 && (
-            <p className="text-[12px] text-[#8b859b] mt-4 flex items-center gap-1.5">
-              <span className="w-4 h-4 rounded-full bg-[#3d8f61] text-white inline-flex items-center justify-center"><Check size={10} strokeWidth={3} /></span>
+            <p className="text-micro text-neutral-500 mt-4 flex items-center gap-1.5">
+              <span className="w-4 h-4 rounded-full bg-success text-white inline-flex items-center justify-center"><Check size={10} strokeWidth={3} /></span>
               표시는 이미 오답노트를 쓴 문항이에요
             </p>
           )}
@@ -551,53 +551,53 @@ export function ExamCropBrowser() {
 
       {/* 문항 상세 모달 */}
       {open && (
-        <div className="fixed inset-0 z-50 bg-[#1a1721]/[0.32] flex items-end sm:items-center justify-center" onClick={() => setOpen(null)}>
-          <div className="bg-white w-full sm:max-w-md sm:rounded-[28px] rounded-t-[28px] max-h-[92vh] max-h-[92dvh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#f0ebf7]">
+        <div className="fixed inset-0 z-50 bg-neutral-900/[0.32] flex items-end sm:items-center justify-center" onClick={() => setOpen(null)}>
+          <div className="bg-paper w-full sm:max-w-md sm:rounded-[28px] rounded-t-[28px] max-h-[92vh] max-h-[92dvh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-4 py-3 border-b border-line">
               <div className="flex items-center gap-2 min-w-0">
-                <b className="text-[16px] text-[#1a1721]">{open.school} {open.year} · {open.no}번</b>
+                <b className="text-section text-neutral-900">{open.school} {open.year} · {open.no}번</b>
                 {noted.has(`${open.exam_id}|${open.no}`) && (
-                  <span className="shrink-0 text-[11px] font-bold text-[#734db8] bg-[#f1ecfa] rounded-[8px] px-2 py-[3px]">오답노트함</span>
+                  <span className="shrink-0 text-micro font-bold text-primary-600 bg-primary-100 rounded-[8px] px-2 py-[3px]">오답노트함</span>
                 )}
               </div>
-              <button onClick={() => setOpen(null)} className="p-1.5 rounded-[10px] hover:bg-[#f1ecfa] text-[#734db8]"><X size={18} /></button>
+              <button onClick={() => setOpen(null)} className="p-1.5 rounded-[10px] hover:bg-primary-100 text-primary-600"><X size={18} /></button>
             </div>
-            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 bg-[#f4f0fb] [-webkit-overflow-scrolling:touch]">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 bg-primary-50 [-webkit-overflow-scrolling:touch]">
               {open.reg_files ? (
                 <div className="space-y-2">
-                  <p className="text-[13px] font-bold text-[#734db8] px-0.5">내가 등록한 시험지 · {open.no}번을 찾아 보면서 써 주세요</p>
+                  <p className="text-caption font-bold text-primary-600 px-0.5">내가 등록한 시험지 · {open.no}번을 찾아 보면서 써 주세요</p>
                   {open.reg_files.map(f => /\.pdf$/i.test(f)
-                    ? <button key={f} onClick={async () => { const u = await noteSignedUrl(f); if (u) window.open(u, '_blank'); }} className="w-full rounded-[14px] bg-white px-4 py-3 text-left text-[13px] font-bold text-[#734db8]">PDF 시험지 열기</button>
-                    : <SignedImg key={f} src={f} alt="내가 등록한 시험지" className="w-full rounded-[14px] bg-white" />)}
+                    ? <button key={f} onClick={async () => { const u = await noteSignedUrl(f); if (u) window.open(u, '_blank'); }} className="w-full rounded-control bg-paper px-4 py-3 text-left text-caption font-bold text-primary-600">PDF 시험지 열기</button>
+                    : <SignedImg key={f} src={f} alt="내가 등록한 시험지" className="w-full rounded-control bg-paper" />)}
                 </div>
               ) : open.question_text && open.question_text.trim() && !showImg ? (
                 // 재구성 텍스트: 시험지처럼 보이는 종이 위에 드래그·복사 가능한 본문
                 <ExamPaper text={open.question_text} no={open.no} label={isTenCrop(open) ? '텐블랭크 · 보기 20개 중 고르기' : open.passage_group ? '독해 지문' : undefined} footer={<>
                   {open.image_path && <button onClick={async () => { if (!openUrl) setOpenUrl(await signedUrl(open.image_path)); setShowImg(true); }}
-                    className="mt-3 text-[12px] font-bold text-[#734db8] underline decoration-[#d9c8ef] underline-offset-2 hover:decoration-[#734db8]">{isPageImg(open.image_path) ? '이 문항이 있는 시험지 페이지 보기' : '원본 이미지 보기'}</button>}
-                {open.school === EWHA && open.no <= 10 && isPageImg(open.image_path) && !/\[밑줄\]/.test(open.question_text || '') && <p className="mt-2 text-[12px] text-[#8b859b]">밑줄 친 단어는 시험지 페이지에서 확인할 수 있어요.</p>}
+                    className="mt-3 text-micro font-bold text-primary-600 underline decoration-[#d9c8ef] underline-offset-2 hover:decoration-[#734db8]">{isPageImg(open.image_path) ? '이 문항이 있는 시험지 페이지 보기' : '원본 이미지 보기'}</button>}
+                {open.school === EWHA && open.no <= 10 && isPageImg(open.image_path) && !/\[밑줄\]/.test(open.question_text || '') && <p className="mt-2 text-micro text-neutral-500">밑줄 친 단어는 시험지 페이지에서 확인할 수 있어요.</p>}
                 </>} />
               ) : openUrl ? (
                 <div>
-                  <PreviewThumb src={openUrl} alt={`${open.no}번 문항`} className="w-full rounded-[14px] bg-white" />
+                  <PreviewThumb src={openUrl} alt={`${open.no}번 문항`} className="w-full rounded-control bg-paper" />
                   {open.question_text && open.question_text.trim() && (
                     <button onClick={() => setShowImg(false)}
-                      className="mt-3 text-[12px] font-bold text-[#734db8] underline decoration-[#d9c8ef] underline-offset-2 hover:decoration-[#734db8]">텍스트로 보기 (복사 가능)</button>
+                      className="mt-3 text-micro font-bold text-primary-600 underline decoration-[#d9c8ef] underline-offset-2 hover:decoration-[#734db8]">텍스트로 보기 (복사 가능)</button>
                   )}
                 </div>
               ) : (
                 <LoadingCards />
               )}
             </div>
-            <div className="px-5 pt-3 pb-5 border-t border-[#ebe4f8]">
+            <div className="px-5 pt-3 pb-5 border-t border-primary-200">
               <button onClick={() => toNote(open)} disabled={preparing}
-                className="w-full flex items-center justify-center gap-1.5 bg-[#734db8] text-white font-bold text-[16px] py-[15px] rounded-[16px] disabled:opacity-60">
+                className="w-full flex items-center justify-center gap-1.5 bg-primary-600 text-white font-bold text-section py-[15px] rounded-card disabled:opacity-60">
                 <PenLine size={16} /> {preparing ? '준비 중…' : '이 문항으로 오답노트 쓰기'}
               </button>
-              <p className="text-[12px] text-[#8b859b] text-center mt-2">{open.reg_files ? '학교, 연도, 문항 번호가 채워진 채로 열려요. 문제 사진은 직접 붙여 주세요.' : open.question_text && open.question_text.trim() && !imgFirst(open) ? '사진 없이 문항 텍스트가 그대로 들어가요. 복사하고 고칠 수 있어요.' : '사진이나 타이핑 없이 이 이미지가 문제로 자동 첨부돼요.'}</p>
+              <p className="text-micro text-neutral-500 text-center mt-2">{open.reg_files ? '학교, 연도, 문항 번호가 채워진 채로 열려요. 문제 사진은 직접 붙여 주세요.' : open.question_text && open.question_text.trim() && !imgFirst(open) ? '사진 없이 문항 텍스트가 그대로 들어가요. 복사하고 고칠 수 있어요.' : '사진이나 타이핑 없이 이 이미지가 문제로 자동 첨부돼요.'}</p>
               {isMentor && !open.reg_files && (
                 <button onClick={() => delCrop(open)} disabled={deleting}
-                  className="w-full flex items-center justify-center gap-1.5 mt-2 text-[13px] font-bold text-[#d65454] bg-[#fdf0f0] py-2.5 rounded-[14px] disabled:opacity-60">
+                  className="w-full flex items-center justify-center gap-1.5 mt-2 text-caption font-bold text-danger bg-danger-soft py-2.5 rounded-control disabled:opacity-60">
                   <Trash2 size={14} /> {deleting ? '삭제 중…' : '문제 아님 · 이 크롭 삭제 (멘토)'}
                 </button>
               )}

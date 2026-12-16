@@ -32,15 +32,15 @@ const SKIP = new Set(['문법 문항 없음', '판독불가']);
 function speak(t: string) {
   try { const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = 0.9; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch { /* TTS 미지원 */ }
 }
-const chip = (on: boolean) => `text-[13px] font-bold px-3 py-1.5 rounded-full whitespace-nowrap transition-colors ${on ? 'bg-[#734db8] text-white' : 'bg-white text-[#6f6a80]'}`;
+const chip = (on: boolean) => `text-caption font-bold px-3 py-1.5 rounded-full whitespace-nowrap transition-colors ${on ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`;
 
 function SelectRow({ prefix, value, onChange, children, tone = 'card' }: { prefix: string; value: string; onChange: (v: string) => void; children: React.ReactNode; tone?: 'card' | 'white' }) {
   return (
-    <label className={`relative flex items-center rounded-[14px] px-3.5 py-3 ${tone === 'card' ? 'bg-[#f1ecfa]' : 'bg-white'}`}>
+    <label className={`relative flex items-center rounded-control px-3.5 py-3 ${tone === 'card' ? 'bg-primary-100' : 'bg-paper'}`}>
       <select value={value} onChange={e => onChange(e.target.value)} aria-label={prefix}
-        className={`absolute inset-0 w-full h-full opacity-0 cursor-pointer text-[13px]`}>{children}</select>
-      <span className={`flex-1 min-w-0 truncate text-[13px] ${tone === 'card' ? 'font-bold text-[#4b2c83]' : 'font-medium text-[#30253f]'}`}>{prefix}</span>
-      <ChevronDown size={16} className={tone === 'card' ? 'text-[#734db8]' : 'text-[#a39bb5]'} />
+        className={`absolute inset-0 w-full h-full opacity-0 cursor-pointer text-caption`}>{children}</select>
+      <span className={`flex-1 min-w-0 truncate text-caption ${tone === 'card' ? 'font-bold text-primary-800' : 'font-medium text-neutral-800'}`}>{prefix}</span>
+      <ChevronDown size={16} className={tone === 'card' ? 'text-primary-600' : 'text-neutral-500'} />
     </label>
   );
 }
@@ -75,9 +75,9 @@ export function ExamPack() {
   return (
     <div className="space-y-3">
       <ExamVocabReview prog={prog} onUpdate={p => upd(p)} />
-      <div className="rounded-[20px] bg-white p-[18px]">
-        <p className="text-[16px] font-bold text-[#1a1721]">기출단어장 <span className="text-[12px] font-medium text-[#a39bb5]">최근 10개년 · 2017~2026</span></p>
-        <p className="text-[13px] text-[#6f6a80] mt-1">학교를 고르면 연도별 기출 어휘를 볼 수 있어요.</p>
+      <div className="rounded-card bg-paper p-[18px]">
+        <p className="text-section font-bold text-neutral-900">기출단어장 <span className="text-micro font-medium text-neutral-500">최근 10개년 · 2017~2026</span></p>
+        <p className="text-caption text-neutral-600 mt-1">학교를 고르면 연도별 기출 어휘를 볼 수 있어요.</p>
         <div className="mt-3">
           <SelectRow prefix={`학교 · ${ewha ? '이화여대 텐블랭크' : label || '선택해 주세요'}`} value={ewha ? '__ewha' : school}
             onChange={v => { if (v === '__ewha') { setEwha(true); setSchool(''); } else { setEwha(false); setSchool(v); setYear(null); } }}>
@@ -90,7 +90,7 @@ export function ExamPack() {
 
       {ewha && <EwhaTenBlank />}
       {!ewha && !school && schools.length > 0 && (
-        <p className="text-[13px] text-[#a39bb5] text-center py-6">위에서 학교를 골라 주세요.</p>
+        <p className="text-caption text-neutral-500 text-center py-6">위에서 학교를 골라 주세요.</p>
       )}
 
       {!ewha && school && (
@@ -146,9 +146,9 @@ function VocabPack({ school, label, year, prog, onUpdate }: { school: string; la
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#a39bb5]" />
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="단어·뜻 검색"
-            className="w-full border border-transparent rounded-[14px] pl-9 pr-3 py-2.5 text-[14px] bg-white outline-none focus:border-[#a58ad6]" />
+            className="w-full border border-transparent rounded-control pl-9 pr-3 py-2.5 text-body bg-paper outline-none focus:border-primary-400" />
         </div>
         <button onClick={() => setOnlyAnswer(v => !v)} className={chip(onlyAnswer)}>정답어만</button>
         <button onClick={() => { setAllOpen(v => !v); setOpenKey(null); }} className={chip(allOpen)}>{allOpen ? '모두 접기' : '모두 펼치기'}</button>
@@ -158,42 +158,42 @@ function VocabPack({ school, label, year, prog, onUpdate }: { school: string; la
           <button key={k} onClick={() => setMark(k)} className={chip(mark === k)}>{l}{n !== null ? <span className="ml-1 opacity-70 font-semibold">{n}</span> : null}</button>
         ))}
       </div>
-      <p className="text-[12px] text-[#a39bb5] px-0.5">{loading ? '불러오는 중…' : `${label} ${year ?? '10개년'} 기출어휘 ${shown.length}개`}</p>
-      {!loading && words.length === 0 && <p className="rounded-[20px] bg-white px-4 py-6 text-[13px] text-[#a39bb5] text-center">이 연도에는 정리된 기출 어휘가 아직 없어요.</p>}
-      {shown.length > 0 && <div className="rounded-[20px] bg-white px-[18px]">
+      <p className="text-micro text-neutral-500 px-0.5">{loading ? '불러오는 중…' : `${label} ${year ?? '10개년'} 기출어휘 ${shown.length}개`}</p>
+      {!loading && words.length === 0 && <p className="rounded-card bg-paper px-4 py-6 text-caption text-neutral-500 text-center">이 연도에는 정리된 기출 어휘가 아직 없어요.</p>}
+      {shown.length > 0 && <div className="rounded-card bg-paper px-[18px]">
       {shown.map((w, wi) => {
         const key = `${w.year}-${w.word}`;
         const open = allOpen || openKey === key;
         const toggle = () => setOpenKey(open && !allOpen ? null : key);
         return (
-          <div key={key} className={wi < shown.length - 1 ? 'border-b border-[#f0ebf7]' : ''}>
+          <div key={key} className={wi < shown.length - 1 ? 'border-b border-line' : ''}>
             <div className="flex items-center gap-2 py-3.5">
               <button className="flex-1 min-w-0 text-left" onClick={toggle}>
-                <p className="text-[16px] font-bold text-[#1a1721] truncate">
-                  {w.word}{w.pos ? <span className="ml-1.5 text-[11px] font-medium text-[#a39bb5]">{w.pos}</span> : null}
-                  {w.is_answer ? <span className="ml-1.5 align-middle text-[11px] font-bold text-[#734db8] bg-[#f1ecfa] rounded-lg px-2 py-[3px]">정답</span> : null}
+                <p className="text-section font-bold text-neutral-900 truncate">
+                  {w.word}{w.pos ? <span className="ml-1.5 text-micro font-medium text-neutral-500">{w.pos}</span> : null}
+                  {w.is_answer ? <span className="ml-1.5 align-middle text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-[3px]">정답</span> : null}
                 </p>
-                {w.ko && <p className="text-[13px] text-[#6f6a80] truncate mt-0.5">{w.ko}</p>}
+                {w.ko && <p className="text-caption text-neutral-600 truncate mt-0.5">{w.ko}</p>}
               </button>
-              {(() => { const p = prog.get(wordKey(w.word)); return p ? <span className={`shrink-0 text-[11px] font-bold rounded-lg px-2 py-[3px] ${p.status === 'known' ? 'text-[#3d8f61] bg-[#e9f5ee]' : 'text-[#d65454] bg-[#fdf0f0]'}`}>{dueLabel(p)}</span> : <span className="shrink-0 text-[12px] text-[#a39bb5]">{w.year}{w.tracks && w.tracks !== '공통' ? ` ${w.tracks}` : ''}</span>; })()}
-              <button onClick={() => speak(w.word)} aria-label="발음 듣기" className="shrink-0 text-[#734db8]"><Volume2 size={15} /></button>
-              <button onClick={toggle} aria-label="자세히" className="shrink-0 text-[#c9bce6]">{open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}</button>
+              {(() => { const p = prog.get(wordKey(w.word)); return p ? <span className={`shrink-0 text-micro font-bold rounded-lg px-2 py-[3px] ${p.status === 'known' ? 'text-success bg-success-soft' : 'text-danger bg-danger-soft'}`}>{dueLabel(p)}</span> : <span className="shrink-0 text-micro text-neutral-500">{w.year}{w.tracks && w.tracks !== '공통' ? ` ${w.tracks}` : ''}</span>; })()}
+              <button onClick={() => speak(w.word)} aria-label="발음 듣기" className="shrink-0 text-primary-600"><Volume2 size={15} /></button>
+              <button onClick={toggle} aria-label="자세히" className="shrink-0 text-neutral-500">{open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}</button>
             </div>
             {open && (
-              <div className="pb-4 space-y-2.5 text-[13px]">
+              <div className="pb-4 space-y-2.5 text-caption">
                 {FIELDS.map(f => (w[f.k] ? (
                   <div key={f.k}>
-                    <span className="text-[12px] font-bold" style={{ color: f.color }}>{f.label}</span>
-                    <p className="text-[#30253f] whitespace-pre-wrap leading-relaxed">{String(w[f.k])}</p>
+                    <span className="text-micro font-bold" style={{ color: f.color }}>{f.label}</span>
+                    <p className="text-neutral-800 whitespace-pre-wrap leading-relaxed">{String(w[f.k])}</p>
                   </div>
                 ) : null))}
                 {(() => { const st = prog.get(wordKey(w.word))?.status; const b = busy === wordKey(w.word); return (
                   <div className="flex items-center gap-2 pt-1">
-                    <div className="flex rounded-[11px] overflow-hidden bg-[#ebe4f8] p-[3px] gap-[3px]">
-                      <button disabled={b} onClick={() => setStatus(w, 'known')} className={`px-3.5 py-1.5 rounded-lg text-[12px] font-bold transition-colors ${st === 'known' ? 'bg-white text-[#3d8f61]' : 'text-[#6f6a80]'}`}>외움</button>
-                      <button disabled={b} onClick={() => setStatus(w, 'unknown')} className={`px-3.5 py-1.5 rounded-lg text-[12px] font-bold transition-colors ${st === 'unknown' ? 'bg-white text-[#d65454]' : 'text-[#6f6a80]'}`}>모름</button>
+                    <div className="flex rounded-[11px] overflow-hidden bg-primary-200 p-[3px] gap-[3px]">
+                      <button disabled={b} onClick={() => setStatus(w, 'known')} className={`px-3.5 py-1.5 rounded-lg text-micro font-bold transition-colors ${st === 'known' ? 'bg-paper text-success' : 'text-neutral-600'}`}>외움</button>
+                      <button disabled={b} onClick={() => setStatus(w, 'unknown')} className={`px-3.5 py-1.5 rounded-lg text-micro font-bold transition-colors ${st === 'unknown' ? 'bg-paper text-danger' : 'text-neutral-600'}`}>모름</button>
                     </div>
-                    <span className="text-[11px] text-[#a39bb5]">{st === 'unknown' ? '1·3·7·14·30일 주기로 복습해요' : st === 'known' ? '14일 뒤 한 번 더 확인해요' : '고르면 복습 카드에 들어가요'}</span>
+                    <span className="text-micro text-neutral-500">{st === 'unknown' ? '1·3·7·14·30일 주기로 복습해요' : st === 'known' ? '14일 뒤 한 번 더 확인해요' : '고르면 복습 카드에 들어가요'}</span>
                   </div>
                 ); })()}
               </div>
@@ -226,43 +226,43 @@ export function GrammarPack({ school, label, year }: { school: string; label: st
   const papers = [...new Map(inYear.map(i => [`${i.year}|${i.track}`, i])).keys()];
   const list = real.filter(i => !pickCat || i.category === pickCat);
 
-  if (loading) return <p className="text-[13px] text-[#a39bb5] text-center py-6">불러오는 중…</p>;
-  if (!items.length) return <p className="text-[13px] text-[#a39bb5] text-center py-6">{label} 문법 분석 자료가 아직 없어요.</p>;
+  if (loading) return <p className="text-caption text-neutral-500 text-center py-6">불러오는 중…</p>;
+  if (!items.length) return <p className="text-caption text-neutral-500 text-center py-6">{label} 문법 분석 자료가 아직 없어요.</p>;
 
   return (
     <div className="space-y-3">
-      <div className="rounded-[20px] bg-white p-[18px]">
-        <p className="text-[14px] font-bold text-[#30253f]">{label} {year ?? '5개년'} 빈출문법 순위 <span className="text-[12px] font-medium text-[#a39bb5]">문법 {real.length}문항 · 시험지 {papers.length}개</span></p>
+      <div className="rounded-card bg-paper p-[18px]">
+        <p className="text-body font-bold text-neutral-800">{label} {year ?? '5개년'} 빈출문법 순위 <span className="text-micro font-medium text-neutral-500">문법 {real.length}문항 · 시험지 {papers.length}개</span></p>
         {rank.length === 0 ? (
-          <p className="text-[13px] text-[#6f6a80] mt-2">이 범위 시험지에는 문법(어법) 문항이 없어요. 어휘·독해에 집중하는 게 좋아요.</p>
+          <p className="text-caption text-neutral-600 mt-2">이 범위 시험지에는 문법(어법) 문항이 없어요. 어휘·독해에 집중하는 게 좋아요.</p>
         ) : (
           <div className="mt-3 space-y-2">
             {rank.map(([c, n], i) => (
               <button key={c} onClick={() => setPickCat(pickCat === c ? null : c)} className="w-full flex items-center gap-2 text-left">
-                <span className="w-4 text-[12px] font-bold text-[#a39bb5] tabular-nums">{i + 1}</span>
-                <span className={`w-28 shrink-0 text-[13px] font-bold ${pickCat === c ? 'text-[#734db8]' : 'text-[#30253f]'}`}>{c}</span>
-                <span className="flex-1 h-2 rounded-full bg-[#ebe4f8] overflow-hidden"><span className="block h-full rounded-full bg-[#734db8]" style={{ width: `${(n / max) * 100}%` }} /></span>
-                <span className="w-7 text-right text-[12px] font-bold text-[#734db8]">{n}</span>
+                <span className="w-4 text-micro font-bold text-neutral-500 tabular-nums">{i + 1}</span>
+                <span className={`w-28 shrink-0 text-caption font-bold ${pickCat === c ? 'text-primary-600' : 'text-neutral-800'}`}>{c}</span>
+                <span className="flex-1 h-2 rounded-full bg-primary-200 overflow-hidden"><span className="block h-full rounded-full bg-primary-600" style={{ width: `${(n / max) * 100}%` }} /></span>
+                <span className="w-7 text-right text-micro font-bold text-primary-600">{n}</span>
               </button>
             ))}
           </div>
         )}
       </div>
-      {list.length > 0 && <div className="rounded-[20px] bg-white px-[18px] divide-y divide-[#f0ebf7]">
+      {list.length > 0 && <div className="rounded-card bg-paper px-[18px] divide-y divide-line">
       {list.map(i => (
         <div key={i.id} className="py-3.5">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[11px] font-bold text-[#734db8] bg-[#f1ecfa] rounded-[8px] px-2 py-[3px]">{i.category}</span>
-            <span className="text-[12px] text-[#8b859b]">{i.year} {i.track !== '공통' ? i.track : ''} {i.no}번 · {i.format}</span>
-            {i.answer_source === '추정' && <span className="text-[10px] font-bold text-[#734db8]">정답 추정</span>}
+            <span className="text-micro font-bold text-primary-600 bg-primary-100 rounded-[8px] px-2 py-[3px]">{i.category}</span>
+            <span className="text-micro text-neutral-500">{i.year} {i.track !== '공통' ? i.track : ''} {i.no}번 · {i.format}</span>
+            {i.answer_source === '추정' && <span className="text-micro font-bold text-primary-600">정답 추정</span>}
           </div>
-          <p className="text-[14px] text-[#30253f] mt-1.5 leading-relaxed">{i.point}</p>
-          {i.evidence && <p className="text-[14px] text-[#6f6a80] mt-1 leading-relaxed" style={{ fontFamily: EXAM_FONT }}>{i.evidence}</p>}
+          <p className="text-body text-neutral-800 mt-1.5 leading-relaxed">{i.point}</p>
+          {i.evidence && <p className="text-body text-neutral-600 mt-1 leading-relaxed" style={{ fontFamily: EXAM_FONT }}>{i.evidence}</p>}
         </div>
       ))}
       </div>}
       {inYear.filter(i => i.no === null).map(i => (
-        <p key={i.id} className="text-[12px] text-[#a39bb5] px-1">{i.year} {i.track}: {i.category}</p>
+        <p key={i.id} className="text-micro text-neutral-500 px-1">{i.year} {i.track}: {i.category}</p>
       ))}
     </div>
   );

@@ -117,7 +117,7 @@ export function GuidedReading({
       if (m.start > cur) nodes.push(<span key={`t${i}`}>{P.slice(cur, m.start)}</span>);
       const cls = m.type === 'box'
         ? (m.active ? 'rounded-[3px] bg-yellow-100 shadow-[inset_0_0_0_2px_#a58ad6] px-0.5' : 'rounded-[3px] shadow-[inset_0_0_0_1.5px_#e0d5f3] px-0.5')
-        : (m.active ? 'border-b-[3px] border-red-400 font-semibold' : 'border-b-2 border-[#a58ad6]');
+        : (m.active ? 'border-b-[3px] border-red-400 font-semibold' : 'border-b-2 border-primary-400');
       nodes.push(<span key={`m${i}`} ref={m.active ? activeRef : undefined} className={cls}>{P.slice(m.start, m.end)}</span>);
       cur = m.end;
     });
@@ -141,12 +141,12 @@ export function GuidedReading({
   return (
     <div>
       <div className="flex items-center gap-2 mb-2.5">
-        <button onClick={onBack} className="inline-flex items-center gap-1 text-[13px] font-bold text-[#6f6a80] hover:text-[#4b2c83]">
+        <button onClick={onBack} className="inline-flex items-center gap-1 text-caption font-bold text-neutral-600 hover:text-primary-800">
           <ChevronLeft size={16} /> 문제 목록
         </button>
         <AreaBadge area={note.area} subject={note.subject} />
-        {note.topic && <span className="text-[11px] font-semibold text-[#734db8]">{note.topic}</span>}
-        <button onClick={() => generate(reviews + 1)} disabled={booting} className="ml-auto inline-flex items-center gap-1 text-[11px] font-bold text-[#8b859b] hover:text-[#6f6a80] disabled:opacity-50">
+        {note.topic && <span className="text-micro font-semibold text-primary-600">{note.topic}</span>}
+        <button onClick={() => generate(reviews + 1)} disabled={booting} className="ml-auto inline-flex items-center gap-1 text-micro font-bold text-neutral-500 hover:text-neutral-600 disabled:opacity-50">
           <RotateCcw size={12} /> 새 회차
         </button>
       </div>
@@ -154,50 +154,50 @@ export function GuidedReading({
       {queueBar}
 
       {booting ? (
-        <div className="flex flex-col items-center justify-center py-16 gap-2 text-[#8b859b]">
-          <Loader2 className="animate-spin text-[#4b2c83]" />
-          <span className="text-[13px]">시험지 준비 중… (박스·밑줄 코칭 만드는 중)</span>
+        <div className="flex flex-col items-center justify-center py-16 gap-2 text-neutral-500">
+          <Loader2 className="animate-spin text-primary-800" />
+          <span className="text-caption">시험지 준비 중… (박스·밑줄 코칭 만드는 중)</span>
         </div>
       ) : err ? (
         <div className="text-center py-10">
-          <p className="text-[13px] text-red-500 mb-3">{err}</p>
-          <button onClick={() => generate(reviews || 1)} className="text-xs font-bold text-white bg-[#734db8] rounded-lg px-4 py-2">다시 시도</button>
+          <p className="text-caption text-red-500 mb-3">{err}</p>
+          <button onClick={() => generate(reviews || 1)} className="text-xs font-bold text-white bg-primary-600 rounded-lg px-4 py-2">다시 시도</button>
         </div>
       ) : plan ? (
         <>
           {/* 진행 표시 */}
           <div className="flex items-center gap-1.5 mb-2">
             {plan.steps.map((_, i) => (
-              <span key={i} className={`h-1.5 flex-1 rounded-full ${i < idx ? 'bg-[#8f6bd0]' : i === idx ? 'bg-[#734db8]' : 'bg-[#e8ebe5]'}`} />
+              <span key={i} className={`h-1.5 flex-1 rounded-full ${i < idx ? 'bg-primary-600' : i === idx ? 'bg-primary-600' : 'bg-[#e8ebe5]'}`} />
             ))}
           </div>
 
           {/* 시험지 지문 */}
           <div
-            className="rounded-xl border border-[#eee7f8] bg-[#fbfaf5] px-4 py-4 max-h-[46vh] overflow-y-auto text-[#20242b]"
+            className="rounded-xl border border-line bg-[#fbfaf5] px-4 py-4 max-h-[46vh] overflow-y-auto text-[#20242b]"
             style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 16, lineHeight: 1.95, letterSpacing: '0.01em' }}
           >
-            {plan.question && <p className="text-[13px] font-sans font-bold text-[#6f6a80] mb-2 pb-2 border-b border-dashed border-[#eee7f8]">Q. {plan.question}</p>}
+            {plan.question && <p className="text-caption font-sans font-bold text-neutral-600 mb-2 pb-2 border-b border-dashed border-line">Q. {plan.question}</p>}
             <div className="whitespace-pre-wrap break-words">{renderPassage()}</div>
           </div>
 
           {images.length > 0 && (
             <div className="mt-1.5">
-              <button onClick={() => setShowImg(v => !v)} className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8b859b] hover:text-[#6f6a80]">
+              <button onClick={() => setShowImg(v => !v)} className="inline-flex items-center gap-1 text-micro font-semibold text-neutral-500 hover:text-neutral-600">
                 <ImageIcon size={12} /> {showImg ? '원문 이미지 접기' : '원문 이미지 보기'}
               </button>
-              {showImg && <div className="mt-1.5 space-y-2">{images.map((s, i) => <ZoomableImage key={i} src={s} className="w-full max-h-[60vh] object-contain rounded-lg border border-[#eee7f8] bg-white" />)}</div>}
+              {showImg && <div className="mt-1.5 space-y-2">{images.map((s, i) => <ZoomableImage key={i} src={s} className="w-full max-h-[60vh] object-contain rounded-lg border border-line bg-paper" />)}</div>}
             </div>
           )}
 
           {/* 하단 코치멘트 + 구조화 질문 */}
           {!done && step && (
-            <div className="mt-3 rounded-2xl border border-[#e0d5f3] bg-white p-3.5">
+            <div className="mt-3 rounded-2xl border border-primary-200 bg-paper p-3.5">
               <div className="flex items-start gap-2">
-                <span className="text-[16px]">🧑‍🏫</span>
+                <span className="text-section">🧑‍🏫</span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[14px] text-[#30253f] leading-relaxed">{step.comment}</p>
-                  {step.question && <p className="text-[14px] font-bold text-[#30253f] mt-2">{step.question}</p>}
+                  <p className="text-body text-neutral-800 leading-relaxed">{step.comment}</p>
+                  {step.question && <p className="text-body font-bold text-neutral-800 mt-2">{step.question}</p>}
 
                   {/* 객관식 */}
                   {step.options?.length > 0 ? (
@@ -211,14 +211,14 @@ export function GuidedReading({
                             key={i}
                             onClick={() => choose(i)}
                             disabled={revealed}
-                            className={`text-left text-[14px] rounded-xl border px-3 py-2 transition-colors disabled:cursor-default ${
-                              state === 'right' ? 'border-[#734db8] bg-[#f1ecfa] text-[#4b2c83] font-semibold'
-                                : state === 'wrong' ? 'border-red-300 bg-[#fdf3f3] text-red-600'
-                                : 'border-[#eee7f8] bg-white text-[#30253f] hover:border-[#8f6bd0]'
+                            className={`text-left text-body rounded-xl border px-3 py-2 transition-colors disabled:cursor-default ${
+                              state === 'right' ? 'border-primary-600 bg-primary-100 text-primary-800 font-semibold'
+                                : state === 'wrong' ? 'border-red-300 bg-danger-soft text-red-600'
+                                : 'border-line bg-paper text-neutral-800 hover:border-primary-500'
                             }`}
                           >
                             <span className="font-bold mr-1">{'①②③④⑤'[i] || '•'}</span>{o}
-                            {revealed && isAns && <Check size={14} className="inline ml-1 text-[#4b2c83]" />}
+                            {revealed && isAns && <Check size={14} className="inline ml-1 text-primary-800" />}
                             {revealed && picked && !isAns && <X size={14} className="inline ml-1 text-red-500" />}
                           </button>
                         );
@@ -230,20 +230,20 @@ export function GuidedReading({
                       <textarea
                         value={openAns} onChange={e => setOpenAns(e.target.value)} rows={2}
                         placeholder="여기서만큼은 직접 생각해서 짧게 적어봐" disabled={revealed}
-                        className="w-full text-[14px] border border-[#eee7f8] rounded-xl px-3 py-2 outline-none resize-none focus:border-[#8f6bd0] disabled:bg-[#f1ecfa]"
+                        className="w-full text-body border border-line rounded-xl px-3 py-2 outline-none resize-none focus:border-primary-500 disabled:bg-primary-100"
                       />
-                      {!revealed && <button onClick={revealOpen} className="mt-1.5 text-xs font-bold text-white bg-[#734db8] rounded-lg px-4 py-1.5">확인</button>}
+                      {!revealed && <button onClick={revealOpen} className="mt-1.5 text-xs font-bold text-white bg-primary-600 rounded-lg px-4 py-1.5">확인</button>}
                     </div>
                   )}
 
                   {/* 채점/해설 */}
                   {revealed && (
-                    <div className="mt-2.5 rounded-xl bg-[#f1ecfa] px-3 py-2">
+                    <div className="mt-2.5 rounded-xl bg-primary-100 px-3 py-2">
                       {step.options?.length > 0 && step.answer >= 0 && (
-                        <p className={`text-[13px] font-bold mb-0.5 ${correct ? 'text-[#4b2c83]' : 'text-red-500'}`}>{correct ? '정답이야 👍' : '아쉽지만 오답'}</p>
+                        <p className={`text-caption font-bold mb-0.5 ${correct ? 'text-primary-800' : 'text-red-500'}`}>{correct ? '정답이야 👍' : '아쉽지만 오답'}</p>
                       )}
-                      {step.explain && <p className="text-[13px] text-[#6f6a80] leading-relaxed">{step.explain}</p>}
-                      <button onClick={next} className="mt-2 inline-flex items-center gap-1 text-[13px] font-bold text-white bg-[#734db8] rounded-lg px-4 py-1.5 hover:bg-[#734db8]">
+                      {step.explain && <p className="text-caption text-neutral-600 leading-relaxed">{step.explain}</p>}
+                      <button onClick={next} className="mt-2 inline-flex items-center gap-1 text-caption font-bold text-white bg-primary-600 rounded-lg px-4 py-1.5 hover:bg-primary-600">
                         {idx + 1 < plan.steps.length ? <>다음 <ChevronRight size={14} /></> : '마무리 보기 🎉'}
                       </button>
                     </div>
@@ -255,12 +255,12 @@ export function GuidedReading({
 
           {/* 마무리 요약 */}
           {done && (
-            <div className="mt-3 rounded-2xl border border-[#e0d5f3] bg-[#f1ecfa] p-3.5">
-              <p className="text-[13px] font-extrabold text-[#4b2c83] mb-1.5">✅ 오늘 핵심 사고</p>
-              <p className="text-[14px] text-[#30253f] whitespace-pre-wrap leading-relaxed">{plan.summary || '방향 신호와 글 구조를 중심으로 다시 떠올려봐.'}</p>
+            <div className="mt-3 rounded-2xl border border-primary-200 bg-primary-100 p-3.5">
+              <p className="text-caption font-extrabold text-primary-800 mb-1.5">✅ 오늘 핵심 사고</p>
+              <p className="text-body text-neutral-800 whitespace-pre-wrap leading-relaxed">{plan.summary || '방향 신호와 글 구조를 중심으로 다시 떠올려봐.'}</p>
               <div className="flex gap-2 mt-3">
-                <button onClick={() => { setDone(false); setIdx(0); setChosen(null); setRevealed(false); }} className="text-xs font-bold text-[#4b2c83] border border-[#e0d5f3] rounded-lg px-3 py-1.5 hover:bg-[#f1ecfa]">처음부터 다시 보기</button>
-                <button onClick={onBack} className="text-xs font-bold text-white bg-[#734db8] rounded-lg px-4 py-1.5 hover:bg-[#734db8]">문제 목록으로</button>
+                <button onClick={() => { setDone(false); setIdx(0); setChosen(null); setRevealed(false); }} className="text-xs font-bold text-primary-800 border border-primary-200 rounded-lg px-3 py-1.5 hover:bg-primary-100">처음부터 다시 보기</button>
+                <button onClick={onBack} className="text-xs font-bold text-white bg-primary-600 rounded-lg px-4 py-1.5 hover:bg-primary-600">문제 목록으로</button>
               </div>
             </div>
           )}

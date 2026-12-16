@@ -51,8 +51,8 @@ export function LearnStatus({ notes = [], counts, heading = '학습 현황', sub
   return (
     <div className="space-y-3">
       <div className="px-1">
-        <h2 className="text-[18px] font-black text-[#1a1721]">{heading}</h2>
-        <p className="text-[12px] text-[#a39bb5] mt-0.5">{sub}</p>
+        <h2 className="text-section font-black text-neutral-900">{heading}</h2>
+        <p className="text-micro text-neutral-500 mt-0.5">{sub}</p>
       </div>
 
       {/* 통계 4타일 */}
@@ -60,36 +60,36 @@ export function LearnStatus({ notes = [], counts, heading = '학습 현황', sub
         {tiles.map((t) => {
           const Icon = t.icon;
           return (
-            <div key={t.label} className="rounded-[16px] bg-white p-3.5 shadow-[0_6px_16px_rgba(107,77,158,0.08)] border border-[#f0ecf7]">
+            <div key={t.label} className="rounded-card bg-paper p-3.5 shadow-[0_6px_16px_rgba(107,77,158,0.08)] border border-[#f0ecf7]">
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center justify-center w-8 h-8 rounded-[10px] shrink-0" style={{ background: `${t.color}22`, color: t.color }}><Icon size={16} /></span>
-                <span className="text-[20px] font-black leading-none" style={{ color: t.color }}>{t.value ?? '–'}</span>
+                <span className="text-screen font-black leading-none" style={{ color: t.color }}>{t.value ?? '–'}</span>
               </div>
-              <p className="text-[12px] text-[#6f6a80] mt-1.5">{t.label}</p>
+              <p className="text-micro text-neutral-600 mt-1.5">{t.label}</p>
             </div>
           );
         })}
       </div>
 
       {/* 주로 틀리는 유형 — 영어, 구체 유형 */}
-      <div className="rounded-[18px] bg-white p-4 shadow-[0_7px_18px_rgba(107,77,158,0.1)] space-y-2.5">
+      <div className="rounded-[18px] bg-paper p-4 shadow-[0_7px_18px_rgba(107,77,158,0.1)] space-y-2.5">
         <div className="flex items-center gap-1.5">
-          <TrendingUp size={15} className="text-[#734db8]" />
-          <p className="text-[14px] font-black text-[#1a1721]">주로 틀리는 유형</p>
-          <span className="text-[11px] font-bold text-[#734db8] bg-[#f1ecfa] rounded-full px-2 py-0.5">영어</span>
+          <TrendingUp size={15} className="text-primary-600" />
+          <p className="text-body font-black text-neutral-900">주로 틀리는 유형</p>
+          <span className="text-micro font-bold text-primary-600 bg-primary-100 rounded-full px-2 py-0.5">영어</span>
         </div>
         {types.length === 0 ? (
-          <p className="text-[12px] text-[#a39bb5] py-2">오답노트가 쌓이면 자주 틀리는 유형을 보여 드려요. (오답노트를 쓸 때 유형을 고르면 더 정확해져요)</p>
+          <p className="text-micro text-neutral-500 py-2">오답노트가 쌓이면 자주 틀리는 유형을 보여 드려요. (오답노트를 쓸 때 유형을 고르면 더 정확해져요)</p>
         ) : (
           types.map(([name, cnt], i) => {
             const color = TYPE_COLORS[i % TYPE_COLORS.length];
             return (
               <div key={name} className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[13px] font-bold text-[#3a3350] truncate">{i + 1}. {name}</span>
-                  <span className="text-[12px] font-bold shrink-0 ml-2" style={{ color }}>{cnt}개</span>
+                  <span className="text-caption font-bold text-[#3a3350] truncate">{i + 1}. {name}</span>
+                  <span className="text-micro font-bold shrink-0 ml-2" style={{ color }}>{cnt}개</span>
                 </div>
-                <div className="h-[7px] rounded-[4px] bg-[#f1ecfa] overflow-hidden"><div className="h-full rounded-[4px]" style={{ width: `${Math.round((cnt / maxType) * 100)}%`, background: color }} /></div>
+                <div className="h-[7px] rounded-[4px] bg-primary-100 overflow-hidden"><div className="h-full rounded-[4px]" style={{ width: `${Math.round((cnt / maxType) * 100)}%`, background: color }} /></div>
               </div>
             );
           })
@@ -98,17 +98,17 @@ export function LearnStatus({ notes = [], counts, heading = '학습 현황', sub
 
       {/* 자주 하는 실수 */}
       {causes.length > 0 && (
-        <div className="rounded-[18px] bg-white p-4 shadow-[0_7px_18px_rgba(107,77,158,0.1)] space-y-2.5">
+        <div className="rounded-[18px] bg-paper p-4 shadow-[0_7px_18px_rgba(107,77,158,0.1)] space-y-2.5">
           <div className="flex items-center gap-1.5">
-            <AlertTriangle size={15} className="text-[#734db8]" />
-            <p className="text-[14px] font-black text-[#1a1721]">자주 하는 실수</p>
+            <AlertTriangle size={15} className="text-primary-600" />
+            <p className="text-body font-black text-neutral-900">자주 하는 실수</p>
           </div>
           <div className="space-y-1.5">
             {causes.map(([name, cnt]) => (
               <div key={name} className="flex items-center gap-2.5">
-                <span className="text-[12px] font-semibold text-[#564a73] flex-1 min-w-0 truncate">{name}</span>
-                <div className="w-20 h-[6px] rounded-[4px] bg-[#f1ecfa] overflow-hidden shrink-0"><div className="h-full rounded-[4px] bg-[#8f6bd0]" style={{ width: `${Math.round((cnt / maxCause) * 100)}%` }} /></div>
-                <span className="text-[11px] font-bold text-[#734db8] shrink-0 w-7 text-right">{cnt}</span>
+                <span className="text-micro font-semibold text-[#564a73] flex-1 min-w-0 truncate">{name}</span>
+                <div className="w-20 h-[6px] rounded-[4px] bg-primary-100 overflow-hidden shrink-0"><div className="h-full rounded-[4px] bg-primary-600" style={{ width: `${Math.round((cnt / maxCause) * 100)}%` }} /></div>
+                <span className="text-micro font-bold text-primary-600 shrink-0 w-7 text-right">{cnt}</span>
               </div>
             ))}
           </div>

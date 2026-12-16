@@ -207,26 +207,26 @@ export function CoreReview({ notes, subject, onGoRedo }: { notes: Note[]; subjec
     return (
       <div>
         <div className="flex items-center gap-2 mb-2.5">
-          <button onClick={() => setSel(null)} className={`inline-flex items-center gap-1 text-[13px] font-bold text-[#6f6a80] ${accent === 'violet' ? 'hover:text-[#734db8]' : 'hover:text-[#4b2c83]'}`}>
+          <button onClick={() => setSel(null)} className={`inline-flex items-center gap-1 text-caption font-bold text-neutral-600 ${accent === 'violet' ? 'hover:text-primary-600' : 'hover:text-primary-800'}`}>
             <ChevronLeft size={16} /> 문제 목록
           </button>
           <AreaBadge area={sel.area} subject={sel.subject} />
-          {sel.topic && <span className="text-[11px] font-semibold text-[#734db8]">{sel.topic}</span>}
+          {sel.topic && <span className="text-micro font-semibold text-primary-600">{sel.topic}</span>}
           {isRetentionCheck && (
-            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">장기기억 확인</span>
+            <span className="text-micro font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">장기기억 확인</span>
           )}
           {text && !loading && (
-            <button onClick={() => open(sel, true)} className={`ml-auto inline-flex items-center gap-1 text-[11px] font-bold text-[#8b859b] ${accent === 'violet' ? 'hover:text-[#734db8]' : 'hover:text-[#4b2c83]'}`}><RotateCw size={12} /> 다시 생성</button>
+            <button onClick={() => open(sel, true)} className={`ml-auto inline-flex items-center gap-1 text-micro font-bold text-neutral-500 ${accent === 'violet' ? 'hover:text-primary-600' : 'hover:text-primary-800'}`}><RotateCw size={12} /> 다시 생성</button>
           )}
         </div>
 
-        <div className={`rounded-xl border p-3 mb-3 ${accent === 'violet' ? 'border-[#ece7f6] bg-[#faf9fd]' : 'border-[#eee7f8] bg-[#f1ecfa]'}`}>
-          <p className="text-[11px] font-bold text-[#9a8fb5] mb-1">복습 중인 문제</p>
-          {sel.problem_text && !segments.length && <Body t={sel.problem_text} cls="text-[13px] text-[#30253f] line-clamp-4" />}
-          {sel.problem_text && segments.length > 0 && <p className="text-[11px] text-[#a39bb5]">아래 지문에서 형광펜 구간을 하나씩 복습해 보세요.</p>}
+        <div className={`rounded-xl border p-3 mb-3 ${accent === 'violet' ? 'border-line bg-[#faf9fd]' : 'border-line bg-primary-100'}`}>
+          <p className="text-micro font-bold text-[#9a8fb5] mb-1">복습 중인 문제</p>
+          {sel.problem_text && !segments.length && <Body t={sel.problem_text} cls="text-caption text-neutral-800 line-clamp-4" />}
+          {sel.problem_text && segments.length > 0 && <p className="text-micro text-neutral-500">아래 지문에서 형광펜 구간을 하나씩 복습해 보세요.</p>}
           {images.length > 0 && (
             <div className="mt-2 space-y-2">
-              {images.map((src, i) => <ZoomableImage key={i} src={src} className="w-full max-h-[70vh] object-contain rounded-lg border border-[#eee7f8] bg-white" />)}
+              {images.map((src, i) => <ZoomableImage key={i} src={src} className="w-full max-h-[70vh] object-contain rounded-lg border border-line bg-paper" />)}
             </div>
           )}
         </div>
@@ -235,29 +235,29 @@ export function CoreReview({ notes, subject, onGoRedo }: { notes: Note[]; subjec
         <div className="mb-3"><TrapAnalysis note={sel} /></div>
 
         {/* 핵심 정리 */}
-        <div className={` rounded-2xl border p-3 ${accent === 'violet' ? 'border-[#e0d5f3] bg-[#f3eefb]' : 'border-[#e0d5f3] bg-[#f1ecfa]'}`}>
+        <div className={` rounded-2xl border p-3 ${accent === 'violet' ? 'border-primary-200 bg-[#f3eefb]' : 'border-primary-200 bg-primary-100'}`}>
           {loading ? (
-            <div className="flex items-center justify-center py-8 text-[#8b859b]"><Loader2 className="animate-spin mr-2" size={16} /> 핵심만 뽑고 있어요</div>
+            <div className="flex items-center justify-center py-8 text-neutral-500"><Loader2 className="animate-spin mr-2" size={16} /> 핵심만 뽑고 있어요</div>
           ) : err && !text ? (
             <div className="text-center py-4">
-              <p className="text-[13px] text-red-500 mb-2">{err}</p>
-              <button onClick={() => open(sel)} className={`text-[12px] font-bold text-white rounded-lg px-3 py-1.5 ${accent === 'violet' ? 'bg-[#8f6bd0] hover:bg-[#8f6bd0]' : 'bg-[#734db8] hover:bg-[#734db8]'}`}>다시 시도</button>
+              <p className="text-caption text-red-500 mb-2">{err}</p>
+              <button onClick={() => open(sel)} className={`text-micro font-bold text-white rounded-lg px-3 py-1.5 ${accent === 'violet' ? 'bg-primary-600 hover:bg-primary-600' : 'bg-primary-600 hover:bg-primary-600'}`}>다시 시도</button>
             </div>
           ) : (() => {
             const full = (
               <div className="space-y-2.5">
                 {parseBlocks(text).map((b, i) => (
-                  <div key={i} className={`rounded-xl bg-white shadow-sm border-l-[5px] pl-3.5 pr-3 py-3 ${accent === 'violet' ? 'border-[#e0d5f3]' : 'border-[#734db8]'}`}>
+                  <div key={i} className={`rounded-xl bg-paper shadow-sm border-l-[5px] pl-3.5 pr-3 py-3 ${accent === 'violet' ? 'border-primary-200' : 'border-primary-600'}`}>
                     {b.title && (
                       <p className="mb-1.5">
-                        <span className={`text-[16px] font-extrabold tracking-tight ${accent === 'violet' ? 'text-[#734db8]' : 'text-[#4b2c83]'}`}>{b.title}</span>
+                        <span className={`text-section font-extrabold tracking-tight ${accent === 'violet' ? 'text-primary-600' : 'text-primary-800'}`}>{b.title}</span>
                       </p>
                     )}
                     {b.body && (isMath
-                      ? <MathText text={b.body} className="text-[16px] leading-[1.85] text-[#30253f]" />
+                      ? <MathText text={b.body} className="text-section leading-[1.85] text-neutral-800" />
                       : <div className="space-y-2">
                           {b.body.split(/\n{2,}/).map((p, j) => (
-                            <p key={j} className="text-[16px] leading-[1.85] text-[#30253f] whitespace-pre-wrap tracking-[0.01em]">{p}</p>
+                            <p key={j} className="text-section leading-[1.85] text-neutral-800 whitespace-pre-wrap tracking-[0.01em]">{p}</p>
                           ))}
                         </div>
                     )}
@@ -267,28 +267,28 @@ export function CoreReview({ notes, subject, onGoRedo }: { notes: Note[]; subjec
             );
             if (!segments.length) return full;
             const s = segments[Math.min(step, segments.length - 1)];
-            const nextBtn = `ml-auto inline-flex items-center gap-1 text-[13px] font-bold text-white rounded-lg px-3.5 py-2 ${accent === 'violet' ? 'bg-[#8f6bd0] hover:bg-[#8f6bd0]' : 'bg-[#734db8] hover:bg-[#734db8]'}`;
+            const nextBtn = `ml-auto inline-flex items-center gap-1 text-caption font-bold text-white rounded-lg px-3.5 py-2 ${accent === 'violet' ? 'bg-primary-600 hover:bg-primary-600' : 'bg-primary-600 hover:bg-primary-600'}`;
             return (
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className={`text-[13px] font-extrabold ${accent === 'violet' ? 'text-[#734db8]' : 'text-[#4b2c83]'}`}>구간 복습 {step + 1} / {segments.length}</span>
-                  <button onClick={() => setShowFull(v => !v)} className="text-[11px] font-bold text-[#8b859b] hover:text-[#4b2c83]">{showFull ? '구간 복습' : '전체 핵심'}</button>
+                  <span className={`text-caption font-extrabold ${accent === 'violet' ? 'text-primary-600' : 'text-primary-800'}`}>구간 복습 {step + 1} / {segments.length}</span>
+                  <button onClick={() => setShowFull(v => !v)} className="text-micro font-bold text-neutral-500 hover:text-primary-800">{showFull ? '구간 복습' : '전체 핵심'}</button>
                 </div>
                 {showFull ? full : (
                   <div>
                     {/* 시험지처럼 지문 재구성 + 형광펜 하이라이트(틀렸던·약했던·몰랐던 구간) */}
                     {!isMath && sel.problem_text && (
-                      <div className="rounded-xl bg-white border border-[#eee7f8] p-3.5 mb-2">
-                        <p className="text-[14px] leading-[2] text-[#30253f] whitespace-pre-wrap" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>{hlPassage(sel.problem_text, segments, step)}</p>
+                      <div className="rounded-xl bg-paper border border-line p-3.5 mb-2">
+                        <p className="text-body leading-[2] text-neutral-800 whitespace-pre-wrap" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>{hlPassage(sel.problem_text, segments, step)}</p>
                       </div>
                     )}
                     {/* 현재 구간 코멘트 */}
                     <div className="rounded-xl shadow-sm border-l-[5px] pl-3.5 pr-3 py-3" style={{ borderColor: accent === 'violet' ? '#e0d5f3' : '#734db8', background: HL[step % HL.length] + '55' }}>
-                      {isMath && s.quote && <p className="text-[14px] text-[#30253f] leading-[1.7] mb-2 pb-2 border-b border-dashed border-[#eee7f8]">“{s.quote}”</p>}
-                      {!isMath && s.quote && <p className="text-[12px] font-bold mb-1" style={{ color: accent === 'violet' ? '#734db8' : '#734db8' }}>형광펜 구간: “{s.quote.length > 40 ? s.quote.slice(0, 40) + '…' : s.quote}”</p>}
-                      <p className="text-[16px] leading-[1.8] text-[#30253f] whitespace-pre-wrap">{s.comment}</p>
+                      {isMath && s.quote && <p className="text-body text-neutral-800 leading-[1.7] mb-2 pb-2 border-b border-dashed border-line">“{s.quote}”</p>}
+                      {!isMath && s.quote && <p className="text-micro font-bold mb-1" style={{ color: accent === 'violet' ? '#734db8' : '#734db8' }}>형광펜 구간: “{s.quote.length > 40 ? s.quote.slice(0, 40) + '…' : s.quote}”</p>}
+                      <p className="text-section leading-[1.8] text-neutral-800 whitespace-pre-wrap">{s.comment}</p>
                       <div className="flex items-center gap-2 mt-3">
-                        {step > 0 && <button onClick={() => setStep(step - 1)} className="inline-flex items-center gap-0.5 text-[12px] font-bold text-[#8b859b] px-2 py-1.5"><ChevronLeft size={13} /> 이전</button>}
+                        {step > 0 && <button onClick={() => setStep(step - 1)} className="inline-flex items-center gap-0.5 text-micro font-bold text-neutral-500 px-2 py-1.5"><ChevronLeft size={13} /> 이전</button>}
                         {step < segments.length - 1
                           ? <button onClick={() => setStep(step + 1)} className={nextBtn}>다음 구간 <ChevronRight size={15} /></button>
                           : <button onClick={() => setReachedEnd(true)} className={nextBtn}>복습 끝 · 이해 확인 <ChevronRight size={15} /></button>}
@@ -305,44 +305,44 @@ export function CoreReview({ notes, subject, onGoRedo }: { notes: Note[]; subjec
         {!loading && text && (segments.length === 0 || reachedEnd) && (
           <div className="mt-3">
             {!verdict ? (
-              <div className={`rounded-2xl border p-3.5 ${accent === 'violet' ? 'border-[#e0d5f3] bg-white' : 'border-[#e0d5f3] bg-white'}`}>
-                <p className={`text-[13px] font-extrabold mb-1.5 ${accent === 'violet' ? 'text-[#734db8]' : 'text-[#4b2c83]'}`}>이해 확인</p>
+              <div className={`rounded-2xl border p-3.5 ${accent === 'violet' ? 'border-primary-200 bg-paper' : 'border-primary-200 bg-paper'}`}>
+                <p className={`text-caption font-extrabold mb-1.5 ${accent === 'violet' ? 'text-primary-600' : 'text-primary-800'}`}>이해 확인</p>
                 <div className="mb-2.5"><PastThoughtCard note={sel} defaultOpen /></div>
                 {question
-                  ? <p className="text-[16px] leading-[1.7] text-[#30253f] mb-2.5 whitespace-pre-wrap">{question}</p>
-                  : <p className="text-[13px] text-[#8b859b] mb-2.5">핵심을 내 말로 설명해 보세요. 제대로 교정했는지 확인해 드려요.</p>}
+                  ? <p className="text-section leading-[1.7] text-neutral-800 mb-2.5 whitespace-pre-wrap">{question}</p>
+                  : <p className="text-caption text-neutral-500 mb-2.5">핵심을 내 말로 설명해 보세요. 제대로 교정했는지 확인해 드려요.</p>}
                 <div className="flex items-end gap-1.5">
                   <textarea
                     rows={2} value={answer} onChange={e => setAnswer(e.target.value)}
                     onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitAnswer(); } }}
                     placeholder="핵심을 내 말로 짧게 설명해 주세요 (Enter로 제출)"
                     disabled={grading}
-                    className={`flex-1 border border-[#eee7f8] rounded-xl px-3 py-2 text-[14px] text-[#30253f] outline-none resize-y bg-white disabled:bg-[#f1ecfa] ${accent === 'violet' ? 'focus:border-[#e0d5f3]' : 'focus:border-[#8f6bd0]'}`}
+                    className={`flex-1 border border-line rounded-xl px-3 py-2 text-body text-neutral-800 outline-none resize-y bg-paper disabled:bg-primary-100 ${accent === 'violet' ? 'focus:border-primary-200' : 'focus:border-primary-500'}`}
                   />
                   <button
                     onClick={submitAnswer} disabled={grading || !answer.trim()}
-                    className={`shrink-0 flex items-center justify-center w-10 h-10 rounded-xl text-white transition-colors disabled:opacity-50 ${accent === 'violet' ? 'bg-[#8f6bd0] hover:bg-[#8f6bd0]' : 'bg-[#734db8] hover:bg-[#734db8]'}`}
+                    className={`shrink-0 flex items-center justify-center w-10 h-10 rounded-xl text-white transition-colors disabled:opacity-50 ${accent === 'violet' ? 'bg-primary-600 hover:bg-primary-600' : 'bg-primary-600 hover:bg-primary-600'}`}
                     aria-label="제출"
                   >{grading ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}</button>
                 </div>
-                {err && <p className="text-[12px] text-red-500 mt-2">{err}</p>}
+                {err && <p className="text-micro text-red-500 mt-2">{err}</p>}
               </div>
             ) : verdict.pass ? (
-              <div className="rounded-2xl border border-[#e0d5f3] bg-[#f1ecfa] p-4 text-center">
-                <p className="text-[16px] font-extrabold text-[#4b2c83] mb-1 inline-flex items-center gap-1.5"><Check size={18} /> 교정 완료</p>
-                {verdict.feedback && <p className="text-[14px] leading-[1.7] text-[#30253f] whitespace-pre-wrap mt-1">{verdict.feedback}</p>}
+              <div className="rounded-2xl border border-primary-200 bg-primary-100 p-4 text-center">
+                <p className="text-section font-extrabold text-primary-800 mb-1 inline-flex items-center gap-1.5"><Check size={18} /> 교정 완료</p>
+                {verdict.feedback && <p className="text-body leading-[1.7] text-neutral-800 whitespace-pre-wrap mt-1">{verdict.feedback}</p>}
                 <AnswerFeedback sourceType="core" sourceId={sel.id} label="핵심 정리가 도움이 됐나요?" />
-                <button onClick={() => setSel(null)} className="mt-3 text-[13px] font-bold text-[#4b2c83] underline">다른 문제 복습하기</button>
+                <button onClick={() => setSel(null)} className="mt-3 text-caption font-bold text-primary-800 underline">다른 문제 복습하기</button>
               </div>
             ) : (
-              <div className="rounded-2xl border border-amber-300 bg-[#f1ecfa] p-4">
-                <p className="text-[16px] font-extrabold text-amber-700 mb-1 inline-flex items-center gap-1.5"><RotateCw size={16} /> 한 번 더 볼게요. 아직 핵심이 덜 잡혔어요</p>
-                {verdict.feedback && <p className="text-[14px] leading-[1.8] text-[#30253f] whitespace-pre-wrap mt-1.5">{verdict.feedback}</p>}
-                <p className="text-[13px] text-amber-700 bg-amber-100/60 rounded-lg px-2.5 py-2 mt-3">이 문제는 <b>다시풀기</b>로 넘겼어요. <b>3일 뒤에 다시</b> 나와서 한 번 더 점검해요.</p>
+              <div className="rounded-2xl border border-amber-300 bg-primary-100 p-4">
+                <p className="text-section font-extrabold text-amber-700 mb-1 inline-flex items-center gap-1.5"><RotateCw size={16} /> 한 번 더 볼게요. 아직 핵심이 덜 잡혔어요</p>
+                {verdict.feedback && <p className="text-body leading-[1.8] text-neutral-800 whitespace-pre-wrap mt-1.5">{verdict.feedback}</p>}
+                <p className="text-caption text-amber-700 bg-amber-100/60 rounded-lg px-2.5 py-2 mt-3">이 문제는 <b>다시풀기</b>로 넘겼어요. <b>3일 뒤에 다시</b> 나와서 한 번 더 점검해요.</p>
                 {onGoRedo && (
                   <button
                     onClick={() => onGoRedo(sel)}
-                    className={`w-full mt-3 flex items-center justify-center gap-2 py-2.5 rounded-xl text-white text-sm font-bold ${accent === 'violet' ? 'bg-[#8f6bd0] hover:bg-[#8f6bd0]' : 'bg-[#734db8] hover:bg-[#734db8]'}`}
+                    className={`w-full mt-3 flex items-center justify-center gap-2 py-2.5 rounded-xl text-white text-sm font-bold ${accent === 'violet' ? 'bg-primary-600 hover:bg-primary-600' : 'bg-primary-600 hover:bg-primary-600'}`}
                   ><MessageCircle size={15} /> 지금 다시풀기로 가서 풀기</button>
                 )}
               </div>
@@ -355,7 +355,7 @@ export function CoreReview({ notes, subject, onGoRedo }: { notes: Note[]; subjec
 
   return (
     <div>
-      <p className="text-[12px] text-[#8b859b] mb-2 inline-flex items-center gap-1"><Sparkles size={12} /> 틀렸던 문제에서 <b className={accent === 'violet' ? 'text-[#734db8]' : 'text-[#4b2c83]'}>핵심적으로 알았어야 했던 것</b>을 훑고, 제대로 교정했는지 확인해 보세요. 통과해도 <b>1주일 뒤 한 번 더</b> 짧게 확인해서 진짜 장기기억으로 남았는지 봐요.</p>
+      <p className="text-micro text-neutral-500 mb-2 inline-flex items-center gap-1"><Sparkles size={12} /> 틀렸던 문제에서 <b className={accent === 'violet' ? 'text-primary-600' : 'text-primary-800'}>핵심적으로 알았어야 했던 것</b>을 훑고, 제대로 교정했는지 확인해 보세요. 통과해도 <b>1주일 뒤 한 번 더</b> 짧게 확인해서 진짜 장기기억으로 남았는지 봐요.</p>
       {rows.length === 0 ? (
         <EmptyState emoji="🎯" title="핵심 복습할 오답이 없어요" desc="오답노트에 문제를 올리면 핵심만 빠르게 복습할 수 있어요." />
       ) : (
@@ -364,20 +364,20 @@ export function CoreReview({ notes, subject, onGoRedo }: { notes: Note[]; subjec
             <button
               key={n.id}
               onClick={() => open(n)}
-              className={`w-full text-left rounded-xl border bg-white p-3 transition-colors ${accent === 'violet' ? 'border-[#ece7f6] hover:border-[#e0d5f3]' : 'border-[#eee7f8] hover:border-[#8f6bd0]'}`}
+              className={`w-full text-left rounded-xl border bg-paper p-3 transition-colors ${accent === 'violet' ? 'border-line hover:border-primary-200' : 'border-line hover:border-primary-500'}`}
             >
               <div className="flex items-center gap-2 mb-1">
                 <AreaBadge area={n.area} subject={n.subject} />
-                {n.topic && <span className="text-[11px] font-semibold text-[#734db8]">{n.topic}</span>}
-                {n.source && <span className="text-[11px] text-[#8b859b]">{n.source}</span>}
+                {n.topic && <span className="text-micro font-semibold text-primary-600">{n.topic}</span>}
+                {n.source && <span className="text-micro text-neutral-500">{n.source}</span>}
                 {retentionDueIds.has(n.id) && (
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">장기기억 확인</span>
+                  <span className="text-micro font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">장기기억 확인</span>
                 )}
-                <span className={`ml-auto inline-flex items-center gap-0.5 text-[11px] font-bold ${accent === 'violet' ? 'text-[#734db8]' : 'text-[#4b2c83]'}`}>핵심 보기 <ChevronRight size={13} /></span>
+                <span className={`ml-auto inline-flex items-center gap-0.5 text-micro font-bold ${accent === 'violet' ? 'text-primary-600' : 'text-primary-800'}`}>핵심 보기 <ChevronRight size={13} /></span>
               </div>
               {n.problem_text
-                ? <div className="max-h-[2.9em] overflow-hidden">{isMath ? <MathText text={n.problem_text} className="text-[13px] text-[#6f6a80]" /> : <p className="text-[13px] text-[#6f6a80] break-words">{n.problem_text.replace(/\s+/g, ' ')}</p>}</div>
-                : <p className="text-[12px] text-[#a39bb5]">사진 문제</p>}
+                ? <div className="max-h-[2.9em] overflow-hidden">{isMath ? <MathText text={n.problem_text} className="text-caption text-neutral-600" /> : <p className="text-caption text-neutral-600 break-words">{n.problem_text.replace(/\s+/g, ' ')}</p>}</div>
+                : <p className="text-micro text-neutral-500">사진 문제</p>}
             </button>
           ))}
         </div>

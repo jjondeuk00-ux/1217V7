@@ -150,7 +150,7 @@ export function TransferCalendar() {
   };
   // 접수=라벤더 보라 / 필기=로즈 (전역 테마가 보라라, 초록 대신 보라·로즈로 또렷이 구분)
   const chipCls = (e: Evt) => (e.kind === '접수'
-    ? `bg-[#ede9f8] text-[#734db8] ${e.yego ? 'opacity-55' : ''}`
+    ? `bg-[#ede9f8] text-primary-600 ${e.yego ? 'opacity-55' : ''}`
     : `bg-[#fbe8f0] text-[#c05a86] ${e.yego ? 'opacity-55' : ''}`);
 
   const detailDays = selDay
@@ -160,15 +160,15 @@ export function TransferCalendar() {
   return (
     <div>
       {/* 헤더 + 요강발표 현황 */}
-      <div className="rounded-2xl bg-[#734db8] text-white px-4 py-4 mb-3">
-        <p className="text-[11px] font-bold text-[#c9b8e8]">GGOZIP · 매일 자동 동기화</p>
-        <h2 className="text-[18px] font-black mt-0.5 tracking-tight">2027 편입 공식일정</h2>
-        <p className="text-[12px] text-[#d9ceee] mt-0.5">원서접수·필기 일정을 달력에서 한눈에. 학교를 누르면 상세가 떠.</p>
+      <div className="rounded-2xl bg-primary-600 text-white px-4 py-4 mb-3">
+        <p className="text-micro font-bold text-[#c9b8e8]">GGOZIP · 매일 자동 동기화</p>
+        <h2 className="text-section font-black mt-0.5 tracking-tight">2027 편입 공식일정</h2>
+        <p className="text-micro text-[#d9ceee] mt-0.5">원서접수·필기 일정을 달력에서 한눈에. 학교를 누르면 상세가 떠.</p>
         <div className="flex gap-1.5 mt-3">
           {([['요강발표', summary.요강발표, '#3d8f61'], ['예고', summary.예고, '#c9b8e8'], ['미발표', summary.미발표, '#9b93b5']] as [string, number, string][]).map(([l, n, c]) => (
-            <div key={l} className="flex-1 rounded-xl bg-white/10 px-2.5 py-1.5 text-center">
-              <div className="text-[16px] font-black" style={{ color: c }}>{n}</div>
-              <div className="text-[11px] text-[#d9ceee]">{l}</div>
+            <div key={l} className="flex-1 rounded-xl bg-paper/10 px-2.5 py-1.5 text-center">
+              <div className="text-section font-black" style={{ color: c }}>{n}</div>
+              <div className="text-micro text-[#d9ceee]">{l}</div>
             </div>
           ))}
         </div>
@@ -177,12 +177,12 @@ export function TransferCalendar() {
       {/* 월 이동 + 예고 토글 */}
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-1.5">
-          <button onClick={() => moveMonth(-1)} className="p-1.5 rounded-lg hover:bg-[#f0eef2] text-[#734db8]"><ChevronLeft size={18} /></button>
-          <span className="text-[16px] font-black text-[#30253f] w-[92px] text-center">{cur.y}년 {cur.m + 1}월</span>
-          <button onClick={() => moveMonth(1)} className="p-1.5 rounded-lg hover:bg-[#f0eef2] text-[#734db8]"><ChevronRight size={18} /></button>
+          <button onClick={() => moveMonth(-1)} className="p-1.5 rounded-lg hover:bg-[#f0eef2] text-primary-600"><ChevronLeft size={18} /></button>
+          <span className="text-section font-black text-neutral-800 w-[92px] text-center">{cur.y}년 {cur.m + 1}월</span>
+          <button onClick={() => moveMonth(1)} className="p-1.5 rounded-lg hover:bg-[#f0eef2] text-primary-600"><ChevronRight size={18} /></button>
         </div>
-        <label className="flex items-center gap-1 text-[12px] font-bold text-[#8b859b] cursor-pointer select-none shrink-0 whitespace-nowrap">
-          <input type="checkbox" checked={showYego} onChange={e => setShowYego(e.target.checked)} className="accent-[#734db8]" />
+        <label className="flex items-center gap-1 text-micro font-bold text-neutral-500 cursor-pointer select-none shrink-0 whitespace-nowrap">
+          <input type="checkbox" checked={showYego} onChange={e => setShowYego(e.target.checked)} className="accent-primary-600" />
           예고 포함 <span className="text-[#b6abc7]">(*)</span>
         </label>
       </div>
@@ -190,44 +190,44 @@ export function TransferCalendar() {
       {/* 보고싶은 학교 선택 — 검색 + 체크 */}
       <div className="mb-2">
         <button onClick={() => setPickerOpen(o => !o)}
-          className={`w-full flex items-center gap-2 text-[13px] font-bold px-3 py-2 rounded-xl border transition-colors ${picked.size ? 'bg-[#efe8f8] border-[#d7c3e9] text-[#734db8]' : 'bg-white border-[#e7dcf2] text-[#8b859b]'}`}>
+          className={`w-full flex items-center gap-2 text-caption font-bold px-3 py-2 rounded-xl border transition-colors ${picked.size ? 'bg-[#efe8f8] border-[#d7c3e9] text-primary-600' : 'bg-paper border-[#e7dcf2] text-neutral-500'}`}>
           <Search size={15} />
           {picked.size ? `보고싶은 학교 ${picked.size}곳 보는 중` : '보고싶은 학교 고르기 (전체 보기)'}
           <ChevronRight size={15} className={`ml-auto transition-transform ${pickerOpen ? 'rotate-90' : ''}`} />
         </button>
         {pickerOpen && (
-          <div className="mt-1.5 rounded-xl border border-[#e7dcf2] bg-white p-2.5">
+          <div className="mt-1.5 rounded-xl border border-[#e7dcf2] bg-paper p-2.5">
             <div className="flex items-center gap-2 mb-2">
               <div className="flex-1 flex items-center gap-1.5 bg-[#f7f5fa] rounded-lg px-2.5 py-1.5">
                 <Search size={14} className="text-[#b6abc7]" />
                 <input value={schoolQuery} onChange={e => setSchoolQuery(e.target.value)} placeholder="학교 검색 (예: 건국)"
-                  className="flex-1 bg-transparent text-[13px] outline-none text-[#3f2b59] placeholder-[#b6abc7]" />
+                  className="flex-1 bg-transparent text-caption outline-none text-[#3f2b59] placeholder-[#b6abc7]" />
                 {schoolQuery && <button onClick={() => setSchoolQuery('')} className="text-[#b6abc7]"><X size={14} /></button>}
               </div>
-              {picked.size > 0 && <button onClick={clearPicks} className="text-[12px] font-bold text-[#8b859b] shrink-0">전체 해제</button>}
+              {picked.size > 0 && <button onClick={clearPicks} className="text-micro font-bold text-neutral-500 shrink-0">전체 해제</button>}
             </div>
             <div className="max-h-[220px] overflow-y-auto -mx-0.5">
               {schoolHits.length === 0 ? (
-                <p className="text-[12px] text-[#9b8db0] text-center py-4">검색 결과가 없어.</p>
+                <p className="text-micro text-[#9b8db0] text-center py-4">검색 결과가 없어.</p>
               ) : schoolHits.map(s => {
                 const on = picked.has(s);
                 return (
                   <button key={s} onClick={() => togglePick(s)}
-                    className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left text-[13px] ${on ? 'bg-[#f3eefb] text-[#4b2e6b] font-bold' : 'text-[#3f3a46] hover:bg-[#f7f5fa]'}`}>
-                    <span className={`w-4 h-4 rounded flex items-center justify-center shrink-0 ${on ? 'bg-[#734db8] text-white' : 'border border-[#d7c3e9]'}`}>{on && <Check size={12} />}</span>
+                    className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left text-caption ${on ? 'bg-[#f3eefb] text-[#4b2e6b] font-bold' : 'text-[#3f3a46] hover:bg-[#f7f5fa]'}`}>
+                    <span className={`w-4 h-4 rounded flex items-center justify-center shrink-0 ${on ? 'bg-primary-600 text-white' : 'border border-[#d7c3e9]'}`}>{on && <Check size={12} />}</span>
                     {s}
                   </button>
                 );
               })}
             </div>
-            <p className="text-[11px] text-[#b6abc7] mt-1.5 px-1">아무것도 안 고르면 전체가 보여. 고른 학교는 저장돼.</p>
+            <p className="text-micro text-[#b6abc7] mt-1.5 px-1">아무것도 안 고르면 전체가 보여. 고른 학교는 저장돼.</p>
           </div>
         )}
       </div>
 
       {/* 범례 */}
-      <div className="flex gap-3 mb-2 px-1 text-[11px] font-bold">
-        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-[#ede9f8] border border-[#d6c9ef]" /><span className="text-[#734db8]">원서접수</span></span>
+      <div className="flex gap-3 mb-2 px-1 text-micro font-bold">
+        <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-[#ede9f8] border border-[#d6c9ef]" /><span className="text-primary-600">원서접수</span></span>
         <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-[#fbe8f0] border border-[#f0cdde]" /><span className="text-[#c05a86]">필기</span></span>
         <span className="text-[#b6abc7]">흐린 칩 = 예고(*)</span>
       </div>
@@ -237,7 +237,7 @@ export function TransferCalendar() {
       ) : (
         <>
           {/* 요일 헤더 */}
-          <div className="grid grid-cols-7 text-center text-[11px] font-bold text-[#a39bb5] mb-1">
+          <div className="grid grid-cols-7 text-center text-micro font-bold text-neutral-500 mb-1">
             {WEEK.map((w, i) => <div key={w} className={i === 0 ? 'text-[#d08a8a]' : i === 6 ? 'text-[#8a9fd0]' : ''}>{w}</div>)}
           </div>
           {/* 날짜 밑에 학교명이 바로 뜨는 아젠다형 그리드 */}
@@ -250,13 +250,13 @@ export function TransferCalendar() {
               const dow = i % 7;
               return (
                 <button key={i} onClick={() => setSelDay(sel ? null : date)}
-                  className={`min-h-[64px] flex flex-col items-stretch rounded-lg p-1 text-left transition-colors ${sel ? 'bg-[#efe8f8] ring-1 ring-[#c9b3e4]' : evts.length ? 'bg-[#faf8fd] hover:bg-[#f3eefb]' : 'hover:bg-[#f6f6f4]'}`}>
-                  <span className={`text-[11px] font-bold leading-none mb-0.5 ${dow === 0 ? 'text-[#d08a8a]' : dow === 6 ? 'text-[#8a9fd0]' : 'text-[#6f6a80]'}`}>{d}</span>
+                  className={`min-h-[64px] flex flex-col items-stretch rounded-lg p-1 text-left transition-colors ${sel ? 'bg-[#efe8f8] ring-1 ring-[#c9b3e4]' : evts.length ? 'bg-neutral-50 hover:bg-[#f3eefb]' : 'hover:bg-[#f6f6f4]'}`}>
+                  <span className={`text-micro font-bold leading-none mb-0.5 ${dow === 0 ? 'text-[#d08a8a]' : dow === 6 ? 'text-[#8a9fd0]' : 'text-neutral-600'}`}>{d}</span>
                   <div className="flex flex-col gap-0.5">
                     {evts.slice(0, 2).map((e, k) => (
-                      <span key={k} className={`text-[10px] font-bold leading-tight px-0.5 py-0.5 rounded text-center overflow-hidden ${chipCls(e)}`}>{e.short.slice(0, 2)}</span>
+                      <span key={k} className={`text-micro font-bold leading-tight px-0.5 py-0.5 rounded text-center overflow-hidden ${chipCls(e)}`}>{e.short.slice(0, 2)}</span>
                     ))}
-                    {evts.length > 2 && <span className="text-[10px] font-bold text-[#a58ad6] px-0.5">+{evts.length - 2}</span>}
+                    {evts.length > 2 && <span className="text-micro font-bold text-primary-700 px-0.5">+{evts.length - 2}</span>}
                   </div>
                 </button>
               );
@@ -266,21 +266,21 @@ export function TransferCalendar() {
           {/* 선택일 상세 또는 이번 달 목록 — 날짜 + 학교·유형·시간 */}
           <div className="mt-4">
             {detailDays.length === 0 ? (
-              <p className="text-center text-[13px] text-[#9b8db0] py-6">{selDay ? '이 날은 일정이 없어.' : '이번 달 일정이 아직 없어.'}</p>
+              <p className="text-center text-caption text-[#9b8db0] py-6">{selDay ? '이 날은 일정이 없어.' : '이번 달 일정이 아직 없어.'}</p>
             ) : (
               <div className="space-y-2.5">
                 {detailDays.map(({ date, d, evts }) => (
                   <div key={date} className="flex gap-2.5">
                     <div className="shrink-0 w-9 text-center pt-0.5">
-                      <div className="text-[16px] font-black text-[#4b2e6b] leading-none">{d}</div>
-                      <div className="text-[10px] text-[#a39bb5]">{WEEK[new Date(date).getDay()]}</div>
+                      <div className="text-section font-black text-[#4b2e6b] leading-none">{d}</div>
+                      <div className="text-micro text-neutral-500">{WEEK[new Date(date).getDay()]}</div>
                     </div>
                     <div className="flex-1 flex flex-wrap gap-1.5">
                       {evts.map((e, k) => {
                         const row = rows.find(r => r.school === e.school);
                         return (
                           <button key={k} onClick={() => row && setOpenSchool(row)}
-                            className={`inline-flex items-center gap-1 text-[12px] font-bold px-2 py-1 rounded-lg ${chipCls(e)}`}>
+                            className={`inline-flex items-center gap-1 text-micro font-bold px-2 py-1 rounded-lg ${chipCls(e)}`}>
                             <span>{e.school}{e.yego ? '*' : ''}</span>
                             <span className="font-semibold opacity-80">{e.kind}</span>
                             {e.time && <span className="font-black opacity-90">{e.time}</span>}
@@ -299,30 +299,30 @@ export function TransferCalendar() {
       {/* 학교 상세 모달 */}
       {openSchool && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center" onClick={() => setOpenSchool(null)}>
-          <div className="bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl max-h-[88vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-            <div className="sticky top-0 bg-white flex items-center justify-between px-4 py-3 border-b border-[#f0eef2]">
+          <div className="bg-paper w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl max-h-[88vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+            <div className="sticky top-0 bg-paper flex items-center justify-between px-4 py-3 border-b border-[#f0eef2]">
               <div>
-                <b className="text-[16px] text-[#3f2b59]">{openSchool.school}</b>
-                <span className={`ml-2 text-[11px] font-bold px-1.5 py-0.5 rounded ${isYego(openSchool.status) ? 'text-[#8a6fb0] bg-[#f1ecf7]' : 'text-[#4b2c83] bg-[#f1ecfa]'}`}>{isYego(openSchool.status) ? '예고' : '요강발표'}</span>
+                <b className="text-section text-[#3f2b59]">{openSchool.school}</b>
+                <span className={`ml-2 text-micro font-bold px-1.5 py-0.5 rounded ${isYego(openSchool.status) ? 'text-[#8a6fb0] bg-[#f1ecf7]' : 'text-primary-800 bg-primary-100'}`}>{isYego(openSchool.status) ? '예고' : '요강발표'}</span>
               </div>
-              <button onClick={() => setOpenSchool(null)} className="p-1.5 rounded-lg hover:bg-[#f4f1f8] text-[#734db8]"><X size={18} /></button>
+              <button onClick={() => setOpenSchool(null)} className="p-1.5 rounded-lg hover:bg-[#f4f1f8] text-primary-600"><X size={18} /></button>
             </div>
-            <div className="px-4 py-3 space-y-2.5 text-[13px]">
+            <div className="px-4 py-3 space-y-2.5 text-caption">
               {([['원서접수', openSchool.apply_period], ['필기', openSchool.written_exam], ['면접/실기', openSchool.interview], ['합격발표', openSchool.final_result], ['모집인원(일반)', openSchool.quota_general_text]] as [string, string | null][])
                 .filter(([, v]) => v && v.trim())
                 .map(([label, v]) => (
                   <div key={label}>
-                    <div className="text-[11px] font-bold text-[#8b859b] mb-0.5">{label}</div>
+                    <div className="text-micro font-bold text-neutral-500 mb-0.5">{label}</div>
                     <div className="text-[#3f3a46] leading-relaxed whitespace-pre-wrap">{v}</div>
                   </div>
                 ))}
               {openSchool.guideline_url && (
                 <a href={openSchool.guideline_url} target="_blank" rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[13px] font-bold text-[#734db8] mt-1">
+                  className="inline-flex items-center gap-1 text-caption font-bold text-primary-600 mt-1">
                   <ExternalLink size={14} /> 공식 모집요강 보기
                 </a>
               )}
-              <p className="text-[11px] text-[#b6abc7] pt-1">출처: 각 대학 입학처. 정확한 일정은 공식 요강을 꼭 확인해줘.</p>
+              <p className="text-micro text-[#b6abc7] pt-1">출처: 각 대학 입학처. 정확한 일정은 공식 요강을 꼭 확인해줘.</p>
             </div>
           </div>
         </div>

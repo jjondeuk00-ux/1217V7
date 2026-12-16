@@ -117,8 +117,8 @@ export function SyntaxDrill({ onBack, onFinish, limit = 10, finishLabel = '구�
       <div className="space-y-3">
         <DrillHeader title="구문 복습" onBack={onBack} />
         <Card className="text-center py-8">
-          <p className="text-[16px] font-bold text-[#30253f]">오늘 구문 복습을 마쳤어요</p>
-          <p className="text-[13px] text-[#6f6a80] mt-1">{stats.done}문장 중 {stats.correct}문장을 맞혔어요. 다시 볼 문장은 내일 나와요.</p>
+          <p className="text-section font-bold text-neutral-800">오늘 구문 복습을 마쳤어요</p>
+          <p className="text-caption text-neutral-600 mt-1">{stats.done}문장 중 {stats.correct}문장을 맞혔어요. 다시 볼 문장은 내일 나와요.</p>
         </Card>
         <PrimaryButton onClick={() => onFinish?.(stats)}>{finishLabel}</PrimaryButton>
       </div>
@@ -126,7 +126,7 @@ export function SyntaxDrill({ onBack, onFinish, limit = 10, finishLabel = '구�
   }
 
   const nextLabel = idx === items.length - 1 ? finishLabel : '확인했어요 · 다음 문장';
-  const prevLink = idx > 0 && <button type="button" onClick={goPrev} disabled={saving} className="block mx-auto text-[13px] font-bold text-[#734db8]">이전 문장</button>;
+  const prevLink = idx > 0 && <button type="button" onClick={goPrev} disabled={saving} className="block mx-auto text-caption font-bold text-primary-600">이전 문장</button>;
 
   const head = (
     <>
@@ -138,42 +138,42 @@ export function SyntaxDrill({ onBack, onFinish, limit = 10, finishLabel = '구�
   // 해석 피드백 (WF 16)
   if (checked) {
     const aiCorrect = override ?? (ai?.verdict === 'correct');
-    const tone = aiCorrect ? 'bg-[#e9f4ee]' : 'bg-[#f1ecfa]';
+    const tone = aiCorrect ? 'bg-success-soft' : 'bg-primary-100';
     return (
       <div className="space-y-3">
         {head}
         {aiLoading || analyzing ? (
-          <div className="rounded-[20px] px-4 py-3.5 bg-[#f4f0fb]">
-            <p className="text-[14px] font-bold text-[#30253f] inline-flex items-center gap-1.5"><Loader2 size={14} className="animate-spin" /> 해석을 채점하고 있어요</p>
+          <div className="rounded-card px-4 py-3.5 bg-primary-50">
+            <p className="text-body font-bold text-neutral-800 inline-flex items-center gap-1.5"><Loader2 size={14} className="animate-spin" /> 해석을 채점하고 있어요</p>
           </div>
         ) : ai ? (
-          <div className={`rounded-[20px] px-4 py-3.5 ${tone}`}>
-            <p className="text-[16px] font-bold text-[#30253f]">{ai.title}</p>
-            {ai.comment && <p className="text-[13px] text-[#4a4458] mt-1 leading-relaxed">{ai.comment}</p>}
+          <div className={`rounded-card px-4 py-3.5 ${tone}`}>
+            <p className="text-section font-bold text-neutral-800">{ai.title}</p>
+            {ai.comment && <p className="text-caption text-[#4a4458] mt-1 leading-relaxed">{ai.comment}</p>}
           </div>
         ) : (
-          <div className="rounded-[20px] px-4 py-3.5 bg-[#f4f0fb]">
-            <p className="text-[16px] font-bold text-[#30253f]">내 해석과 비교해 보세요</p>
-            <p className="text-[13px] text-[#6f6a80] mt-1">정답 해석·문장 구조를 보고 맞았는지 체크해 주세요.</p>
+          <div className="rounded-card px-4 py-3.5 bg-primary-50">
+            <p className="text-section font-bold text-neutral-800">내 해석과 비교해 보세요</p>
+            <p className="text-caption text-neutral-600 mt-1">정답 해석·문장 구조를 보고 맞았는지 체크해 주세요.</p>
           </div>
         )}
         <Card>
-          <p className="text-[16px] font-bold text-[#30253f] mb-1.5">원문과 내 해석</p>
-          <p className="text-[16px] font-bold text-[#1a1721] leading-snug break-words">{cur.sentence}</p>
-          <p className="text-[12px] font-bold text-[#6f6a80] mt-3">내 해석</p>
-          <p className="text-[14px] text-[#1a1721] mt-0.5 whitespace-pre-wrap">{input}</p>
-          <div className="mt-3 rounded-[14px] bg-[#f4f0fb] px-4 py-3">
-            <p className="text-[12px] font-bold text-[#734db8]">정답 해석</p>
-            {analyzing ? <p className="text-[13px] text-[#6f6a80] mt-1 inline-flex items-center gap-1"><Loader2 size={13} className="animate-spin" /> 문장을 분석하고 있어요</p>
-              : cur.translation ? <p className="text-[16px] font-bold text-[#734db8] mt-0.5 leading-relaxed">{cur.translation}</p>
-              : <p className="text-[13px] text-[#6f6a80] mt-1">{err || '정답 해석이 아직 없어요.'}</p>}
+          <p className="text-section font-bold text-neutral-800 mb-1.5">원문과 내 해석</p>
+          <p className="text-section font-bold text-neutral-900 leading-snug break-words">{cur.sentence}</p>
+          <p className="text-micro font-bold text-neutral-600 mt-3">내 해석</p>
+          <p className="text-body text-neutral-900 mt-0.5 whitespace-pre-wrap">{input}</p>
+          <div className="mt-3 rounded-control bg-primary-50 px-4 py-3">
+            <p className="text-micro font-bold text-primary-600">정답 해석</p>
+            {analyzing ? <p className="text-caption text-neutral-600 mt-1 inline-flex items-center gap-1"><Loader2 size={13} className="animate-spin" /> 문장을 분석하고 있어요</p>
+              : cur.translation ? <p className="text-section font-bold text-primary-600 mt-0.5 leading-relaxed">{cur.translation}</p>
+              : <p className="text-caption text-neutral-600 mt-1">{err || '정답 해석이 아직 없어요.'}</p>}
           </div>
         </Card>
         {ai && ai.missed.length > 0 && (
           <LabeledCard label="놓친 부분">
             <ul className="space-y-2">
               {ai.missed.map((m, i) => (
-                <li key={i} className="text-[14px] text-[#30253f] leading-relaxed"><span className="font-bold">{m.part}</span>{m.note ? ` ${m.note}` : ''}</li>
+                <li key={i} className="text-body text-neutral-800 leading-relaxed"><span className="font-bold">{m.part}</span>{m.note ? ` ${m.note}` : ''}</li>
               ))}
             </ul>
           </LabeledCard>
@@ -183,8 +183,8 @@ export function SyntaxDrill({ onBack, onFinish, limit = 10, finishLabel = '구�
             <div className="space-y-2">
               {ai.parts.map((p, i) => (
                 <div key={i} className="flex items-start gap-2">
-                  <span className="shrink-0 rounded-lg bg-[#f1ecfa] text-[#734db8] text-[11px] font-bold px-2 py-[3px]">{p.label}</span>
-                  <span className="text-[14px] text-[#1a1721] leading-relaxed break-words min-w-0">{p.text}</span>
+                  <span className="shrink-0 rounded-lg bg-primary-100 text-primary-600 text-micro font-bold px-2 py-[3px]">{p.label}</span>
+                  <span className="text-body text-neutral-900 leading-relaxed break-words min-w-0">{p.text}</span>
                 </div>
               ))}
             </div>
@@ -195,16 +195,16 @@ export function SyntaxDrill({ onBack, onFinish, limit = 10, finishLabel = '구�
         <BriefCards brief={cur.brief} loading={briefLoading} />
         {ai ? (
           <>
-            <button onClick={() => grade(aiCorrect)} disabled={saving || analyzing || aiLoading} className="w-full rounded-[14px] py-3.5 bg-[#734db8] text-white text-[16px] font-bold disabled:opacity-50">{nextLabel}</button>
-            <button onClick={() => setOverride(!aiCorrect)} disabled={saving} className="block mx-auto text-[13px] text-[#734db8] underline">{aiCorrect ? '다시 볼게요' : '맞은 걸로 할게요'}</button>
+            <button onClick={() => grade(aiCorrect)} disabled={saving || analyzing || aiLoading} className="w-full rounded-control py-3.5 bg-primary-600 text-white text-section font-bold disabled:opacity-50">{nextLabel}</button>
+            <button onClick={() => setOverride(!aiCorrect)} disabled={saving} className="block mx-auto text-caption text-primary-600 underline">{aiCorrect ? '다시 볼게요' : '맞은 걸로 할게요'}</button>
           </>
         ) : (
           <div className="flex gap-2">
-            <button onClick={() => grade(false)} disabled={saving || analyzing || aiLoading} className="flex-1 rounded-[14px] py-3.5 bg-[#f1ecfa] text-[#4b2c83] text-[16px] font-bold disabled:opacity-50">다시 볼게요</button>
-            <button onClick={() => grade(true)} disabled={saving || analyzing || aiLoading} className="flex-1 rounded-[14px] py-3.5 bg-[#734db8] text-white text-[16px] font-bold disabled:opacity-50">{idx === items.length - 1 ? finishLabel : '맞았어요 · 다음 문장'}</button>
+            <button onClick={() => grade(false)} disabled={saving || analyzing || aiLoading} className="flex-1 rounded-control py-3.5 bg-primary-100 text-primary-800 text-section font-bold disabled:opacity-50">다시 볼게요</button>
+            <button onClick={() => grade(true)} disabled={saving || analyzing || aiLoading} className="flex-1 rounded-control py-3.5 bg-primary-600 text-white text-section font-bold disabled:opacity-50">{idx === items.length - 1 ? finishLabel : '맞았어요 · 다음 문장'}</button>
           </div>
           )}
-        {!aiCorrect && ai ? <p className="text-[12px] text-[#8b859b] text-center">다시 볼 문장은 내일 복습에 다시 나와요.</p> : !ai && <p className="text-[12px] text-[#8b859b] text-center">다시 볼게요를 누르면 내일 복습에 다시 나와요.</p>}
+        {!aiCorrect && ai ? <p className="text-micro text-neutral-500 text-center">다시 볼 문장은 내일 복습에 다시 나와요.</p> : !ai && <p className="text-micro text-neutral-500 text-center">다시 볼게요를 누르면 내일 복습에 다시 나와요.</p>}
         {prevLink}
       </div>
     );
@@ -215,14 +215,14 @@ export function SyntaxDrill({ onBack, onFinish, limit = 10, finishLabel = '구�
     <div className="space-y-3">
       {head}
       <Card>
-        <p className="text-[13px] text-[#6f6a80] mb-1.5">문장을 자연스럽게 해석해 보세요</p>
-        <p className="text-[16px] font-bold text-[#1a1721] leading-snug break-words">{cur.sentence}</p>
+        <p className="text-caption text-neutral-600 mb-1.5">문장을 자연스럽게 해석해 보세요</p>
+        <p className="text-section font-bold text-neutral-900 leading-snug break-words">{cur.sentence}</p>
       </Card>
       <Card>
-        <p className="text-[16px] font-bold text-[#30253f] mb-2">내 해석</p>
+        <p className="text-section font-bold text-neutral-800 mb-2">내 해석</p>
         <textarea rows={3} value={input} onChange={e => setInput(e.target.value)} placeholder="해석을 입력해 주세요"
-          className="w-full rounded-[14px] border border-transparent bg-[#f6f3fb] px-4 py-3 text-[16px] text-[#1a1721] outline-none focus:border-[#a58ad6] resize-y" />
-        <p className="text-[12px] text-[#6f6a80] mt-2">주어·동사·수식어를 빠짐없이 살펴봐요.</p>
+          className="w-full rounded-control border border-transparent bg-neutral-100 px-4 py-3 text-section text-neutral-900 outline-none focus:border-primary-400 resize-y" />
+        <p className="text-micro text-neutral-600 mt-2">주어·동사·수식어를 빠짐없이 살펴봐요.</p>
       </Card>
       <PrimaryButton onClick={check} disabled={!input.trim()}>해석 확인</PrimaryButton>
     </div>

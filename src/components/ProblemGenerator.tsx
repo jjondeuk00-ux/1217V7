@@ -343,33 +343,33 @@ export function ProblemGenerator({ notes, subject, lockMode }: { notes: Note[]; 
     openPrint(`편입 맞춤 해설지 ${date}`, `<div class="head"><h1>정답 및 해설</h1><div class="meta">${metaLine(date)}</div></div>${key}`);
   }
 
-  const accentBtn = isMath ? 'bg-[#8f6bd0] hover:bg-[#8f6bd0]' : 'bg-[#734db8] hover:bg-[#734db8]';
+  const accentBtn = isMath ? 'bg-primary-600 hover:bg-primary-600' : 'bg-primary-600 hover:bg-primary-600';
   const T = (t: string, cls = '') => (isMath ? <MathText text={t} className={cls} /> : <span className={`whitespace-pre-wrap ${cls}`}>{t}</span>);
 
   return (
-    <div className="rounded-2xl border border-[#eee7f8] bg-white p-4">
+    <div className="rounded-2xl border border-line bg-paper p-4">
       {/* 모드: 학교별 맞춤 / 약점 맞춤 (lockMode면 상위 탭이 고정하므로 토글 숨김) */}
       {!lockMode && (
         <div className="flex items-center gap-1.5 mb-2.5">
           {([['school', '🏫 학교별'], ['weakness', '🎯 약점'], ['twin', '👯 쌍둥이']] as [Mode, string][]).map(([m, l]) => (
             <button key={m} onClick={() => { setMode(m); setProbs([]); setPicked({}); setSessionId(null); setErr(''); resetAttempts(); }}
-              className={`flex-1 text-[13px] font-bold py-2 rounded-xl border transition-colors ${mode === m ? (isMath ? 'bg-[#f1ecfa] text-[#734db8] border-[#e0d5f3]' : 'bg-[#f1ecfa] text-[#4b2c83] border-[#e0d5f3]') : 'bg-white text-[#8b859b] border-[#eee7f8]'}`}>{l}</button>
+              className={`flex-1 text-caption font-bold py-2 rounded-xl border transition-colors ${mode === m ? (isMath ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-primary-100 text-primary-800 border-primary-200') : 'bg-paper text-neutral-500 border-line'}`}>{l}</button>
           ))}
         </div>
       )}
-      <p className="text-[12px] text-[#8b859b] mb-3">
+      <p className="text-micro text-neutral-500 mb-3">
         {mode === 'school'
-          ? <>지문은 <b>GRE·해외 원서·전공서적</b>에서 발췌하고, 문제는 <b className="text-[#4b2c83]">고른 학교 기출 스타일</b>대로 내줘. 과거 오답과 비슷하면 비교 인사이트도.</>
+          ? <>지문은 <b>GRE·해외 원서·전공서적</b>에서 발췌하고, 문제는 <b className="text-primary-800">고른 학교 기출 스타일</b>대로 내줘. 과거 오답과 비슷하면 비교 인사이트도.</>
           : mode === 'twin'
-          ? <>오답노트에서 <b className="text-[#4b2c83]">문제 하나를 고르면</b>, 같은 <b>유형·개념·난이도</b>의 <b className="text-[#4b2c83]">쌍둥이 문제</b>를 새로 만들어줘(지문·숫자·선지는 전부 새로). 같은 함정을 다시 연습!</>
-          : <>지문은 <b>GRE·해외 원서·전공서적</b>에서 발췌하고, 문제는 <b className="text-[#4b2c83]">편입 빈출 범용 스타일</b>로. 그동안 틀린 유형·사고와 비교해 인사이트를 줘.</>}
+          ? <>오답노트에서 <b className="text-primary-800">문제 하나를 고르면</b>, 같은 <b>유형·개념·난이도</b>의 <b className="text-primary-800">쌍둥이 문제</b>를 새로 만들어줘(지문·숫자·선지는 전부 새로). 같은 함정을 다시 연습!</>
+          : <>지문은 <b>GRE·해외 원서·전공서적</b>에서 발췌하고, 문제는 <b className="text-primary-800">편입 빈출 범용 스타일</b>로. 그동안 틀린 유형·사고와 비교해 인사이트를 줘.</>}
       </p>
 
       {/* 영역/단원 */}
       <div className="flex gap-1.5 flex-wrap mb-2">
         {areas.map(a => (
           <button key={a} onClick={() => setArea(v => v === a ? '' : a)}
-            className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors ${area === a ? (isMath ? 'bg-[#f1ecfa] text-[#734db8] border-[#e0d5f3]' : 'bg-[#f1ecfa] text-[#4b2c83] border-[#e0d5f3]') : 'bg-white text-[#6f6a80] border-[#eee7f8]'}`}>
+            className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors ${area === a ? (isMath ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-primary-100 text-primary-800 border-primary-200') : 'bg-paper text-neutral-600 border-line'}`}>
             {a}
           </button>
         ))}
@@ -379,19 +379,19 @@ export function ProblemGenerator({ notes, subject, lockMode }: { notes: Note[]; 
       <div className="flex items-center gap-1.5 mb-2 flex-wrap">
         {mode === 'school' && (
           <>
-            <span className="text-[11px] font-bold text-[#8b859b] shrink-0">🎓 학교</span>
+            <span className="text-micro font-bold text-neutral-500 shrink-0">🎓 학교</span>
             <input type="text" list="pg-schools" value={school} onChange={e => setSchool(e.target.value)}
-              placeholder="목표 학교 고르거나 입력" className="flex-1 min-w-[140px] border border-[#eee7f8] rounded-lg px-2.5 py-1.5 text-[13px] outline-none focus:border-[#8f6bd0]" />
+              placeholder="목표 학교 고르거나 입력" className="flex-1 min-w-[140px] border border-line rounded-lg px-2.5 py-1.5 text-caption outline-none focus:border-primary-500" />
             <datalist id="pg-schools">
               {ALL_SCHOOLS.map(s => <option key={s} value={s} />)}
             </datalist>
           </>
         )}
         <>
-            <span className="text-[11px] font-bold text-[#8b859b] shrink-0 ml-1">개수</span>
-            <div className="inline-flex gap-1 p-0.5 rounded-lg bg-[#f1ecfa] border border-[#eee7f8]">
+            <span className="text-micro font-bold text-neutral-500 shrink-0 ml-1">개수</span>
+            <div className="inline-flex gap-1 p-0.5 rounded-lg bg-primary-100 border border-line">
               {COUNTS.map(c => (
-                <button key={c} onClick={() => setCount(c)} className={`text-[13px] font-bold px-2.5 py-1 rounded-md ${count === c ? 'bg-white text-[#4b2c83] shadow-sm' : 'text-[#8b859b]'}`}>{c}</button>
+                <button key={c} onClick={() => setCount(c)} className={`text-caption font-bold px-2.5 py-1 rounded-md ${count === c ? 'bg-paper text-primary-800 shadow-sm' : 'text-neutral-500'}`}>{c}</button>
               ))}
             </div>
           </>
@@ -402,22 +402,22 @@ export function ProblemGenerator({ notes, subject, lockMode }: { notes: Note[]; 
         <div className="mb-2.5">
           {/* 쌍둥이 종류 */}
           <div className="mb-2">
-            <p className="text-[12px] font-bold text-[#6f6a80] mb-1">🧬 쌍둥이 종류</p>
+            <p className="text-micro font-bold text-neutral-600 mb-1">🧬 쌍둥이 종류</p>
             <div className="flex gap-1.5">
               {([['same', '같은 지문·다른 유형'], ['similar', '비슷한 유형·새 지문']] as ['same' | 'similar', string][]).map(([k, l]) => (
                 <button key={k} onClick={() => setTwinKind(k)}
-                  className={`flex-1 text-[11px] font-bold py-1.5 px-1 rounded-lg border transition-colors ${twinKind === k ? (isMath ? 'bg-[#f1ecfa] text-[#734db8] border-[#e0d5f3]' : 'bg-[#f1ecfa] text-[#4b2c83] border-[#e0d5f3]') : 'bg-white text-[#8b859b] border-[#eee7f8]'}`}>{l}</button>
+                  className={`flex-1 text-micro font-bold py-1.5 px-1 rounded-lg border transition-colors ${twinKind === k ? (isMath ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-primary-100 text-primary-800 border-primary-200') : 'bg-paper text-neutral-500 border-line'}`}>{l}</button>
               ))}
             </div>
-            <p className="text-[11px] text-[#a39bb5] mt-1">
+            <p className="text-micro text-neutral-500 mt-1">
               {twinKind === 'same'
                 ? '원본 지문은 그대로, 묻는 유형만 다르게 — 같은 글을 다른 각도로 읽어야 풀려'
                 : '내가 걸렸던 함정 구조는 그대로, 지문·소재는 새로 (GRE·전공서적 원서)'}
             </p>
           </div>
-          <p className="text-[12px] font-bold text-[#6f6a80] mb-1.5">👯 쌍둥이로 만들 오답 고르기 {area ? `· ${area}` : ''}</p>
+          <p className="text-micro font-bold text-neutral-600 mb-1.5">👯 쌍둥이로 만들 오답 고르기 {area ? `· ${area}` : ''}</p>
           {twinNotes.length === 0 ? (
-            <p className="text-[12px] text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2">
+            <p className="text-micro text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2">
               이 {isMath ? '과목' : '영역'}에 문제 원문이 있는 오답노트가 아직 없어. 오답노트에 문제를 등록하거나 {area ? '영역 선택을 풀어봐.' : '다른 과목을 골라봐.'}
             </p>
           ) : (
@@ -427,13 +427,13 @@ export function ProblemGenerator({ notes, subject, lockMode }: { notes: Note[]; 
                 const preview = (n.problem_text || '').replace(/\s+/g, ' ').trim().slice(0, 70);
                 return (
                   <button key={n.id} onClick={() => setTwinNoteId(on ? '' : n.id)}
-                    className={`w-full text-left rounded-lg border px-3 py-2 transition-colors ${on ? (isMath ? 'border-[#734db8] bg-[#f1ecfa]' : 'border-[#8f6bd0] bg-[#f1ecfa]') : 'border-[#eee7f8] bg-white hover:border-[#8f6bd0]'}`}>
+                    className={`w-full text-left rounded-lg border px-3 py-2 transition-colors ${on ? (isMath ? 'border-primary-600 bg-primary-100' : 'border-primary-500 bg-primary-100') : 'border-line bg-paper hover:border-primary-500'}`}>
                     <div className="flex items-center gap-1.5">
-                      <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${on ? 'bg-[#734db8] text-white' : 'bg-[#f1ecfa] text-[#8b859b]'}`}>{n.area || (isMath ? '수학' : '영어')}</span>
-                      {n.topic && <span className="text-[11px] text-[#a39bb5]">{n.topic}</span>}
-                      {on && <Check size={13} className="text-[#4b2c83] ml-auto" />}
+                      <span className={`text-micro font-bold px-1.5 py-0.5 rounded ${on ? 'bg-primary-600 text-white' : 'bg-primary-100 text-neutral-500'}`}>{n.area || (isMath ? '수학' : '영어')}</span>
+                      {n.topic && <span className="text-micro text-neutral-500">{n.topic}</span>}
+                      {on && <Check size={13} className="text-primary-800 ml-auto" />}
                     </div>
-                    <p className="text-[12px] text-[#30253f] mt-1 line-clamp-2">{preview || '(원문 미리보기 없음)'}</p>
+                    <p className="text-micro text-neutral-800 mt-1 line-clamp-2">{preview || '(원문 미리보기 없음)'}</p>
                   </button>
                 );
               })}
@@ -448,10 +448,10 @@ export function ProblemGenerator({ notes, subject, lockMode }: { notes: Note[]; 
       )}
 
       {autoWeak && !notReady && mode !== 'twin' && (
-        <p className="text-[12px] text-[#8b859b] mb-2.5">🔎 분석된 약점: <b className="text-[#6f6a80]">{autoWeak}</b> {area ? '' : '(영역 고르면 더 정확)'}</p>
+        <p className="text-micro text-neutral-500 mb-2.5">🔎 분석된 약점: <b className="text-neutral-600">{autoWeak}</b> {area ? '' : '(영역 고르면 더 정확)'}</p>
       )}
       {notReady && (
-        <p className="text-[12px] text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 mb-2.5">
+        <p className="text-micro text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 mb-2.5">
           🚧 <b>‘{school.trim()}’</b> 기출 자료는 아직 준비 전이라 이 학교 맞춤 출제는 <b>기능 구현 전</b>이야. 학교를 비우면 편입 공통 스타일로 생성할 수 있어.
         </p>
       )}
@@ -464,21 +464,21 @@ export function ProblemGenerator({ notes, subject, lockMode }: { notes: Note[]; 
         </button>
         {probs.length > 0 && !loading && (
           <>
-            <button onClick={exportPdf} className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-[#eee7f8] bg-white text-[13px] font-bold text-[#6f6a80] hover:border-[#8f6bd0]">
+            <button onClick={exportPdf} className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-line bg-paper text-caption font-bold text-neutral-600 hover:border-primary-500">
               <FileDown size={15} /> 시험지
             </button>
-            <button onClick={exportAnswerPdf} className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-[#eee7f8] bg-white text-[13px] font-bold text-[#6f6a80] hover:border-[#8f6bd0]">
+            <button onClick={exportAnswerPdf} className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-line bg-paper text-caption font-bold text-neutral-600 hover:border-primary-500">
               <FileDown size={15} /> 해설지
             </button>
           </>
         )}
       </div>
-      {err && <p className="text-[12px] text-red-500 mt-2">{err}</p>}
+      {err && <p className="text-micro text-red-500 mt-2">{err}</p>}
 
       {/* 지난 생성 문제 (지금 푸는 세트가 없을 때) */}
       {probs.length === 0 && !loading && pastSessions.length > 0 && (
         <div className="mt-4">
-          <p className="text-[12px] font-bold text-[#6f6a80] mb-1.5">🗂️ 지난 생성 문제</p>
+          <p className="text-micro font-bold text-neutral-600 mb-1.5">🗂️ 지난 생성 문제</p>
           <div className="space-y-1.5">
             {pastSessions.map(s => {
               const qs = s.problems || [];
@@ -486,10 +486,10 @@ export function ProblemGenerator({ notes, subject, lockMode }: { notes: Note[]; 
               const done = Object.keys(pk).length;
               const correct = Object.entries(pk).filter(([i, l]) => qs[Number(i)]?.answer === l).length;
               return (
-                <button key={s.id} onClick={() => openSession(s)} className="w-full text-left rounded-lg border border-[#eee7f8] bg-white px-3 py-2 hover:border-[#8f6bd0] flex items-center gap-2">
-                  <span className="text-[13px] font-bold text-[#30253f]">{s.area || (isMath ? '수학' : '영어')}{s.school ? ` · ${s.school}` : ''}</span>
-                  <span className="text-[11px] text-[#8b859b]">{qs.length}문항 · {done > 0 ? `${correct}/${done} 정답` : '미완료'}</span>
-                  <span className="text-[11px] text-[#a39bb5] ml-auto">{new Date(s.created_at).toLocaleDateString('ko-KR')}</span>
+                <button key={s.id} onClick={() => openSession(s)} className="w-full text-left rounded-lg border border-line bg-paper px-3 py-2 hover:border-primary-500 flex items-center gap-2">
+                  <span className="text-caption font-bold text-neutral-800">{s.area || (isMath ? '수학' : '영어')}{s.school ? ` · ${s.school}` : ''}</span>
+                  <span className="text-micro text-neutral-500">{qs.length}문항 · {done > 0 ? `${correct}/${done} 정답` : '미완료'}</span>
+                  <span className="text-micro text-neutral-500 ml-auto">{new Date(s.created_at).toLocaleDateString('ko-KR')}</span>
                 </button>
               );
             })}
@@ -498,7 +498,7 @@ export function ProblemGenerator({ notes, subject, lockMode }: { notes: Note[]; 
       )}
 
       {probs.length > 0 && (
-        <button onClick={() => { setProbs([]); setPicked({}); setSessionId(null); resetAttempts(); loadPastSessions(); }} className="mt-3 text-[12px] font-bold text-[#8b859b] hover:text-[#4b2c83]">지난 생성 목록</button>
+        <button onClick={() => { setProbs([]); setPicked({}); setSessionId(null); resetAttempts(); loadPastSessions(); }} className="mt-3 text-micro font-bold text-neutral-500 hover:text-primary-800">지난 생성 목록</button>
       )}
 
       {/* 문제 풀이 타이머 (문제별 시간 측정) */}
@@ -512,18 +512,18 @@ export function ProblemGenerator({ notes, subject, lockMode }: { notes: Note[]; 
         const phase: 'first' | 'reasoning' | 'retry' | 'done' =
           pick !== null ? 'done' : fw == null ? 'first' : retry ? 'retry' : 'reasoning';
         return (
-          <div key={qi} className="mt-4 pt-4 border-t border-dashed border-[#eee7f8]">
+          <div key={qi} className="mt-4 pt-4 border-t border-dashed border-line">
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="text-[13px] font-extrabold text-[#6f6a80]">문제 {qi + 1}</span>
+              <span className="text-caption font-extrabold text-neutral-600">문제 {qi + 1}</span>
               {prob.twinKind && (
-                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${prob.twinKind === 'same' ? 'bg-[#eaf1fb] text-[#2f6fb3]' : 'bg-[#f2f0fb] text-[#6a5f86]'}`}>
+                <span className={`text-micro font-bold px-1.5 py-0.5 rounded ${prob.twinKind === 'same' ? 'bg-[#eaf1fb] text-[#2f6fb3]' : 'bg-[#f2f0fb] text-[#6a5f86]'}`}>
                   {prob.twinKind === 'same' ? '같은 지문·다른 유형' : '비슷한 새 문제'}
                 </span>
               )}
-              {prob.source && <span className="text-[11px] text-[#a39bb5]">· 출처: {prob.source}</span>}
+              {prob.source && <span className="text-micro text-neutral-500">· 출처: {prob.source}</span>}
               {sessionId && (
                 <button onClick={() => { setAnnotQi(v => v === qi ? null : qi); setErase(false); }}
-                  className={`ml-auto inline-flex items-center gap-1 text-[11px] font-bold rounded-md px-1.5 py-0.5 ${annotQi === qi ? 'bg-[#734db8] text-white' : 'text-[#8b859b] hover:text-[#4b2c83]'}`}>
+                  className={`ml-auto inline-flex items-center gap-1 text-micro font-bold rounded-md px-1.5 py-0.5 ${annotQi === qi ? 'bg-primary-600 text-white' : 'text-neutral-500 hover:text-primary-800'}`}>
                   <Pencil size={12} /> 필기
                 </button>
               )}
@@ -532,27 +532,27 @@ export function ProblemGenerator({ notes, subject, lockMode }: { notes: Note[]; 
               <div className="flex items-center gap-1.5 mb-2 flex-wrap">
                 {PEN_COLORS.map(c => (
                   <button key={c} onClick={() => { setPenColor(c); setErase(false); }} aria-label="펜 색"
-                    className={`w-6 h-6 rounded-full border-2 ${!erase && penColor === c ? 'border-[#734db8] scale-110' : 'border-white'} shadow`} style={{ background: c }} />
+                    className={`w-6 h-6 rounded-full border-2 ${!erase && penColor === c ? 'border-primary-600 scale-110' : 'border-paper'} shadow`} style={{ background: c }} />
                 ))}
                 {[2, 3.5, 6].map(w => (
                   <button key={w} onClick={() => { setPenWidth(w); setErase(false); }} aria-label="펜 굵기"
-                    className={`w-6 h-6 rounded-lg border flex items-center justify-center ${!erase && penWidth === w ? 'border-[#734db8] bg-[#f1ecfa]' : 'border-[#eee7f8] bg-white'}`}>
+                    className={`w-6 h-6 rounded-lg border flex items-center justify-center ${!erase && penWidth === w ? 'border-primary-600 bg-primary-100' : 'border-line bg-paper'}`}>
                     <span className="rounded-full bg-[#333]" style={{ width: w + 1, height: w + 1 }} />
                   </button>
                 ))}
-                <button onClick={() => setErase(e => !e)} className={`inline-flex items-center gap-1 text-[11px] font-bold rounded-lg px-2 py-1 border ${erase ? 'bg-amber-100 border-amber-300 text-amber-700' : 'bg-white border-[#eee7f8] text-[#6f6a80]'}`}><Eraser size={13} /> 지우개</button>
-                <button onClick={() => annotRef.current?.undo()} className="inline-flex items-center gap-1 text-[11px] font-bold rounded-lg px-2 py-1 bg-white border border-[#eee7f8] text-[#6f6a80]"><Undo2 size={13} /> 취소</button>
-                <button onClick={() => { if (confirm('이 문제 필기를 지울까?')) annotRef.current?.clear(); }} className="inline-flex items-center gap-1 text-[11px] font-bold rounded-lg px-2 py-1 bg-white border border-[#f3d3d3] text-red-500"><Trash2 size={13} /> 전체</button>
-                <button onClick={() => setAnnotQi(null)} className="ml-auto text-[11px] font-bold text-white bg-[#734db8] rounded-lg px-3 py-1">완료</button>
+                <button onClick={() => setErase(e => !e)} className={`inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2 py-1 border ${erase ? 'bg-amber-100 border-amber-300 text-amber-700' : 'bg-paper border-line text-neutral-600'}`}><Eraser size={13} /> 지우개</button>
+                <button onClick={() => annotRef.current?.undo()} className="inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2 py-1 bg-paper border border-line text-neutral-600"><Undo2 size={13} /> 취소</button>
+                <button onClick={() => { if (confirm('이 문제 필기를 지울까?')) annotRef.current?.clear(); }} className="inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2 py-1 bg-paper border border-danger-soft text-red-500"><Trash2 size={13} /> 전체</button>
+                <button onClick={() => setAnnotQi(null)} className="ml-auto text-micro font-bold text-white bg-primary-600 rounded-lg px-3 py-1">완료</button>
               </div>
             )}
             <div className="relative">
               {prob.passage && (
-                <div className="rounded-xl border border-[#eee7f8] bg-[#f1ecfa] p-3 mb-2.5">
-                  <p className="text-[14px] text-[#30253f] whitespace-pre-wrap leading-relaxed">{prob.passage}</p>
+                <div className="rounded-xl border border-line bg-primary-100 p-3 mb-2.5">
+                  <p className="text-body text-neutral-800 whitespace-pre-wrap leading-relaxed">{prob.passage}</p>
                 </div>
               )}
-              <div className="mb-2.5">{T(prob.question, 'text-[14px] font-semibold text-[#30253f]')}</div>
+              <div className="mb-2.5">{T(prob.question, 'text-body font-semibold text-neutral-800')}</div>
               <div className="space-y-1.5">
                 {prob.choices.map((c, i) => {
                   const isAns = c.label === prob.answer;
@@ -562,16 +562,16 @@ export function ProblemGenerator({ notes, subject, lockMode }: { notes: Note[]; 
                   const markWrong = isFW && (phase === 'reasoning' || phase === 'retry'); // 1차 오답만 표시(정답은 숨김)
                   const disabled = phase === 'done' || phase === 'reasoning' || (phase === 'retry' && isFW);
                   const cls = showFinal
-                    ? (isAns ? 'border-[#734db8] bg-[#f1ecfa]' : isPicked ? 'border-red-400 bg-[#fdf3f3]' : 'border-[#eee7f8] bg-white opacity-70')
-                    : markWrong ? 'border-red-400 bg-[#fdf3f3] opacity-80'
-                      : (phase === 'first' || phase === 'retry') ? 'border-[#eee7f8] bg-white hover:border-[#8f6bd0]'
-                        : 'border-[#eee7f8] bg-white opacity-70';
+                    ? (isAns ? 'border-primary-600 bg-primary-100' : isPicked ? 'border-red-400 bg-danger-soft' : 'border-line bg-paper opacity-70')
+                    : markWrong ? 'border-red-400 bg-danger-soft opacity-80'
+                      : (phase === 'first' || phase === 'retry') ? 'border-line bg-paper hover:border-primary-500'
+                        : 'border-line bg-paper opacity-70';
                   return (
                     <button key={i} onClick={() => pickAnswer(qi, prob, c.label)} disabled={disabled}
-                      className={`w-full text-left rounded-xl border px-3 py-2 text-[14px] flex items-start gap-2 transition-colors ${cls}`}>
+                      className={`w-full text-left rounded-xl border px-3 py-2 text-body flex items-start gap-2 transition-colors ${cls}`}>
                       <span className="font-bold shrink-0">{c.label}</span>
                       <span className="flex-1">{T(c.text)}</span>
-                      {showFinal && isAns && <Check size={16} className="text-[#4b2c83] shrink-0" />}
+                      {showFinal && isAns && <Check size={16} className="text-primary-800 shrink-0" />}
                       {showFinal && isPicked && !isAns && <X size={16} className="text-red-500 shrink-0" />}
                       {markWrong && <X size={16} className="text-red-500 shrink-0" />}
                     </button>
@@ -586,51 +586,51 @@ export function ProblemGenerator({ notes, subject, lockMode }: { notes: Note[]; 
             {/* 오답 1차 → 사고과정 작성 (정답 아직 비공개) */}
             {phase === 'reasoning' && (
               <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
-                <p className="text-[13px] font-bold text-amber-700 mb-1.5">🤔 <b>{fw}</b>번은 정답이 아니야. 답을 알려주기 전에 — <b>왜 그 답을 골랐는지</b> 네 사고과정을 적어봐.</p>
+                <p className="text-caption font-bold text-amber-700 mb-1.5">🤔 <b>{fw}</b>번은 정답이 아니야. 답을 알려주기 전에 — <b>왜 그 답을 골랐는지</b> 네 사고과정을 적어봐.</p>
                 <textarea value={reason[qi] || ''} onChange={e => setReason(s => ({ ...s, [qi]: e.target.value }))} rows={3}
-                  placeholder="예: ○○라고 판단해서 △△를 골랐다…" className="w-full border border-amber-200 rounded-lg px-2.5 py-2 text-[13px] outline-none focus:border-amber-400 bg-white resize-y" />
+                  placeholder="예: ○○라고 판단해서 △△를 골랐다…" className="w-full border border-amber-200 rounded-lg px-2.5 py-2 text-caption outline-none focus:border-amber-400 bg-paper resize-y" />
                 <button onClick={() => getCorrection(qi, prob)} disabled={!reason[qi]?.trim() || !!correcting[qi]}
-                  className="mt-2 w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-amber-500 text-white text-[13px] font-bold hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed">
+                  className="mt-2 w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-amber-500 text-white text-caption font-bold hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed">
                   {correcting[qi] ? <><Loader2 size={14} className="animate-spin" /> 사고 교정 받는 중…</> : <>작성 완료 · 사고 교정 받기</>}
                 </button>
-                {corrErr[qi] && <p className="mt-1.5 text-[12px] text-red-500">{corrErr[qi]}</p>}
+                {corrErr[qi] && <p className="mt-1.5 text-micro text-red-500">{corrErr[qi]}</p>}
               </div>
             )}
 
             {/* 사고 교정(전체해설 전) → 재선택 안내 */}
             {phase === 'retry' && (
-              <div className="mt-3 rounded-xl border border-[#e0d5f3] bg-[#f3f8f5] p-3">
-                <p className="text-[12px] font-extrabold text-[#6a5f86] mb-0.5">✍️ 내가 쓴 생각</p>
-                <p className="text-[12px] text-[#4a4560] whitespace-pre-wrap mb-2.5 pb-2.5 border-b border-dashed border-[#e0d5f3]">{reason[qi]}</p>
+              <div className="mt-3 rounded-xl border border-primary-200 bg-[#f3f8f5] p-3">
+                <p className="text-micro font-extrabold text-[#6a5f86] mb-0.5">✍️ 내가 쓴 생각</p>
+                <p className="text-micro text-[#4a4560] whitespace-pre-wrap mb-2.5 pb-2.5 border-b border-dashed border-primary-200">{reason[qi]}</p>
                 {correction[qi] ? (
                   <>
-                    <p className="text-[12px] font-extrabold text-[#4b2c83] mb-1 inline-flex items-center gap-1"><Sparkles size={12} /> 꼬집의 사고 교정</p>
-                    <div className="text-[13px] text-[#30253f] leading-relaxed whitespace-pre-wrap mb-2">{T(correction[qi])}</div>
+                    <p className="text-micro font-extrabold text-primary-800 mb-1 inline-flex items-center gap-1"><Sparkles size={12} /> 꼬집의 사고 교정</p>
+                    <div className="text-caption text-neutral-800 leading-relaxed whitespace-pre-wrap mb-2">{T(correction[qi])}</div>
                   </>
                 ) : null}
-                <p className="text-[13px] font-bold text-[#4b2c83]">이제 지문을 다시 보고, 한 번 더 답을 골라봐 👆</p>
+                <p className="text-caption font-bold text-primary-800">이제 지문을 다시 보고, 한 번 더 답을 골라봐 👆</p>
               </div>
             )}
 
             {pick !== null && (
-              <div className="mt-3 rounded-xl border border-[#eee7f8] bg-[#f8faf6] p-3">
-                <p className={`text-[13px] font-extrabold mb-1 ${pick === prob.answer ? 'text-[#4b2c83]' : 'text-red-500'}`}>
+              <div className="mt-3 rounded-xl border border-line bg-[#f8faf6] p-3">
+                <p className={`text-caption font-extrabold mb-1 ${pick === prob.answer ? 'text-primary-800' : 'text-red-500'}`}>
                   {pick === prob.answer ? '정답이에요! 🎉' : `아쉽네요 — 정답은 ${prob.answer}`}
                 </p>
-                {fw && <p className="text-[12px] text-[#8b859b] mb-1.5">1차 선택 <b className="text-red-500">{fw}</b> → 최종 <b>{pick}</b></p>}
+                {fw && <p className="text-micro text-neutral-500 mb-1.5">1차 선택 <b className="text-red-500">{fw}</b> → 최종 <b>{pick}</b></p>}
                 {reason[qi]?.trim() && (
-                  <p className="mb-2 text-[12px] text-[#4a4560] bg-white/70 border border-[#eee7f8] rounded-lg px-2.5 py-1.5"><b className="text-[#6a5f86]">내 생각:</b> {reason[qi]}</p>
+                  <p className="mb-2 text-micro text-[#4a4560] bg-paper/70 border border-line rounded-lg px-2.5 py-1.5"><b className="text-[#6a5f86]">내 생각:</b> {reason[qi]}</p>
                 )}
-                <div className="text-[13px] text-[#30253f]">{T(prob.explanation)}</div>
-                {prob.evidence && <p className="mt-2 text-[12px] text-[#6f6a80] border-l-2 border-[#e0d5f3] pl-2 italic">근거: {prob.evidence}</p>}
+                <div className="text-caption text-neutral-800">{T(prob.explanation)}</div>
+                {prob.evidence && <p className="mt-2 text-micro text-neutral-600 border-l-2 border-primary-200 pl-2 italic">근거: {prob.evidence}</p>}
                 {prob.insight && (
-                  <div className="mt-2.5 rounded-lg bg-[#f2f0fb] border border-[#f1ecfa] px-3 py-2">
-                    <p className="text-[11px] font-extrabold text-[#6a5f86] mb-0.5">🔗 내 오답과 비교</p>
-                    <p className="text-[13px] text-[#4a4560] leading-relaxed whitespace-pre-wrap">{prob.insight}</p>
+                  <div className="mt-2.5 rounded-lg bg-[#f2f0fb] border border-primary-100 px-3 py-2">
+                    <p className="text-micro font-extrabold text-[#6a5f86] mb-0.5">🔗 내 오답과 비교</p>
+                    <p className="text-caption text-[#4a4560] leading-relaxed whitespace-pre-wrap">{prob.insight}</p>
                   </div>
                 )}
                 {pick !== prob.answer && savedNote[qi] && (
-                  <p className="mt-2 inline-flex items-center gap-1 text-[12px] font-bold text-[#4b2c83]"><BookmarkCheck size={13} /> 오답노트에 저장했어요</p>
+                  <p className="mt-2 inline-flex items-center gap-1 text-micro font-bold text-primary-800"><BookmarkCheck size={13} /> 오답노트에 저장했어요</p>
                 )}
               </div>
             )}

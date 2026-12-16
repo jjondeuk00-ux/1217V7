@@ -53,7 +53,7 @@ export function GrapeBunch({ filled, size = 180, plusOne = false, sparkle = fals
       <path d="M110 28 C 125 12, 152 12, 164 20 C 150 34, 126 36, 110 28 Z" fill="#a39bb5" />
       <path d="M114 28 C 130 24, 145 22, 158 21" stroke="#6f6a80" strokeWidth="1.5" fill="none" />
       {sparkle && (
-        <g fill="#e0d5f3">
+        <g fill="rgb(var(--primary-300))" className="kk-check origin-center">
           <path d="M28 70 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 z" />
           <path d="M170 150 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z" />
           <path d="M176 52 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 z" fill="#c9b6ee" />
@@ -63,7 +63,7 @@ export function GrapeBunch({ filled, size = 180, plusOne = false, sparkle = fals
       {SPOTS.map(([x, y, r], i) => {
         if (i < n) {
           return (
-            <g key={i}>
+            <g key={i} className={(plusOne && i === n - 1) || sparkle ? 'kk-check' : undefined} style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
               <circle cx={x} cy={y} r={r} fill="url(#grapeFill)" />
               <ellipse cx={x - r * 0.38} cy={y - r * 0.42} rx={r * 0.28} ry={r * 0.16} fill="#fff" opacity="0.55" transform={`rotate(-30 ${x - r * 0.38} ${y - r * 0.42})`} />
               {i === 1 && (
@@ -138,91 +138,91 @@ export function GrapePoints({ onClose }: { onClose: () => void }) {
   }, [events]);
 
   const shown = more ? events : events.slice(0, 10);
-  const card = 'rounded-[20px] bg-white p-4';
+  const card = 'rounded-card bg-paper p-4';
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#f4f0fb] overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-primary-50 overflow-y-auto">
       <div className="max-w-[480px] mx-auto px-6 pt-5 pb-10">
-        <button onClick={onClose} className="inline-flex items-center gap-2.5 text-[24px] font-bold text-[#1a1721]" aria-label="뒤로">
+        <button onClick={onClose} className="inline-flex items-center gap-2.5 text-screen font-bold text-neutral-900" aria-label="뒤로">
           <ChevronLeft size={22} /> 포도알 미션
         </button>
-        <p className="text-[13px] text-[#8b859b] mt-2 leading-relaxed">미션을 하나 끝낼 때마다 포도알이 하나씩 쌓여요. 7알을 모으면 포도 한 송이가 돼요.</p>
+        <p className="text-caption text-neutral-500 mt-2 leading-relaxed">미션을 하나 끝낼 때마다 포도알이 하나씩 쌓여요. 7알을 모으면 포도 한 송이가 돼요.</p>
 
         {loading ? (
           <LoadingCards />
         ) : (
           <div className="mt-4 space-y-3">
             {/* 지금 채우는 송이 */}
-            <div className="rounded-[20px] bg-white py-5 flex flex-col items-center">
+            <div className="rounded-card bg-paper py-5 flex flex-col items-center">
               <GrapeBunch filled={inBunch} size={150} />
-              <p className="text-[13px] font-bold text-[#4b2c83] mt-1">{inBunch === 0 && bunches > 0 ? '새 송이를 시작했어요' : `${left}알 더 모으면 한 송이 완성`}</p>
+              <p className="text-caption font-bold text-primary-800 mt-1">{inBunch === 0 && bunches > 0 ? '새 송이를 시작했어요' : `${left}알 더 모으면 한 송이 완성`}</p>
             </div>
 
             {/* 보유한 포도알 */}
             <div className={card}>
-              <p className="text-[13px] font-bold text-[#6f6a80]">보유한 포도알</p>
-              <p className="mt-1 leading-none"><span className="text-[32px] font-bold text-[#1a1721] tabular-nums">{p.toLocaleString()}</span><span className="text-[16px] font-bold text-[#734db8] ml-1">알</span></p>
-              <p className="text-[13px] text-[#6f6a80] mt-2">포도 {bunches}송이{inBunch ? ` + ${inBunch}알` : ''}</p>
-              <div className="mt-3 rounded-[14px] bg-[#f6f3fb] px-3.5 py-3">
-                <p className="text-[13px] font-bold text-[#30253f]">포도알 쓰는 곳</p>
-                <p className="text-[13px] text-[#6f6a80] mt-0.5 leading-relaxed">질문 게시판에 질문을 올릴 때 질문 1개에 포도 1송이(7알)를 써요.</p>
+              <p className="text-caption font-bold text-neutral-600">보유한 포도알</p>
+              <p className="mt-1 leading-none"><span className="text-hero font-bold text-neutral-900 tabular-nums">{p.toLocaleString()}</span><span className="text-section font-bold text-primary-600 ml-1">알</span></p>
+              <p className="text-caption text-neutral-600 mt-2">포도 {bunches}송이{inBunch ? ` + ${inBunch}알` : ''}</p>
+              <div className="mt-3 rounded-control bg-neutral-100 px-3.5 py-3">
+                <p className="text-caption font-bold text-neutral-800">포도알 쓰는 곳</p>
+                <p className="text-caption text-neutral-600 mt-0.5 leading-relaxed">질문 게시판에 질문을 올릴 때 질문 1개에 포도 1송이(7알)를 써요.</p>
               </div>
             </div>
 
             {/* 이번 달 */}
-            <p className="text-[14px] font-bold text-[#30253f] pt-1 px-0.5">이번 달 수확 {month.got}알</p>
+            <p className="text-body font-bold text-neutral-800 pt-1 px-0.5">이번 달 수확 {month.got}알</p>
             <div className="grid grid-cols-3 gap-2">
-              <div className="rounded-[20px] bg-white px-3 py-3.5">
-                <p className="text-[20px] font-bold text-[#1a1721] tabular-nums">{month.got}알</p>
-                <p className="text-[12px] text-[#6f6a80] mt-0.5">{month.label}에 모은 알</p>
+              <div className="rounded-card bg-paper px-3 py-3.5">
+                <p className="text-screen font-bold text-neutral-900 tabular-nums">{month.got}알</p>
+                <p className="text-micro text-neutral-600 mt-0.5">{month.label}에 모은 알</p>
               </div>
-              <div className="rounded-[20px] bg-white px-3 py-3.5">
-                <p className="text-[20px] font-bold text-[#1a1721] tabular-nums">{inBunch}/7</p>
-                <p className="text-[12px] text-[#6f6a80] mt-0.5">지금 채우는 송이</p>
+              <div className="rounded-card bg-paper px-3 py-3.5">
+                <p className="text-screen font-bold text-neutral-900 tabular-nums">{inBunch}/7</p>
+                <p className="text-micro text-neutral-600 mt-0.5">지금 채우는 송이</p>
               </div>
-              <div className="rounded-[20px] bg-white px-3 py-3.5">
-                <p className="text-[20px] font-bold text-[#1a1721] tabular-nums">{bunches}송이</p>
-                <p className="text-[12px] text-[#6f6a80] mt-0.5">채운 송이</p>
+              <div className="rounded-card bg-paper px-3 py-3.5">
+                <p className="text-screen font-bold text-neutral-900 tabular-nums">{bunches}송이</p>
+                <p className="text-micro text-neutral-600 mt-0.5">채운 송이</p>
               </div>
             </div>
 
             {/* 모으는 방법 */}
-            <p className="text-[14px] font-bold text-[#30253f] pt-1 px-0.5">포도알 모으는 방법</p>
-            <div className="rounded-[20px] bg-white px-4">
+            <p className="text-body font-bold text-neutral-800 pt-1 px-0.5">포도알 모으는 방법</p>
+            <div className="rounded-card bg-paper px-4">
               {[
                 ['오늘의 복습하기', '+1알'],
                 ['오답노트 작성하고 교정 받기', '+1알'],
                 ['기출 1세트 풀고 오답노트하기', '+1알'],
                 ['구매한 자료에 후기 남기기', '+1알'],
               ].map(([t, v], i, arr) => (
-                <div key={t} className={`flex items-center py-3.5 ${i < arr.length - 1 ? 'border-b border-[#f0ebf7]' : ''}`}>
-                  <span className="text-[14px] font-bold text-[#30253f]">{t}</span>
-                  <span className="ml-auto text-[13px] font-bold text-[#734db8]">{v}</span>
+                <div key={t} className={`flex items-center py-3.5 ${i < arr.length - 1 ? 'border-b border-line' : ''}`}>
+                  <span className="text-body font-bold text-neutral-800">{t}</span>
+                  <span className="ml-auto text-caption font-bold text-primary-600">{v}</span>
                 </div>
               ))}
             </div>
-            <p className="text-[12px] text-[#8b859b] px-0.5">미션마다 하루 한 번 받을 수 있어요. 후기는 자료마다 한 번만 받아요.</p>
+            <p className="text-micro text-neutral-500 px-0.5">미션마다 하루 한 번 받을 수 있어요. 후기는 자료마다 한 번만 받아요.</p>
 
             {/* 내역 */}
-            <p className="text-[14px] font-bold text-[#30253f] pt-1 px-0.5">포도알 사용내역</p>
+            <p className="text-body font-bold text-neutral-800 pt-1 px-0.5">포도알 사용내역</p>
             {events.length === 0 ? (
-              <div className="rounded-[20px] bg-white px-4 py-8 text-center">
-                <p className="text-[14px] font-bold text-[#30253f]">아직 내역이 없어요</p>
-                <p className="text-[13px] text-[#6f6a80] mt-1">홈의 오늘 미션을 끝내면 첫 포도알이 들어와요.</p>
+              <div className="rounded-card bg-paper px-4 py-8 text-center">
+                <p className="text-body font-bold text-neutral-800">아직 내역이 없어요</p>
+                <p className="text-caption text-neutral-600 mt-1">홈의 오늘 미션을 끝내면 첫 포도알이 들어와요.</p>
               </div>
             ) : (
-              <div className="rounded-[20px] bg-white px-4">
+              <div className="rounded-card bg-paper px-4">
                 {shown.map((e, i) => (
-                  <div key={e.id} className={`flex items-center py-3 ${i < shown.length - 1 ? 'border-b border-[#f0ebf7]' : ''}`}>
+                  <div key={e.id} className={`flex items-center py-3 ${i < shown.length - 1 ? 'border-b border-line' : ''}`}>
                     <span className="min-w-0">
-                      <span className="block text-[14px] font-bold text-[#30253f] truncate">{sourceLabel(e.source, e.delta)}</span>
-                      <span className="block text-[12px] text-[#6f6a80] mt-0.5">{dayLabel(e.created_at)}</span>
+                      <span className="block text-body font-bold text-neutral-800 truncate">{sourceLabel(e.source, e.delta)}</span>
+                      <span className="block text-micro text-neutral-600 mt-0.5">{dayLabel(e.created_at)}</span>
                     </span>
-                    <span className={`ml-auto shrink-0 text-[14px] font-bold tabular-nums ${e.delta > 0 ? 'text-[#3d8f61]' : 'text-[#d65454]'}`}>{e.delta > 0 ? `+${e.delta}` : `−${-e.delta}`}알</span>
+                    <span className={`ml-auto shrink-0 text-body font-bold tabular-nums ${e.delta > 0 ? 'text-success' : 'text-danger'}`}>{e.delta > 0 ? `+${e.delta}` : `−${-e.delta}`}알</span>
                   </div>
                 ))}
                 {events.length > 10 && (
-                  <button onClick={() => setMore((v) => !v)} className="w-full py-3 border-t border-[#f0ebf7] text-[13px] font-bold text-[#734db8]">{more ? '접기' : `내역 더 보기 (${events.length - 10})`}</button>
+                  <button onClick={() => setMore((v) => !v)} className="w-full py-3 border-t border-line text-caption font-bold text-primary-600">{more ? '접기' : `내역 더 보기 (${events.length - 10})`}</button>
                 )}
               </div>
             )}
@@ -245,45 +245,45 @@ export function GrapeToast({ total, reason, onClose, onHistory }: { total: numbe
   useEffect(() => { const prev = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = prev; }; }, []);
 
   return (
-    <div className="fixed inset-0 z-[60] bg-[#f4f0fb] overflow-y-auto" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-[60] bg-primary-50 overflow-y-auto" role="dialog" aria-modal="true">
       <div className="max-w-[480px] mx-auto min-h-full flex flex-col px-6 pt-5">
-        <button onClick={onClose} className="self-start inline-flex items-center gap-2.5 text-[24px] font-bold text-[#1a1721]" aria-label="닫기">
+        <button onClick={onClose} className="self-start inline-flex items-center gap-2.5 text-screen font-bold text-neutral-900" aria-label="닫기">
           <ChevronLeft size={22} /> {complete ? '한 송이를 채웠어요' : '포도알 1개를 모았어요'}
         </button>
-        <div className="mt-4 rounded-[20px] bg-white py-8 flex justify-center">
+        <div className="mt-4 rounded-card bg-paper py-8 flex justify-center">
           <GrapeBunch filled={filled} size={180} plusOne={!complete} sparkle={complete} />
         </div>
-        <div className="mt-3 rounded-[20px] bg-white p-4">
+        <div className="mt-3 rounded-card bg-paper p-4">
           {complete ? (
             <>
-              <p className="text-[28px] font-bold text-[#1a1721] leading-tight">+1송이</p>
-              <p className="text-[14px] text-[#30253f] mt-1.5 leading-relaxed">{reason ? `${reason} 7알을 모두 모았어요.` : '7알을 모두 모았어요.'} 새 송이가 시작돼요.</p>
-              <p className="text-[13px] font-bold text-[#734db8] mt-2">모은 포도 {bunches}송이 · 보유 포도알 {total.toLocaleString()}알</p>
+              <p className="text-display font-bold text-neutral-900 leading-tight">+1송이</p>
+              <p className="text-body text-neutral-800 mt-1.5 leading-relaxed">{reason ? `${reason} 7알을 모두 모았어요.` : '7알을 모두 모았어요.'} 새 송이가 시작돼요.</p>
+              <p className="text-caption font-bold text-primary-600 mt-2">모은 포도 {bunches}송이 · 보유 포도알 {total.toLocaleString()}알</p>
             </>
           ) : (
             <>
-              <p className="text-[28px] font-bold text-[#1a1721] leading-tight tabular-nums">{filled} / 7알</p>
-              <p className="text-[14px] text-[#30253f] mt-1.5 leading-relaxed">{reason ? `${reason} 한 알 먹었어요.` : '한 알 먹었어요.'} {left}알만 더 모으면 한 송이가 돼요.</p>
+              <p className="text-display font-bold text-neutral-900 leading-tight tabular-nums">{filled} / 7알</p>
+              <p className="text-body text-neutral-800 mt-1.5 leading-relaxed">{reason ? `${reason} 한 알 먹었어요.` : '한 알 먹었어요.'} {left}알만 더 모으면 한 송이가 돼요.</p>
             </>
           )}
         </div>
         {!complete && (
           <div className="mt-4 px-0.5">
-            <div className="flex items-center text-[13px] font-bold">
-              <span className="text-[#30253f]">한 송이까지</span>
-              <span className="ml-auto text-[#734db8]">{left}알 남음</span>
+            <div className="flex items-center text-caption font-bold">
+              <span className="text-neutral-800">한 송이까지</span>
+              <span className="ml-auto text-primary-600">{left}알 남음</span>
             </div>
-            <div className="h-2.5 rounded-full bg-[#e6def5] mt-2 overflow-hidden">
-              <div className="h-full rounded-full bg-[#734db8]" style={{ width: `${(filled / GRAPES_PER_BUNCH) * 100}%` }} />
+            <div className="h-2.5 rounded-full bg-primary-200 mt-2 overflow-hidden">
+              <div className="h-full rounded-full bg-primary-600" style={{ width: `${(filled / GRAPES_PER_BUNCH) * 100}%` }} />
             </div>
-            <p className="text-[12px] text-[#6f6a80] mt-3 leading-relaxed">포도 한 송이(7알)로 질문 게시판에 질문 1개를 올릴 수 있어요.</p>
+            <p className="text-micro text-neutral-600 mt-3 leading-relaxed">포도 한 송이(7알)로 질문 게시판에 질문 1개를 올릴 수 있어요.</p>
           </div>
         )}
         {complete && onHistory && (
-          <button onClick={onHistory} className="mt-3 w-full py-3.5 rounded-2xl bg-[#f1ecfa] text-[14px] font-bold text-[#4b2c83]">포도알 내역 보기</button>
+          <button onClick={onHistory} className="mt-3 w-full py-3.5 rounded-2xl bg-primary-100 text-body font-bold text-primary-800">포도알 내역 보기</button>
         )}
-        <div className="mt-auto sticky bottom-0 -mx-6 px-5 pt-3 pb-[30px] bg-white/95 border-t border-[#ebe4f8]">
-          <button onClick={onClose} className="w-full py-[15px] rounded-2xl bg-[#734db8] text-white text-[16px] font-bold">좋아요</button>
+        <div className="mt-auto sticky bottom-0 -mx-6 px-5 pt-3 pb-[30px] bg-paper/95 border-t border-primary-200">
+          <button onClick={onClose} className="w-full py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold">좋아요</button>
         </div>
       </div>
     </div>

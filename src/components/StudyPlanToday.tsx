@@ -51,71 +51,71 @@ export function StudyPlanToday() {
     load();
   }
 
-  const inCls = 'px-3 py-2 rounded-xl border border-[#eee7f8] text-[14px] focus:outline-none focus:border-[#734db8]';
+  const inCls = 'px-3 py-2 rounded-xl border border-line text-body focus:outline-none focus:border-primary-600';
 
   return (
-    <div className="rounded-2xl border border-[#eee7f8] bg-white p-3.5">
+    <div className="rounded-2xl border border-line bg-paper p-3.5">
       <div className="flex items-center justify-between mb-2">
-        <p className="inline-flex items-center gap-1.5 text-[13px] font-extrabold text-[#4b2c83]"><Target size={15} /> 오늘의 학습 플랜</p>
+        <p className="inline-flex items-center gap-1.5 text-caption font-extrabold text-primary-800"><Target size={15} /> 오늘의 학습 플랜</p>
         <div className="flex items-center gap-1.5">
-          {out?.daysLeft != null && <span className="text-[11px] font-bold text-[#734db8]">D-{out.daysLeft}</span>}
-          {configured && out && <span className="px-1.5 py-0.5 rounded-full bg-[#f1ecfa] text-[#4b2c83] text-[11px] font-semibold">{out.mode === 'material' ? '자료 기반' : '기출 맞춤'}</span>}
+          {out?.daysLeft != null && <span className="text-micro font-bold text-primary-600">D-{out.daysLeft}</span>}
+          {configured && out && <span className="px-1.5 py-0.5 rounded-full bg-primary-100 text-primary-800 text-micro font-semibold">{out.mode === 'material' ? '자료 기반' : '기출 맞춤'}</span>}
           {configured && !editing && (
-            <button onClick={() => setEditing(true)} className="text-[#a39bb5] hover:text-[#4b2c83]"><Settings2 size={15} /></button>
+            <button onClick={() => setEditing(true)} className="text-neutral-500 hover:text-primary-800"><Settings2 size={15} /></button>
           )}
         </div>
       </div>
 
       {editing ? (
         <div className="space-y-2.5">
-          <p className="text-[12px] text-[#8b859b]">시험일과 주당 가용시간을 넣으면 오늘 할 공부량을 역산해 줄게.</p>
+          <p className="text-micro text-neutral-500">시험일과 주당 가용시간을 넣으면 오늘 할 공부량을 역산해 줄게.</p>
           <div className="flex items-center gap-2">
-            <label className="text-[12px] font-bold text-[#6f6a80] w-20 shrink-0">시험일</label>
-            <input type="date" value={examDate} onChange={(e) => setExamDate(e.target.value)} className={`flex-1 ${inCls} text-[#30253f]`} />
+            <label className="text-micro font-bold text-neutral-600 w-20 shrink-0">시험일</label>
+            <input type="date" value={examDate} onChange={(e) => setExamDate(e.target.value)} className={`flex-1 ${inCls} text-neutral-800`} />
           </div>
           <div className="flex items-center gap-2">
-            <label className="text-[12px] font-bold text-[#6f6a80] w-20 shrink-0">주당 가용</label>
+            <label className="text-micro font-bold text-neutral-600 w-20 shrink-0">주당 가용</label>
             <input value={weeklyHours} onChange={(e) => setWeeklyHours(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="예: 20" className={`flex-1 ${inCls}`} />
-            <span className="text-[12px] text-[#8b859b]">시간</span>
+            <span className="text-micro text-neutral-500">시간</span>
           </div>
           <div className="flex items-start gap-2">
-            <label className="text-[12px] font-bold text-[#6f6a80] w-20 shrink-0 pt-1.5">복습 요일</label>
+            <label className="text-micro font-bold text-neutral-600 w-20 shrink-0 pt-1.5">복습 요일</label>
             <div className="flex gap-1 flex-wrap">
               {DOW.map(([k, l]) => (
-                <button key={k} onClick={() => setReviewDay(k)} className={`w-8 h-8 rounded-lg text-[12px] font-bold border ${reviewDay === k ? 'bg-[#734db8] text-white border-[#734db8]' : 'bg-white text-[#6f6a80] border-[#eee7f8]'}`}>{l}</button>
+                <button key={k} onClick={() => setReviewDay(k)} className={`w-8 h-8 rounded-lg text-micro font-bold border ${reviewDay === k ? 'bg-primary-600 text-white border-primary-600' : 'bg-paper text-neutral-600 border-line'}`}>{l}</button>
               ))}
             </div>
           </div>
           <div className="flex gap-2 pt-0.5">
-            {configured && <button onClick={() => { setEditing(false); load(); }} className="ml-auto px-3 py-2 rounded-xl border border-[#eee7f8] text-[#6f6a80] text-[13px] font-bold">취소</button>}
-            <button onClick={save} disabled={busy || !examDate || !weeklyHours} className={`${configured ? '' : 'ml-auto'} inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-[#734db8] text-white text-[13px] font-bold disabled:opacity-60`}>
+            {configured && <button onClick={() => { setEditing(false); load(); }} className="ml-auto px-3 py-2 rounded-xl border border-line text-neutral-600 text-caption font-bold">취소</button>}
+            <button onClick={save} disabled={busy || !examDate || !weeklyHours} className={`${configured ? '' : 'ml-auto'} inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-primary-600 text-white text-caption font-bold disabled:opacity-60`}>
               <Check size={14} /> {busy ? '저장 중…' : '플랜 짜기'}
             </button>
           </div>
         </div>
       ) : !out ? (
-        <p className="text-[12px] text-[#8b859b]">불러오는 중…</p>
+        <p className="text-micro text-neutral-500">불러오는 중…</p>
       ) : out.todayMissions.length === 0 ? (
-        <p className="text-[12px] text-[#8b859b] leading-relaxed">오늘 배정할 미션이 없어. 자료를 등록하거나 복습거리가 쌓이면 여기에 떠.</p>
+        <p className="text-micro text-neutral-500 leading-relaxed">오늘 배정할 미션이 없어. 자료를 등록하거나 복습거리가 쌓이면 여기에 떠.</p>
       ) : (
         <div>
-          <p className="text-[12px] text-[#30253f] leading-relaxed mb-2">
-            오늘 공부량 <b className="text-[#4b2c83]">{out.dailyMinutes}분</b>
-            <span className="text-[#8b859b]"> (복습 {out.reviewMinutes}분 + 학습 {out.studyMinutes}분)</span>
+          <p className="text-micro text-neutral-800 leading-relaxed mb-2">
+            오늘 공부량 <b className="text-primary-800">{out.dailyMinutes}분</b>
+            <span className="text-neutral-500"> (복습 {out.reviewMinutes}분 + 학습 {out.studyMinutes}분)</span>
           </p>
           <ul className="space-y-1.5">
             {out.todayMissions.map((m, i) => (
               <li key={i} className="flex items-start gap-2 rounded-xl bg-[#f7faf8] border border-[#eef1ec] px-3 py-2">
-                <span className={`shrink-0 mt-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold ${m.kind === 'review' ? 'bg-[#eaf1fb] text-[#3b6fb0]' : m.kind === 'material' ? 'bg-[#f1ecfa] text-[#4b2c83]' : 'bg-[#f1ecfa] text-[#734db8]'}`}>{KIND_LABEL[m.kind] || m.kind}</span>
+                <span className={`shrink-0 mt-0.5 px-1.5 py-0.5 rounded-md text-micro font-bold ${m.kind === 'review' ? 'bg-[#eaf1fb] text-[#3b6fb0]' : m.kind === 'material' ? 'bg-primary-100 text-primary-800' : 'bg-primary-100 text-primary-600'}`}>{KIND_LABEL[m.kind] || m.kind}</span>
                 <div className="min-w-0">
-                  <p className="text-[13px] font-bold text-[#30253f]">{m.title} <span className="text-[#8b859b] font-semibold">· {m.estMinutes}분</span></p>
-                  {m.reason && <p className="text-[11px] text-[#8b859b] leading-snug">{m.reason}</p>}
+                  <p className="text-caption font-bold text-neutral-800">{m.title} <span className="text-neutral-500 font-semibold">· {m.estMinutes}분</span></p>
+                  {m.reason && <p className="text-micro text-neutral-500 leading-snug">{m.reason}</p>}
                 </div>
               </li>
             ))}
           </ul>
           {out.notes.length > 0 && (
-            <p className="mt-2 inline-flex items-start gap-1 text-[11px] text-[#a58ad6] leading-snug"><AlertTriangle size={12} className="mt-0.5 shrink-0" /> {out.notes.join(' · ')}</p>
+            <p className="mt-2 inline-flex items-start gap-1 text-micro text-primary-700 leading-snug"><AlertTriangle size={12} className="mt-0.5 shrink-0" /> {out.notes.join(' · ')}</p>
           )}
         </div>
       )}

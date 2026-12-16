@@ -137,33 +137,33 @@ export function FormulaBook({ viewUserId }: { viewUserId?: string } = {}) {
     const editable = mine(r.user_id);
     const shared = !viewOnly && !!r.user_id && r.user_id !== myId; // 멘토가 공유한 공식
     return (
-      <div className="border border-[#eee7f8] rounded-xl p-2.5 mt-2 bg-white">
+      <div className="border border-line rounded-xl p-2.5 mt-2 bg-paper">
         <div className="flex items-center justify-between gap-2 mb-1.5">
-          <span className="text-[10px] text-[#8b859b] font-semibold">{shared ? '🎓 ' : ''}{r.unit}</span>
+          <span className="text-micro text-neutral-500 font-semibold">{shared ? '🎓 ' : ''}{r.unit}</span>
           {editable && <button onClick={() => remove(r.id)} className="text-red-300 hover:text-red-500 shrink-0" aria-label="삭제"><Trash2 size={14} /></button>}
         </div>
         {/* 공식이 가장 크고 진하게 — 실제 수식으로 조판(KaTeX) */}
         <div
-          className="rounded-lg bg-[#faf8fd] border border-[#e0d5f3] px-3 py-4 text-[24px] leading-tight text-black text-center overflow-x-auto [&_.katex-display]:my-0 [&_.katex]:font-bold"
+          className="rounded-lg bg-neutral-50 border border-primary-200 px-3 py-4 text-screen leading-tight text-black text-center overflow-x-auto [&_.katex-display]:my-0 [&_.katex]:font-bold"
           dangerouslySetInnerHTML={{ __html: renderMath(bigFormula) }}
         />
-        {desc && <p className="text-[12px] text-[#6f6a80] mt-2 text-center">{desc}</p>}
+        {desc && <p className="text-micro text-neutral-600 mt-2 text-center">{desc}</p>}
         {!editable ? (
           <div className="mt-2">
             {shared
-              ? <span className="text-[11px] font-semibold text-[#8b859b]">멘토 공유 공식(읽기 전용)</span>
+              ? <span className="text-micro font-semibold text-neutral-500">멘토 공유 공식(읽기 전용)</span>
               : r.learned
-                ? <span className="text-[11px] font-bold text-[#734db8]">외움으로 표시했어요</span>
-                : <span className="text-[11px] font-semibold text-[#8b859b]">아직 못 외운 공식</span>}
+                ? <span className="text-micro font-bold text-primary-600">외움으로 표시했어요</span>
+                : <span className="text-micro font-semibold text-neutral-500">아직 못 외운 공식</span>}
           </div>
         ) : (
           <div className="flex gap-2 mt-2">
             {r.learned ? (
-              <button onClick={() => setLearned(r.id, false)} className="flex items-center gap-1 text-xs font-bold text-[#6f6a80] border border-[#eee7f8] rounded-lg px-3 py-1.5 hover:border-[#a58ad6]">
+              <button onClick={() => setLearned(r.id, false)} className="flex items-center gap-1 text-xs font-bold text-neutral-600 border border-line rounded-lg px-3 py-1.5 hover:border-primary-400">
                 <RotateCcw size={13} /> 다시 모름
               </button>
             ) : (
-              <button onClick={() => setLearned(r.id, true)} className="flex items-center gap-1 text-xs font-bold text-white bg-[#734db8] rounded-lg px-3 py-1.5 hover:bg-[#734db8]">
+              <button onClick={() => setLearned(r.id, true)} className="flex items-center gap-1 text-xs font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 hover:bg-primary-600">
                 <Check size={13} /> 외웠어요
               </button>
             )}
@@ -175,12 +175,12 @@ export function FormulaBook({ viewUserId }: { viewUserId?: string } = {}) {
 
   return (
     <div>
-      <div className="bg-white border border-[#eee7f8] rounded-2xl p-4 shadow-sm">
+      <div className="bg-paper border border-line rounded-2xl p-4 shadow-sm">
         <div className="flex items-center gap-1.5">
-          <Sigma size={16} className="text-[#734db8]" />
-          <h2 className="text-sm font-bold text-[#30253f]">공식 암기장</h2>
+          <Sigma size={16} className="text-primary-600" />
+          <h2 className="text-sm font-bold text-neutral-800">공식 암기장</h2>
         </div>
-        <p className="text-[11px] text-[#6f6a80] mt-0.5">
+        <p className="text-micro text-neutral-600 mt-0.5">
           {profile?.role === 'mentor'
             ? '여기에 공식을 추가하면 우리 그룹 멘티들 공식암기장에 🎓로 공유돼요.'
             : '수학 오답노트를 저장하면 AI가 외울 공식을 여기로 모아줘요. 직접 추가도 돼요.'}
@@ -188,23 +188,23 @@ export function FormulaBook({ viewUserId }: { viewUserId?: string } = {}) {
 
         {!viewOnly && (
           adding ? (
-            <div className="mt-3 rounded-xl border border-[#e0d5f3] bg-[#f6f2fc] p-2.5 space-y-2">
-              <input value={nf} onChange={e => setNf(e.target.value)} placeholder="공식 (예: \int x^n dx = x^{n+1}/(n+1) + C 또는 ∫x^n dx=…)" className="w-full border border-[#eee7f8] rounded-lg px-2.5 py-1.5 text-sm outline-none focus:border-[#a58ad6] bg-white" />
-              <input value={nd} onChange={e => setNd(e.target.value)} placeholder="설명·언제 쓰는지 (선택)" className="w-full border border-[#eee7f8] rounded-lg px-2.5 py-1.5 text-sm outline-none focus:border-[#a58ad6] bg-white" />
+            <div className="mt-3 rounded-xl border border-primary-200 bg-[#f6f2fc] p-2.5 space-y-2">
+              <input value={nf} onChange={e => setNf(e.target.value)} placeholder="공식 (예: \int x^n dx = x^{n+1}/(n+1) + C 또는 ∫x^n dx=…)" className="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm outline-none focus:border-primary-400 bg-paper" />
+              <input value={nd} onChange={e => setNd(e.target.value)} placeholder="설명·언제 쓰는지 (선택)" className="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm outline-none focus:border-primary-400 bg-paper" />
               <div className="flex items-center gap-2">
-                <select value={nu} onChange={e => { setNu(e.target.value); setNt(''); }} className="border border-[#eee7f8] rounded-lg px-2 py-1.5 text-sm bg-white outline-none">
+                <select value={nu} onChange={e => { setNu(e.target.value); setNt(''); }} className="border border-line rounded-lg px-2 py-1.5 text-sm bg-paper outline-none">
                   {MATH_UNIT_NAMES.map(u => <option key={u} value={u}>{u}</option>)}
                 </select>
-                <select value={nt} onChange={e => setNt(e.target.value)} className="border border-[#eee7f8] rounded-lg px-2 py-1.5 text-sm bg-white outline-none">
+                <select value={nt} onChange={e => setNt(e.target.value)} className="border border-line rounded-lg px-2 py-1.5 text-sm bg-paper outline-none">
                   <option value="">소단원(선택)</option>
                   {topicsOf(nu).map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
-                <button onClick={addFormula} disabled={!nf.trim()} className="text-xs font-bold text-white bg-[#734db8] rounded-lg px-3 py-1.5 hover:bg-[#734db8] disabled:opacity-50">추가</button>
-                <button onClick={() => { setAdding(false); setNf(''); setNd(''); }} className="text-xs text-[#6f6a80]">취소</button>
+                <button onClick={addFormula} disabled={!nf.trim()} className="text-xs font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 hover:bg-primary-600 disabled:opacity-50">추가</button>
+                <button onClick={() => { setAdding(false); setNf(''); setNd(''); }} className="text-xs text-neutral-600">취소</button>
               </div>
             </div>
           ) : (
-            <button onClick={() => setAdding(true)} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#734db8] px-2 py-1.5 rounded-lg hover:bg-[#f1ecfa]">＋ 공식 직접 추가</button>
+            <button onClick={() => setAdding(true)} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary-600 px-2 py-1.5 rounded-lg hover:bg-primary-100">＋ 공식 직접 추가</button>
           )
         )}
 
@@ -226,9 +226,9 @@ export function FormulaBook({ viewUserId }: { viewUserId?: string } = {}) {
           const goDown = () => { if (!shelfUnit && activeIsUnit) setShelfPath([active]); };
           return (
             <div className="mt-3">
-              <div className="flex items-center gap-1 mb-1 text-[11px] text-[#6f6a80] flex-wrap">
-                <button onClick={goUp} className="font-bold hover:text-[#734db8]">전체</button>
-                {shelfUnit && (<><span className="text-[#c9bce6]">›</span><span className="font-bold text-[#734db8]">{shelfUnit}</span></>)}
+              <div className="flex items-center gap-1 mb-1 text-micro text-neutral-600 flex-wrap">
+                <button onClick={goUp} className="font-bold hover:text-primary-600">전체</button>
+                {shelfUnit && (<><span className="text-neutral-500">›</span><span className="font-bold text-primary-600">{shelfUnit}</span></>)}
               </div>
               <div className="flex items-end gap-1.5 overflow-x-auto pb-0.5 px-1 pt-2">
                 {books.map((b, i) => {
@@ -240,21 +240,21 @@ export function FormulaBook({ viewUserId }: { viewUserId?: string } = {}) {
                       type="button"
                       onClick={() => { setActive(b.id); if (b.kids) setShelfPath([b.id]); }}
                       title={`${b.name} (${b.cnt})`}
-                      className={`shrink-0 rounded-t-md flex flex-col items-center justify-between py-2.5 px-1 transition-transform ${on ? 'ring-2 ring-[#8f6bd0] -translate-y-1.5 shadow-md' : 'hover:-translate-y-1'}`}
+                      className={`shrink-0 rounded-t-md flex flex-col items-center justify-between py-2.5 px-1 transition-transform ${on ? 'ring-2 ring-primary-500 -translate-y-1.5 shadow-md' : 'hover:-translate-y-1'}`}
                       style={{ width: 38, height: on ? 158 : 148, background: color, color: '#fff' }}
                     >
-                      <span className="text-[11px] font-extrabold leading-none">{b.cnt}</span>
-                      <span className="text-[12px] font-semibold leading-tight overflow-hidden text-center" style={{ writingMode: 'vertical-lr', textOrientation: 'upright', maxHeight: 116, letterSpacing: '-0.04em' }}>{b.name}</span>
-                      <span className="text-[11px] opacity-80 leading-none">{b.id === 'all' ? '📐' : b.kids ? '📂' : '📖'}</span>
+                      <span className="text-micro font-extrabold leading-none">{b.cnt}</span>
+                      <span className="text-micro font-semibold leading-tight overflow-hidden text-center" style={{ writingMode: 'vertical-lr', textOrientation: 'upright', maxHeight: 116, letterSpacing: '-0.04em' }}>{b.name}</span>
+                      <span className="text-micro opacity-80 leading-none">{b.id === 'all' ? '📐' : b.kids ? '📂' : '📖'}</span>
                     </button>
                   );
                 })}
               </div>
               <div className="relative">
-                <div className="h-2.5 rounded-b bg-[#8f6bd0] shadow" />
+                <div className="h-2.5 rounded-b bg-primary-600 shadow" />
                 <div className="flex justify-end gap-1 mt-1.5">
-                  <button onClick={goUp} disabled={!shelfUnit} title="상위(대단원)로" className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#eee7f8] bg-white text-[#6f6a80] hover:border-[#a58ad6] disabled:opacity-30 disabled:cursor-not-allowed"><ChevronLeft size={16} /></button>
-                  <button onClick={goDown} disabled={!(!shelfUnit && activeIsUnit)} title="하위(소단원)로" className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#eee7f8] bg-white text-[#6f6a80] hover:border-[#a58ad6] disabled:opacity-30 disabled:cursor-not-allowed"><ChevronRight size={16} /></button>
+                  <button onClick={goUp} disabled={!shelfUnit} title="상위(대단원)로" className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-line bg-paper text-neutral-600 hover:border-primary-400 disabled:opacity-30 disabled:cursor-not-allowed"><ChevronLeft size={16} /></button>
+                  <button onClick={goDown} disabled={!(!shelfUnit && activeIsUnit)} title="하위(소단원)로" className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-line bg-paper text-neutral-600 hover:border-primary-400 disabled:opacity-30 disabled:cursor-not-allowed"><ChevronRight size={16} /></button>
                 </div>
               </div>
             </div>
@@ -265,43 +265,43 @@ export function FormulaBook({ viewUserId }: { viewUserId?: string } = {}) {
       {/* 모드 토글: 공식 보기 / 빈칸 복습 퀴즈 */}
       {!loading && rows.length > 0 && (
         <div className="flex items-center gap-2 mt-4">
-          <div className="inline-flex gap-1 p-0.5 rounded-lg bg-[#f4f0fb] border border-[#eee7f8]">
+          <div className="inline-flex gap-1 p-0.5 rounded-lg bg-primary-50 border border-line">
             {([['book', '📖 공식'], ['quiz', '🎯 복습퀴즈']] as ['book' | 'quiz', string][]).map(([m, l]) => (
-              <button key={m} onClick={() => setMode(m)} className={`text-[13px] font-bold px-3 py-1 rounded-md ${mode === m ? 'bg-white text-[#734db8] shadow-sm' : 'text-[#6f6a80]'}`}>{l}</button>
+              <button key={m} onClick={() => setMode(m)} className={`text-caption font-bold px-3 py-1 rounded-md ${mode === m ? 'bg-paper text-primary-600 shadow-sm' : 'text-neutral-600'}`}>{l}</button>
             ))}
           </div>
-          <span className="text-[12px] text-[#6f6a80]">📕 {active === 'all' ? '전체' : active.includes('::') ? (active.endsWith('::') ? active.slice(0, -2) + ' · 기타' : active.replace('::', ' · ')) : active}</span>
+          <span className="text-micro text-neutral-600">📕 {active === 'all' ? '전체' : active.includes('::') ? (active.endsWith('::') ? active.slice(0, -2) + ' · 기타' : active.replace('::', ' · ')) : active}</span>
         </div>
       )}
 
       {loading ? (
         <LoadingCards />
       ) : rows.length === 0 ? (
-        <p className="text-sm text-center text-[#8b859b] py-8">아직 저장된 공식이 없어요. 수학 오답노트를 저장하면 여기에 모여요.</p>
+        <p className="text-sm text-center text-neutral-500 py-8">아직 저장된 공식이 없어요. 수학 오답노트를 저장하면 여기에 모여요.</p>
       ) : mode === 'book' ? (
         filtered.length === 0 ? (
-          <p className="text-sm text-center text-[#8b859b] py-8">이 책에는 아직 공식이 없어요.</p>
+          <p className="text-sm text-center text-neutral-500 py-8">이 책에는 아직 공식이 없어요.</p>
         ) : (
           <>
             <div className="mt-2">
-              <h3 className="text-xs font-bold text-[#6f6a80]">📕 아직 못 외운 공식 ({unknown.length})</h3>
+              <h3 className="text-xs font-bold text-neutral-600">📕 아직 못 외운 공식 ({unknown.length})</h3>
               {unknown.map(r => <Card key={r.id} r={r} />)}
             </div>
             {known.length > 0 && (
               <div className="mt-5">
-                <h3 className="text-xs font-bold text-[#6f6a80]">📗 외운 공식 ({known.length})</h3>
+                <h3 className="text-xs font-bold text-neutral-600">📗 외운 공식 ({known.length})</h3>
                 {known.map(r => <Card key={r.id} r={r} />)}
               </div>
             )}
           </>
         )
       ) : filtered.length === 0 ? (
-        <p className="text-sm text-center text-[#8b859b] py-8">이 책에는 퀴즈로 풀 공식이 없어요.</p>
+        <p className="text-sm text-center text-neutral-500 py-8">이 책에는 퀴즈로 풀 공식이 없어요.</p>
       ) : qi >= filtered.length ? (
-        <div className="mt-4 rounded-2xl border border-[#e0d5f3] bg-[#f6f2fc] p-6 text-center">
-          <p className="text-[16px] font-extrabold text-[#734db8] mb-1">이 책 공식을 다 봤어요</p>
-          <p className="text-[13px] text-[#6f6a80] mb-3">외운 공식은 외움으로, 헷갈린 공식은 다시 떠올려 보세요.</p>
-          <button onClick={() => { setQi(0); setRevealed(false); }} className="text-[13px] font-bold text-white bg-[#734db8] rounded-xl px-4 py-2 hover:bg-[#734db8]">다시 처음부터</button>
+        <div className="mt-4 rounded-2xl border border-primary-200 bg-[#f6f2fc] p-6 text-center">
+          <p className="text-section font-extrabold text-primary-600 mb-1">이 책 공식을 다 봤어요</p>
+          <p className="text-caption text-neutral-600 mb-3">외운 공식은 외움으로, 헷갈린 공식은 다시 떠올려 보세요.</p>
+          <button onClick={() => { setQi(0); setRevealed(false); }} className="text-caption font-bold text-white bg-primary-600 rounded-xl px-4 py-2 hover:bg-primary-600">다시 처음부터</button>
         </div>
       ) : (() => {
         const card = filtered[qi];
@@ -309,30 +309,30 @@ export function FormulaBook({ viewUserId }: { viewUserId?: string } = {}) {
         return (
           <div className="mt-3">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[12px] font-bold text-[#6f6a80]">{qi + 1} <span className="text-[#8b859b]">/ {filtered.length}</span></span>
-              <span className="text-[11px] text-[#8b859b]">{card.unit}{card.topic ? ` · ${card.topic}` : ''}</span>
+              <span className="text-micro font-bold text-neutral-600">{qi + 1} <span className="text-neutral-500">/ {filtered.length}</span></span>
+              <span className="text-micro text-neutral-500">{card.unit}{card.topic ? ` · ${card.topic}` : ''}</span>
             </div>
-            <div className="rounded-2xl border border-[#e0d5f3] bg-white p-4 shadow-sm">
-              <p className="text-[13px] font-semibold text-[#734db8] mb-2">{desc ? desc : '이 공식을 떠올려 보세요'}</p>
+            <div className="rounded-2xl border border-primary-200 bg-paper p-4 shadow-sm">
+              <p className="text-caption font-semibold text-primary-600 mb-2">{desc ? desc : '이 공식을 떠올려 보세요'}</p>
               <div
-                className="rounded-lg bg-[#faf8fd] border border-[#e0d5f3] px-3 py-5 text-[24px] leading-tight text-black text-center overflow-x-auto [&_.katex-display]:my-0 [&_.katex]:font-bold"
+                className="rounded-lg bg-neutral-50 border border-primary-200 px-3 py-5 text-screen leading-tight text-black text-center overflow-x-auto [&_.katex-display]:my-0 [&_.katex]:font-bold"
                 dangerouslySetInnerHTML={{ __html: revealed ? renderMath(bigFormula) : maskedMath(bigFormula) }}
               />
               {!revealed ? (
-                <button onClick={() => setRevealed(true)} className="w-full mt-3 py-2.5 rounded-xl text-white text-sm font-bold bg-[#734db8] hover:bg-[#734db8]">정답 보기</button>
+                <button onClick={() => setRevealed(true)} className="w-full mt-3 py-2.5 rounded-xl text-white text-sm font-bold bg-primary-600 hover:bg-primary-600">정답 보기</button>
               ) : (
                 <>
-                  {desc && <p className="text-[12px] text-[#6f6a80] mt-2 text-center">{desc}</p>}
+                  {desc && <p className="text-micro text-neutral-600 mt-2 text-center">{desc}</p>}
                   <div className="flex gap-2 mt-3">
-                    <button onClick={() => { if (!card.learned) setLearned(card.id, true); setRevealed(false); setQi(i => i + 1); }} className="flex-1 py-2.5 rounded-xl text-white text-sm font-bold bg-[#734db8] hover:bg-[#734db8]">외웠어요</button>
-                    <button onClick={() => { if (card.learned) setLearned(card.id, false); setRevealed(false); setQi(i => i + 1); }} className="flex-1 py-2.5 rounded-xl text-sm font-bold border border-[#eee7f8] bg-white text-[#6f6a80] hover:border-[#a58ad6]">아직</button>
+                    <button onClick={() => { if (!card.learned) setLearned(card.id, true); setRevealed(false); setQi(i => i + 1); }} className="flex-1 py-2.5 rounded-xl text-white text-sm font-bold bg-primary-600 hover:bg-primary-600">외웠어요</button>
+                    <button onClick={() => { if (card.learned) setLearned(card.id, false); setRevealed(false); setQi(i => i + 1); }} className="flex-1 py-2.5 rounded-xl text-sm font-bold border border-line bg-paper text-neutral-600 hover:border-primary-400">아직</button>
                   </div>
                 </>
               )}
             </div>
             <div className="flex items-center justify-center gap-3 mt-3">
-              <button onClick={() => { setRevealed(false); setQi(i => Math.max(0, i - 1)); }} disabled={qi === 0} className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#eee7f8] bg-white text-[#6f6a80] hover:border-[#a58ad6] disabled:opacity-30"><ChevronLeft size={18} /></button>
-              <button onClick={() => { setRevealed(false); setQi(i => i + 1); }} className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#eee7f8] bg-white text-[#6f6a80] hover:border-[#a58ad6]"><ChevronRight size={18} /></button>
+              <button onClick={() => { setRevealed(false); setQi(i => Math.max(0, i - 1)); }} disabled={qi === 0} className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-line bg-paper text-neutral-600 hover:border-primary-400 disabled:opacity-30"><ChevronLeft size={18} /></button>
+              <button onClick={() => { setRevealed(false); setQi(i => i + 1); }} className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-line bg-paper text-neutral-600 hover:border-primary-400"><ChevronRight size={18} /></button>
             </div>
           </div>
         );

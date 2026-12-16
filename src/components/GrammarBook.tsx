@@ -24,7 +24,7 @@ function renderInline(text: string, kp: string) {
     if (!m) return <span key={kp + i}>{p}</span>;
     const inner = m[2];
     if (m[1] === 'h') return <mark key={kp + i} className="rounded px-0.5" style={{ background: '#f1ecfa', color: 'inherit' }}>{inner}</mark>;
-    if (m[1] === 'r') return <span key={kp + i} className="text-[#d65454] font-bold">{inner}</span>;
+    if (m[1] === 'r') return <span key={kp + i} className="text-danger font-bold">{inner}</span>;
     if (m[1] === 'b') return <span key={kp + i} className="text-blue-600 font-bold">{inner}</span>;
     return <span key={kp + i} className="underline decoration-2 decoration-[#a58ad6] underline-offset-2 font-bold">{inner}</span>;
   });
@@ -54,15 +54,15 @@ function renderNote(text: string) {
       while (i < lines.length && isTableLine(lines[i]) && !isSepLine(lines[i])) { rows.push(splitRow(lines[i])); i++; }
       const cols = Math.max(header.length, ...rows.map(r => r.length));
       out.push(
-        <table key={'tbl' + i} className="my-2 w-full text-[14px] border-collapse table-fixed">
+        <table key={'tbl' + i} className="my-2 w-full text-body border-collapse table-fixed">
           <thead>
             <tr>{Array.from({ length: cols }).map((_, c) => (
-              <th key={c} className="border border-[#e0d5f3] bg-[#f1ecfa] px-2 py-1.5 text-left font-bold text-[#30253f] align-top">{renderInline(header[c] || '', `h${i}-${c}-`)}</th>
+              <th key={c} className="border border-primary-200 bg-primary-100 px-2 py-1.5 text-left font-bold text-neutral-800 align-top">{renderInline(header[c] || '', `h${i}-${c}-`)}</th>
             ))}</tr>
           </thead>
           <tbody>{rows.map((r, ri) => (
             <tr key={ri}>{Array.from({ length: cols }).map((_, c) => (
-              <td key={c} className="border border-[#f1ecfa] bg-white/70 px-2 py-1.5 align-top text-[#30253f]">{renderInline(r[c] || '', `c${i}-${ri}-${c}-`)}</td>
+              <td key={c} className="border border-primary-100 bg-paper/70 px-2 py-1.5 align-top text-neutral-800">{renderInline(r[c] || '', `c${i}-${ri}-${c}-`)}</td>
             ))}</tr>
           ))}</tbody>
         </table>
@@ -277,58 +277,58 @@ export function GrammarBook({ viewUserId, onStartReview, streak, embedded }: { v
     const shared = !viewOnly && !!r.user_id && r.user_id !== myId;
     const annotating = annotId === r.id;
     return (
-      <div className="overflow-hidden [&:not(:first-child)]:border-t border-[#f0ebf7]">
+      <div className="overflow-hidden [&:not(:first-child)]:border-t border-line">
         {/* 필기 툴바 */}
         {annotating && (
-          <div className="flex items-center gap-1.5 px-3 py-2 bg-[#f6f2fc] border-b border-[#eceaf3] flex-wrap">
+          <div className="flex items-center gap-1.5 px-3 py-2 bg-[#f6f2fc] border-b border-line flex-wrap">
             {PEN_COLORS.map(c => (
               <button key={c} onClick={() => { setPenColor(c); setErase(false); }} aria-label="펜 색"
-                className={`w-6 h-6 rounded-full border-2 ${!erase && penColor === c ? 'border-[#734db8] scale-110' : 'border-white'} shadow`} style={{ background: c }} />
+                className={`w-6 h-6 rounded-full border-2 ${!erase && penColor === c ? 'border-primary-600 scale-110' : 'border-paper'} shadow`} style={{ background: c }} />
             ))}
             {[2, 3.5, 6].map(w => (
               <button key={w} onClick={() => { setPenWidth(w); setErase(false); }} aria-label="펜 굵기"
-                className={`w-6 h-6 rounded-lg border flex items-center justify-center ${!erase && penWidth === w ? 'border-[#734db8] bg-[#f1ecfa]' : 'border-[#eceaf3] bg-white'}`}>
+                className={`w-6 h-6 rounded-lg border flex items-center justify-center ${!erase && penWidth === w ? 'border-primary-600 bg-primary-100' : 'border-line bg-paper'}`}>
                 <span className="rounded-full bg-[#333]" style={{ width: w + 1, height: w + 1 }} />
               </button>
             ))}
-            <button onClick={() => setErase(e => !e)} className={`inline-flex items-center gap-1 text-[11px] font-bold rounded-lg px-2 py-1 border ${erase ? 'bg-[#f1ecfa] border-[#d6c9ef] text-[#734db8]' : 'bg-white border-[#eceaf3] text-[#8574a8]'}`}><Eraser size={13} /> 지우개</button>
-            <button onClick={() => annotRef.current?.undo()} className="inline-flex items-center gap-1 text-[11px] font-bold rounded-lg px-2 py-1 bg-white border border-[#eceaf3] text-[#8574a8]"><Undo2 size={13} /> 취소</button>
-            <button onClick={() => { if (confirm('이 노트 필기를 지울까?')) annotRef.current?.clear(); }} className="inline-flex items-center gap-1 text-[11px] font-bold rounded-lg px-2 py-1 bg-white border border-[#f3d3d3] text-[#d65454]"><Trash2 size={13} /> 전체</button>
-            <button onClick={() => setAnnotId(null)} className="ml-auto text-[11px] font-bold text-white bg-[#734db8] rounded-lg px-3 py-1">완료</button>
+            <button onClick={() => setErase(e => !e)} className={`inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2 py-1 border ${erase ? 'bg-primary-100 border-[#d6c9ef] text-primary-600' : 'bg-paper border-line text-[#8574a8]'}`}><Eraser size={13} /> 지우개</button>
+            <button onClick={() => annotRef.current?.undo()} className="inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2 py-1 bg-paper border border-line text-[#8574a8]"><Undo2 size={13} /> 취소</button>
+            <button onClick={() => { if (confirm('이 노트 필기를 지울까?')) annotRef.current?.clear(); }} className="inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2 py-1 bg-paper border border-danger-soft text-danger"><Trash2 size={13} /> 전체</button>
+            <button onClick={() => setAnnotId(null)} className="ml-auto text-micro font-bold text-white bg-primary-600 rounded-lg px-3 py-1">완료</button>
           </div>
         )}
         <div className="relative p-[15px]">
           {/* 상단: 틴트 아이콘 + 제목 + 카테고리 배지 (피그마 WF24 최근 문법) */}
           <div className="flex items-center gap-2.5">
-            <span className="shrink-0 w-7 h-7 rounded-[9px] flex items-center justify-center bg-[#f1ecfa]">
-              <BookText size={15} className="text-[#734db8]" />
+            <span className="shrink-0 w-7 h-7 rounded-[9px] flex items-center justify-center bg-primary-100">
+              <BookText size={15} className="text-primary-600" />
             </span>
-            <p className="flex-1 min-w-0 text-[14px] font-bold text-[#1a1721] leading-snug break-words">{r.title}</p>
-            <span className="shrink-0 text-[11px] font-bold text-[#734db8] bg-[#f1ecfa] rounded-[8px] px-2 py-[3px] whitespace-nowrap">{shared ? '멘토 · ' : ''}{r.unit}{r.topic ? ` · ${r.topic}` : ''}</span>
+            <p className="flex-1 min-w-0 text-body font-bold text-neutral-900 leading-snug break-words">{r.title}</p>
+            <span className="shrink-0 text-micro font-bold text-primary-600 bg-primary-100 rounded-[8px] px-2 py-[3px] whitespace-nowrap">{shared ? '멘토 · ' : ''}{r.unit}{r.topic ? ` · ${r.topic}` : ''}</span>
           </div>
           {/* 본문 — AI 재구성 강조 노트(있으면) / 원본 */}
           {r.formatted ? (
-            <div className="mt-2 text-[13px] font-normal leading-[1.7] text-[#6f6a80] whitespace-pre-wrap break-words">{renderNote(r.formatted)}</div>
+            <div className="mt-2 text-caption font-normal leading-[1.7] text-neutral-600 whitespace-pre-wrap break-words">{renderNote(r.formatted)}</div>
           ) : r.content ? (
-            <p className="mt-2 text-[13px] font-normal leading-[1.7] text-[#6f6a80] whitespace-pre-wrap break-words">{r.content}</p>
+            <p className="mt-2 text-caption font-normal leading-[1.7] text-neutral-600 whitespace-pre-wrap break-words">{r.content}</p>
           ) : null}
           {/* 액션 */}
           <div className="flex items-center gap-2 mt-2.5 flex-wrap">
-            <button onClick={() => { setAnnotId(r.id); setErase(false); }} className={`inline-flex items-center gap-1 text-[11px] font-bold ${annotating ? 'text-[#734db8]' : 'text-[#a39bb5] hover:text-[#734db8]'}`}><Pencil size={13} /> 필기</button>
+            <button onClick={() => { setAnnotId(r.id); setErase(false); }} className={`inline-flex items-center gap-1 text-micro font-bold ${annotating ? 'text-primary-600' : 'text-neutral-500 hover:text-primary-600'}`}><Pencil size={13} /> 필기</button>
             {editable && (
-              <button onClick={() => formatOne(r)} disabled={fmtting} className="inline-flex items-center gap-1 text-[11px] font-bold text-[#734db8] hover:underline disabled:opacity-50"><Sparkles size={12} /> {r.formatted ? '다시 정리' : 'AI로 정리'}</button>
+              <button onClick={() => formatOne(r)} disabled={fmtting} className="inline-flex items-center gap-1 text-micro font-bold text-primary-600 hover:underline disabled:opacity-50"><Sparkles size={12} /> {r.formatted ? '다시 정리' : 'AI로 정리'}</button>
             )}
             <div className="ml-auto flex items-center gap-2">
               {editable ? (
                 r.learned ? (
-                  <button onClick={() => setLearned(r.id, false)} className="inline-flex items-center gap-1 text-[11px] font-bold text-[#8574a8] border border-[#eceaf3] bg-white rounded-lg px-2.5 py-1 hover:border-[#d6c9ef]"><RotateCcw size={12} /> 다시 모름</button>
+                  <button onClick={() => setLearned(r.id, false)} className="inline-flex items-center gap-1 text-micro font-bold text-[#8574a8] border border-line bg-paper rounded-lg px-2.5 py-1 hover:border-[#d6c9ef]"><RotateCcw size={12} /> 다시 모름</button>
                 ) : (
-                  <button onClick={() => setLearned(r.id, true)} className="inline-flex items-center gap-1 text-[11px] font-bold text-white bg-[#734db8] rounded-lg px-2.5 py-1 hover:bg-[#6a46ab]"><Check size={12} /> 외웠어요</button>
+                  <button onClick={() => setLearned(r.id, true)} className="inline-flex items-center gap-1 text-micro font-bold text-white bg-primary-600 rounded-lg px-2.5 py-1 hover:bg-[#6a46ab]"><Check size={12} /> 외웠어요</button>
                 )
               ) : (
-                <span className="text-[12px] font-medium text-[#a39bb5]">{shared ? '멘토 공유' : r.learned ? '외움' : '아직 못 외움'}</span>
+                <span className="text-micro font-medium text-neutral-500">{shared ? '멘토 공유' : r.learned ? '외움' : '아직 못 외움'}</span>
               )}
-              {editable && <button onClick={() => remove(r.id)} className="text-[#cbb6e0] hover:text-[#d65454]" aria-label="삭제"><Trash2 size={13} /></button>}
+              {editable && <button onClick={() => remove(r.id)} className="text-[#cbb6e0] hover:text-danger" aria-label="삭제"><Trash2 size={13} /></button>}
             </div>
           </div>
           {annotating && (
@@ -356,18 +356,18 @@ export function GrammarBook({ viewUserId, onStartReview, streak, embedded }: { v
   const recent = [...rows].sort((a, b) => (a.created_at < b.created_at ? 1 : -1)).slice(0, 5);
 
   const addForm = !viewOnly && adding && (
-    <div className="mt-3 rounded-[20px] bg-white p-4 space-y-2">
-      <input value={nt} onChange={e => setNt(e.target.value)} placeholder="문법 포인트 (예: 가정법 과거 = If + 과거, would/could + 동사원형)" className="w-full border border-transparent rounded-[14px] px-3 py-2.5 text-sm outline-none focus:border-[#a58ad6] bg-[#f6f3fb]" />
-      <textarea value={nc} onChange={e => setNc(e.target.value)} rows={2} placeholder="설명·예문 (선택)" className="w-full border border-transparent rounded-[14px] px-3 py-2.5 text-sm outline-none focus:border-[#a58ad6] bg-[#f6f3fb] resize-none" />
+    <div className="mt-3 rounded-card bg-paper p-4 space-y-2">
+      <input value={nt} onChange={e => setNt(e.target.value)} placeholder="문법 포인트 (예: 가정법 과거 = If + 과거, would/could + 동사원형)" className="w-full border border-transparent rounded-control px-3 py-2.5 text-sm outline-none focus:border-primary-400 bg-neutral-100" />
+      <textarea value={nc} onChange={e => setNc(e.target.value)} rows={2} placeholder="설명·예문 (선택)" className="w-full border border-transparent rounded-control px-3 py-2.5 text-sm outline-none focus:border-primary-400 bg-neutral-100 resize-none" />
       <div className="flex items-center gap-2 flex-wrap">
-        <select value={nu} onChange={e => { setNu(e.target.value); setNtop(''); }} className="border border-transparent rounded-[11px] px-2 py-2 text-sm bg-[#f6f3fb] outline-none">
+        <select value={nu} onChange={e => { setNu(e.target.value); setNtop(''); }} className="border border-transparent rounded-[11px] px-2 py-2 text-sm bg-neutral-100 outline-none">
           {GRAMMAR_UNIT_NAMES.map(u => <option key={u} value={u}>{u}</option>)}
         </select>
-        <select value={ntop} onChange={e => setNtop(e.target.value)} className="border border-transparent rounded-[11px] px-2 py-2 text-sm bg-[#f6f3fb] outline-none">
+        <select value={ntop} onChange={e => setNtop(e.target.value)} className="border border-transparent rounded-[11px] px-2 py-2 text-sm bg-neutral-100 outline-none">
           <option value="">소분류(선택)</option>
           {topicsOf(nu).map(t => <option key={t} value={t}>{t}</option>)}
         </select>
-        <button onClick={addPoint} disabled={!nt.trim()} className="text-xs font-bold text-white bg-[#734db8] rounded-lg px-3 py-1.5 hover:bg-[#6a46ab] disabled:opacity-50">추가</button>
+        <button onClick={addPoint} disabled={!nt.trim()} className="text-xs font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 hover:bg-[#6a46ab] disabled:opacity-50">추가</button>
         <button onClick={() => { setAdding(false); setNt(''); setNc(''); }} className="text-xs text-[#8574a8]">취소</button>
       </div>
     </div>
@@ -380,11 +380,11 @@ export function GrammarBook({ viewUserId, onStartReview, streak, embedded }: { v
         <>
           <div className="flex items-end justify-between gap-2 px-0.5">
             <div>
-              {!embedded && <h2 className="text-[16px] font-bold text-[#1a1721]">문법 복습노트</h2>}
-              <p className="text-[13px] text-[#8b859b] mt-0.5">{profile?.role === 'mentor' ? '추가하면 그룹 멘티에게 공유돼요.' : '까먹기 전에 개념별로 다시 꺼내줄게.'}</p>
+              {!embedded && <h2 className="text-section font-bold text-neutral-900">문법 복습노트</h2>}
+              <p className="text-caption text-neutral-500 mt-0.5">{profile?.role === 'mentor' ? '추가하면 그룹 멘티에게 공유돼요.' : '까먹기 전에 개념별로 다시 꺼내줄게.'}</p>
             </div>
             {!viewOnly && !adding && (
-              <button onClick={() => setAdding(true)} className="shrink-0 inline-flex items-center gap-1 text-[13px] font-bold text-[#734db8] px-1 py-1.5">직접 추가</button>
+              <button onClick={() => setAdding(true)} className="shrink-0 inline-flex items-center gap-1 text-caption font-bold text-primary-600 px-1 py-1.5">직접 추가</button>
             )}
           </div>
           {addForm}
@@ -395,48 +395,48 @@ export function GrammarBook({ viewUserId, onStartReview, streak, embedded }: { v
             <div className="mt-3 space-y-2.5">
               {onStartReview && (
                 <button onClick={onStartReview}
-                  className="w-full flex items-center justify-center gap-2 rounded-2xl py-[15px] text-white text-[16px] font-bold bg-[#734db8]">
+                  className="w-full flex items-center justify-center gap-2 rounded-2xl py-[15px] text-white text-section font-bold bg-primary-600">
                   <RotateCcw size={16} /> 오늘 문법 복습 (규칙 확인)
                 </button>
               )}
-              <p className="text-sm text-center text-[#8b859b] py-8">아직 저장된 문법이 없어요. 직접 추가로 채워 보세요.</p>
+              <p className="text-sm text-center text-neutral-500 py-8">아직 저장된 문법이 없어요. 직접 추가로 채워 보세요.</p>
             </div>
           ) : (
             <div className="mt-3 space-y-2.5">
               {/* 통계 3칸 */}
-              <div className="grid grid-cols-3 text-center rounded-[20px] bg-white py-4">
+              <div className="grid grid-cols-3 text-center rounded-card bg-paper py-4">
                 {[
                   { v: `${unknown.length}개`, l: '오늘 복습' },
                   { v: `${rows.length}개`, l: '보관 문법' },
                   streak != null ? { v: `${streak}일`, l: '연속' } : { v: `${known.length}개`, l: '외운 문법' },
                 ].map(x => (
-                  <div key={x.l}><p className="text-[24px] font-bold text-[#1a1721] leading-tight">{x.v}</p><p className="text-[12px] text-[#8b859b] mt-0.5">{x.l}</p></div>
+                  <div key={x.l}><p className="text-screen font-bold text-neutral-900 leading-tight">{x.v}</p><p className="text-micro text-neutral-500 mt-0.5">{x.l}</p></div>
                 ))}
               </div>
               {onStartReview && (
                 <button onClick={onStartReview}
-                  className="w-full flex items-center justify-center gap-2 rounded-2xl py-[15px] text-white text-[16px] font-bold bg-[#734db8]">
+                  className="w-full flex items-center justify-center gap-2 rounded-2xl py-[15px] text-white text-section font-bold bg-primary-600">
                   <RotateCcw size={16} /> 오늘 문법 복습 (규칙 확인)
                 </button>
               )}
 
               {/* 개념별 복습 헤더 + 카드 (누르면 그 개념 노트로 이동) */}
               <div className="flex items-center gap-1.5 pt-1 px-0.5">
-                <p className="text-[14px] font-bold text-[#30253f]">문법 개념별 복습</p>
-                <span className="ml-auto text-[13px] font-bold text-[#734db8]">자동 분류</span>
+                <p className="text-body font-bold text-neutral-800">문법 개념별 복습</p>
+                <span className="ml-auto text-caption font-bold text-primary-600">자동 분류</span>
               </div>
-              <div className="rounded-[20px] bg-white overflow-hidden">
+              <div className="rounded-card bg-paper overflow-hidden">
                 {byUnit.map((g, i) => {
                   const tone = TONES[i % TONES.length];
                   return (
                     <button key={g.u} onClick={() => setActive(g.u)}
-                      className="w-full flex items-center gap-3 bg-white px-4 py-3.5 [&:not(:first-child)]:border-t border-[#f0ebf7]">
+                      className="w-full flex items-center gap-3 bg-paper px-4 py-3.5 [&:not(:first-child)]:border-t border-line">
                       <span className="shrink-0 w-10 h-10 rounded-[12px] flex items-center justify-center" style={{ background: tone.bg }}><Layers size={19} style={{ color: tone.fg }} /></span>
                       <span className="flex-1 min-w-0 text-left">
-                        <span className="block text-[16px] font-bold text-[#1a1721] truncate">{g.u}</span>
-                        <span className="block text-[13px] text-[#6f6a80] truncate">{g.cnt}개{g.ex.length ? ` · ${g.ex.join(', ')}` : ''}</span>
+                        <span className="block text-section font-bold text-neutral-900 truncate">{g.u}</span>
+                        <span className="block text-caption text-neutral-600 truncate">{g.cnt}개{g.ex.length ? ` · ${g.ex.join(', ')}` : ''}</span>
                       </span>
-                      <ChevronRight size={17} className="shrink-0 text-[#c9bce6]" />
+                      <ChevronRight size={17} className="shrink-0 text-neutral-500" />
                     </button>
                   );
                 })}
@@ -445,8 +445,8 @@ export function GrammarBook({ viewUserId, onStartReview, streak, embedded }: { v
               {/* 최근 문법 */}
               {recent.length > 0 && (
                 <div className="pt-2">
-                  <p className="text-[14px] font-bold text-[#30253f] mb-2 px-0.5">최근 문법</p>
-                  <div className="rounded-[20px] bg-white overflow-hidden">{recent.map(r => <Card key={r.id} r={r} />)}</div>
+                  <p className="text-body font-bold text-neutral-800 mb-2 px-0.5">최근 문법</p>
+                  <div className="rounded-card bg-paper overflow-hidden">{recent.map(r => <Card key={r.id} r={r} />)}</div>
                 </div>
               )}
             </div>
@@ -456,32 +456,32 @@ export function GrammarBook({ viewUserId, onStartReview, streak, embedded }: { v
         /* ───── 노트 뷰: 선택한 개념의 문법만 ───── */
         <>
           <div className="flex items-center gap-2 px-0.5">
-            <button onClick={() => setActive('all')} className="shrink-0 inline-flex items-center gap-0.5 text-[13px] font-bold text-[#734db8] hover:text-[#5f3fa0]"><ChevronLeft size={16} /> 개념</button>
-            <h2 className="text-[16px] font-bold text-[#1a1721] truncate">{activeName}</h2>
-            <span className="text-[12px] font-bold text-[#a39bb5] shrink-0">{filtered.length}개</span>
+            <button onClick={() => setActive('all')} className="shrink-0 inline-flex items-center gap-0.5 text-caption font-bold text-primary-600 hover:text-primary-700"><ChevronLeft size={16} /> 개념</button>
+            <h2 className="text-section font-bold text-neutral-900 truncate">{activeName}</h2>
+            <span className="text-micro font-bold text-neutral-500 shrink-0">{filtered.length}개</span>
             <div className="ml-auto flex items-center gap-1.5 shrink-0">
               {unformattedMine > 0 && (
-                <button onClick={() => formatAll(false)} disabled={fmtting} className="inline-flex items-center gap-1 text-[12px] font-bold text-white bg-[#734db8] rounded-lg px-2.5 py-1.5 disabled:opacity-60">
+                <button onClick={() => formatAll(false)} disabled={fmtting} className="inline-flex items-center gap-1 text-micro font-bold text-white bg-primary-600 rounded-lg px-2.5 py-1.5 disabled:opacity-60">
                   {fmtting ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />} 정리 {fmtting ? fmtProg : `(${unformattedMine})`}
                 </button>
               )}
-              <button onClick={exportPdf} className="inline-flex items-center gap-1 text-[12px] font-bold text-[#4b2c83] bg-[#f1ecfa] rounded-lg px-2.5 py-1.5"><FileDown size={14} /> PDF</button>
+              <button onClick={exportPdf} className="inline-flex items-center gap-1 text-micro font-bold text-primary-800 bg-primary-100 rounded-lg px-2.5 py-1.5"><FileDown size={14} /> PDF</button>
             </div>
           </div>
           {addForm}
 
           {filtered.length === 0 ? (
-            <p className="text-sm text-center text-[#a39bb5] py-8">이 개념엔 아직 문법이 없어.</p>
+            <p className="text-sm text-center text-neutral-500 py-8">이 개념엔 아직 문법이 없어.</p>
           ) : (
             <>
-              <div className="mt-2 rounded-[20px] bg-white overflow-hidden">
+              <div className="mt-2 rounded-card bg-paper overflow-hidden">
                 {pageItems.map(r => <Card key={r.id} r={r} />)}
               </div>
               {pageCount > 1 && (
                 <div className="flex items-center justify-center gap-3 mt-4">
-                  <button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={curPage === 0} className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#eceaf3] bg-white text-[#8574a8] hover:border-[#d6c9ef] disabled:opacity-30 disabled:cursor-not-allowed"><ChevronLeft size={18} /></button>
-                  <span className="text-[13px] font-bold text-[#8574a8]">{curPage + 1} <span className="text-[#b7abd6] font-semibold">/ {pageCount}</span></span>
-                  <button onClick={() => setPage(p => Math.min(pageCount - 1, p + 1))} disabled={curPage >= pageCount - 1} className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#eceaf3] bg-white text-[#8574a8] hover:border-[#d6c9ef] disabled:opacity-30 disabled:cursor-not-allowed"><ChevronRight size={18} /></button>
+                  <button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={curPage === 0} className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-line bg-paper text-[#8574a8] hover:border-[#d6c9ef] disabled:opacity-30 disabled:cursor-not-allowed"><ChevronLeft size={18} /></button>
+                  <span className="text-caption font-bold text-[#8574a8]">{curPage + 1} <span className="text-[#b7abd6] font-semibold">/ {pageCount}</span></span>
+                  <button onClick={() => setPage(p => Math.min(pageCount - 1, p + 1))} disabled={curPage >= pageCount - 1} className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-line bg-paper text-[#8574a8] hover:border-[#d6c9ef] disabled:opacity-30 disabled:cursor-not-allowed"><ChevronRight size={18} /></button>
                 </div>
               )}
             </>

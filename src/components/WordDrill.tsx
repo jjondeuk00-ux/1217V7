@@ -171,8 +171,8 @@ export function WordDrill({ onBack, onFinish, limit = 20, finishLabel = '단어 
       <div className="space-y-3">
         <DrillHeader title="단어 복습" onBack={onBack} />
         <Card className="text-center py-8">
-          <p className="text-[16px] font-bold text-[#30253f]">오늘 단어 복습을 마쳤어요</p>
-          <p className="text-[13px] text-[#6f6a80] mt-1">{history.length}개 중 {correctN}개를 맞혔어요. 틀린 단어는 내일 다시 나와요.</p>
+          <p className="text-section font-bold text-neutral-800">오늘 단어 복습을 마쳤어요</p>
+          <p className="text-caption text-neutral-600 mt-1">{history.length}개 중 {correctN}개를 맞혔어요. 틀린 단어는 내일 다시 나와요.</p>
         </Card>
         <PrimaryButton onClick={() => onFinish?.({ done: history.length, correct: correctN })}>{finishLabel}</PrimaryButton>
       </div>
@@ -192,42 +192,42 @@ export function WordDrill({ onBack, onFinish, limit = 20, finishLabel = '단어 
           ? <ResultBanner ok title="정답이에요" desc="잘 기억하고 있어요. 외운 단어로 옮겨 둘게요." />
           : <ResultBanner ok={false} title="내일 한 번 더 볼게요" desc="내일 복습 미션에서 다시 나와요." />}
         <Card>
-          {w.wrong_count > 0 && <p className="text-[12px] font-bold text-[#734db8] mb-1">틀린 적 {w.wrong_count}회</p>}
-          <p className="text-[28px] font-bold text-[#30253f] leading-tight break-words">{w.en}</p>
+          {w.wrong_count > 0 && <p className="text-micro font-bold text-primary-600 mb-1">틀린 적 {w.wrong_count}회</p>}
+          <p className="text-display font-bold text-neutral-800 leading-tight break-words">{w.en}</p>
           <div className="mt-1"><SpeakButton text={w.en} ipa={w.ipa} /></div>
           {!shown.correct && (
             <div className="mt-3">
-              {imgUrl ? <img src={imgUrl} alt={w.en} className="w-full max-h-48 object-contain rounded-xl bg-[#faf8fd]" />
+              {imgUrl ? <img src={imgUrl} alt={w.en} className="w-full max-h-48 object-contain rounded-xl bg-neutral-50" />
                 : <button onClick={() => showImage(w.en)} disabled={imgState === 'loading'}
-                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[#734db8] bg-[#f4f0fb] rounded-full px-3 py-1.5">
+                    className="inline-flex items-center gap-1 text-micro font-medium text-primary-600 bg-primary-50 rounded-full px-3 py-1.5">
                     {imgState === 'loading' ? <Loader2 size={12} className="animate-spin" /> : <ImageIcon size={12} />} {imgState === 'none' ? '맞는 그림을 못 찾았어요' : '그림으로 외우기'}
                   </button>}
             </div>
           )}
-          <div className={`mt-3 rounded-[14px] px-4 py-3 ${shown.correct ? 'bg-[#e9f4ee]' : 'bg-[#f4f0fb]'}`}>
-            {!shown.correct && shown.answer && <p className="text-[13px] text-[#d65454] mb-1">오답 : {shown.answer}</p>}
-            <p className={`text-[16px] font-bold ${shown.correct ? 'text-[#3d8f61]' : 'text-[#734db8]'}`}>정답 : {w.ko}{shown.correct ? '' : ''}</p>
+          <div className={`mt-3 rounded-control px-4 py-3 ${shown.correct ? 'bg-success-soft' : 'bg-primary-50'}`}>
+            {!shown.correct && shown.answer && <p className="text-caption text-danger mb-1">오답 : {shown.answer}</p>}
+            <p className={`text-section font-bold ${shown.correct ? 'text-success' : 'text-primary-600'}`}>정답 : {w.ko}{shown.correct ? '' : ''}</p>
           </div>
           {w.example && (
             <div className="mt-3">
-              <p className="text-[12px] font-bold text-[#6f6a80] mb-0.5">예문</p>
-              <p className="text-[14px] text-[#1a1721] leading-relaxed whitespace-pre-wrap">{w.example}</p>
+              <p className="text-micro font-bold text-neutral-600 mb-0.5">예문</p>
+              <p className="text-body text-neutral-900 leading-relaxed whitespace-pre-wrap">{w.example}</p>
             </div>
           )}
         </Card>
 
         {!shown.correct && (
           <Card>
-            <p className="text-[16px] font-bold text-[#30253f] mb-2">더보기</p>
+            <p className="text-section font-bold text-neutral-800 mb-2">더보기</p>
             {hasMore ? (
               <div className="space-y-2.5">
-                {w.synonyms && <div><p className="text-[12px] font-bold text-[#734db8]">동의어</p><p className="text-[14px] text-[#1a1721] whitespace-pre-wrap">{w.synonyms}</p></div>}
-                {w.derivatives && <div><p className="text-[12px] font-bold text-[#734db8]">파생어</p><p className="text-[14px] text-[#1a1721] whitespace-pre-wrap">{w.derivatives}</p></div>}
-                {w.collocations && <div><p className="text-[12px] font-bold text-[#734db8]">콜로케이션</p><p className="text-[14px] text-[#1a1721] whitespace-pre-wrap">{w.collocations}</p></div>}
-                {w.etymology && <div><p className="text-[12px] font-bold text-[#734db8]">어원 <span className="text-[10px] font-medium text-[#8b859b] ml-1">AI 정리</span></p><p className="text-[14px] text-[#1a1721] whitespace-pre-wrap">{w.etymology}</p></div>}
+                {w.synonyms && <div><p className="text-micro font-bold text-primary-600">동의어</p><p className="text-body text-neutral-900 whitespace-pre-wrap">{w.synonyms}</p></div>}
+                {w.derivatives && <div><p className="text-micro font-bold text-primary-600">파생어</p><p className="text-body text-neutral-900 whitespace-pre-wrap">{w.derivatives}</p></div>}
+                {w.collocations && <div><p className="text-micro font-bold text-primary-600">콜로케이션</p><p className="text-body text-neutral-900 whitespace-pre-wrap">{w.collocations}</p></div>}
+                {w.etymology && <div><p className="text-micro font-bold text-primary-600">어원 <span className="text-micro font-medium text-neutral-500 ml-1">AI 정리</span></p><p className="text-body text-neutral-900 whitespace-pre-wrap">{w.etymology}</p></div>}
               </div>
             ) : (
-              <button onClick={() => enrich(w)} disabled={enriching} className="text-[13px] font-bold text-[#734db8] inline-flex items-center gap-1">
+              <button onClick={() => enrich(w)} disabled={enriching} className="text-caption font-bold text-primary-600 inline-flex items-center gap-1">
                 {enriching ? <><Loader2 size={13} className="animate-spin" /> 불러오고 있어요</> : '동의어 · 파생어 · 콜로케이션 불러오기'}
               </button>
             )}
@@ -239,7 +239,7 @@ export function WordDrill({ onBack, onFinish, limit = 20, finishLabel = '단어 
           ? <PrimaryButton onClick={() => setViewPrev(false)}>지금 카드로 돌아가기</PrimaryButton>
           : <PrimaryButton onClick={next}>{shown.correct ? '다음 단어로' : '확인했어요 · 다음 단어'}</PrimaryButton>}
         {!viewPrev && history.length > 1 && (
-          <button onClick={() => setViewPrev(true)} className="block mx-auto text-[13px] font-bold text-[#734db8]">이전 카드</button>
+          <button onClick={() => setViewPrev(true)} className="block mx-auto text-caption font-bold text-primary-600">이전 카드</button>
         )}
       </div>
     );
@@ -248,12 +248,12 @@ export function WordDrill({ onBack, onFinish, limit = 20, finishLabel = '단어 
   // 프로토타입(WF10)에는 모드 전환 칩이 없어요. 말하기 진입 경로는 지우지 않고 작은 링크로만 남겨요.
   const modeChips = (
     <button onClick={() => { setMode(m => (m === 'type' ? 'speak' : 'type')); setRevealed(false); setInput(''); }}
-      className="block mx-auto text-[13px] font-medium text-[#8b859b] underline underline-offset-2">
+      className="block mx-auto text-caption font-medium text-neutral-500 underline underline-offset-2">
       {mode === 'type' ? '소리 내어 말하며 복습하기' : '뜻을 입력하며 복습하기'}
     </button>
   );
   const prevLink = history.length > 0 && (
-    <button onClick={() => setViewPrev(true)} className="block mx-auto text-[13px] font-bold text-[#734db8]">이전 카드</button>
+    <button onClick={() => setViewPrev(true)} className="block mx-auto text-caption font-bold text-primary-600">이전 카드</button>
   );
   const tag = cur.wrong_count > 0 ? '틀렸던 단어 · 어휘' : '오늘 복습 · 어휘';
 
@@ -264,31 +264,31 @@ export function WordDrill({ onBack, onFinish, limit = 20, finishLabel = '단어 
         {header(`${idx + 1} / ${items.length} · 뜻을 소리 내어 말해 보세요`)}
         <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
           style={{ transform: `translateX(${drag}px) rotate(${drag * 0.03}deg)`, transition: startX.current == null ? 'transform .18s ease' : 'none', touchAction: 'pan-y' }}
-          className="rounded-[20px] bg-white px-5 py-7 text-center select-none">
-          <p className="text-[13px] text-[#6f6a80]">뜻을 소리 내어 말해 보세요</p>
-          <p className="text-[32px] font-bold text-[#30253f] mt-2 break-words">{cur.en}</p>
+          className="rounded-card bg-paper px-5 py-7 text-center select-none">
+          <p className="text-caption text-neutral-600">뜻을 소리 내어 말해 보세요</p>
+          <p className="text-hero font-bold text-neutral-800 mt-2 break-words">{cur.en}</p>
           <div className="mt-1"><SpeakButton text={cur.en} ipa={cur.ipa} /></div>
           {revealed ? (
-            <div className="mt-4 rounded-[14px] bg-[#f4f0fb] px-4 py-3">
-              <p className="text-[12px] font-bold text-[#734db8]">정답</p>
-              <p className="text-[18px] font-bold text-[#30253f] mt-0.5">{cur.ko}</p>
+            <div className="mt-4 rounded-control bg-primary-50 px-4 py-3">
+              <p className="text-micro font-bold text-primary-600">정답</p>
+              <p className="text-section font-bold text-neutral-800 mt-0.5">{cur.ko}</p>
             </div>
           ) : (
-            <div className="mt-4 rounded-[14px] bg-[#f6f3fb] px-4 py-3">
-              <p className="text-[14px] font-bold text-[#30253f]">뜻을 말한 뒤 확인해요</p>
-              <p className="text-[12px] text-[#6f6a80] mt-0.5">정답을 보기 전에 먼저 떠올려 보세요.</p>
+            <div className="mt-4 rounded-control bg-neutral-100 px-4 py-3">
+              <p className="text-body font-bold text-neutral-800">뜻을 말한 뒤 확인해요</p>
+              <p className="text-micro text-neutral-600 mt-0.5">정답을 보기 전에 먼저 떠올려 보세요.</p>
             </div>
           )}
-          {drag < -30 && <p className="mt-3 text-[13px] font-bold text-[#d65454]">몰랐어요</p>}
-          {drag > 30 && <p className="mt-3 text-[13px] font-bold text-[#3d8f61]">알았어요</p>}
+          {drag < -30 && <p className="mt-3 text-caption font-bold text-danger">몰랐어요</p>}
+          {drag > 30 && <p className="mt-3 text-caption font-bold text-success">알았어요</p>}
         </div>
         {revealed ? (
           <>
             <div className="flex gap-2">
-              <button onClick={() => grade(false, '')} disabled={saving} className="flex-1 rounded-[14px] py-3.5 bg-[#fdf0f0] text-[#d65454] text-[16px] font-bold disabled:opacity-50">몰랐어요</button>
-              <button onClick={() => grade(true, '')} disabled={saving} className="flex-1 rounded-[14px] py-3.5 bg-[#734db8] text-white text-[16px] font-bold disabled:opacity-50">알았어요</button>
+              <button onClick={() => grade(false, '')} disabled={saving} className="flex-1 rounded-control py-3.5 bg-danger-soft text-danger text-section font-bold disabled:opacity-50">몰랐어요</button>
+              <button onClick={() => grade(true, '')} disabled={saving} className="flex-1 rounded-control py-3.5 bg-primary-600 text-white text-section font-bold disabled:opacity-50">알았어요</button>
             </div>
-            <p className="text-[12px] text-[#8b859b] text-center">왼쪽으로 밀면 몰랐어요, 오른쪽으로 밀면 알았어요</p>
+            <p className="text-micro text-neutral-500 text-center">왼쪽으로 밀면 몰랐어요, 오른쪽으로 밀면 알았어요</p>
           </>
         ) : (
           <PrimaryButton onClick={() => setRevealed(true)}>완료</PrimaryButton>
@@ -305,16 +305,16 @@ export function WordDrill({ onBack, onFinish, limit = 20, finishLabel = '단어 
     <div className="space-y-3">
       {header(`${idx + 1} / ${items.length} · 뜻을 떠올려 보고 입력해요.`)}
       <Card>
-        <p className="text-[12px] font-bold text-[#734db8]">{tag}</p>
-        <p className="text-[32px] font-bold text-[#30253f] mt-1 leading-tight break-words">{cur.en}</p>
+        <p className="text-micro font-bold text-primary-600">{tag}</p>
+        <p className="text-hero font-bold text-neutral-800 mt-1 leading-tight break-words">{cur.en}</p>
         <div className="mt-1"><SpeakButton text={cur.en} ipa={cur.ipa} /></div>
       </Card>
       <Card>
-        <p className="text-[16px] font-bold text-[#30253f] mb-2">단어의 뜻</p>
+        <p className="text-section font-bold text-neutral-800 mb-2">단어의 뜻</p>
         <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') submit(); }}
           placeholder="뜻을 입력하세요" autoFocus disabled={saving}
-          className="w-full rounded-[14px] border border-transparent bg-[#f6f3fb] px-4 py-3.5 text-[16px] text-[#1a1721] outline-none focus:border-[#a58ad6]" />
-        <p className="text-[12px] text-[#6f6a80] mt-2">핵심 단어가 맞으면 정답으로 처리해요.</p>
+          className="w-full rounded-control border border-transparent bg-neutral-100 px-4 py-3.5 text-section text-neutral-900 outline-none focus:border-primary-400" />
+        <p className="text-micro text-neutral-600 mt-2">핵심 단어가 맞으면 정답으로 처리해요.</p>
       </Card>
       <PrimaryButton onClick={submit} disabled={!input.trim() || saving}>{saving ? <Loader2 size={16} className="animate-spin" /> : '정답 확인'}</PrimaryButton>
       {prevLink}

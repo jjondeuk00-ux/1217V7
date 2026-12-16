@@ -143,9 +143,9 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
   // 과목별 색: 영어=초록, 수학=보라 (손글씨 버튼·틴트바 등 공통 요소에 사용)
   const isMathSubj = subject === 'math';
   const drawBtnCls = isMathSubj
-    ? 'bg-[#f1ecfa] text-[#4b2c83]'
-    : 'bg-[#f1ecfa] text-[#4b2c83]';
-  const tintBarCls = 'border-[#ebe4f8]';
+    ? 'bg-primary-100 text-primary-800'
+    : 'bg-primary-100 text-primary-800';
+  const tintBarCls = 'border-primary-200';
   // 손글씨 그림을 넣을 수 있는 칸 목록 (문제 + 현재 과목의 각 풀이 칸)
   const drawTargets = [
     { key: 'problem', label: '문제' },
@@ -414,21 +414,21 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
     setExplainNoteId(null); setSummary(null); setProbMode(null); setStep(1);
   }
 
-  const inputCls = 'w-full border border-transparent rounded-[14px] px-3.5 py-3 text-sm text-[#30253f] outline-none focus:border-[#a58ad6] bg-[#f6f3fb]';
-  const labelCls = 'block text-[13px] font-bold text-[#6f6a80] mt-4 mb-1.5';
+  const inputCls = 'w-full border border-transparent rounded-control px-3.5 py-3 text-sm text-neutral-800 outline-none focus:border-primary-400 bg-neutral-100';
+  const labelCls = 'block text-caption font-bold text-neutral-600 mt-4 mb-1.5';
 
   function renderField(f: AreaField) {
     if (f.type === 'causes') {
       return (
         <div key={f.k}>
           <label className={labelCls}>
-            {f.label} <span className="text-[#d65454]">*</span> <span className="font-normal text-[#8b859b]">(해당 항목 체크)</span>
+            {f.label} <span className="text-danger">*</span> <span className="font-normal text-neutral-500">(해당 항목 체크)</span>
           </label>
-          <div className="rounded-[14px] bg-[#f6f3fb] px-3 py-2.5 mt-1">
+          <div className="rounded-control bg-neutral-100 px-3 py-2.5 mt-1">
             <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
               {cfg.causes.map(c => (
-                <label key={c} className="flex items-center gap-2 text-[13px] text-[#6f6a80] cursor-pointer select-none">
-                  <input type="checkbox" checked={causes.includes(c)} onChange={() => toggleCause(c)} className="w-4 h-4 accent-[#734db8] shrink-0" />
+                <label key={c} className="flex items-center gap-2 text-caption text-neutral-600 cursor-pointer select-none">
+                  <input type="checkbox" checked={causes.includes(c)} onChange={() => toggleCause(c)} className="w-4 h-4 accent-primary-600 shrink-0" />
                   {c}
                 </label>
               ))}
@@ -441,7 +441,7 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
     if (f.type === 'oneline') {
       return (
         <div key={f.k}>
-          <label className={labelCls}>{f.label} <span className="font-normal text-[#8b859b]">(선택)</span></label>
+          <label className={labelCls}>{f.label} <span className="font-normal text-neutral-500">(선택)</span></label>
           <input type="text" value={oneLine} onChange={e => setOneLine(e.target.value)} placeholder={f.ph} className={inputCls} />
         </div>
       );
@@ -451,7 +451,7 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
       const sel = fields[f.k] ?? '';
       return (
         <div key={f.k}>
-          <label className={labelCls}>{f.label} <span className="text-[#d65454]">*</span></label>
+          <label className={labelCls}>{f.label} <span className="text-danger">*</span></label>
           <select value={sel} onChange={e => setFields(prev => ({ ...prev, [f.k]: e.target.value }))} className={inputCls}>
             <option value="">선택</option>
             {(f.options ?? []).map(o => <option key={o} value={o}>{o}</option>)}
@@ -475,7 +475,7 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
       return (
         <div key={f.k}>
           <label className={labelCls}>
-            {f.label} <span className="text-[#d65454]">*</span> <span className="font-normal text-[#8b859b]">(나중에 단어장에 자동 등록)</span>
+            {f.label} <span className="text-danger">*</span> <span className="font-normal text-neutral-500">(나중에 단어장에 자동 등록)</span>
           </label>
           <textarea
             rows={4}
@@ -487,7 +487,7 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
           {preview.length > 0 && (
             <div className="mt-1.5 flex flex-wrap gap-1">
               {preview.map((w, i) => (
-                <span key={i} className="text-[11px] bg-[#f1ecfa] text-[#4b2c83] rounded-full px-2 py-0.5">
+                <span key={i} className="text-micro bg-primary-100 text-primary-800 rounded-full px-2 py-0.5">
                   {w.en}{w.ko ? ` · ${w.ko}` : ''}
                 </span>
               ))}
@@ -500,12 +500,12 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
     // input / ta
     return (
       <div key={f.k}>
-        <label className={labelCls}>{f.label} {f.k === 'formula' ? <span className="font-normal text-[#8b859b]">(선택)</span> : <span className="text-[#d65454]">*</span>}</label>
+        <label className={labelCls}>{f.label} {f.k === 'formula' ? <span className="font-normal text-neutral-500">(선택)</span> : <span className="text-danger">*</span>}</label>
         {f.type === 'input' ? (
           <input type="text" value={fields[f.k] ?? ''} onChange={e => setFields(prev => ({ ...prev, [f.k]: e.target.value }))} placeholder={f.ph} className={inputCls} />
         ) : (
           // ta: 타이핑 + (수학이면 기호 팔레트) + 손글씨/카메라/앨범이 한 박스 안에
-          <div className={`border border-transparent rounded-[14px] bg-[#f6f3fb] overflow-hidden transition-colors focus-within:border-[#a58ad6]`}>
+          <div className={`border border-transparent rounded-control bg-neutral-100 overflow-hidden transition-colors focus-within:border-primary-400`}>
             {subject === 'math' && (
               <div className="flex flex-wrap gap-1 px-2 pt-2">
                 {MATH_SYMBOLS.map(s => (
@@ -513,7 +513,7 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
                     key={s}
                     type="button"
                     onClick={() => setFields(prev => ({ ...prev, [f.k]: (prev[f.k] ?? '') + s }))}
-                    className="w-7 h-7 text-sm rounded-md bg-white text-[#4b2c83] transition-colors"
+                    className="w-7 h-7 text-sm rounded-md bg-paper text-primary-800 transition-colors"
                   >
                     {s}
                   </button>
@@ -525,11 +525,11 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
               value={fields[f.k] ?? ''}
               onChange={e => setFields(prev => ({ ...prev, [f.k]: e.target.value }))}
               placeholder={f.ph}
-              className="w-full px-3 py-2 text-sm text-[#30253f] outline-none resize-y bg-transparent border-0"
+              className="w-full px-3 py-2 text-sm text-neutral-800 outline-none resize-y bg-transparent border-0"
             />
             {fieldImg[f.k] && (
               <div className="px-2 pb-2 relative inline-block">
-                <PreviewThumb src={fieldImg[f.k].preview} alt="첨부한 손글씨/사진" className="max-h-56 rounded-lg bg-[#f1ecfa]" />
+                <PreviewThumb src={fieldImg[f.k].preview} alt="첨부한 손글씨/사진" className="max-h-56 rounded-lg bg-primary-100" />
                 <button
                   type="button"
                   onClick={() => removeFieldImg(f.k)}
@@ -544,7 +544,7 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
               <button type="button" onClick={() => openDraw(f.k)} className={`flex items-center gap-1 px-3 py-1.5 rounded-lg ${drawBtnCls} text-xs font-bold transition-colors`}>
                 <PenLine size={13} /> 손글씨
               </button>
-              <button type="button" onClick={() => { setAttachTarget(f.k); setCameraOpen(true); }} className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white text-[#4b2c83] text-xs font-bold transition-colors">
+              <button type="button" onClick={() => { setAttachTarget(f.k); setCameraOpen(true); }} className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-paper text-primary-800 text-xs font-bold transition-colors">
                 <Camera size={13} /> 카메라
               </button>
               <PhotoPickButton onPick={file => attachPhoto(f.k, file)} color={isMathSubj ? 'violet' : 'green'} />
@@ -559,10 +559,10 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
     <div className="space-y-3">
       {/* 기출: 문제를 맨 위에 시험지처럼 띄워두고(보면서) 아래 폼에서 오답노트 작성 — 스크롤해도 상단 고정 */}
       {step === 1 && sourceType === '기출' && (images.length > 0 ? !!examId : !!initial?.problem && !!prob.trim()) && (
-        <div className="sticky top-0 z-20 -mx-1 px-1 pt-1 pb-2 bg-[#f4f0fb] border-b border-[#ebe4f8]">
-          <p className="text-[13px] font-bold text-[#734db8] mb-1 px-0.5">이 문제를 보면서 아래에 오답노트를 써 주세요</p>
+        <div className="sticky top-0 z-20 -mx-1 px-1 pt-1 pb-2 bg-primary-50 border-b border-primary-200">
+          <p className="text-caption font-bold text-primary-600 mb-1 px-0.5">이 문제를 보면서 아래에 오답노트를 써 주세요</p>
           {images.length > 0 ? (
-            <div className="max-h-[42vh] overflow-y-auto overscroll-contain rounded-[14px] bg-white [-webkit-overflow-scrolling:touch]">
+            <div className="max-h-[42vh] overflow-y-auto overscroll-contain rounded-control bg-paper [-webkit-overflow-scrolling:touch]">
               {images.map((img, i) => (
                 <img key={i} src={img.preview} alt={`문제 ${i + 1}`} className="w-full object-contain block" />
               ))}
@@ -575,11 +575,11 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
         </div>
       )}
       {step === 1 && quiz && (
-        <div className="sticky top-0 z-20 -mx-1 px-1 pt-1 pb-2 bg-[#f4f0fb]">
-          <div className="rounded-[20px] bg-white p-[18px]">
-            <p className="text-[12px] font-bold text-[#734db8]">{quiz.label} · 어법상 맞을까요?</p>
-            <p className="mt-2 text-[16px] leading-[1.7] text-[#1a1721]" style={{ fontFamily: EXAM_FONT }}>{quiz.sentence}</p>
-            <p className="mt-2.5 text-[13px] text-[#6f6a80]">내 답 <b className="text-[#d65454]">{quiz.myPick}</b> · 정답 <b className="text-[#3d8f61]">{quiz.answer}</b></p>
+        <div className="sticky top-0 z-20 -mx-1 px-1 pt-1 pb-2 bg-primary-50">
+          <div className="rounded-card bg-paper p-[18px]">
+            <p className="text-micro font-bold text-primary-600">{quiz.label} · 어법상 맞을까요?</p>
+            <p className="mt-2 text-section leading-[1.7] text-neutral-900" style={{ fontFamily: EXAM_FONT }}>{quiz.sentence}</p>
+            <p className="mt-2.5 text-caption text-neutral-600">내 답 <b className="text-danger">{quiz.myPick}</b> · 정답 <b className="text-success">{quiz.answer}</b></p>
           </div>
         </div>
       )}
@@ -591,51 +591,51 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
         onBack={step === 2 ? () => setStep(1) : undefined} />
       {step === 1 && (<>
       {draftRestored && (
-        <div className="mb-3 flex items-center gap-2 rounded-[14px] bg-[#f1ecfa] px-3 py-2.5 text-[13px] text-[#4b2c83]">
+        <div className="mb-3 flex items-center gap-2 rounded-control bg-primary-100 px-3 py-2.5 text-caption text-primary-800">
           <span className="flex-1">작성 중이던 오답노트를 불러왔어요</span>
           <button type="button" onClick={() => { clearDraft(); resetForm(); }} className="font-bold underline underline-offset-2">지우기</button>
         </div>
       )}
 
       {/* 01 출처·교재·문항 번호 (문법 퀴즈 오답은 출처가 정해져 있어 숨겨요) */}
-      {!quiz && (<div className="rounded-[20px] bg-white p-[18px] space-y-4">
+      {!quiz && (<div className="rounded-card bg-paper p-[18px] space-y-4">
         {/* 출처 · 하나 선택 */}
         <div>
-          <label className="block text-[13px] font-bold text-[#6f6a80] mb-2">출처 · 하나 선택</label>
-          <div className="grid grid-cols-4 gap-1 p-1 rounded-[14px] bg-[#ebe4f8]">
+          <label className="block text-caption font-bold text-neutral-600 mb-2">출처 · 하나 선택</label>
+          <div className="grid grid-cols-4 gap-1 p-1 rounded-control bg-primary-200">
             {SOURCE_TYPES.map(st => (
               <button key={st} onClick={() => setSourceType(st === sourceType ? '' : st)}
-                className={`text-[13px] font-bold py-2 rounded-[11px] transition-colors ${sourceType === st ? 'bg-white text-[#4b2c83]' : 'text-[#6f6a80]'}`}>{st}</button>
+                className={`text-caption font-bold py-2 rounded-[11px] transition-colors ${sourceType === st ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{st}</button>
             ))}
           </div>
           {(sourceType === '인강' || sourceType === '교재') && (
             <div className="mt-2.5">
-              <label className="block text-[13px] font-bold text-[#6f6a80] mb-1">어떤 {sourceType}인가요? <span className="text-[#d65454]">*</span></label>
-              <p className="text-[12px] text-[#8b859b] mb-1.5">플랜에 등록한 교재·커리큘럼이 목록에 떠요. 없으면 맨 아래 '직접 입력'으로 적어요.</p>
+              <label className="block text-caption font-bold text-neutral-600 mb-1">어떤 {sourceType}인가요? <span className="text-danger">*</span></label>
+              <p className="text-micro text-neutral-500 mb-1.5">플랜에 등록한 교재·커리큘럼이 목록에 떠요. 없으면 맨 아래 '직접 입력'으로 적어요.</p>
               {courseOpts.length > 0 && (
                 <select value={materialId} onChange={e => { const v = e.target.value; setMaterialId(v); if (v === '__custom') setMaterial(''); else setMaterial(courseOpts.find(c => c.id === v)?.title || ''); }}
-                  className="w-full bg-[#f6f3fb] border border-transparent rounded-[14px] px-3 py-2.5 text-sm font-medium text-[#1a1721] outline-none focus:border-[#a58ad6]">
+                  className="w-full bg-neutral-100 border border-transparent rounded-control px-3 py-2.5 text-sm font-medium text-neutral-900 outline-none focus:border-primary-400">
                   <option value="">{sourceType === '인강' ? '등록한 커리큘럼에서 고르기' : '등록한 교재에서 고르기'}</option>
                   {courseOpts.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
                   <option value="__custom">직접 입력</option>
                 </select>
               )}
               {(courseOpts.length === 0 || materialId === '__custom') && (
-                <input value={material} onChange={e => setMaterial(e.target.value)} placeholder={sourceType === '인강' ? '예: 김영편입 독해 기본 3강' : '예: 해커스 편입 보카'} className={`w-full bg-[#f6f3fb] border border-transparent rounded-[14px] px-3 py-2.5 text-sm font-medium text-[#1a1721] outline-none focus:border-[#a58ad6]${courseOpts.length ? ' mt-2' : ''}`} />
+                <input value={material} onChange={e => setMaterial(e.target.value)} placeholder={sourceType === '인강' ? '예: 김영편입 독해 기본 3강' : '예: 해커스 편입 보카'} className={`w-full bg-neutral-100 border border-transparent rounded-control px-3 py-2.5 text-sm font-medium text-neutral-900 outline-none focus:border-primary-400${courseOpts.length ? ' mt-2' : ''}`} />
               )}
-              {courseOpts.length === 0 && <p className="text-[12px] text-[#8b859b] mt-1">플랜에서 {sourceType === '인강' ? '커리큘럼' : '교재'}을 등록하면 여기서 고를 수 있어요.</p>}
+              {courseOpts.length === 0 && <p className="text-micro text-neutral-500 mt-1">플랜에서 {sourceType === '인강' ? '커리큘럼' : '교재'}을 등록하면 여기서 고를 수 있어요.</p>}
             </div>
           )}
           {sourceType && (
             <div className="flex gap-2 mt-2.5">
               <div className="flex-1">
-                <label className="block text-[13px] font-bold text-[#6f6a80] mb-1">문항 번호 <span className="text-[#d65454]">*</span></label>
-                <input value={sourcePage} onChange={e => setSourcePage(e.target.value.slice(0, 20))} inputMode="numeric" placeholder="예: 12" className="w-full bg-[#f6f3fb] border border-transparent rounded-[14px] px-3 py-2.5 text-sm font-medium text-[#1a1721] outline-none focus:border-[#a58ad6]" />
+                <label className="block text-caption font-bold text-neutral-600 mb-1">문항 번호 <span className="text-danger">*</span></label>
+                <input value={sourcePage} onChange={e => setSourcePage(e.target.value.slice(0, 20))} inputMode="numeric" placeholder="예: 12" className="w-full bg-neutral-100 border border-transparent rounded-control px-3 py-2.5 text-sm font-medium text-neutral-900 outline-none focus:border-primary-400" />
               </div>
               {sourceType !== '기출' && (
                 <div className="flex-1">
-                  <label className="block text-[13px] font-bold text-[#6f6a80] mb-1">페이지 <span className="font-normal text-[#8b859b]">(선택)</span></label>
-                  <input value={pageNo} onChange={e => setPageNo(e.target.value.slice(0, 20))} inputMode="numeric" placeholder="예: 84" className="w-full bg-[#f6f3fb] border border-transparent rounded-[14px] px-3 py-2.5 text-sm font-medium text-[#1a1721] outline-none focus:border-[#a58ad6]" />
+                  <label className="block text-caption font-bold text-neutral-600 mb-1">페이지 <span className="font-normal text-neutral-500">(선택)</span></label>
+                  <input value={pageNo} onChange={e => setPageNo(e.target.value.slice(0, 20))} inputMode="numeric" placeholder="예: 84" className="w-full bg-neutral-100 border border-transparent rounded-control px-3 py-2.5 text-sm font-medium text-neutral-900 outline-none focus:border-primary-400" />
                 </div>
               )}
             </div>
@@ -643,12 +643,12 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
           {sourceType === '기출' && (
             <div className="flex gap-2 mt-2.5">
               <div className="flex-1">
-                <label className="block text-[13px] font-bold text-[#6f6a80] mb-1">학교 · 직접 입력</label>
-                <input value={examSchool} onChange={e => setExamSchool(e.target.value)} placeholder="예: 한양대" className="w-full bg-[#f6f3fb] border border-transparent rounded-[14px] px-3 py-2.5 text-sm font-medium text-[#1a1721] outline-none focus:border-[#a58ad6]" />
+                <label className="block text-caption font-bold text-neutral-600 mb-1">학교 · 직접 입력</label>
+                <input value={examSchool} onChange={e => setExamSchool(e.target.value)} placeholder="예: 한양대" className="w-full bg-neutral-100 border border-transparent rounded-control px-3 py-2.5 text-sm font-medium text-neutral-900 outline-none focus:border-primary-400" />
               </div>
               <div className="w-28">
-                <label className="block text-[13px] font-bold text-[#6f6a80] mb-1">연도</label>
-                <input value={examYear} onChange={e => setExamYear(e.target.value.replace(/[^0-9]/g, ''))} inputMode="numeric" placeholder="2024" className="w-full bg-[#f6f3fb] border border-transparent rounded-[14px] px-3 py-2.5 text-sm font-medium text-[#1a1721] outline-none focus:border-[#a58ad6]" />
+                <label className="block text-caption font-bold text-neutral-600 mb-1">연도</label>
+                <input value={examYear} onChange={e => setExamYear(e.target.value.replace(/[^0-9]/g, ''))} inputMode="numeric" placeholder="2024" className="w-full bg-neutral-100 border border-transparent rounded-control px-3 py-2.5 text-sm font-medium text-neutral-900 outline-none focus:border-primary-400" />
               </div>
             </div>
           )}
@@ -656,34 +656,34 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
       </div>)}
 
       {/* 02 문제 (영역·유형 태그 → 눌러서 고치기 / 문제 넣기 / 내 답·정답 한 줄 → 눌러서 고치기) */}
-      <div className="rounded-[20px] bg-white p-[18px] space-y-4">
+      <div className="rounded-card bg-paper p-[18px] space-y-4">
         <div className="flex items-center gap-2 flex-wrap">
-          <p className="text-[14px] font-bold text-[#30253f]">문제</p>
+          <p className="text-body font-bold text-neutral-800">문제</p>
           <button type="button" onClick={() => setEditMeta(v => !v)} aria-expanded={editMeta}
-            className="text-[11px] font-bold px-2 py-[3px] rounded-lg bg-[#f1ecfa] text-[#734db8]">{subject === 'math' ? [mathUnit, mathTopic].filter(Boolean).join(' · ') : [area, qtype || '유형 선택'].join(' · ')}</button>
-          <button type="button" onClick={() => setEditMeta(v => !v)} className="text-[12px] font-bold text-[#734db8]">{editMeta ? '접기' : '고치기'}</button>
+            className="text-micro font-bold px-2 py-[3px] rounded-lg bg-primary-100 text-primary-600">{subject === 'math' ? [mathUnit, mathTopic].filter(Boolean).join(' · ') : [area, qtype || '유형 선택'].join(' · ')}</button>
+          <button type="button" onClick={() => setEditMeta(v => !v)} className="text-micro font-bold text-primary-600">{editMeta ? '접기' : '고치기'}</button>
         </div>
 
         {editMeta && (
-          <div className="rounded-[14px] bg-[#f6f3fb] p-3 space-y-4">
+          <div className="rounded-control bg-neutral-100 p-3 space-y-4">
           {/* 영역·유형 (영어) / 대단원·소단원 (수학) */}
           {subject === 'english' ? (
             <>
               <div>
-                <label className="block text-[13px] font-bold text-[#6f6a80] mb-2">영역 · 하나 선택</label>
+                <label className="block text-caption font-bold text-neutral-600 mb-2">영역 · 하나 선택</label>
                 <div className="flex gap-2 flex-wrap">
                   {(['독해', '논리', '문법'] as Area[]).map(a => (
                     <button key={a} onClick={() => { handleAreaChange(a); setQtype(''); }}
-                      className={`text-sm font-semibold px-4 py-2 rounded-full transition-colors ${area === a ? 'bg-[#734db8] text-white' : 'bg-white text-[#6f6a80]'}`}>{a}</button>
+                      className={`text-sm font-semibold px-4 py-2 rounded-full transition-colors ${area === a ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`}>{a}</button>
                   ))}
                 </div>
               </div>
               <div>
-                <label className="block text-[13px] font-bold text-[#6f6a80] mb-2">유형 · 하나 선택</label>
+                <label className="block text-caption font-bold text-neutral-600 mb-2">유형 · 하나 선택</label>
                 <div className="flex gap-2 flex-wrap">
                   {(QTYPES[area] ?? []).map(t => (
                     <button key={t} onClick={() => setQtype(t === qtype ? '' : t)}
-                      className={`text-[12px] font-bold px-3 py-1.5 rounded-full transition-colors ${qtype === t ? 'bg-[#734db8] text-white' : 'bg-white text-[#6f6a80]'}`}>{t}</button>
+                      className={`text-micro font-bold px-3 py-1.5 rounded-full transition-colors ${qtype === t ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`}>{t}</button>
                   ))}
                 </div>
               </div>
@@ -691,17 +691,17 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
           ) : (
             <>
               <div>
-                <label className="block text-[13px] font-bold text-[#6f6a80] mb-2">대단원 · 하나 선택</label>
+                <label className="block text-caption font-bold text-neutral-600 mb-2">대단원 · 하나 선택</label>
                 <div className="flex gap-2 flex-wrap">
                   {MATH_UNITS.map(u => (
                     <button key={u.unit} onClick={() => handleMathUnitChange(u.unit)}
-                      className={`text-[13px] font-semibold px-3 py-1.5 rounded-[12px] border transition-colors ${mathUnit === u.unit ? 'bg-[#734db8] text-white border-[#734db8]' : 'bg-[#f7f2fc] text-[#734db8] border-[#e5d7f1]'}`}>{u.unit}</button>
+                      className={`text-caption font-semibold px-3 py-1.5 rounded-[12px] border transition-colors ${mathUnit === u.unit ? 'bg-primary-600 text-white border-primary-600' : 'bg-[#f7f2fc] text-primary-600 border-[#e5d7f1]'}`}>{u.unit}</button>
                   ))}
                 </div>
               </div>
               <div>
-                <label className="block text-[13px] font-bold text-[#6f6a80] mb-1.5">소단원</label>
-                <select value={mathTopic} onChange={e => setMathTopic(e.target.value)} className="w-full bg-[#f6f3fb] border border-transparent rounded-[14px] px-3 py-2.5 text-sm text-[#1a1721] outline-none focus:border-[#a58ad6]">
+                <label className="block text-caption font-bold text-neutral-600 mb-1.5">소단원</label>
+                <select value={mathTopic} onChange={e => setMathTopic(e.target.value)} className="w-full bg-neutral-100 border border-transparent rounded-control px-3 py-2.5 text-sm text-neutral-900 outline-none focus:border-primary-400">
                   <option value="">선택 (선택 안 해도 저장 가능)</option>
                   {mathTopics.map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
@@ -713,40 +713,40 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
 
         {/* 문제 입력 (입력 / 사진 / 필기) — 기출 크롭에서 이미 문제가 채워진 경우엔 맨 위 시험지로 대체되므로 숨김 */}
         {quiz ? null : examPrefilled ? (
-          <div className="rounded-[14px] bg-[#f6f3fb] px-3.5 py-3">
-            <p className="text-[13px] font-bold text-[#734db8]">{quiz ? '문제는 맨 위에 띄워 뒀어요' : '문제는 맨 위 시험지에 그대로 띄워 뒀어요'}</p>
-            <p className="text-[12px] text-[#6f6a80] mt-0.5">{quiz ? '오늘의 문법 퀴즈에서 틀린 문장이라 따로 입력하지 않아도 돼요.' : '기출에서 불러온 문항이라 사진 찍기·직접 입력은 필요 없어요.'}</p>
+          <div className="rounded-control bg-neutral-100 px-3.5 py-3">
+            <p className="text-caption font-bold text-primary-600">{quiz ? '문제는 맨 위에 띄워 뒀어요' : '문제는 맨 위 시험지에 그대로 띄워 뒀어요'}</p>
+            <p className="text-micro text-neutral-600 mt-0.5">{quiz ? '오늘의 문법 퀴즈에서 틀린 문장이라 따로 입력하지 않아도 돼요.' : '기출에서 불러온 문항이라 사진 찍기·직접 입력은 필요 없어요.'}</p>
           </div>
         ) : (
         <div>
-          <label className="block text-[13px] font-bold text-[#6f6a80] mb-2">문제 <span className="text-[#d65454]">*</span></label>
+          <label className="block text-caption font-bold text-neutral-600 mb-2">문제 <span className="text-danger">*</span></label>
           <div className="grid grid-cols-2 gap-2 mb-2">
             <button type="button" onClick={() => { setProbMode('photo'); setAttachTarget('problem'); setCameraOpen(true); }} disabled={saving}
-              className={`rounded-[14px] p-3 text-left ${probMode === 'photo' ? 'bg-[#734db8] text-white' : 'bg-[#f6f3fb] text-[#30253f]'}`}>
-              <Camera size={18} className={probMode === 'photo' ? 'text-white' : 'text-[#734db8]'} />
-              <p className="text-[14px] font-bold mt-1.5">사진 찍기</p>
-              <p className={`text-[12px] mt-0.5 ${probMode === 'photo' ? 'text-white/80' : 'text-[#6f6a80]'}`}>앨범에서 골라도 돼요</p>
+              className={`rounded-control p-3 text-left ${probMode === 'photo' ? 'bg-primary-600 text-white' : 'bg-neutral-100 text-neutral-800'}`}>
+              <Camera size={18} className={probMode === 'photo' ? 'text-white' : 'text-primary-600'} />
+              <p className="text-body font-bold mt-1.5">사진 찍기</p>
+              <p className={`text-micro mt-0.5 ${probMode === 'photo' ? 'text-white/80' : 'text-neutral-600'}`}>앨범에서 골라도 돼요</p>
             </button>
             <button type="button" onClick={() => setProbMode('text')} disabled={saving}
-              className={`rounded-[14px] p-3 text-left ${probMode === 'text' ? 'bg-[#734db8] text-white' : 'bg-[#f6f3fb] text-[#30253f]'}`}>
-              <PenLine size={18} className={probMode === 'text' ? 'text-white' : 'text-[#734db8]'} />
-              <p className="text-[14px] font-bold mt-1.5">직접 입력</p>
-              <p className={`text-[12px] mt-0.5 ${probMode === 'text' ? 'text-white/80' : 'text-[#6f6a80]'}`}>지문과 보기를 붙여 넣어요</p>
+              className={`rounded-control p-3 text-left ${probMode === 'text' ? 'bg-primary-600 text-white' : 'bg-neutral-100 text-neutral-800'}`}>
+              <PenLine size={18} className={probMode === 'text' ? 'text-white' : 'text-primary-600'} />
+              <p className="text-body font-bold mt-1.5">직접 입력</p>
+              <p className={`text-micro mt-0.5 ${probMode === 'text' ? 'text-white/80' : 'text-neutral-600'}`}>지문과 보기를 붙여 넣어요</p>
             </button>
           </div>
           {(probMode || prob || images.length > 0) && (<>
           <input ref={fileRef} type="file" accept="image/*" onChange={handleImgChange} className="hidden" />
-          <div className="border border-transparent rounded-[14px] bg-[#f6f3fb] overflow-hidden focus-within:border-[#a58ad6]">
+          <div className="border border-transparent rounded-control bg-neutral-100 overflow-hidden focus-within:border-primary-400">
             {subject === 'math' && (
               <div className="flex flex-wrap gap-1 px-2 pt-2">
                 {MATH_SYMBOLS.map(s => (
                   <button key={s} type="button" onClick={() => setProb(p => p + s)}
-                    className="w-7 h-7 text-sm rounded-md bg-white text-[#4b2c83]">{s}</button>
+                    className="w-7 h-7 text-sm rounded-md bg-paper text-primary-800">{s}</button>
                 ))}
               </div>
             )}
             <textarea rows={3} value={prob} onChange={e => setProb(e.target.value)} placeholder="문항·지문을 붙여넣기"
-              className="w-full px-3 py-2 text-sm text-[#30253f] outline-none resize-y bg-transparent border-0" />
+              className="w-full px-3 py-2 text-sm text-neutral-800 outline-none resize-y bg-transparent border-0" />
             {images.length > 0 && (
               <div className="px-2 pb-2 grid grid-cols-3 gap-2">
                 {images.map((img, i) => (
@@ -757,46 +757,46 @@ export function WriteTab({ userId, notes, onSaved, initial, onFinished, onGoRevi
                 ))}
               </div>
             )}
-            <div className="flex gap-2 flex-wrap px-2 py-2 border-t border-[#ebe4f8]">
+            <div className="flex gap-2 flex-wrap px-2 py-2 border-t border-primary-200">
               <button type="button" onClick={() => openDraw('problem')} disabled={saving}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#f1ecfa] text-[#4b2c83] text-xs font-bold disabled:opacity-60"><PenLine size={13} /> 필기</button>
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-100 text-primary-800 text-xs font-bold disabled:opacity-60"><PenLine size={13} /> 필기</button>
               <button type="button" onClick={() => { setAttachTarget('problem'); setCameraOpen(true); }} disabled={saving}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white text-[#4b2c83] text-xs font-bold disabled:opacity-60"><Camera size={13} /> 카메라</button>
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-paper text-primary-800 text-xs font-bold disabled:opacity-60"><Camera size={13} /> 카메라</button>
               <PhotoPickButton onPick={file => attachPhoto('problem', file)} disabled={saving} multiple color="violet" />
             </div>
           </div>
-          {enhancing && <p className="text-[12px] text-[#734db8] mt-1.5">사진에서 문제 부분만 잘라 선명하게 다듬는 중…</p>}
-          {images.length > 0 && <p className="text-[12px] text-[#a39bb5] mt-1">사진 {images.length}장 첨부됨</p>}
+          {enhancing && <p className="text-micro text-primary-600 mt-1.5">사진에서 문제 부분만 잘라 선명하게 다듬는 중…</p>}
+          {images.length > 0 && <p className="text-micro text-neutral-500 mt-1">사진 {images.length}장 첨부됨</p>}
           </>)}
         </div>
         )}
 
         {/* 내 답 · 정답 한 줄 */}
-        <div className="rounded-[14px] bg-[#f6f3fb] px-3.5 py-2.5">
+        <div className="rounded-control bg-neutral-100 px-3.5 py-2.5">
           <div className="flex items-center gap-2">
-            <p className="text-[14px] font-bold text-[#30253f] flex-1">
+            <p className="text-body font-bold text-neutral-800 flex-1">
               {myPick || answerNo ? `내 답 ${myPick ? ansLabel(myPick) : '선택 전'} · 정답 ${answerNo ? ansLabel(answerNo) : '선택 전'}` : '내 답과 정답을 골라 주세요'}
-              <span className="text-[#d65454] text-[12px] font-medium"> (필수)</span>
+              <span className="text-danger text-micro font-medium"> (필수)</span>
             </p>
-            <button type="button" onClick={() => setEditAns(v => !v)} aria-expanded={editAns} className="text-[13px] font-bold text-[#734db8]">{editAns ? '접기' : '고치기'}</button>
+            <button type="button" onClick={() => setEditAns(v => !v)} aria-expanded={editAns} className="text-caption font-bold text-primary-600">{editAns ? '접기' : '고치기'}</button>
           </div>
           {editAns && (
             <div className="mt-3 space-y-3">
               <div>
-                <p className="text-[13px] font-bold text-[#6f6a80] mb-1.5">내 답</p>
+                <p className="text-caption font-bold text-neutral-600 mb-1.5">내 답</p>
                 <div className="flex gap-2">
                   {choiceOpts.map(n => (
                     <button key={n} type="button" onClick={() => setMyPick(n === myPick ? '' : n)} aria-label={quiz ? `내 답 ${n}` : `내 답 ${n}번`}
-                      className={`${quiz ? 'w-14' : 'w-10'} h-10 rounded-full text-[14px] font-bold ${myPick === n ? 'bg-[#d65454] text-white' : 'bg-white text-[#4b2c83]'}`}>{ansLabel(n)}</button>
+                      className={`${quiz ? 'w-14' : 'w-10'} h-10 rounded-full text-body font-bold ${myPick === n ? 'bg-danger text-white' : 'bg-paper text-primary-800'}`}>{ansLabel(n)}</button>
                   ))}
                 </div>
               </div>
               <div>
-                <p className="text-[13px] font-bold text-[#6f6a80] mb-1.5">정답</p>
+                <p className="text-caption font-bold text-neutral-600 mb-1.5">정답</p>
                 <div className="flex gap-2">
                   {choiceOpts.map(n => (
                     <button key={n} type="button" onClick={() => setAnswerNo(n === answerNo ? '' : n)} aria-label={quiz ? `정답 ${n}` : `정답 ${n}번`}
-                      className={`${quiz ? 'w-14' : 'w-10'} h-10 rounded-full text-[14px] font-bold ${answerNo === n ? 'bg-[#3d8f61] text-white' : 'bg-white text-[#4b2c83]'}`}>{ansLabel(n)}</button>
+                      className={`${quiz ? 'w-14' : 'w-10'} h-10 rounded-full text-body font-bold ${answerNo === n ? 'bg-success text-white' : 'bg-paper text-primary-800'}`}>{ansLabel(n)}</button>
                   ))}
                 </div>
               </div>

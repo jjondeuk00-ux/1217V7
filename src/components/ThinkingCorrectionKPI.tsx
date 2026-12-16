@@ -58,41 +58,41 @@ export function ThinkingCorrectionKPI({ notes }: { notes: Note[] }) {
   if (!kpi) return null;
 
   return (
-    <div className="rounded-2xl border border-[#e0d5f3] bg-white p-4">
-      <p className="text-[13px] font-extrabold text-[#4b2c83] inline-flex items-center gap-1.5">
-        <Brain size={16} className="text-[#4b2c83]" /> 사고 교정 성공률
+    <div className="rounded-2xl border border-primary-200 bg-paper p-4">
+      <p className="text-caption font-extrabold text-primary-800 inline-flex items-center gap-1.5">
+        <Brain size={16} className="text-primary-800" /> 사고 교정 성공률
       </p>
-      <p className="text-[11px] text-[#6f6a80] mt-0.5 mb-3">‘어떻게 생각해서 틀렸나(사고 오류)’가 시간이 지나며 고쳐지는지 — 사고교정 AI의 효과를 숫자로.</p>
+      <p className="text-micro text-neutral-600 mt-0.5 mb-3">‘어떻게 생각해서 틀렸나(사고 오류)’가 시간이 지나며 고쳐지는지 — 사고교정 AI의 효과를 숫자로.</p>
 
       {kpi.empty ? (
-        <p className="text-[12px] text-[#8b859b] py-1">아직 ‘사고 오류’로 분류한 오답이 없어요. 오답노트에서 ‘사고 오류’ 항목을 체크하면 여기서 교정 추이를 봐줄게요.</p>
+        <p className="text-micro text-neutral-500 py-1">아직 ‘사고 오류’로 분류한 오답이 없어요. 오답노트에서 ‘사고 오류’ 항목을 체크하면 여기서 교정 추이를 봐줄게요.</p>
       ) : (
         <>
           <div className="flex items-stretch gap-2">
-            <div className="flex-1 rounded-xl border border-[#eee7f8] bg-white p-3 text-center">
-              <p className="text-[11px] font-bold text-[#8b859b]">사고 오류 교정률</p>
-              <p className="text-[24px] font-black text-[#4b2c83] leading-tight mt-0.5">{kpi.rate}%</p>
-              <p className="text-[11px] text-[#a39bb5]">{kpi.thinkCorrected}/{kpi.thinkTotal}건 교정</p>
+            <div className="flex-1 rounded-xl border border-line bg-paper p-3 text-center">
+              <p className="text-micro font-bold text-neutral-500">사고 오류 교정률</p>
+              <p className="text-screen font-black text-primary-800 leading-tight mt-0.5">{kpi.rate}%</p>
+              <p className="text-micro text-neutral-500">{kpi.thinkCorrected}/{kpi.thinkTotal}건 교정</p>
             </div>
-            <div className="flex-1 rounded-xl border border-[#eee7f8] bg-white p-3 text-center flex flex-col justify-center">
-              <p className="text-[11px] font-bold text-[#8b859b] mb-1">사고 오류 비중 추세</p>
-              {kpi.trend === 'down' && <p className="inline-flex items-center justify-center gap-1 text-[14px] font-extrabold text-[#4b2c83]"><ArrowDownRight size={16} /> 개선 중</p>}
-              {kpi.trend === 'up' && <p className="inline-flex items-center justify-center gap-1 text-[14px] font-extrabold text-red-600"><ArrowUpRight size={16} /> 늘고 있음</p>}
-              {kpi.trend === 'flat' && <p className="inline-flex items-center justify-center gap-1 text-[14px] font-extrabold text-[#8b859b]"><Minus size={16} /> 유지</p>}
-              <p className="text-[11px] text-[#a39bb5] mt-0.5">최근 오답 중 사고오류 비율</p>
+            <div className="flex-1 rounded-xl border border-line bg-paper p-3 text-center flex flex-col justify-center">
+              <p className="text-micro font-bold text-neutral-500 mb-1">사고 오류 비중 추세</p>
+              {kpi.trend === 'down' && <p className="inline-flex items-center justify-center gap-1 text-body font-extrabold text-primary-800"><ArrowDownRight size={16} /> 개선 중</p>}
+              {kpi.trend === 'up' && <p className="inline-flex items-center justify-center gap-1 text-body font-extrabold text-red-600"><ArrowUpRight size={16} /> 늘고 있음</p>}
+              {kpi.trend === 'flat' && <p className="inline-flex items-center justify-center gap-1 text-body font-extrabold text-neutral-500"><Minus size={16} /> 유지</p>}
+              <p className="text-micro text-neutral-500 mt-0.5">최근 오답 중 사고오류 비율</p>
             </div>
           </div>
 
           <div className="mt-3">
-            <p className="text-[11px] font-bold text-[#6f6a80] mb-1.5">사고 오류별 교정 현황</p>
+            <p className="text-micro font-bold text-neutral-600 mb-1.5">사고 오류별 교정 현황</p>
             <div className="space-y-1.5">
               {kpi.byType.map(t => (
                 <div key={t.cause} className="flex items-center gap-2">
-                  <span className="text-[12px] text-[#6f6a80] w-32 shrink-0 truncate" title={t.cause}>{t.cause}</span>
-                  <div className="flex-1 h-2.5 rounded-full bg-[#f1ecfa] overflow-hidden">
-                    <div className="h-full rounded-full bg-[#8f6bd0]" style={{ width: `${Math.max(t.rate, 4)}%` }} />
+                  <span className="text-micro text-neutral-600 w-32 shrink-0 truncate" title={t.cause}>{t.cause}</span>
+                  <div className="flex-1 h-2.5 rounded-full bg-primary-100 overflow-hidden">
+                    <div className="h-full rounded-full bg-primary-600" style={{ width: `${Math.max(t.rate, 4)}%` }} />
                   </div>
-                  <span className="text-[10px] text-[#8b859b] w-20 shrink-0 text-right inline-flex items-center justify-end gap-0.5">
+                  <span className="text-micro text-neutral-500 w-20 shrink-0 text-right inline-flex items-center justify-end gap-0.5">
                     {t.stuck > 0 && <AlertTriangle size={10} className="text-amber-500" />}{t.rate}% ({t.count})
                   </span>
                 </div>
@@ -100,7 +100,7 @@ export function ThinkingCorrectionKPI({ notes }: { notes: Note[] }) {
             </div>
           </div>
 
-          <p className="text-[11px] text-[#a39bb5] mt-3">‘교정’ = 핵심복습을 통과해 그 오답을 제대로 다시 설명한 것. 사고 오류 비중이 줄고 교정률이 오르면, 사고 습관이 실제로 바뀌는 중이에요.</p>
+          <p className="text-micro text-neutral-500 mt-3">‘교정’ = 핵심복습을 통과해 그 오답을 제대로 다시 설명한 것. 사고 오류 비중이 줄고 교정률이 오르면, 사고 습관이 실제로 바뀌는 중이에요.</p>
         </>
       )}
     </div>

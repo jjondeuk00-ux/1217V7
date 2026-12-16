@@ -67,13 +67,13 @@ export function ExamBank({ subject }: { subject: Subject }) {
 
   const Step = ({ label, opts, val, onPick, fmt }: { label: string; opts: string[]; val: string; onPick: (v: string) => void; fmt?: (o: string) => string }) => (
     <div>
-      <p className="text-[12px] font-semibold text-[#6f6a80] mb-1.5">{label}</p>
+      <p className="text-micro font-semibold text-neutral-600 mb-1.5">{label}</p>
       <div className="flex gap-1.5 flex-wrap">
         {opts.map(o => {
           const on = val === o;
           return (
             <button key={o} onClick={() => onPick(o)}
-              className={`text-[12px] font-semibold px-3 py-[7px] rounded-[15px] transition-colors ${on ? 'text-white bg-[#734db8]' : 'text-[#734db8] bg-[#ede8f9] hover:bg-[#e3daf5]'}`}>{fmt ? fmt(o) : o}</button>
+              className={`text-micro font-semibold px-3 py-[7px] rounded-[15px] transition-colors ${on ? 'text-white bg-primary-600' : 'text-primary-600 bg-[#ede8f9] hover:bg-[#e3daf5]'}`}>{fmt ? fmt(o) : o}</button>
           );
         })}
       </div>
@@ -87,12 +87,12 @@ export function ExamBank({ subject }: { subject: Subject }) {
       {/* 헤더 — 피그마 WF18 */}
       <div className="flex items-end gap-2 mb-3 px-0.5">
         <div>
-          <h2 className="text-[16px] font-black text-[#1a1721]">🏛️ 기출문제</h2>
-          <p className="text-[12px] text-[#734db8] mt-0.5">학교·연도별로 골라 풀어 보세요</p>
+          <h2 className="text-section font-black text-neutral-900">🏛️ 기출문제</h2>
+          <p className="text-micro text-primary-600 mt-0.5">학교·연도별로 골라 풀어 보세요</p>
         </div>
         {isMentor && (
           <button onClick={() => setShowForm(v => !v)}
-            className="ml-auto shrink-0 inline-flex items-center gap-1 text-[12px] font-bold rounded-lg px-2.5 py-1.5 bg-[#734db8] text-white hover:bg-[#6a46ab]">
+            className="ml-auto shrink-0 inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2.5 py-1.5 bg-primary-600 text-white hover:bg-[#6a46ab]">
             {showForm ? <X size={14} /> : <Plus size={14} />} {showForm ? '닫기' : '기출 올리기'}
           </button>
         )}
@@ -103,13 +103,13 @@ export function ExamBank({ subject }: { subject: Subject }) {
       {loading ? (
         <LoadingCards />
       ) : rows.length === 0 ? (
-        <p className="text-[13px] text-[#a39bb5] py-6 text-center">
+        <p className="text-caption text-neutral-500 py-6 text-center">
           {isMentor ? '아직 올린 기출이 없어요. ‘기출 올리기’로 학교·연도·계열별 기출을 등록해 보세요.' : '아직 등록된 기출문제가 없어요. 멘토가 올리면 여기서 풀 수 있어요.'}
         </p>
       ) : (
         <>
           {/* 필터 카드 (학교 → 연도·과목·전형) */}
-          <div className="rounded-[20px] bg-white border border-[#f0ecf7] shadow-[0_7px_18px_rgba(107,77,158,0.1)] p-4 space-y-3">
+          <div className="rounded-card bg-paper border border-[#f0ecf7] shadow-[0_7px_18px_rgba(107,77,158,0.1)] p-4 space-y-3">
             <Step label="학교" opts={schools} val={school} onPick={v => { setSchool(v === school ? '' : v); setFSubject(''); setYear(''); setTrack(''); }} />
             {school && years.length > 1 && (
               <Step label="연도" opts={years} val={year} fmt={y => `${y}학년도`} onPick={v => setYear(v === year ? '' : v)} />
@@ -120,32 +120,32 @@ export function ExamBank({ subject }: { subject: Subject }) {
             {school && tracks.length > 1 && (
               <Step label="전형" opts={tracks} val={track} onPick={v => setTrack(v === track ? '' : v)} />
             )}
-            {!school && <p className="text-[12px] text-[#a39bb5]">학교를 골라 기출 시험지를 보세요. 연도·과목·전형으로 더 좁힐 수 있어요.</p>}
+            {!school && <p className="text-micro text-neutral-500">학교를 골라 기출 시험지를 보세요. 연도·과목·전형으로 더 좁힐 수 있어요.</p>}
           </div>
 
           {/* 시험지 카드 (풀기) */}
           {school && (
             paper.length === 0 ? (
-              <p className="text-[13px] text-[#a39bb5] py-4 text-center">조건에 맞는 시험지가 없어요.</p>
+              <p className="text-caption text-neutral-500 py-4 text-center">조건에 맞는 시험지가 없어요.</p>
             ) : (
               <div className="mt-3 space-y-2.5">
-                <p className="text-[14px] font-black text-[#1a1721] px-0.5">{school} 기출 시험지 {paper.length}개</p>
+                <p className="text-body font-black text-neutral-900 px-0.5">{school} 기출 시험지 {paper.length}개</p>
                 {paper.map(r => {
                   const meta = [`${r.year}학년도`, r.track && r.track !== '공통' ? r.track : '', subjLabel(r.subject), r.area].filter(Boolean).join(' · ');
                   const tag = r.pdf_url ? 'PDF' : r.image_urls?.length ? `📷 ${r.image_urls.length}` : '';
                   return (
-                    <div key={r.id} className="rounded-[20px] bg-white border border-[#f0ecf7] shadow-[0_7px_18px_rgba(107,77,158,0.1)] p-4 space-y-2.5">
+                    <div key={r.id} className="rounded-card bg-paper border border-[#f0ecf7] shadow-[0_7px_18px_rgba(107,77,158,0.1)] p-4 space-y-2.5">
                       <div className="flex items-center gap-2">
                         <div className="flex-1 min-w-0">
-                          <p className="text-[14px] font-bold text-[#1a1721] truncate">{r.title || `${r.school} ${r.year} ${subjLabel(r.subject)}`}</p>
-                          <p className="text-[11px] text-[#6f6a80] mt-0.5 truncate">{meta}</p>
+                          <p className="text-body font-bold text-neutral-900 truncate">{r.title || `${r.school} ${r.year} ${subjLabel(r.subject)}`}</p>
+                          <p className="text-micro text-neutral-600 mt-0.5 truncate">{meta}</p>
                         </div>
                         {(tag || r.answer_pdf_url) && (
-                          <span className="shrink-0 text-[11px] font-bold text-[#734db8] bg-[rgba(115,77,184,0.12)] rounded-[9px] px-2 py-1 whitespace-nowrap">{tag}{tag && r.answer_pdf_url ? ' · ' : ''}{r.answer_pdf_url ? '정답' : ''}</span>
+                          <span className="shrink-0 text-micro font-bold text-primary-600 bg-[rgba(115,77,184,0.12)] rounded-[9px] px-2 py-1 whitespace-nowrap">{tag}{tag && r.answer_pdf_url ? ' · ' : ''}{r.answer_pdf_url ? '정답' : ''}</span>
                         )}
                       </div>
                       <button onClick={() => setOpenId(r.id)}
-                        className="w-full py-[11px] rounded-[13px] text-white text-[13px] font-bold bg-[#734db8] shadow-[0_8px_18px_rgba(115,77,184,0.33)] hover:brightness-105">풀기</button>
+                        className="w-full py-[11px] rounded-[13px] text-white text-caption font-bold bg-primary-600 shadow-[0_8px_18px_rgba(115,77,184,0.33)] hover:brightness-105">풀기</button>
                     </div>
                   );
                 })}
@@ -203,24 +203,24 @@ function UploadForm({ subject, areas, onDone }: { subject: Subject; areas: strin
     onDone();
   }
 
-  const inputCls = 'border border-[#eee7f8] rounded-lg px-2.5 py-1.5 text-[13px] outline-none focus:border-[#8f6bd0]';
+  const inputCls = 'border border-line rounded-lg px-2.5 py-1.5 text-caption outline-none focus:border-primary-500';
   return (
-    <div className="rounded-xl border border-[#e0d5f3] bg-[#f7fbf9] p-3 mb-3 space-y-2">
+    <div className="rounded-xl border border-primary-200 bg-[#f7fbf9] p-3 mb-3 space-y-2">
       <div className="flex gap-1.5 flex-wrap">
         <input value={school} onChange={e => setSchool(e.target.value)} placeholder="학교 (예: 홍익대)" className={`${inputCls} flex-1 min-w-[110px]`} />
         <input value={year} onChange={e => setYear(e.target.value)} placeholder="연도 (예: 2024)" className={`${inputCls} w-[120px]`} />
       </div>
       <div className="flex gap-1.5 flex-wrap items-center">
-        <span className="text-[11px] font-bold text-[#8b859b]">계열</span>
+        <span className="text-micro font-bold text-neutral-500">계열</span>
         {TRACKS.map(t => (
           <button key={t} onClick={() => setTrack(t)}
-            className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${track === t ? 'bg-[#f1ecfa] text-[#4b2c83] border-[#e0d5f3]' : 'bg-white text-[#6f6a80] border-[#eee7f8]'}`}>{t}</button>
+            className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${track === t ? 'bg-primary-100 text-primary-800 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}>{t}</button>
         ))}
       </div>
       <div className="flex gap-1.5 flex-wrap">
         {areas.map(a => (
           <button key={a} onClick={() => setArea(v => v === a ? '' : a)}
-            className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${area === a ? 'bg-[#f1ecfa] text-[#4b2c83] border-[#e0d5f3]' : 'bg-white text-[#6f6a80] border-[#eee7f8]'}`}>{a}</button>
+            className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${area === a ? 'bg-primary-100 text-primary-800 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}>{a}</button>
         ))}
       </div>
       <input value={title} onChange={e => setTitle(e.target.value)} placeholder="제목(선택)" className={`${inputCls} w-full`} />
@@ -232,13 +232,13 @@ function UploadForm({ subject, areas, onDone }: { subject: Subject; areas: strin
       <div className="flex gap-2 flex-wrap items-center">
         {images.map((u, i) => (
           <div key={i} className="relative">
-            <SignedImg src={u} alt="" className="w-16 h-16 object-cover rounded-lg border border-[#eee7f8]" />
+            <SignedImg src={u} alt="" className="w-16 h-16 object-cover rounded-lg border border-line" />
             <button onClick={() => setImages(prev => prev.filter((_, j) => j !== i))}
-              className="absolute -top-1.5 -right-1.5 bg-white rounded-full border border-[#eee7f8] p-0.5 shadow"><X size={11} /></button>
+              className="absolute -top-1.5 -right-1.5 bg-paper rounded-full border border-line p-0.5 shadow"><X size={11} /></button>
           </div>
         ))}
         <button onClick={() => fileRef.current?.click()} disabled={uploading}
-          className="w-16 h-16 rounded-lg border border-dashed border-[#e0d5f3] flex items-center justify-center text-[#4b2c83] bg-white">
+          className="w-16 h-16 rounded-lg border border-dashed border-primary-200 flex items-center justify-center text-primary-800 bg-paper">
           {uploading ? <Loader2 size={16} className="animate-spin" /> : <ImagePlus size={18} />}
         </button>
         <input ref={fileRef} type="file" accept="image/*" multiple onChange={pickImages} className="hidden" />
@@ -246,15 +246,15 @@ function UploadForm({ subject, areas, onDone }: { subject: Subject; areas: strin
 
       <div className="flex gap-1.5">
         <input value={answer} onChange={e => setAnswer(e.target.value)} placeholder="정답 (예: ③)" className={`${inputCls} w-[130px]`} />
-        <span className="text-[11px] text-[#a39bb5] self-center">학생은 가린 상태로 풀어요</span>
+        <span className="text-micro text-neutral-500 self-center">학생은 가린 상태로 풀어요</span>
       </div>
       <textarea value={explanation} onChange={e => setExplanation(e.target.value)} rows={3}
         placeholder="해설(선택)" className={`${inputCls} w-full resize-y`} />
 
-      {err && <p className="text-[12px] text-red-500">{err}</p>}
-      <p className="text-[11px] text-[#a39bb5]">※ 저작권이 확인된 자료만 올려 주세요. 원문 배포 책임은 올린 사람에게 있어요.</p>
+      {err && <p className="text-micro text-red-500">{err}</p>}
+      <p className="text-micro text-neutral-500">※ 저작권이 확인된 자료만 올려 주세요. 원문 배포 책임은 올린 사람에게 있어요.</p>
       <button onClick={submit} disabled={saving || uploading}
-        className="w-full py-2.5 rounded-xl bg-[#734db8] text-white text-sm font-bold hover:bg-[#734db8] disabled:opacity-60">
+        className="w-full py-2.5 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-600 disabled:opacity-60">
         {saving ? <Loader2 size={15} className="animate-spin inline mr-1" /> : null} 기출 등록
       </button>
     </div>
@@ -344,17 +344,17 @@ function SolveView({ row, isMath, latestYear, onBack }: { row: ExamRow; isMath: 
   const T = (t: string, cls = '') => (isMath ? <MathText text={t} className={cls} /> : <span className={`whitespace-pre-wrap ${cls}`}>{t}</span>);
 
   return (
-    <div className="rounded-2xl border border-[#eee7f8] bg-white p-4">
+    <div className="rounded-2xl border border-line bg-paper p-4">
       <div className="flex items-center gap-2 mb-3">
-        <button onClick={onBack} className="inline-flex items-center gap-1 text-[13px] font-bold text-[#8b859b] hover:text-[#4b2c83]"><ChevronLeft size={15} /> 목록</button>
-        <span className="text-[12px] font-bold text-[#6f6a80] ml-1">{[row.school, row.year && `${row.year}학년도`, row.track && row.track !== '공통' ? row.track : '', subjLabel(row.subject)].filter(Boolean).join(' · ') || '기출'}</span>
+        <button onClick={onBack} className="inline-flex items-center gap-1 text-caption font-bold text-neutral-500 hover:text-primary-800"><ChevronLeft size={15} /> 목록</button>
+        <span className="text-micro font-bold text-neutral-600 ml-1">{[row.school, row.year && `${row.year}학년도`, row.track && row.track !== '공통' ? row.track : '', subjLabel(row.subject)].filter(Boolean).join(' · ') || '기출'}</span>
         {!isPdf && (
           <button onClick={() => { setAnnot(a => !a); setErase(false); }}
-            className={`ml-auto inline-flex items-center gap-1 text-[12px] font-bold rounded-md px-2 py-1 ${annot ? 'bg-[#734db8] text-white' : 'text-[#8b859b] hover:text-[#4b2c83]'}`}>
+            className={`ml-auto inline-flex items-center gap-1 text-micro font-bold rounded-md px-2 py-1 ${annot ? 'bg-primary-600 text-white' : 'text-neutral-500 hover:text-primary-800'}`}>
             <Pencil size={13} /> 필기
           </button>
         )}
-        {canDelete && <button onClick={del} className={`inline-flex items-center gap-1 text-[12px] font-bold text-red-500 ${isPdf ? 'ml-auto' : 'ml-1'}`}><Trash2 size={13} /></button>}
+        {canDelete && <button onClick={del} className={`inline-flex items-center gap-1 text-micro font-bold text-red-500 ${isPdf ? 'ml-auto' : 'ml-1'}`}><Trash2 size={13} /></button>}
       </div>
 
       <StudySessionBar activity="기출" getDetail={() => `${row.school || '기출'} ${row.year || ''}`.trim()} />
@@ -363,27 +363,27 @@ function SolveView({ row, isMath, latestYear, onBack }: { row: ExamRow; isMath: 
         <div className="flex items-center gap-1.5 mb-2 flex-wrap">
           {PEN_COLORS.map(c => (
             <button key={c} onClick={() => { setPenColor(c); setErase(false); }} aria-label="펜 색"
-              className={`w-6 h-6 rounded-full border-2 ${!erase && penColor === c ? 'border-[#734db8] scale-110' : 'border-white'} shadow`} style={{ background: c }} />
+              className={`w-6 h-6 rounded-full border-2 ${!erase && penColor === c ? 'border-primary-600 scale-110' : 'border-paper'} shadow`} style={{ background: c }} />
           ))}
           {[2, 3.5, 6].map(w => (
             <button key={w} onClick={() => { setPenWidth(w); setErase(false); }} aria-label="펜 굵기"
-              className={`w-6 h-6 rounded-lg border flex items-center justify-center ${!erase && penWidth === w ? 'border-[#734db8] bg-[#f1ecfa]' : 'border-[#eee7f8] bg-white'}`}>
+              className={`w-6 h-6 rounded-lg border flex items-center justify-center ${!erase && penWidth === w ? 'border-primary-600 bg-primary-100' : 'border-line bg-paper'}`}>
               <span className="rounded-full bg-[#333]" style={{ width: w + 1, height: w + 1 }} />
             </button>
           ))}
-          <button onClick={() => setErase(e => !e)} className={`inline-flex items-center gap-1 text-[11px] font-bold rounded-lg px-2 py-1 border ${erase ? 'bg-amber-100 border-amber-300 text-amber-700' : 'bg-white border-[#eee7f8] text-[#6f6a80]'}`}><Eraser size={13} /> 지우개</button>
-          <button onClick={() => annotRef.current?.undo()} className="inline-flex items-center gap-1 text-[11px] font-bold rounded-lg px-2 py-1 bg-white border border-[#eee7f8] text-[#6f6a80]"><Undo2 size={13} /> 취소</button>
-          <button onClick={() => setAnnot(false)} className="ml-auto text-[11px] font-bold text-white bg-[#734db8] rounded-lg px-3 py-1">완료</button>
+          <button onClick={() => setErase(e => !e)} className={`inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2 py-1 border ${erase ? 'bg-amber-100 border-amber-300 text-amber-700' : 'bg-paper border-line text-neutral-600'}`}><Eraser size={13} /> 지우개</button>
+          <button onClick={() => annotRef.current?.undo()} className="inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2 py-1 bg-paper border border-line text-neutral-600"><Undo2 size={13} /> 취소</button>
+          <button onClick={() => setAnnot(false)} className="ml-auto text-micro font-bold text-white bg-primary-600 rounded-lg px-3 py-1">완료</button>
         </div>
       )}
 
       {/* 단일 문제(수동 입력)만 화면에 표시. PDF 시험지는 다운로드로. */}
       {!isPdf && (
-        <div className="relative rounded-xl border border-[#eee7f8] bg-[#f1ecfa] p-3.5" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>
-          {row.title && <p className="text-[14px] font-bold text-[#30253f] mb-2">{row.title}</p>}
-          {row.problem_text && <div className="text-[14px] text-[#30253f] leading-relaxed">{T(row.problem_text)}</div>}
+        <div className="relative rounded-xl border border-line bg-primary-100 p-3.5" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>
+          {row.title && <p className="text-body font-bold text-neutral-800 mb-2">{row.title}</p>}
+          {row.problem_text && <div className="text-body text-neutral-800 leading-relaxed">{T(row.problem_text)}</div>}
           {row.image_urls?.map((u, i) => (
-            <ZoomableImage key={i} src={u} alt={`문제 이미지 ${i + 1}`} className="w-full rounded-lg border border-[#eee7f8] mt-2.5" />
+            <ZoomableImage key={i} src={u} alt={`문제 이미지 ${i + 1}`} className="w-full rounded-lg border border-line mt-2.5" />
           ))}
           {annot && (
             <AnnotateOverlay ref={annotRef} table="exam_annotations" idField="exam_id" idValue={row.id} page={0} active color={penColor} erase={erase} penWidth={penWidth} />
@@ -397,79 +397,79 @@ function SolveView({ row, isMath, latestYear, onBack }: { row: ExamRow; isMath: 
           <div className="mt-1 flex gap-2 flex-wrap">
             {row.pdf_url && (
               <button onClick={() => download(row.pdf_url, `${row.title || '기출'}_시험지.pdf`)}
-                className="flex-1 min-w-[150px] inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#734db8] text-white text-[13px] font-bold hover:bg-[#734db8]">
+                className="flex-1 min-w-[150px] inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-primary-600 text-white text-caption font-bold hover:bg-primary-600">
                 <Download size={15} /> 시험지 PDF 다운로드
               </button>
             )}
             {row.answer_pdf_url && (
               canViewAnswer ? (
                 <button onClick={() => download(row.answer_pdf_url, `${row.title || '기출'}_정답해설.pdf`)}
-                  className="flex-1 min-w-[150px] inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#8f6bd0] text-white text-[13px] font-bold hover:bg-[#8f6bd0]">
+                  className="flex-1 min-w-[150px] inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-primary-600 text-white text-caption font-bold hover:bg-primary-600">
                   <Download size={15} /> 정답·해설 PDF 다운로드
                 </button>
               ) : (
                 <button onClick={upsell}
-                  className="flex-1 min-w-[150px] inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-[#e0d5f3] bg-[#f1ecfa] text-[13px] font-bold text-[#734db8]">
+                  className="flex-1 min-w-[150px] inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-primary-200 bg-primary-100 text-caption font-bold text-primary-600">
                   🔒 정답·해설 PDF (프리미엄)
                 </button>
               )
             )}
           </div>
-          {!row.pdf_url && <p className="mt-2 text-[12px] text-[#a39bb5]">※ 이 회차는 정답·해설만 등록돼 있어요.</p>}
+          {!row.pdf_url && <p className="mt-2 text-micro text-neutral-500">※ 이 회차는 정답·해설만 등록돼 있어요.</p>}
 
           {/* AI 해설: 시험지 전체를 AI가 읽고 문제별 해설 생성 (최신연도 무료 / 이전 프리미엄) */}
-          <div className="mt-3 rounded-xl border border-[#eee7f8] bg-[#f1ecfa] p-3">
-            <p className="text-[13px] font-extrabold text-[#30253f] mb-1">🤖 AI 문제별 해설</p>
+          <div className="mt-3 rounded-xl border border-line bg-primary-100 p-3">
+            <p className="text-caption font-extrabold text-neutral-800 mb-1">🤖 AI 문제별 해설</p>
             {aiExp ? (
               <>
                 {row.answer_key?.length ? (
-                  <p className="text-[11px] text-[#4b2c83] bg-[#f1ecfa] border border-[#e0d5f3] rounded-lg px-2.5 py-1.5 mb-2">
+                  <p className="text-micro text-primary-800 bg-primary-100 border border-primary-200 rounded-lg px-2.5 py-1.5 mb-2">
                     ✅ 저장된 <b>정답표 기준</b> 해설이에요. (정답 번호는 그룹장이 입력, 해설은 AI 작성)
                   </p>
                 ) : !row.answer_pdf_url ? (
-                  <p className="text-[11px] text-[#734db8] bg-[#f1ecfa] border border-[#f1ecfa] rounded-lg px-2.5 py-1.5 mb-2">
+                  <p className="text-micro text-primary-600 bg-primary-100 border border-primary-100 rounded-lg px-2.5 py-1.5 mb-2">
                     ※ 공식 정답이 아니라 <b>AI가 직접 푼 참고 답안</b>이에요. OMR 채점기 “✅ 정답표”에 정답을 입력하면 그 기준으로 다시 생성돼요.
                   </p>
                 ) : null}
-                <div className="text-[13px] text-[#30253f] leading-relaxed mt-1">{T(aiExp)}</div>
+                <div className="text-caption text-neutral-800 leading-relaxed mt-1">{T(aiExp)}</div>
                 {canDelete && (
                   <button onClick={() => genExplain(true)} disabled={aiLoading}
-                    className="mt-2 inline-flex items-center gap-1 text-[12px] font-bold text-[#8b859b] hover:text-[#4b2c83] disabled:opacity-60">
+                    className="mt-2 inline-flex items-center gap-1 text-micro font-bold text-neutral-500 hover:text-primary-800 disabled:opacity-60">
                     {aiLoading ? '다시 생성 중…' : '정답표 반영해 다시 만들기'}
                   </button>
                 )}
               </>
             ) : canViewAnswer ? (
               <>
-                <p className="text-[12px] text-[#8b859b] mb-2">이 시험지의 모든 문제를 AI가 풀어 정답·해설을 순서대로 정리해요. (처음 한 번만 만들고, 이후 바로 열려요)</p>
+                <p className="text-micro text-neutral-500 mb-2">이 시험지의 모든 문제를 AI가 풀어 정답·해설을 순서대로 정리해요. (처음 한 번만 만들고, 이후 바로 열려요)</p>
                 <button onClick={() => genExplain()} disabled={aiLoading}
-                  className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-[13px] font-bold text-white ${isMath ? 'bg-[#8f6bd0] hover:bg-[#8f6bd0]' : 'bg-[#734db8] hover:bg-[#734db8]'} disabled:opacity-60`}>
+                  className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-caption font-bold text-white ${isMath ? 'bg-primary-600 hover:bg-primary-600' : 'bg-primary-600 hover:bg-primary-600'} disabled:opacity-60`}>
                   {aiLoading ? 'AI가 시험지 해설을 쓰는 중이에요… (30초~1분)' : 'AI 해설 만들기'}
                 </button>
-                {aiErr && <p className="text-[12px] text-red-500 mt-1.5">{aiErr}</p>}
+                {aiErr && <p className="text-micro text-red-500 mt-1.5">{aiErr}</p>}
               </>
             ) : (
               <button onClick={upsell}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-[#e0d5f3] bg-[#f1ecfa] text-[13px] font-bold text-[#734db8]">
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-primary-200 bg-primary-100 text-caption font-bold text-primary-600">
                 🔒 AI 문제별 해설 (프리미엄)
               </button>
             )}
           </div>
 
           {/* 채점 · 점수 기록 */}
-          <div className="mt-4 rounded-xl border border-[#eee7f8] bg-[#f1ecfa] p-3">
-            <p className="text-[13px] font-extrabold text-[#30253f] mb-2">📊 OMR 채점 · 점수 기록{best > 0 && <span className="ml-1.5 text-[11px] font-bold text-[#4b2c83]">최고 {best}점</span>}</p>
+          <div className="mt-4 rounded-xl border border-line bg-primary-100 p-3">
+            <p className="text-caption font-extrabold text-neutral-800 mb-2">📊 OMR 채점 · 점수 기록{best > 0 && <span className="ml-1.5 text-micro font-bold text-primary-800">최고 {best}점</span>}</p>
             <OmrGrader row={row} isUploader={canDelete} locked={!canViewAnswer} onUpsell={upsell} onSaved={loadAttempts} />
 
             {attempts.length > 0 && (
               <div className="mt-3 space-y-1">
-                <p className="text-[11px] font-bold text-[#8b859b]">지난 기록 ({attempts.length}회)</p>
+                <p className="text-micro font-bold text-neutral-500">지난 기록 ({attempts.length}회)</p>
                 {attempts.map(a => (
-                    <div key={a.id} className="flex items-center gap-2 text-[12px] rounded-lg border border-[#eee7f8] bg-white px-2.5 py-1.5">
-                      <span className="font-extrabold text-[#4b2c83]">{pctOf(a)}점</span>
-                      <span className="text-[#6f6a80]">{a.total_score && a.score != null ? `${a.score}/${a.total_score}점` : `${a.correct}/${a.total}`}</span>
-                      {a.memo && <span className="text-[#8b859b] truncate">· {a.memo}</span>}
-                      <span className="ml-auto text-[11px] text-[#a39bb5] shrink-0">{new Date(a.created_at).toLocaleDateString('ko-KR')}</span>
+                    <div key={a.id} className="flex items-center gap-2 text-micro rounded-lg border border-line bg-paper px-2.5 py-1.5">
+                      <span className="font-extrabold text-primary-800">{pctOf(a)}점</span>
+                      <span className="text-neutral-600">{a.total_score && a.score != null ? `${a.score}/${a.total_score}점` : `${a.correct}/${a.total}`}</span>
+                      {a.memo && <span className="text-neutral-500 truncate">· {a.memo}</span>}
+                      <span className="ml-auto text-micro text-neutral-500 shrink-0">{new Date(a.created_at).toLocaleDateString('ko-KR')}</span>
                       <button onClick={() => delAttempt(a.id)} className="text-red-300 hover:text-red-500 shrink-0"><Trash2 size={12} /></button>
                     </div>
                 ))}
@@ -482,18 +482,18 @@ function SolveView({ row, isMath, latestYear, onBack }: { row: ExamRow; isMath: 
           {/* (단일 문제) 정답 보기 전 — 내 답·근거 먼저 적기 */}
           {!reveal && (
             <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
-              <p className="text-[13px] font-bold text-amber-700 mb-1.5">정답을 보기 전에 <b>내 답과 근거</b>를 먼저 적어 주세요.</p>
+              <p className="text-caption font-bold text-amber-700 mb-1.5">정답을 보기 전에 <b>내 답과 근거</b>를 먼저 적어 주세요.</p>
               <input value={myAnswer} onChange={e => setMyAnswer(e.target.value)} placeholder="내 답 (예: ③ 또는 서술형 답)"
-                className="w-full border border-amber-200 rounded-lg px-2.5 py-2 text-[13px] outline-none focus:border-amber-400 bg-white mb-1.5" />
+                className="w-full border border-amber-200 rounded-lg px-2.5 py-2 text-caption outline-none focus:border-amber-400 bg-paper mb-1.5" />
               <textarea value={myReason} onChange={e => setMyReason(e.target.value)} rows={3} placeholder="왜 그렇게 풀었는지 근거를 적어 주세요"
-                className="w-full border border-amber-200 rounded-lg px-2.5 py-2 text-[13px] outline-none focus:border-amber-400 bg-white resize-y" />
+                className="w-full border border-amber-200 rounded-lg px-2.5 py-2 text-caption outline-none focus:border-amber-400 bg-paper resize-y" />
               <div className="flex gap-2 mt-2">
                 <button onClick={() => setReveal(true)} disabled={!myAnswer.trim() && !myReason.trim()}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-amber-500 text-white text-[13px] font-bold hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed">
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-amber-500 text-white text-caption font-bold hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed">
                   <Eye size={15} /> 제출하고 정답·해설 보기
                 </button>
                 <button onClick={saveToNote} disabled={saved}
-                  className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-[#eee7f8] bg-white text-[13px] font-bold text-[#6f6a80] hover:border-[#8f6bd0] disabled:opacity-60">
+                  className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-line bg-paper text-caption font-bold text-neutral-600 hover:border-primary-500 disabled:opacity-60">
                   <BookmarkCheck size={15} /> {saved ? '저장됨' : '오답노트'}
                 </button>
               </div>
@@ -503,32 +503,32 @@ function SolveView({ row, isMath, latestYear, onBack }: { row: ExamRow; isMath: 
             <>
               <div className="mt-3 flex gap-2">
                 <button onClick={() => setReveal(false)}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-[#eee7f8] bg-white text-[13px] font-bold text-[#6f6a80] hover:border-[#8f6bd0]">
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-line bg-paper text-caption font-bold text-neutral-600 hover:border-primary-500">
                   <EyeOff size={15} /> 정답 가리기
                 </button>
                 <button onClick={saveToNote} disabled={saved}
-                  className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-[#eee7f8] bg-white text-[13px] font-bold text-[#6f6a80] hover:border-[#8f6bd0] disabled:opacity-60">
+                  className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-line bg-paper text-caption font-bold text-neutral-600 hover:border-primary-500 disabled:opacity-60">
                   <BookmarkCheck size={15} /> {saved ? '저장됨' : '오답노트'}
                 </button>
               </div>
               {(myAnswer.trim() || myReason.trim()) && (
-                <div className="mt-3 rounded-xl border border-[#f1ecfa] bg-[#f1ecfa] p-3">
-                  {myAnswer.trim() && <p className="text-[13px] mb-0.5"><b className="text-[#734db8]">내 답:</b> {myAnswer}{row.answer ? <span className="text-[#8b859b]"> · 정답: {row.answer}</span> : ''}</p>}
-                  {myReason.trim() && <p className="text-[13px] text-[#6f6a80] whitespace-pre-wrap"><b className="text-[#734db8]">내 근거:</b> {myReason}</p>}
+                <div className="mt-3 rounded-xl border border-primary-100 bg-primary-100 p-3">
+                  {myAnswer.trim() && <p className="text-caption mb-0.5"><b className="text-primary-600">내 답:</b> {myAnswer}{row.answer ? <span className="text-neutral-500"> · 정답: {row.answer}</span> : ''}</p>}
+                  {myReason.trim() && <p className="text-caption text-neutral-600 whitespace-pre-wrap"><b className="text-primary-600">내 근거:</b> {myReason}</p>}
                 </div>
               )}
-              <div className="mt-3 rounded-xl border border-[#eee7f8] bg-[#f8faf6] p-3">
-                {row.answer && <p className="text-[14px] font-extrabold text-[#4b2c83] mb-1">정답 {row.answer}</p>}
+              <div className="mt-3 rounded-xl border border-line bg-[#f8faf6] p-3">
+                {row.answer && <p className="text-body font-extrabold text-primary-800 mb-1">정답 {row.answer}</p>}
                 {aiExp ? (
-                  <div className="text-[13px] text-[#30253f]">{T(aiExp)}</div>
+                  <div className="text-caption text-neutral-800">{T(aiExp)}</div>
                 ) : (
                   <div>
                     <button onClick={() => genExplain()} disabled={aiLoading}
-                      className="inline-flex items-center gap-1.5 py-2 px-3.5 rounded-xl bg-[#734db8] text-white text-[13px] font-bold hover:bg-[#734db8] disabled:opacity-60">
+                      className="inline-flex items-center gap-1.5 py-2 px-3.5 rounded-xl bg-primary-600 text-white text-caption font-bold hover:bg-primary-600 disabled:opacity-60">
                       {aiLoading ? '🤖 AI가 해설 쓰는 중…' : '🤖 AI 해설 보기'}
                     </button>
-                    <p className="text-[11px] text-[#a39bb5] mt-1.5">문제를 AI가 직접 풀어 해설을 써줘요 (최신 연도 무료).</p>
-                    {aiErr && <p className="text-[12px] text-red-500 mt-1.5">{aiErr}</p>}
+                    <p className="text-micro text-neutral-500 mt-1.5">문제를 AI가 직접 풀어 해설을 써줘요 (최신 연도 무료).</p>
+                    {aiErr && <p className="text-micro text-red-500 mt-1.5">{aiErr}</p>}
                   </div>
                 )}
               </div>
@@ -612,66 +612,66 @@ function OmrGrader({ row, isUploader, locked, onUpsell, onSaved }: { row: ExamRo
   }
 
   const arr = tab === 'my' ? my : key;
-  const inCls = 'w-[52px] border border-[#eee7f8] rounded-lg px-2 py-1 text-[13px] outline-none focus:border-[#8f6bd0]';
+  const inCls = 'w-[52px] border border-line rounded-lg px-2 py-1 text-caption outline-none focus:border-primary-500';
   return (
     <div>
-      <div className="flex items-center gap-3 flex-wrap mb-2 text-[12px]">
-        <label className="font-bold text-[#8b859b]">문항
+      <div className="flex items-center gap-3 flex-wrap mb-2 text-micro">
+        <label className="font-bold text-neutral-500">문항
           <input value={numQ} onChange={e => setNum(parseInt(e.target.value.replace(/\D/g, ''), 10))} inputMode="numeric" className={`ml-1 ${inCls}`} />
         </label>
-        <label className="font-bold text-[#8b859b]">선택지
-          <select value={choices} onChange={e => setChoices(Number(e.target.value))} className="ml-1 border border-[#eee7f8] rounded-lg px-1.5 py-1 text-[13px] bg-white outline-none">
+        <label className="font-bold text-neutral-500">선택지
+          <select value={choices} onChange={e => setChoices(Number(e.target.value))} className="ml-1 border border-line rounded-lg px-1.5 py-1 text-caption bg-paper outline-none">
             {[4, 5].map(c => <option key={c} value={c}>{c}</option>)}
           </select>
         </label>
-        <button onClick={() => setPtsOpen(o => !o)} className="ml-auto font-bold text-[#6f6a80] hover:text-[#4b2c83]">🎯 배점 {totalPtsAll % 1 === 0 ? totalPtsAll : totalPtsAll.toFixed(1)}점 {ptsOpen ? '▲' : '▼'}</button>
+        <button onClick={() => setPtsOpen(o => !o)} className="ml-auto font-bold text-neutral-600 hover:text-primary-800">🎯 배점 {totalPtsAll % 1 === 0 ? totalPtsAll : totalPtsAll.toFixed(1)}점 {ptsOpen ? '▲' : '▼'}</button>
       </div>
 
       {ptsOpen && (
-        <div className="mb-2 rounded-lg border border-[#eee7f8] bg-[#f1ecfa] p-2.5 text-[12px] space-y-2">
+        <div className="mb-2 rounded-lg border border-line bg-primary-100 p-2.5 text-micro space-y-2">
           <div className="flex items-center gap-1 flex-wrap">
-            <input value={rs} onChange={e => setRs(e.target.value.replace(/\D/g, ''))} placeholder="시작" inputMode="numeric" className="w-[48px] border border-[#eee7f8] rounded-lg px-2 py-1 text-[13px]" />
+            <input value={rs} onChange={e => setRs(e.target.value.replace(/\D/g, ''))} placeholder="시작" inputMode="numeric" className="w-[48px] border border-line rounded-lg px-2 py-1 text-caption" />
             <span>~</span>
-            <input value={re} onChange={e => setRe(e.target.value.replace(/\D/g, ''))} placeholder="끝" inputMode="numeric" className="w-[48px] border border-[#eee7f8] rounded-lg px-2 py-1 text-[13px]" />
+            <input value={re} onChange={e => setRe(e.target.value.replace(/\D/g, ''))} placeholder="끝" inputMode="numeric" className="w-[48px] border border-line rounded-lg px-2 py-1 text-caption" />
             <span>=</span>
-            <input value={rp} onChange={e => setRp(e.target.value.replace(/[^\d.]/g, ''))} placeholder="배점" inputMode="decimal" className="w-[56px] border border-[#eee7f8] rounded-lg px-2 py-1 text-[13px]" />
+            <input value={rp} onChange={e => setRp(e.target.value.replace(/[^\d.]/g, ''))} placeholder="배점" inputMode="decimal" className="w-[56px] border border-line rounded-lg px-2 py-1 text-caption" />
             <span>점</span>
-            <button onClick={applyRange} className="ml-1 px-2.5 py-1 rounded-lg bg-[#734db8] text-white font-bold">적용</button>
+            <button onClick={applyRange} className="ml-1 px-2.5 py-1 rounded-lg bg-primary-600 text-white font-bold">적용</button>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-[#8b859b]">전체 균등</span>
-            <button onClick={() => applyEven('100')} className="px-2 py-0.5 rounded-lg border border-[#eee7f8] bg-white font-bold">100점</button>
-            <button onClick={() => setPts(Array(numQ).fill(1))} className="px-2 py-0.5 rounded-lg border border-[#eee7f8] bg-white font-bold">1점씩</button>
-            <span className="ml-auto text-[#a39bb5]">현재 총점 <b className="text-[#6f6a80]">{totalPtsAll % 1 === 0 ? totalPtsAll : totalPtsAll.toFixed(1)}</b>점</span>
+            <span className="text-neutral-500">전체 균등</span>
+            <button onClick={() => applyEven('100')} className="px-2 py-0.5 rounded-lg border border-line bg-paper font-bold">100점</button>
+            <button onClick={() => setPts(Array(numQ).fill(1))} className="px-2 py-0.5 rounded-lg border border-line bg-paper font-bold">1점씩</button>
+            <span className="ml-auto text-neutral-500">현재 총점 <b className="text-neutral-600">{totalPtsAll % 1 === 0 ? totalPtsAll : totalPtsAll.toFixed(1)}</b>점</span>
           </div>
-          <p className="text-[11px] text-[#a39bb5]">예: 1~13=1점, 14~17=1.5점, 41~50=3점 (편입 배점표 그대로 입력)</p>
+          <p className="text-micro text-neutral-500">예: 1~13=1점, 14~17=1.5점, 41~50=3점 (편입 배점표 그대로 입력)</p>
         </div>
       )}
 
       <div className="flex items-center gap-2 mb-2">
-        <div className="inline-flex gap-1 p-0.5 rounded-lg bg-[#f1ecfa] border border-[#eee7f8]">
+        <div className="inline-flex gap-1 p-0.5 rounded-lg bg-primary-100 border border-line">
           {([['my', '✍️ 내 답안'], ['key', locked ? '🔒 정답표' : '✅ 정답표']] as ['my' | 'key', string][]).map(([t, l]) => (
-            <button key={t} onClick={() => { if (t === 'key' && locked) { onUpsell(); return; } setTab(t); }} className={`text-[12px] font-bold px-2.5 py-1 rounded-md ${tab === t ? (t === 'my' ? 'bg-white text-[#4b2c83] shadow-sm' : 'bg-white text-[#734db8] shadow-sm') : 'text-[#8b859b]'}`}>{l}</button>
+            <button key={t} onClick={() => { if (t === 'key' && locked) { onUpsell(); return; } setTab(t); }} className={`text-micro font-bold px-2.5 py-1 rounded-md ${tab === t ? (t === 'my' ? 'bg-paper text-primary-800 shadow-sm' : 'bg-paper text-primary-600 shadow-sm') : 'text-neutral-500'}`}>{l}</button>
           ))}
         </div>
-        {tab === 'key' && !locked && <span className="text-[11px] text-[#a39bb5]">정답지 보고 마킹{savedKey.length ? ' (저장된 정답표)' : ''}</span>}
-        {locked && <span className="text-[11px] text-[#734db8]">채점은 무료 · 정답 확인은 프리미엄</span>}
+        {tab === 'key' && !locked && <span className="text-micro text-neutral-500">정답지 보고 마킹{savedKey.length ? ' (저장된 정답표)' : ''}</span>}
+        {locked && <span className="text-micro text-primary-600">채점은 무료 · 정답 확인은 프리미엄</span>}
       </div>
 
-      <div className="max-h-[44vh] overflow-y-auto rounded-xl border border-[#eee7f8] bg-white p-2">
+      <div className="max-h-[44vh] overflow-y-auto rounded-xl border border-line bg-paper p-2">
         <div className="grid grid-cols-2 gap-x-4 gap-y-0.5">
           {Array.from({ length: numQ }).map((_, i) => {
             const wrong = !!result && result.wrong.includes(i + 1);
             return (
-              <div key={i} className={`flex items-center gap-1 rounded ${wrong ? 'bg-[#fdf3f3]' : ''}`}>
-                <span className={`w-6 text-right text-[11px] font-bold shrink-0 ${wrong ? 'text-red-500' : 'text-[#a39bb5]'}`}>{i + 1}</span>
-                {weighted && <span className="text-[10px] text-[#a39bb5] w-5 shrink-0 leading-none">{pts[i] % 1 === 0 ? pts[i] : (pts[i] || 0).toFixed(1)}점</span>}
+              <div key={i} className={`flex items-center gap-1 rounded ${wrong ? 'bg-danger-soft' : ''}`}>
+                <span className={`w-6 text-right text-micro font-bold shrink-0 ${wrong ? 'text-red-500' : 'text-neutral-500'}`}>{i + 1}</span>
+                {weighted && <span className="text-micro text-neutral-500 w-5 shrink-0 leading-none">{pts[i] % 1 === 0 ? pts[i] : (pts[i] || 0).toFixed(1)}점</span>}
                 {Array.from({ length: choices }).map((_, c) => {
                   const v = c + 1; const on = arr[i] === v;
-                  const fill = tab === 'my' ? 'bg-[#734db8] text-white border-[#734db8]' : 'bg-[#8f6bd0] text-white border-[#734db8]';
+                  const fill = tab === 'my' ? 'bg-primary-600 text-white border-primary-600' : 'bg-primary-600 text-white border-primary-600';
                   return (
                     <button key={c} onClick={() => mark(i, v)} aria-label={`${i + 1}번 ${v}`}
-                      className={`w-5 h-5 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${on ? fill : 'border-[#e0d5f3] text-[#a39bb5]'}`}>{v}</button>
+                      className={`w-5 h-5 rounded-full border text-micro font-bold flex items-center justify-center transition-colors ${on ? fill : 'border-primary-200 text-neutral-500'}`}>{v}</button>
                   );
                 })}
               </div>
@@ -681,18 +681,18 @@ function OmrGrader({ row, isUploader, locked, onUpsell, onSaved }: { row: ExamRo
       </div>
 
       {result && (
-        <div className="mt-2 rounded-lg bg-[#f1ecfa] border border-[#e0d5f3] px-3 py-2">
-          <p className="text-[16px] font-extrabold text-[#4b2c83]">{result.earned}점 <span className="text-[12px] text-[#6f6a80]">/ {result.totalPts}점 · {result.correct}/{result.total} 맞음</span></p>
-          {result.wrong.length > 0 && <p className="text-[12px] text-[#6f6a80] mt-0.5">틀린 문항: {result.wrong.join(', ')}</p>}
+        <div className="mt-2 rounded-lg bg-primary-100 border border-primary-200 px-3 py-2">
+          <p className="text-section font-extrabold text-primary-800">{result.earned}점 <span className="text-micro text-neutral-600">/ {result.totalPts}점 · {result.correct}/{result.total} 맞음</span></p>
+          {result.wrong.length > 0 && <p className="text-micro text-neutral-600 mt-0.5">틀린 문항: {result.wrong.join(', ')}</p>}
         </div>
       )}
 
       <div className="flex gap-2 mt-2">
-        <button onClick={grade} className="flex-1 py-2 rounded-lg bg-[#734db8] text-white text-[13px] font-bold hover:bg-[#734db8]">채점하기</button>
-        {result && <button onClick={save} disabled={saving} className="px-3 py-2 rounded-lg border border-[#eee7f8] bg-white text-[13px] font-bold text-[#6f6a80] hover:border-[#8f6bd0] disabled:opacity-50">{saving ? '저장…' : '기록 저장'}</button>}
+        <button onClick={grade} className="flex-1 py-2 rounded-lg bg-primary-600 text-white text-caption font-bold hover:bg-primary-600">채점하기</button>
+        {result && <button onClick={save} disabled={saving} className="px-3 py-2 rounded-lg border border-line bg-paper text-caption font-bold text-neutral-600 hover:border-primary-500 disabled:opacity-50">{saving ? '저장…' : '기록 저장'}</button>}
       </div>
       {isUploader && hasKey && (
-        <label className="mt-2 flex items-center gap-1.5 text-[12px] text-[#8b859b]">
+        <label className="mt-2 flex items-center gap-1.5 text-micro text-neutral-500">
           <input type="checkbox" checked={saveKey} onChange={e => setSaveKey(e.target.checked)} /> 이 정답표·배점을 시험지에 저장(멘티들도 자동채점)
         </label>
       )}

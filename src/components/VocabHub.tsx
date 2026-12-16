@@ -91,10 +91,10 @@ export function VocabHub({ notes, onGoWrite, initialView = 'mine', initialFolder
   }, [initialFolder, openedInit, data]);
 
   const segment = (
-    <div className="flex bg-[#ebe4f8] rounded-[14px] p-1">
+    <div className="flex bg-primary-200 rounded-control p-1">
       {([['mine', '내 단어장'], ['pack', '기출단어장']] as const).map(([k, l]) => (
         <button key={k} onClick={() => { setView(k); setScreen('hub'); }}
-          className={`flex-1 text-[14px] font-bold py-2 rounded-[11px] transition-colors ${view === k ? 'bg-white text-[#4b2c83]' : 'text-[#6f6a80]'}`}>{l}</button>
+          className={`flex-1 text-body font-bold py-2 rounded-[11px] transition-colors ${view === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{l}</button>
       ))}
     </div>
   );
@@ -124,15 +124,15 @@ export function VocabHub({ notes, onGoWrite, initialView = 'mine', initialFolder
         loading ? (
           <LoadingCards />
         ) : empty ? (
-          <div className="rounded-[20px] bg-white">
+          <div className="rounded-card bg-paper">
             <EmptyState
               title="아직 모은 단어가 없어요"
               desc="오답노트나 해설에서 모르는 단어를 ‘단어장에 담기’로 모아 보세요. 담은 단어는 잊기 전에 다시 보여 드려요."
               action={
                 <div className="flex flex-col gap-2 w-[260px]">
-                  <button onClick={() => setView('pack')} className="w-full py-3 rounded-[14px] bg-[#734db8] text-white text-[14px] font-bold">기출단어장 둘러보기</button>
-                  {onGoWrite && <button onClick={onGoWrite} className="w-full py-3 rounded-[14px] bg-[#f1ecfa] text-[#4b2c83] text-[14px] font-bold">오답노트 쓰러 가기</button>}
-                  <button onClick={() => { setFocus({ id: 'all', n: Date.now() }); setScreen('browse'); }} className="text-[13px] font-bold text-[#6f6a80] py-1">단어 직접 추가하기</button>
+                  <button onClick={() => setView('pack')} className="w-full py-3 rounded-control bg-primary-600 text-white text-body font-bold">기출단어장 둘러보기</button>
+                  {onGoWrite && <button onClick={onGoWrite} className="w-full py-3 rounded-control bg-primary-100 text-primary-800 text-body font-bold">오답노트 쓰러 가기</button>}
+                  <button onClick={() => { setFocus({ id: 'all', n: Date.now() }); setScreen('browse'); }} className="text-caption font-bold text-neutral-600 py-1">단어 직접 추가하기</button>
                 </div>
               }
             />
@@ -140,26 +140,26 @@ export function VocabHub({ notes, onGoWrite, initialView = 'mine', initialFolder
         ) : summary && (
           <>
             {/* 요약 */}
-            <div className="rounded-[20px] bg-white py-4 grid grid-cols-3 text-center">
+            <div className="rounded-card bg-paper py-4 grid grid-cols-3 text-center">
               {([[`${summary.due}개`, '오늘 복습'], [`${summary.total}개`, '모은 단어'], [`${streak ?? 0}일`, '연속 복습']] as const).map(([v, l]) => (
                 <div key={l}>
-                  <p className="text-[18px] font-black text-[#1a1721] tabular-nums">{v}</p>
-                  <p className="text-[12px] text-[#8b859b] mt-0.5">{l}</p>
+                  <p className="text-section font-black text-neutral-900 tabular-nums">{v}</p>
+                  <p className="text-micro text-neutral-500 mt-0.5">{l}</p>
                 </div>
               ))}
             </div>
 
             <button onClick={() => setScreen('review')} disabled={summary.due === 0}
-              className="w-full min-h-[52px] rounded-[16px] bg-[#734db8] text-white text-[16px] font-bold disabled:opacity-50">
+              className="w-full min-h-[52px] rounded-card bg-primary-600 text-white text-section font-bold disabled:opacity-50">
               {summary.due > 0 ? `오늘 단어 복습 ${summary.due}개 시작` : '오늘 복습할 단어를 다 봤어요'}
             </button>
 
             {/* 폴더 */}
             <div className="flex items-center px-0.5 pt-1">
-              <p className="text-[16px] font-bold text-[#1a1721]">폴더</p>
-              <button onClick={() => { setEditKey((k) => k + 1); setFocus({ id: 'all', n: Date.now() }); setScreen('browse'); }} className="ml-auto min-h-[36px] px-1 text-[14px] font-bold text-[#734db8]">편집</button>
+              <p className="text-section font-bold text-neutral-900">폴더</p>
+              <button onClick={() => { setEditKey((k) => k + 1); setFocus({ id: 'all', n: Date.now() }); setScreen('browse'); }} className="ml-auto min-h-[36px] px-1 text-body font-bold text-primary-600">편집</button>
             </div>
-            <div className="rounded-[20px] bg-white overflow-hidden">
+            <div className="rounded-card bg-paper overflow-hidden">
               {[
                 { id: 'all', name: '전체 단어', shared: false, n: summary.total, due: summary.allDue, kids: 0, label: '폴더', all: true },
                 ...summary.list.map((f) => ({ ...f, all: false })),
@@ -169,15 +169,15 @@ export function VocabHub({ notes, onGoWrite, initialView = 'mine', initialFolder
                 <div key={f.id}>
                   {i > 0 && <Divider inset={52} />}
                   <button onClick={() => openFolder(f.id)} className="w-full px-[18px] min-h-[60px] py-3 flex items-center gap-3.5 text-left">
-                    {f.all ? <Library size={20} strokeWidth={1.8} className="shrink-0 text-[#8f6bd0]" /> : <Folder size={20} strokeWidth={1.8} className="shrink-0 text-[#8f6bd0]" />}
+                    {f.all ? <Library size={20} strokeWidth={1.8} className="shrink-0 text-primary-700" /> : <Folder size={20} strokeWidth={1.8} className="shrink-0 text-primary-700" />}
                     <span className="flex-1 min-w-0">
                       <span className="flex items-center gap-1.5">
-                        <span className="text-[16px] font-bold text-[#1a1721] truncate">{f.name}</span>
-                        {f.shared && <span className="shrink-0 text-[11px] font-bold text-[#8b859b]">멘토</span>}
+                        <span className="text-section font-bold text-neutral-900 truncate">{f.name}</span>
+                        {f.shared && <span className="shrink-0 text-micro font-bold text-neutral-500">멘토</span>}
                       </span>
-                      <span className="block text-[13px] text-[#a39bb5] mt-0.5">{f.n}단어{f.kids > 0 ? ` · ${f.label} ${f.kids}개` : f.due ? ` · 오늘 복습 ${f.due}` : ''}</span>
+                      <span className="block text-caption text-neutral-500 mt-0.5">{f.n}단어{f.kids > 0 ? ` · ${f.label} ${f.kids}개` : f.due ? ` · 오늘 복습 ${f.due}` : ''}</span>
                     </span>
-                    <ChevronRight size={18} className="text-[#c9bce6] shrink-0" />
+                    <ChevronRight size={18} className="text-neutral-500 shrink-0" />
                   </button>
                 </div>
               ))}
@@ -186,8 +186,8 @@ export function VocabHub({ notes, onGoWrite, initialView = 'mine', initialFolder
             {/* 최근 추가한 단어 */}
             {summary.recent.length > 0 && (
               <>
-                <p className="text-[16px] font-bold text-[#1a1721] px-0.5 pt-1">최근 추가한 단어</p>
-                <div className="rounded-[20px] bg-white overflow-hidden">
+                <p className="text-section font-bold text-neutral-900 px-0.5 pt-1">최근 추가한 단어</p>
+                <div className="rounded-card bg-paper overflow-hidden">
                   {summary.recent.map((r, i) => {
                     const where = summary.folderName(r.folder_id);
                     const next = nextReviewLabel(r);
@@ -196,10 +196,10 @@ export function VocabHub({ notes, onGoWrite, initialView = 'mine', initialFolder
                         {i > 0 && <Divider />}
                         <button onClick={() => openFolder(r.folder_id || '__none__')} className="w-full px-[18px] py-3.5 min-h-[56px] text-left">
                           <span className="flex items-baseline gap-2 min-w-0">
-                            <span className="text-[16px] font-bold text-[#1a1721] truncate">{r.en}</span>
-                            {r.ko && <span className="text-[13px] text-[#6f6a80] truncate">{r.ko}</span>}
+                            <span className="text-section font-bold text-neutral-900 truncate">{r.en}</span>
+                            {r.ko && <span className="text-caption text-neutral-600 truncate">{r.ko}</span>}
                           </span>
-                          <span className="block text-[12px] text-[#a39bb5] mt-0.5">{where ? `${where} · ` : ''}{r.learned ? '외운 단어' : `다음 복습 ${next}`}</span>
+                          <span className="block text-micro text-neutral-500 mt-0.5">{where ? `${where} · ` : ''}{r.learned ? '외운 단어' : `다음 복습 ${next}`}</span>
                         </button>
                       </div>
                     );

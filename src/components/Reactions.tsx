@@ -64,9 +64,9 @@ export function Reactions({
     }))
     .filter(g => g.count > 0);
 
-  const mineCls = accent === 'violet' ? 'bg-[#f1ecfa] border-[#e0d5f3]' : 'bg-[#f1ecfa] border-[#d9c9f2]';
-  const hoverCls = accent === 'violet' ? 'hover:border-[#e0d5f3] hover:text-[#734db8]' : 'hover:border-[#a06bdb] hover:text-[#734db8]';
-  const smileHover = accent === 'violet' ? 'hover:text-[#734db8]' : 'hover:text-[#734db8]';
+  const mineCls = accent === 'violet' ? 'bg-primary-100 border-primary-200' : 'bg-primary-100 border-primary-200';
+  const hoverCls = accent === 'violet' ? 'hover:border-primary-200 hover:text-primary-600' : 'hover:border-primary-400 hover:text-primary-600';
+  const smileHover = accent === 'violet' ? 'hover:text-primary-600' : 'hover:text-primary-600';
 
   return (
     <div className="flex items-center gap-1.5 flex-wrap">
@@ -74,7 +74,7 @@ export function Reactions({
         <button
           key={g.emoji}
           onClick={() => toggle(g.emoji)}
-          className={`text-[11px] rounded-full px-1.5 py-0.5 border transition-colors ${g.mine ? mineCls : `bg-white border-[#f1ecfa] ${hoverCls}`}`}
+          className={`text-micro rounded-full px-1.5 py-0.5 border transition-colors ${g.mine ? mineCls : `bg-paper border-primary-100 ${hoverCls}`}`}
         >
           {g.emoji} {g.count}
         </button>
@@ -82,7 +82,7 @@ export function Reactions({
       <div className="relative">
         <button
           onClick={() => setPicker(v => !v)}
-          className={`flex items-center text-[#8b859b] transition-colors ${smileHover}`}
+          className={`flex items-center text-neutral-500 transition-colors ${smileHover}`}
           aria-label="반응 추가"
         >
           <Smile size={15} />
@@ -90,7 +90,7 @@ export function Reactions({
         {picker && (
           <>
             <div className="fixed inset-0 z-10" onClick={() => setPicker(false)} />
-            <div className="absolute z-20 bottom-full mb-1 left-0 flex items-center gap-1 bg-white border border-[#f1ecfa] rounded-full px-1.5 py-1 shadow-md">
+            <div className="absolute z-20 bottom-full mb-1 left-0 flex items-center gap-1 bg-paper border border-primary-100 rounded-full px-1.5 py-1 shadow-md">
               {REACTION_EMOJIS.map(e => (
                 <button
                   key={e}

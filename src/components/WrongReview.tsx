@@ -76,39 +76,39 @@ export function WrongReview() {
   if (!items.length || idx >= items.length) {
     if (done === 0) return null;
     return (
-      <div className="rounded-3xl border border-[#e0d5f3] bg-[#f3f8f5] p-4 text-center">
-        <p className="text-[13px] font-extrabold text-[#4b2c83]">전날 오답 교정 {done}개 확인 완료 👍</p>
+      <div className="rounded-3xl border border-primary-200 bg-[#f3f8f5] p-4 text-center">
+        <p className="text-caption font-extrabold text-primary-800">전날 오답 교정 {done}개 확인 완료 👍</p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-3xl border border-[#f1ecfa] bg-white p-5 shadow-sm">
+    <div className="rounded-3xl border border-primary-100 bg-paper p-5 shadow-sm">
       <div className="flex items-baseline justify-between mb-2">
-        <p className="text-[13px] font-extrabold text-[#734db8] inline-flex items-center gap-1.5"><AlertTriangle size={14} /> 전날 오답 교정 <span className="text-[11px] font-medium text-[#a58ad6]">{idx + 1} / {items.length}</span></p>
-        <span className="text-[11px] font-bold text-[#a58ad6] bg-[#f1ecfa] rounded-full px-2 py-0.5">{cur.area}</span>
+        <p className="text-caption font-extrabold text-primary-600 inline-flex items-center gap-1.5"><AlertTriangle size={14} /> 전날 오답 교정 <span className="text-micro font-medium text-primary-700">{idx + 1} / {items.length}</span></p>
+        <span className="text-micro font-bold text-primary-700 bg-primary-100 rounded-full px-2 py-0.5">{cur.area}</span>
       </div>
 
-      <p className="text-[13px] text-[#30253f] leading-relaxed whitespace-pre-wrap bg-[#faf7f2] rounded-xl px-3 py-2.5 mb-2.5">
+      <p className="text-caption text-neutral-800 leading-relaxed whitespace-pre-wrap bg-[#faf7f2] rounded-xl px-3 py-2.5 mb-2.5">
         {cur.problem.slice(0, 220)}{cur.problem.length > 220 ? '…' : ''}
       </p>
 
       {briefLoading && !cur.brief ? (
-        <p className="text-[11px] text-[#a39bb5] inline-flex items-center gap-1 mb-2"><Loader2 size={11} className="animate-spin" /> 교정 포인트 뽑는 중…</p>
+        <p className="text-micro text-neutral-500 inline-flex items-center gap-1 mb-2"><Loader2 size={11} className="animate-spin" /> 교정 포인트 뽑는 중…</p>
       ) : cur.brief ? (
         <div className="space-y-1.5 mb-3">
-          <div className="rounded-xl bg-[#f1ecfa] border border-[#e0d5f3] px-3 py-2"><p className="text-[12px] leading-snug text-[#30253f]"><b className="text-[#4b2c83]">✅ 알아야 할 것</b> · {cur.brief.must_know}</p></div>
-          <div className="rounded-xl bg-[#f1ecfa] border border-[#f1ecfa] px-3 py-2"><p className="text-[12px] leading-snug text-[#30253f]"><b className="text-[#734db8]">⚠️ 주의</b> · {cur.brief.caution}</p></div>
+          <div className="rounded-xl bg-primary-100 border border-primary-200 px-3 py-2"><p className="text-micro leading-snug text-neutral-800"><b className="text-primary-800">✅ 알아야 할 것</b> · {cur.brief.must_know}</p></div>
+          <div className="rounded-xl bg-primary-100 border border-primary-100 px-3 py-2"><p className="text-micro leading-snug text-neutral-800"><b className="text-primary-600">⚠️ 주의</b> · {cur.brief.caution}</p></div>
         </div>
       ) : null}
 
       <div className="flex gap-2">
         <button onClick={() => setIdx(i => i + 1)} disabled={saving}
-          className="flex-1 py-2.5 rounded-xl border border-[#eee7f8] bg-white text-[#8b859b] text-[13px] font-bold hover:bg-[#f1ecfa] disabled:opacity-50 inline-flex items-center justify-center gap-1">
+          className="flex-1 py-2.5 rounded-xl border border-line bg-paper text-neutral-500 text-caption font-bold hover:bg-primary-100 disabled:opacity-50 inline-flex items-center justify-center gap-1">
           <ArrowRight size={14} /> 아직 (내일 또)
         </button>
         <button onClick={understood} disabled={saving}
-          className="flex-1 py-2.5 rounded-xl bg-[#734db8] text-white text-[13px] font-bold hover:bg-[#734db8] disabled:opacity-50 inline-flex items-center justify-center gap-1">
+          className="flex-1 py-2.5 rounded-xl bg-primary-600 text-white text-caption font-bold hover:bg-primary-600 disabled:opacity-50 inline-flex items-center justify-center gap-1">
           <Check size={15} /> 이해했어
         </button>
       </div>

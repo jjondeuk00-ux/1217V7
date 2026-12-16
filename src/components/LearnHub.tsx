@@ -3,6 +3,7 @@ import { FileText, PencilLine, BookMarked, BookText, Sigma, MessageCircleQuestio
 import type { Note } from '@/types';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
+import { CountUp } from '@/components/CommonControls';
 
 // 학습 탭의 하위 화면. 'syntax'·'grammar'는 복습노트 안에서도 열려요. 'status' = 맞춤 학습 리포트.
 export type LearnView = 'hub' | 'exam' | 'note' | 'review' | 'word' | 'formula' | 'board' | 'syntax' | 'grammar' | 'status';
@@ -44,43 +45,43 @@ export function LearnHub({ onOpen, notes }: { onOpen: (v: LearnView) => void; no
   }, [profile?.id]);
 
   const items: { view: LearnView; icon: typeof FileText; title: string; desc: string; badge?: string; badgeCls?: string; tint: string; fg: string }[] = [
-    { view: 'exam', icon: FileText, title: '기출분석', desc: 'OMR체크 · 자동채점 · 맞춤분석 · 학교별 분석', badge: lastExam != null ? `최근 ${lastExam}점` : undefined, badgeCls: 'bg-[#f1ecfa] text-[#734db8]', tint: '#f1ecfa', fg: '#734db8' },
-    { view: 'note', icon: PencilLine, title: '오답노트', desc: '내가 왜 틀렸는지 분석해보세요', badge: unreviewed ? `미복습 ${unreviewed}` : undefined, badgeCls: 'bg-[#fdf0f0] text-[#d65454]', tint: '#f1ecfa', fg: '#734db8' },
-    { view: 'review', icon: BookMarked, title: '복습노트', desc: '오늘의 복습 · 다시풀기', badge: reviewDue ? `오늘 ${reviewDue}` : undefined, badgeCls: 'bg-[#f1ecfa] text-[#734db8]', tint: '#f1ecfa', fg: '#734db8' },
-    { view: 'word', icon: BookText, title: '단어장', desc: '내 단어장 · 학교별 기출단어장', badge: vocabAll ? `${vocabAll.toLocaleString('ko-KR')}개` : undefined, badgeCls: 'bg-[#f1ecfa] text-[#734db8]', tint: '#f1ecfa', fg: '#734db8' },
-    { view: 'formula', icon: Sigma, title: '공식', desc: '수학 공식 · 가리고 암기', badge: formulas ? `${formulas}개` : undefined, badgeCls: 'bg-[#f1ecfa] text-[#734db8]', tint: '#f1ecfa', fg: '#734db8' },
-    { view: 'board', icon: MessageCircleQuestion, title: '질문게시판', desc: '모르는 문제를 올리면 AI와 멘토가 답해요', badge: newAnswers ? `새 답변 ${newAnswers}` : undefined, badgeCls: 'bg-[#fdf0f0] text-[#d65454]', tint: '#f1ecfa', fg: '#734db8' },
+    { view: 'exam', icon: FileText, title: '기출분석', desc: 'OMR체크 · 자동채점 · 맞춤분석 · 학교별 분석', badge: lastExam != null ? `최근 ${lastExam}점` : undefined, badgeCls: 'bg-primary-100 text-primary-600', tint: '#f1ecfa', fg: '#734db8' },
+    { view: 'note', icon: PencilLine, title: '오답노트', desc: '내가 왜 틀렸는지 분석해보세요', badge: unreviewed ? `미복습 ${unreviewed}` : undefined, badgeCls: 'bg-danger-soft text-danger', tint: '#f1ecfa', fg: '#734db8' },
+    { view: 'review', icon: BookMarked, title: '복습노트', desc: '오늘의 복습 · 다시풀기', badge: reviewDue ? `오늘 ${reviewDue}` : undefined, badgeCls: 'bg-primary-100 text-primary-600', tint: '#f1ecfa', fg: '#734db8' },
+    { view: 'word', icon: BookText, title: '단어장', desc: '내 단어장 · 학교별 기출단어장', badge: vocabAll ? `${vocabAll.toLocaleString('ko-KR')}개` : undefined, badgeCls: 'bg-primary-100 text-primary-600', tint: '#f1ecfa', fg: '#734db8' },
+    { view: 'formula', icon: Sigma, title: '공식', desc: '수학 공식 · 가리고 암기', badge: formulas ? `${formulas}개` : undefined, badgeCls: 'bg-primary-100 text-primary-600', tint: '#f1ecfa', fg: '#734db8' },
+    { view: 'board', icon: MessageCircleQuestion, title: '질문게시판', desc: '모르는 문제를 올리면 AI와 멘토가 답해요', badge: newAnswers ? `새 답변 ${newAnswers}` : undefined, badgeCls: 'bg-danger-soft text-danger', tint: '#f1ecfa', fg: '#734db8' },
   ];
 
   const Stat = ({ v, l }: { v: string; l: string; c?: string }) => (
     <div className="flex-1 text-center">
-      <p className="text-[28px] font-bold tabular-nums text-[#1a1721] leading-none">{v}</p>
-      <p className="text-[12px] text-[#6f6a80] mt-1.5">{l}</p>
+      <p className="text-display font-bold tabular-nums text-neutral-900 leading-none">{/^\d+$/.test(v) ? <CountUp value={Number(v)} /> : v}</p>
+      <p className="text-micro text-neutral-600 mt-1.5">{l}</p>
     </div>
   );
 
   return (
     <div className="space-y-4">
-      <div className="rounded-[20px] bg-white py-4 flex">
+      <div className="rounded-card bg-paper py-4 flex">
         <Stat v={String(unreviewed)} l="미복습 오답" />
         <Stat v={vocabDue != null ? String(vocabDue) : '–'} l="오늘 단어" />
         <Stat v={lastExam != null ? `${lastExam}점` : '–'} l="최근 기출" />
       </div>
-      <p className="text-[13px] text-[#8b859b] px-1 -mb-1">추천 순서는 기출풀이, 오답노트, 복습이에요</p>
-      <div className="rounded-[20px] bg-white px-4">
+      <p className="text-caption text-neutral-500 px-1 -mb-1">추천 순서는 기출풀이, 오답노트, 복습이에요</p>
+      <div className="kk-stagger rounded-card border border-line bg-paper px-card shadow-card">
         {items.map((it, i) => {
           const Icon = it.icon;
           return (
-            <button key={it.view} onClick={() => onOpen(it.view)} className={`w-full flex items-center gap-3.5 py-4 text-left ${i < items.length - 1 ? 'border-b border-[#f0ebf7]' : ''}`}>
-              <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: it.tint, color: it.fg }}><Icon size={20} strokeWidth={2} /></span>
+            <button key={it.view} onClick={() => onOpen(it.view)} className={`w-full flex items-center gap-3.5 py-4 text-left ${i < items.length - 1 ? 'border-b border-line' : ''}`}>
+              <span className="grid size-tile shrink-0 place-items-center rounded-control bg-primary-100 text-primary-700"><Icon size={20} strokeWidth={2} /></span>
               <span className="flex-1 min-w-0">
                 <span className="flex items-center gap-2">
-                  <span className="text-[16px] font-bold text-[#1a1721]">{it.title}</span>
-                  {it.badge && <span className={`px-2 py-[3px] rounded-lg text-[11px] font-bold ${it.badgeCls}`}>{it.badge}</span>}
+                  <span className="text-section font-bold text-neutral-900">{it.title}</span>
+                  {it.badge && <span className={`px-2 py-[3px] rounded-lg text-micro font-bold ${it.badgeCls}`}>{it.badge}</span>}
                 </span>
-                <span className="block text-[13px] text-[#6f6a80] mt-1 truncate">{it.desc}</span>
+                <span className="block text-caption text-neutral-600 mt-1 truncate">{it.desc}</span>
               </span>
-              <ChevronRight size={18} className="text-[#c9bce6] shrink-0" />
+              <ChevronRight size={18} className="text-neutral-500 shrink-0" />
             </button>
           );
         })}

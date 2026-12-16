@@ -20,9 +20,9 @@ export function LandingPage({ onStart, onLogin }: { onStart: () => void; onLogin
       {/* 로고 · 타이틀 · 설명 */}
       <div className="flex flex-col items-center w-full">
         <LogoMark size={78} />
-        <p className="mt-6 text-[32px] font-black text-[#1a1721] tracking-tight leading-none">꼬집</p>
-        <p className="mt-3 text-[16px] font-medium text-[#734db8]">편입 준비생을 위한 맞춤 학습 관리</p>
-        <p className="mt-7 text-[13px] text-[#6f6a80] text-center leading-[1.6]">모르는 부분은 AI가 짚어 주고<br />혼자 끙끙대던 고민은 합격한 선배가 들어 줘요</p>
+        <p className="mt-6 text-hero font-black text-neutral-900 tracking-tight leading-none">꼬집</p>
+        <p className="mt-3 text-section font-medium text-primary-600">편입 준비생을 위한 맞춤 학습 관리</p>
+        <p className="mt-7 text-caption text-neutral-600 text-center leading-[1.6]">모르는 부분은 AI가 짚어 주고<br />혼자 끙끙대던 고민은 합격한 선배가 들어 줘요</p>
       </div>
 
       {/* 기능 카드 4개 */}
@@ -30,9 +30,9 @@ export function LandingPage({ onStart, onLogin }: { onStart: () => void; onLogin
         {FEATURES.map((f) => {
           const Icon = f.icon;
           return (
-            <div key={f.t} className="flex items-center gap-3.5 rounded-2xl bg-white/75 border border-white px-4 py-3.5">
-              <span className="inline-flex items-center justify-center size-[38px] rounded-[12px] bg-[#f1ecfa] text-[#734db8] shrink-0"><Icon size={18} strokeWidth={2} /></span>
-              <span className="text-[14px] font-bold text-[#1a1721]">{f.t}</span>
+            <div key={f.t} className="flex items-center gap-3.5 rounded-2xl bg-paper/75 border border-paper px-4 py-3.5">
+              <span className="inline-flex items-center justify-center size-[38px] rounded-[12px] bg-primary-100 text-primary-600 shrink-0"><Icon size={18} strokeWidth={2} /></span>
+              <span className="text-body font-bold text-neutral-900">{f.t}</span>
             </div>
           );
         })}
@@ -40,10 +40,10 @@ export function LandingPage({ onStart, onLogin }: { onStart: () => void; onLogin
 
       {/* CTA */}
       <div className="flex flex-col items-center gap-3.5 w-full">
-        <GradButton onClick={onStart} className="py-[17px] text-[16px]">시작하기</GradButton>
-        <button onClick={onLogin} className="flex items-center gap-1.5 text-[13px]">
-          <span className="text-[#6f6a80]">이미 계정이 있어요?</span>
-          <span className="font-bold text-[#734db8]">로그인</span>
+        <GradButton onClick={onStart} className="py-[17px] text-section">시작하기</GradButton>
+        <button onClick={onLogin} className="flex items-center gap-1.5 text-caption">
+          <span className="text-neutral-600">이미 계정이 있어요?</span>
+          <span className="font-bold text-primary-600">로그인</span>
         </button>
       </div>
     </AuthBg>

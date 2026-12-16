@@ -176,7 +176,7 @@ export function CameraCapture({ onCapture, onClose }: CameraCaptureProps) {
             </div>
           )}
 
-          {flash && <div className="absolute inset-0 bg-white pointer-events-none" />}
+          {flash && <div className="absolute inset-0 bg-paper pointer-events-none" />}
 
           <div className="absolute top-0 left-0 right-0 p-4 flex justify-between items-center">
             <button
@@ -201,7 +201,7 @@ export function CameraCapture({ onCapture, onClose }: CameraCaptureProps) {
               <button
                 onClick={capture}
                 disabled={!ready}
-                className="w-[68px] h-[68px] rounded-full bg-white border-4 border-white/40 disabled:opacity-40 transition-opacity active:scale-90"
+                className="w-[68px] h-[68px] rounded-full bg-paper border-4 border-paper/40 disabled:opacity-40 transition-opacity active:scale-90"
                 aria-label="촬영"
               />
             </div>
@@ -214,13 +214,13 @@ export function CameraCapture({ onCapture, onClose }: CameraCaptureProps) {
               <div className="flex gap-2">
                 <button
                   onClick={() => setRetry(r => r + 1)}
-                  className="px-5 py-2.5 rounded-xl bg-white text-black text-sm font-bold hover:bg-white/90 transition-colors"
+                  className="px-5 py-2.5 rounded-xl bg-paper text-black text-sm font-bold hover:bg-paper/90 transition-colors"
                 >
                   다시 시도
                 </button>
                 <button
                   onClick={handleClose}
-                  className="px-5 py-2.5 rounded-xl bg-white/15 text-white text-sm font-bold hover:bg-white/25 transition-colors"
+                  className="px-5 py-2.5 rounded-xl bg-paper/15 text-white text-sm font-bold hover:bg-paper/25 transition-colors"
                 >
                   닫기
                 </button>
@@ -249,13 +249,13 @@ export function CameraCapture({ onCapture, onClose }: CameraCaptureProps) {
           <div className="absolute bottom-0 left-0 right-0 p-6 flex gap-3 justify-center">
             <button
               onClick={retake}
-              className="flex items-center gap-1.5 px-6 py-3 rounded-xl bg-white/15 text-white text-sm font-bold hover:bg-white/25 transition-colors"
+              className="flex items-center gap-1.5 px-6 py-3 rounded-xl bg-paper/15 text-white text-sm font-bold hover:bg-paper/25 transition-colors"
             >
               <RotateCcw size={16} /> 다시 찍기
             </button>
             <button
               onClick={confirm}
-              className="flex items-center gap-1.5 px-6 py-3 rounded-xl bg-[#734db8] text-white text-sm font-bold hover:bg-[#734db8] transition-colors"
+              className="flex items-center gap-1.5 px-6 py-3 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-600 transition-colors"
             >
               <Check size={16} /> 사용하기
             </button>

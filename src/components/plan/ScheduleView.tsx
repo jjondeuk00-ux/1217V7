@@ -69,39 +69,39 @@ export function ScheduleView({ targetSchool, onBack, onOpenCalendar }: { targetS
             const base = hero.end || (hero.apply_start as string);
             const dd = daysBetween(today, base);
             return (
-              <div className="rounded-[20px] px-5 py-4 text-white bg-[#734db8] mb-5">
-                <p className="flex items-center gap-3"><span className="text-[16px] font-bold">{short(hero.school)} 원서접수{hero.end ? '' : ' 시작'}</span><span className="text-[24px] font-bold">{dd === 0 ? 'D-day' : `D-${dd}`}</span></p>
-                <p className="text-[13px] text-[#efe6fc] mt-1">{hero.end ? `${dot(hero.end)} 마감 · 가장 먼저 챙겨야 할 일정` : `${dot(hero.apply_start as string)} 시작${hero.apply_period ? ` · ${hero.apply_period}` : ''}`}</p>
+              <div className="rounded-card px-5 py-4 text-white bg-primary-600 mb-5">
+                <p className="flex items-center gap-3"><span className="text-section font-bold">{short(hero.school)} 원서접수{hero.end ? '' : ' 시작'}</span><span className="text-screen font-bold">{dd === 0 ? 'D-day' : `D-${dd}`}</span></p>
+                <p className="text-caption text-[#efe6fc] mt-1">{hero.end ? `${dot(hero.end)} 마감 · 가장 먼저 챙겨야 할 일정` : `${dot(hero.apply_start as string)} 시작${hero.apply_period ? ` · ${hero.apply_period}` : ''}`}</p>
               </div>
             );
           })()}
           <div className="flex items-center mb-2.5 px-0.5">
-            <p className="text-[14px] font-bold text-[#30253f]">다가오는 시험 <span className="text-[#a39bb5]">{exams.length}</span></p>
-            <button onClick={() => setOnlyWatch((v) => !v)} className={`ml-auto text-[13px] font-bold text-[#734db8]`}>{onlyWatch ? '관심 학교만 보는 중' : `관심 학교만 보기${watch.size ? ` (${watch.size})` : ''}`}</button>
+            <p className="text-body font-bold text-neutral-800">다가오는 시험 <span className="text-neutral-500">{exams.length}</span></p>
+            <button onClick={() => setOnlyWatch((v) => !v)} className={`ml-auto text-caption font-bold text-primary-600`}>{onlyWatch ? '관심 학교만 보는 중' : `관심 학교만 보기${watch.size ? ` (${watch.size})` : ''}`}</button>
           </div>
           {exams.length === 0 ? (
-            <div className="rounded-[20px] bg-white"><EmptyState title={onlyWatch ? '관심 학교 시험 일정이 아직 없어요' : '확정된 시험 일정이 아직 없어요'} desc="학교별 모집요강이 나오면 바로 채워져요." /></div>
+            <div className="rounded-card bg-paper"><EmptyState title={onlyWatch ? '관심 학교 시험 일정이 아직 없어요' : '확정된 시험 일정이 아직 없어요'} desc="학교별 모집요강이 나오면 바로 채워져요." /></div>
           ) : (
-            <div className="rounded-[20px] bg-white overflow-hidden">
+            <div className="rounded-card bg-paper overflow-hidden">
               {exams.slice(0, 30).map((r, i) => {
                 const d = daysBetween(today, r.written_exam_date as string);
                 const on = watch.has(r.school);
                 return (
-                  <div key={r.school} className={`flex items-center gap-4 px-4 py-3.5 ${i > 0 ? 'border-t border-[#f0ebf7]' : ''}`}>
-                    <span className="w-14 text-center text-[16px] font-bold tabular-nums" style={{ color: ddColor() }}>{d === 0 ? 'D-day' : `D-${d}`}</span>
+                  <div key={r.school} className={`flex items-center gap-4 px-4 py-3.5 ${i > 0 ? 'border-t border-line' : ''}`}>
+                    <span className="w-14 text-center text-section font-bold tabular-nums" style={{ color: ddColor() }}>{d === 0 ? 'D-day' : `D-${d}`}</span>
                     <span className="flex-1 min-w-0">
-                      <span className="block text-[14px] font-bold text-[#1a1721] truncate">{short(r.school)} 편입 필기{(r.status || '').includes('예고') ? ' (예고)' : ''}</span>
-                      <span className="block text-[12px] text-[#6f6a80]">{dot(r.written_exam_date as string)} 시험</span>
+                      <span className="block text-body font-bold text-neutral-900 truncate">{short(r.school)} 편입 필기{(r.status || '').includes('예고') ? ' (예고)' : ''}</span>
+                      <span className="block text-micro text-neutral-600">{dot(r.written_exam_date as string)} 시험</span>
                     </span>
                     <button onClick={() => toggle(r.school)} aria-label={on ? '관심 학교에서 빼기' : '관심 학교로 표시'} className="p-1">
-                      <Star size={22} strokeWidth={1.6} className={on ? 'text-[#734db8] fill-[#734db8]' : 'text-[#c9bce6]'} />
+                      <Star size={22} strokeWidth={1.6} className={on ? 'text-primary-600 fill-[#734db8]' : 'text-neutral-500'} />
                     </button>
                   </div>
                 );
               })}
             </div>
           )}
-          <button onClick={onOpenCalendar} className="w-full mt-4 text-[13px] font-bold text-[#734db8]">편입 공식 달력 전체 보기</button>
+          <button onClick={onOpenCalendar} className="w-full mt-4 text-caption font-bold text-primary-600">편입 공식 달력 전체 보기</button>
         </>
       )}
     </div>

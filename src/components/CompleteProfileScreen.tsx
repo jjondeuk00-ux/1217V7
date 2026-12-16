@@ -52,38 +52,38 @@ export function CompleteProfileScreen() {
   }
 
   const field = (icon: React.ReactNode, el: React.ReactNode) => (
-    <div className="w-full bg-white rounded-[14px] flex items-center gap-2.5 px-[14px] py-[13px] focus-within:ring-2 focus-within:ring-[#734db8]/30">
-      <span className="text-[#8b859b] shrink-0">{icon}</span>
+    <div className="w-full bg-paper rounded-control flex items-center gap-2.5 px-[14px] py-[13px] focus-within:ring-2 focus-within:ring-primary-600/30">
+      <span className="text-neutral-500 shrink-0">{icon}</span>
       {el}
     </div>
   );
-  const inputCls = 'flex-1 min-w-0 bg-transparent outline-none text-[14px] text-[#1a1721] placeholder:text-[#8b859b]';
+  const inputCls = 'flex-1 min-w-0 bg-transparent outline-none text-body text-neutral-900 placeholder:text-neutral-500';
 
   return (
     <AuthBg className="pt-14 pb-8">
       <div className="flex flex-col gap-3">
-        <p className="text-[20px] font-black text-[#1a1721]">꼬집을 어떻게 쓰실 건가요?</p>
-        <p className="text-[13px] font-medium text-[#734db8] -mt-1 mb-1">둘 중 하나를 골라 주세요.</p>
+        <p className="text-screen font-black text-neutral-900">꼬집을 어떻게 쓰실 건가요?</p>
+        <p className="text-caption font-medium text-primary-600 -mt-1 mb-1">둘 중 하나를 골라 주세요.</p>
 
         <RoleSelect value={role} onChange={(r) => { setRole(r); setError(''); }} />
 
-        <p className="text-[12px] font-bold text-[#6f6a80] pt-1">닉네임</p>
+        <p className="text-micro font-bold text-neutral-600 pt-1">닉네임</p>
         {field(<User size={17} />, <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="ex. 김편입" maxLength={20} className={inputCls} />)}
 
         {role === 'mentor' && (
-          <div className="rounded-2xl bg-white p-4"><MentorSchoolFields value={mentor} onChange={setMentor} /></div>
+          <div className="rounded-2xl bg-paper p-4"><MentorSchoolFields value={mentor} onChange={setMentor} /></div>
         )}
 
-        <p className="text-[12px] font-bold text-[#6f6a80] pt-1">
+        <p className="text-micro font-bold text-neutral-600 pt-1">
           {role === 'mentor' ? '스터디그룹 코드 (새로 만들기 · 선택)' : '스터디그룹 코드 (선택)'}
         </p>
         {field(<Ticket size={17} />, <input type="text" value={groupCode} onChange={(e) => setGroupCode(e.target.value)} placeholder={role === 'mentor' ? '예: KIM2024' : '그룹장에게 받은 코드'} className={inputCls} />)}
-        <p className="text-[11px] text-[#6f6a80] px-1 -mt-1">나중에 내 정보에서 추가해도 돼요.</p>
+        <p className="text-micro text-neutral-600 px-1 -mt-1">나중에 내 정보에서 추가해도 돼요.</p>
 
-        {error && <p className="text-[12px] text-[#d65454] px-1">{error}</p>}
+        {error && <p className="text-micro text-danger px-1">{error}</p>}
 
         <GradButton onClick={handleSubmit} disabled={busy}>{busy ? '저장 중…' : '다음'}</GradButton>
-        <button type="button" onClick={signOut} className="text-center text-[12px] font-medium text-[#6f6a80] py-1">
+        <button type="button" onClick={signOut} className="text-center text-micro font-medium text-neutral-600 py-1">
           다른 계정으로 로그인
         </button>
       </div>

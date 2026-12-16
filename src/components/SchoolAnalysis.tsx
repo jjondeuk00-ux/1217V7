@@ -51,30 +51,30 @@ export function SchoolAnalysis({ onStart }: { onStart?: (school: string, year: s
 
   const catKey = useMemo(() => cat.find(r => r.grammar_n > 0 && nS(r.school_label) === nS(school))?.school || '', [cat, school]);
   const years = useMemo(() => cat.filter(r => r.school === catKey && r.grammar_n > 0).sort((a, b) => b.year - a.year), [cat, catKey]);
-  const chip = (on: boolean) => `text-[13px] font-bold px-3 py-1.5 rounded-full ${on ? 'on bg-[#734db8] text-white' : 'bg-white text-[#6f6a80]'}`;
-  const segBtn = (on: boolean) => `flex-1 py-2 rounded-[11px] text-[14px] font-bold ${on ? 'bg-white text-[#4b2c83]' : 'text-[#6f6a80]'}`;
+  const chip = (on: boolean) => `text-caption font-bold px-3 py-1.5 rounded-full ${on ? 'on bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`;
+  const segBtn = (on: boolean) => `flex-1 py-2 rounded-[11px] text-body font-bold ${on ? 'bg-paper text-primary-800' : 'text-neutral-600'}`;
 
   return (
     <div className="space-y-3">
-      <div className="rounded-2xl bg-white p-4">
+      <div className="rounded-2xl bg-paper p-4">
         <div className="flex items-center">
-          <p className="text-[16px] font-bold text-[#30253f]">학교 분석</p>
-          <div className="ml-auto inline-flex gap-1 p-0.5 rounded-full bg-[#ebe4f8]">
+          <p className="text-section font-bold text-neutral-800">학교 분석</p>
+          <div className="ml-auto inline-flex gap-1 p-0.5 rounded-full bg-primary-200">
             {([['english', '영어'], ['math', '수학']] as ['english' | 'math', string][]).map(([s, l]) => (
-              <button key={s} onClick={() => { setSubject(s); setSchool(''); setSeg('report'); }} className={`text-[12px] font-bold px-3 py-1 rounded-full ${subject === s ? 'bg-white text-[#734db8]' : 'text-[#6f6a80]'}`}>{l}</button>
+              <button key={s} onClick={() => { setSubject(s); setSchool(''); setSeg('report'); }} className={`text-micro font-bold px-3 py-1 rounded-full ${subject === s ? 'bg-paper text-primary-600' : 'text-neutral-600'}`}>{l}</button>
             ))}
           </div>
         </div>
-        <p className="text-[13px] text-[#8b859b] mt-1">학교를 고르면 전형 일정·모집인원, 출제 구성과 풀이 전략, 내 기록, 빈출 문법까지 한 번에 볼 수 있어요.</p>
-        <div className="flex gap-1.5 flex-wrap mt-3 [&>button:not(.on)]:bg-[#f6f3fb]">
+        <p className="text-caption text-neutral-500 mt-1">학교를 고르면 전형 일정·모집인원, 출제 구성과 풀이 전략, 내 기록, 빈출 문법까지 한 번에 볼 수 있어요.</p>
+        <div className="flex gap-1.5 flex-wrap mt-3 [&>button:not(.on)]:bg-neutral-100">
           {names.map(n => <button key={n} onClick={() => { setSchool(n); setYear(null); }} className={chip(school === n)}>{n}</button>)}
-          {!names.length && <span className="text-[12px] text-[#a39bb5]">학교 목록을 불러오고 있어요</span>}
+          {!names.length && <span className="text-micro text-neutral-500">학교 목록을 불러오고 있어요</span>}
         </div>
       </div>
       {school && (
         <>
           {catKey && (
-            <div className="flex gap-1 p-1 rounded-[14px] bg-[#ebe4f8]">
+            <div className="flex gap-1 p-1 rounded-control bg-primary-200">
               <button onClick={() => setSeg('report')} className={segBtn(seg === 'report')}>{school} 리포트</button>
               <button onClick={() => setSeg('grammar')} className={segBtn(seg === 'grammar')}>빈출 문법</button>
             </div>

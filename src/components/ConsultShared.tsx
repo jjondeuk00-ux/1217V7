@@ -143,31 +143,31 @@ export function ScreenHeader({ title, sub, onBack, right }: { title: ReactNode; 
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-[20px] bg-white p-[18px] ${className}`}>{children}</div>;
+  return <div className={`kk-card ${className}`}>{children}</div>;
 }
 
 export function Avatar({ name, size = 44, dark }: { name?: string | null; size?: number; dark?: boolean }) {
   const initial = (name || '?').trim().charAt(0) || '?';
   return (
     <span
-      className={`shrink-0 inline-grid place-items-center rounded-full font-bold text-white ${dark ? 'bg-[#30253f]' : 'bg-[#734db8]'}`}
+      className={`shrink-0 inline-grid place-items-center rounded-full font-bold text-white ${dark ? 'bg-neutral-800' : 'bg-primary-600'}`}
       style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}
     >{initial}</span>
   );
 }
 
 export function Chip({ children, on, onClick, muted }: { children: ReactNode; on?: boolean; onClick?: () => void; muted?: boolean }) {
-  const cls = on ? 'bg-[#734db8] text-white'
-    : muted ? 'bg-[#f4f1f8] text-[#8b859b]'
-    : 'bg-[#f1ecfa] text-[#4b2c83]';
-  if (!onClick) return <span className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[13px] font-bold ${cls}`}>{children}</span>;
-  return <button onClick={onClick} className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[13px] font-bold transition-colors ${cls}`}>{children}</button>;
+  const cls = on ? 'bg-primary-600 text-white'
+    : muted ? 'bg-[#f4f1f8] text-neutral-500'
+    : 'bg-primary-100 text-primary-800';
+  if (!onClick) return <span className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-caption font-bold ${cls}`}>{children}</span>;
+  return <button onClick={onClick} aria-pressed={on} className={`kk-chip ${cls}`}>{children}</button>;
 }
 
 export function PrimaryButton({ children, onClick, disabled, className = '' }: { children: ReactNode; onClick?: () => void; disabled?: boolean; className?: string }) {
   return (
     <button onClick={onClick} disabled={disabled}
-      className={`w-full py-3.5 rounded-2xl bg-[#734db8] text-white text-[16px] font-bold disabled:opacity-50 inline-flex items-center justify-center gap-1.5 ${className}`}>
+      className={`kk-primary ${className}`}>
       {children}
     </button>
   );
@@ -175,18 +175,18 @@ export function PrimaryButton({ children, onClick, disabled, className = '' }: {
 export function GhostButton({ children, onClick, disabled, className = '' }: { children: ReactNode; onClick?: () => void; disabled?: boolean; className?: string }) {
   return (
     <button onClick={onClick} disabled={disabled}
-      className={`w-full py-3 rounded-[14px] bg-[#f1ecfa] text-[#4b2c83] text-[14px] font-bold disabled:opacity-50 inline-flex items-center justify-center gap-1.5 ${className}`}>
+      className={`kk-secondary w-full disabled:opacity-60 ${className}`}>
       {children}
     </button>
   );
 }
 
 export function Row({ label, value, tone }: { label: string; value: ReactNode; tone?: 'red' | 'green' | 'purple' }) {
-  const c = tone === 'red' ? 'text-[#d65454]' : tone === 'green' ? 'text-[#3d8f61]' : tone === 'purple' ? 'text-[#734db8]' : 'text-[#1a1721]';
+  const c = tone === 'red' ? 'text-danger' : tone === 'green' ? 'text-success' : tone === 'purple' ? 'text-primary-600' : 'text-neutral-900';
   return (
     <div className="flex items-center justify-between gap-3 py-1.5">
-      <span className="text-[13px] text-[#6f6a80]">{label}</span>
-      <span className={`text-[13px] font-bold text-right ${c}`}>{value}</span>
+      <span className="text-caption text-neutral-600">{label}</span>
+      <span className={`text-caption font-bold text-right ${c}`}>{value}</span>
     </div>
   );
 }
@@ -198,9 +198,9 @@ export function StoryCard({ story, title = '합격 수기' }: { story: string; t
   const long = story.length > 280 || story.split('\n').length > 7;
   return (
     <Card>
-      <p className="text-[16px] font-bold text-[#30253f] mb-2">{title}</p>
-      <p className={`text-[14px] text-[#30253f] leading-relaxed whitespace-pre-wrap ${!open && long ? 'line-clamp-6' : ''}`}>{story}</p>
-      {long && <button onClick={() => setOpen(o => !o)} className="mt-1.5 text-[13px] font-bold text-[#734db8]">{open ? '접기' : '더 보기'}</button>}
+      <p className="text-section font-bold text-neutral-800 mb-2">{title}</p>
+      <p className={`text-body text-neutral-800 leading-relaxed whitespace-pre-wrap ${!open && long ? 'line-clamp-6' : ''}`}>{story}</p>
+      {long && <button onClick={() => setOpen(o => !o)} className="mt-1.5 text-caption font-bold text-primary-600">{open ? '접기' : '더 보기'}</button>}
     </Card>
   );
 }
@@ -215,26 +215,26 @@ export function MentorProfileBody({ m, verified, fit, reasons }: { m: MentorCard
           <Avatar name={m.name} size={56} />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[16px] font-bold text-[#1a1721]">{m.name} 멘토</span>
-              {verified && <span className="text-[11px] font-bold text-[#3d8f61] bg-[#e9f5ee] rounded-lg px-2 py-0.5">합격자 인증</span>}
+              <span className="text-section font-bold text-neutral-900">{m.name} 멘토</span>
+              {verified && <span className="text-micro font-bold text-success bg-success-soft rounded-lg px-2 py-0.5">합격자 인증</span>}
             </div>
-            <p className="text-[13px] font-bold text-[#30253f] mt-0.5 truncate">{sub || '학교 정보 없음'}</p>
-            {admitLine(m) && <p className="text-[12px] font-bold text-[#3d8f61] mt-0.5">{admitLine(m)}</p>}
-            <p className="text-[12px] text-[#6f6a80] mt-0.5">
-              상담 {m.consult_count}회{rated ? <> · <Star size={11} className="inline -mt-0.5 text-[#734db8] fill-[#734db8]" /> {m.avg_rating.toFixed(1)}</> : ' · 새 멘토'}
+            <p className="text-caption font-bold text-neutral-800 mt-0.5 truncate">{sub || '학교 정보 없음'}</p>
+            {admitLine(m) && <p className="text-micro font-bold text-success mt-0.5">{admitLine(m)}</p>}
+            <p className="text-micro text-neutral-600 mt-0.5">
+              상담 {m.consult_count}회{rated ? <> · <Star size={11} className="inline -mt-0.5 text-primary-600 fill-[#734db8]" /> {m.avg_rating.toFixed(1)}</> : ' · 새 멘토'}
             </p>
           </div>
         </div>
       </Card>
       {Array.isArray(m.mentor_topics) && m.mentor_topics.length > 0 && (
         <Card>
-          <p className="text-[16px] font-bold text-[#30253f] mb-2.5">강점</p>
+          <p className="text-section font-bold text-neutral-800 mb-2.5">강점</p>
           <div className="flex flex-wrap gap-1.5">{m.mentor_topics.map(t => <Chip key={t}>{t}</Chip>)}</div>
         </Card>
       )}
       {(m.study_months || m.base_level || m.track) && (
         <Card>
-          <p className="text-[16px] font-bold text-[#30253f] mb-1.5">준비 과정</p>
+          <p className="text-section font-bold text-neutral-800 mb-1.5">준비 과정</p>
           {m.study_months ? <Row label="준비 기간" value={`${m.study_months}개월`} /> : null}
           {m.base_level ? <Row label="시작할 때 실력" value={m.base_level} /> : null}
           {m.track ? <Row label="계열" value={m.track} /> : null}
@@ -243,22 +243,22 @@ export function MentorProfileBody({ m, verified, fit, reasons }: { m: MentorCard
       {m.mentor_story && <StoryCard story={m.mentor_story} />}
       {((m.mentor_style_tags && m.mentor_style_tags.length > 0) || m.mentor_intro) && (
         <Card>
-          <p className="text-[16px] font-bold text-[#30253f] mb-2">상담 스타일</p>
+          <p className="text-section font-bold text-neutral-800 mb-2">상담 스타일</p>
           {m.mentor_style_tags && m.mentor_style_tags.length > 0 && <div className="flex flex-wrap gap-1.5 mb-2">{m.mentor_style_tags.map(t => <Chip key={t}>{t}</Chip>)}</div>}
-          {m.mentor_intro && <p className="text-[13px] text-[#30253f] leading-relaxed bg-[#f4f0fb] rounded-xl p-3 whitespace-pre-wrap">{m.mentor_intro}</p>}
+          {m.mentor_intro && <p className="text-caption text-neutral-800 leading-relaxed bg-primary-50 rounded-xl p-3 whitespace-pre-wrap">{m.mentor_intro}</p>}
         </Card>
       )}
       {reasons && reasons.length > 0 && (
         <Card>
           <div className="flex items-center justify-between mb-2.5">
-            <p className="text-[16px] font-bold text-[#30253f]">나와의 적합도</p>
-            {fit != null && <span className="text-[14px] font-bold text-[#734db8]">{fit}%</span>}
+            <p className="text-section font-bold text-neutral-800">나와의 적합도</p>
+            {fit != null && <span className="text-body font-bold text-primary-600">{fit}%</span>}
           </div>
           <div className="flex flex-wrap gap-1.5">{reasons.map(r => <Chip key={r.label} on={r.ok} muted={!r.ok}>{r.label}</Chip>)}</div>
         </Card>
       )}
       <Card>
-        <p className="text-[16px] font-bold text-[#30253f] mb-1.5">상담 방식</p>
+        <p className="text-section font-bold text-neutral-800 mb-1.5">상담 방식</p>
         <Row label="상담료" value={PRICE_LABEL} />
         <Row label="방식" value="화상 · 채팅" />
         {m.mentor_available ? <Row label="가능한 시간" value={m.mentor_available} /> : null}

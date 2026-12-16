@@ -47,11 +47,11 @@ export function DropLabel({ accept, multiple = true, onFiles, onReject, classNam
       onDragOver={(e) => { if (disabled) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; if (!drag) setDrag(true); }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDrag(false); }}
       onDrop={(e) => { e.preventDefault(); setDrag(false); if (!disabled) take(e.dataTransfer.files); }}
-      className={`relative ${disabled ? 'cursor-default' : 'cursor-pointer'} ${className} ${drag ? 'ring-2 ring-[#734db8] ring-offset-1 bg-[#f1ecfa]' : ''}`}
+      className={`relative ${disabled ? 'cursor-default' : 'cursor-pointer'} ${className} ${drag ? 'ring-2 ring-primary-600 ring-offset-1 bg-primary-100' : ''}`}
     >
       {children}
       {drag && (
-        <span className="absolute inset-0 rounded-[inherit] bg-[#f1ecfa]/90 flex items-center justify-center text-[14px] font-bold text-[#734db8] pointer-events-none">
+        <span className="absolute inset-0 rounded-[inherit] bg-primary-100/90 flex items-center justify-center text-body font-bold text-primary-600 pointer-events-none">
           여기에 놓으면 올라가요
         </span>
       )}
@@ -70,18 +70,18 @@ export function AttachedFiles({ items, onRemove, className = '' }: {
   if (!items.length) return null;
   const sz = (n?: number | null) => (n == null ? '' : n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)}MB` : `${Math.max(1, Math.round(n / 1024))}KB`);
   return (
-    <div className={`rounded-2xl bg-white border border-[#e0d5f3] divide-y divide-[#e0d5f3] ${className}`}>
+    <div className={`rounded-2xl bg-paper border border-primary-200 divide-y divide-primary-200 ${className}`}>
       {items.map((it) => {
         const pdf = /\.pdf$/i.test(it.name);
         const img = /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(it.name);
         return (
           <div key={it.id} className="flex items-center gap-2.5 px-3.5 py-2.5">
-            <span className={`w-8 h-8 rounded-[9px] flex items-center justify-center shrink-0 ${pdf ? 'bg-[#fdecec] text-[#d65454]' : 'bg-[#f1ecfa] text-[#734db8]'}`}>{img ? <ImageIcon size={15} /> : <FileText size={15} />}</span>
+            <span className={`w-8 h-8 rounded-[9px] flex items-center justify-center shrink-0 ${pdf ? 'bg-[#fdecec] text-danger' : 'bg-primary-100 text-primary-600'}`}>{img ? <ImageIcon size={15} /> : <FileText size={15} />}</span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[13px] font-bold text-[#30253f] truncate">{it.name}</span>
-              <span className="flex items-center gap-1 text-[12px] font-bold text-[#3d8f61]"><CheckCircle2 size={12} /> 첨부됐어요{it.size != null ? ` · ${sz(it.size)}` : ''}</span>
+              <span className="block text-caption font-bold text-neutral-800 truncate">{it.name}</span>
+              <span className="flex items-center gap-1 text-micro font-bold text-success"><CheckCircle2 size={12} /> 첨부됐어요{it.size != null ? ` · ${sz(it.size)}` : ''}</span>
             </span>
-            {onRemove && <button type="button" onClick={() => onRemove(it.id)} aria-label={`${it.name} 빼기`} className="shrink-0 p-1.5 rounded-lg text-[#8b859b] hover:bg-[#f4f0fb]"><X size={15} /></button>}
+            {onRemove && <button type="button" onClick={() => onRemove(it.id)} aria-label={`${it.name} 빼기`} className="shrink-0 p-1.5 rounded-lg text-neutral-500 hover:bg-primary-50"><X size={15} /></button>}
           </div>
         );
       })}

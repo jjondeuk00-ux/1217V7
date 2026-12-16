@@ -119,73 +119,73 @@ export function TodayReview({ notes: notesProp, onDrill }: { notes?: Note[]; onD
     <div className="space-y-3.5">
       {askRemind && <ReviewReminderSheet initial={null} onClose={() => setAskRemind(false)} />}
       <div className="flex items-start gap-3 px-0.5">
-        <p className="flex-1 text-[13px] text-[#6f6a80] leading-relaxed">맞힌 건 졸업하고, 틀린 건 맞힐 때까지 다음 날 다시 보여 드려요</p>
-        <button type="button" onClick={() => setAskRemind(true)} aria-label="복습 알림 시간 설정" className="shrink-0 -mt-1 inline-flex items-center gap-1 h-9 px-3 rounded-[12px] bg-white border border-[#ece6f6] text-[12px] font-bold text-[#734db8]"><Bell size={15} /> 알림</button>
+        <p className="flex-1 text-caption text-neutral-600 leading-relaxed">맞힌 건 졸업하고, 틀린 건 맞힐 때까지 다음 날 다시 보여 드려요</p>
+        <button type="button" onClick={() => setAskRemind(true)} aria-label="복습 알림 시간 설정" className="shrink-0 -mt-1 inline-flex items-center gap-1 h-9 px-3 rounded-[12px] bg-paper border border-[#ece6f6] text-micro font-bold text-primary-600"><Bell size={15} /> 알림</button>
       </div>
 
       {streak && (
         <div className="px-0.5">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[13px] font-bold text-[#30253f]">이번 주 복습 {streak.weekDays}일 / 7일</span>
-            {streak.streak > 0 && <span className="text-[13px] font-bold text-[#734db8]">{streak.streak}일 연속</span>}
+            <span className="text-caption font-bold text-neutral-800">이번 주 복습 {streak.weekDays}일 / 7일</span>
+            {streak.streak > 0 && <span className="text-caption font-bold text-primary-600">{streak.streak}일 연속</span>}
           </div>
           <ProgressBar value={streak.weekDays} total={7} />
         </div>
       )}
 
       {toast && (
-        <div className="rounded-2xl bg-[#e9f4ee] px-4 py-3 flex items-center gap-2">
-          <Check size={16} className="text-[#3d8f61]" />
-          <p className="text-[13px] font-bold text-[#3d8f61]">{toast}</p>
+        <div className="rounded-2xl bg-success-soft px-4 py-3 flex items-center gap-2">
+          <Check size={16} className="text-success" />
+          <p className="text-caption font-bold text-success">{toast}</p>
         </div>
       )}
 
       {nothing ? (
-        <div className="rounded-[20px] bg-white">
+        <div className="rounded-card bg-paper">
           <EmptyState title="오늘 복습할 게 없어요" desc="틀린 문제·모르는 단어·막힌 문장을 오답노트에 남기면 다음 날 여기서 복습해요." />
         </div>
       ) : (
         <>
           {/* 문제 복습 */}
           <div>
-            <p className="text-[14px] font-bold text-[#30253f] mb-2 px-0.5">문제 복습 · {problems.length}문항</p>
+            <p className="text-body font-bold text-neutral-800 mb-2 px-0.5">문제 복습 · {problems.length}문항</p>
             {problems.length > 0 ? (
-              <div className="rounded-[20px] bg-white p-4">
-                <p className="text-[13px] text-[#6f6a80]">틀렸던 문제를 다시 풀고, 생각이 바로잡혔는지 확인해요</p>
-                <div className="flex gap-1 mt-3 p-1 rounded-[14px] bg-[#ebe4f8]">
+              <div className="rounded-card bg-paper p-4">
+                <p className="text-caption text-neutral-600">틀렸던 문제를 다시 풀고, 생각이 바로잡혔는지 확인해요</p>
+                <div className="flex gap-1 mt-3 p-1 rounded-control bg-primary-200">
                   {['독해', '논리', '문법'].filter(a => areaCounts[a]).map(a => (
-                    <span key={a} className="text-[12px] font-medium rounded-[11px] px-3 py-1.5 text-[#6f6a80]">{a} {areaCounts[a]}</span>
+                    <span key={a} className="text-micro font-medium rounded-[11px] px-3 py-1.5 text-neutral-600">{a} {areaCounts[a]}</span>
                   ))}
                 </div>
                 <PrimaryButton className="mt-3" onClick={() => setView('problem')}>문제 복습 시작</PrimaryButton>
               </div>
             ) : (
-              <div className="rounded-[20px] bg-white p-4 text-[13px] text-[#6f6a80]">다시 풀 문제가 없어요.</div>
+              <div className="rounded-card bg-paper p-4 text-caption text-neutral-600">다시 풀 문제가 없어요.</div>
             )}
           </div>
 
           {/* ② 단어 · 구문 · 문법 */}
           <div>
-            <p className="text-[14px] font-bold text-[#30253f] mb-2 px-0.5">단어 · 구문 · 문법 복습 · {etcTotal}개</p>
-            <div className="rounded-[20px] bg-white">
+            <p className="text-body font-bold text-neutral-800 mb-2 px-0.5">단어 · 구문 · 문법 복습 · {etcTotal}개</p>
+            <div className="rounded-card bg-paper">
               {rows.map((r, i) => {
                 const Icon = r.icon;
                 const off = r.n === 0 && !r.done;
                 return (
                   <button key={r.id} onClick={() => setView(r.id)} disabled={off}
-                    className={`w-full flex items-center gap-3 px-4 py-3.5 text-left disabled:opacity-60 ${i > 0 ? 'border-t border-[#f0ebf7]' : ''}`}>
-                    <span className="shrink-0 w-10 h-10 rounded-xl bg-[#f1ecfa] flex items-center justify-center"><Icon size={19} className="text-[#734db8]" /></span>
+                    className={`w-full flex items-center gap-3 px-4 py-3.5 text-left disabled:opacity-60 ${i > 0 ? 'border-t border-line' : ''}`}>
+                    <span className="shrink-0 w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center"><Icon size={19} className="text-primary-600" /></span>
                     <span className="flex-1 min-w-0">
-                      <span className="block text-[16px] font-bold text-[#1a1721]">{r.title} {r.n}</span>
-                      <span className="block text-[13px] text-[#6f6a80] truncate">{r.done ? '오늘 복습을 마쳤어요' : r.n === 0 ? '오늘은 복습할 게 없어요' : r.sub}</span>
+                      <span className="block text-section font-bold text-neutral-900">{r.title} {r.n}</span>
+                      <span className="block text-caption text-neutral-600 truncate">{r.done ? '오늘 복습을 마쳤어요' : r.n === 0 ? '오늘은 복습할 게 없어요' : r.sub}</span>
                     </span>
-                    <span className={`shrink-0 text-[13px] font-bold ${r.n === 0 ? 'text-[#8b859b]' : 'text-[#734db8]'}`}>{r.done ? '결과' : r.n === 0 ? '완료' : '시작'}</span>
+                    <span className={`shrink-0 text-caption font-bold ${r.n === 0 ? 'text-neutral-500' : 'text-primary-600'}`}>{r.done ? '결과' : r.n === 0 ? '완료' : '시작'}</span>
                   </button>
                 );
               })}
             </div>
           </div>
-          <p className="text-[12px] text-[#8b859b] px-0.5">채점 기준: 단어는 핵심 뜻만 맞으면 정답</p>
+          <p className="text-micro text-neutral-500 px-0.5">채점 기준: 단어는 핵심 뜻만 맞으면 정답</p>
         </>
       )}
     </div>
