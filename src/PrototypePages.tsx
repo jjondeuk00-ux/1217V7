@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, IconButton, InputField } from '@figma/astraui'
 import type { View } from './App'
+import { Entry, Omr, Market, Community, MentorMode } from './MoreFlows'
 
-export type PrototypePage = 'study' | 'plan' | 'mentor' | 'profile' | 'notifications' | 'grapes' | 'quiz' | 'syntax' | 'problem' | 'exams'
+export type PrototypePage = 'study' | 'plan' | 'mentor' | 'profile' | 'notifications' | 'grapes' | 'quiz' | 'syntax' | 'problem' | 'exams' | 'entry' | 'omr' | 'market' | 'community' | 'mentorMode' | 'library'
 type Go = (view: View) => void
 type Props = {
   page: PrototypePage; go: Go; back: () => void; name: string; setName: (value: string) => void
@@ -79,7 +80,7 @@ function Study({ name, go }: Pick<Props, 'name' | 'go'>) {
   if (section) return <>
     <Head title={section} back={() => { setSection(''); setEntry(''); reveal(false) }} />
     <div className="grid gap-section">
-      {section === '기출분석' ? <Panel title="채점·리포트"><Stats items={[[98, '최근 기출 점수']]} /><Button className={action} onClick={() => go('problem')}>문제 다시 풀기</Button></Panel>
+      {section === '기출분석' ? <Panel title="채점·리포트"><Stats items={[[98, '최근 기출 점수']]} /><Button className={action} onClick={() => go('omr')}>한양대 2025 편입영어 · OMR 답안 입력</Button><Button className={subtle} variant="subtle" onClick={() => go('problem')}>문제 다시 풀기</Button></Panel>
         : section === '공식' ? <Panel title="공식 암기장"><p>이차방정식의 근의 공식</p>{revealed && <p role="status">x = (−b ± √(b² − 4ac)) / 2a</p>}<Button className={action} onClick={() => reveal(!revealed)}>{revealed ? '가리기' : '공식 보기'}</Button></Panel>
         : <Panel title={section === '단어장' ? '내 단어장' : section === '오답노트' ? '모아보기' : '내 질문'}>
           {section === '오답노트' && <Button className={action} onClick={() => go('problem')}>문제 복습</Button>}
@@ -195,7 +196,7 @@ function Mentor({ name, go }: Pick<Props, 'name' | 'go'>) {
   return <>
     <Head title="멘토" name={name} profile={() => go('profile')} />
     <div className="grid gap-section">
-      <Seg values={['상담', '마켓', '커뮤니티']} selected={tab} choose={(value) => { setTab(value); setPanel('') }} label="멘토 메뉴" />
+      <Seg values={['상담', '마켓', '커뮤니티']} selected={tab} choose={(value) => { if (value === '마켓') go('market'); else if (value === '커뮤니티') go('community'); else { setTab(value); setPanel('') } }} label="멘토 메뉴" />
       {tab !== '상담' ? <Panel title={tab}>{tab === '마켓' ? <><p className={note}>합격 선배가 만든 편입 학습 자료를 찾아보세요.</p><Button variant="subtle" className={subtle} onClick={() => setPanel('필요한 자료 요청하기')}>필요한 자료 요청하기</Button></> : <><p className={note}>학교별 멘티와 공부 이야기를 나눠 보세요.</p><Button variant="subtle" className={subtle} onClick={() => setPanel('커뮤니티 글쓰기')}>글쓰기</Button></>}</Panel> : <>
         <section className="grid gap-3 rounded-panel bg-brand p-panel text-paper">
           <h2 className="text-lg font-bold">합격 선배 1:1 상담</h2><p className="text-sm leading-relaxed">먼저 합격한 선배에게 공부 방향, 슬럼프, 지원 전략을 물어보세요. 상담료(30분 1만원)는 멘토가 정해진 뒤 꼬집 계좌로 보내요.</p>
@@ -233,8 +234,8 @@ function Profile({ name, setName, earned, go, back }: Pick<Props, 'name' | 'setN
   const [enabled, setEnabled] = useState(true)
   const sections: [string, Array<[string, string, string, View?]>][] = [
     ['내 학습', [['맞춤 학습 리포트', '나의 약점 분석 · 학교별 분석', 'e3aad07e01863725'], ['학습하기', '오답노트 · 기출분석 · 복습노트 · 미복습 4', '97fc27e403aaf39f', 'study'], ['나의 플랜', '인강 커리큘럼 · My plan', '57c9e45f86df8d6b', 'plan']]],
-    ['멘토', [['멘토 상담', '진행 중 2 · 완료 0', '8a8cb7431d39c045', 'mentor'], ['구매 목록', '구매한 자료 4개', '6667165b0145a98d'], ['커뮤니티', '멘티 커뮤니티 · 멘토에게 질문하기', '823d68786dfd2ec7', 'mentor'], ['합격자 멘토로 활동하기', '합격 서류로 인증하면 상담·자료 판매를 할 수 있어요', '88e779a38bcaa408']]],
-    ['', [['운영진 도구', '입금·상담료 확인 · 자료 검수 · 멘토 인증 · 정산', '1c273f415ebd312f'], ['알림 설정', '알림 · 계정 · 약관 · 회원 탈퇴', '9a289d0f143061f9'], ['로그아웃', '', '975722c193397a0b']]],
+    ['멘토', [['멘토 상담', '진행 중 2 · 완료 0', '8a8cb7431d39c045', 'mentor'], ['구매 목록', '내 자료함', '6667165b0145a98d', 'library'], ['커뮤니티', '멘티 커뮤니티 · 멘토에게 질문하기', '823d68786dfd2ec7', 'community'], ['합격자 멘토로 활동하기', '합격 서류로 인증하면 상담·자료 판매를 할 수 있어요', '88e779a38bcaa408', 'mentorMode']]],
+    ['', [['운영진 도구', '입금·상담료 확인 · 자료 검수 · 멘토 인증 · 정산', '1c273f415ebd312f'], ['알림 설정', '알림 · 계정 · 약관 · 회원 탈퇴', '9a289d0f143061f9'], ['시작 화면 보기', '', '975722c193397a0b', 'entry']]],
   ]
   return <>
     <Head title={panel || '프로필'} back={panel ? () => setPanel('') : back} />
@@ -350,6 +351,11 @@ export function Reminder({ close, save, initial }: { close: () => void; save: (v
 
 export function PrototypePages(props: Props) {
   switch (props.page) {
+    case 'entry': return <Entry {...props} />
+    case 'omr': return <Omr {...props} />
+    case 'market': case 'library': return <Market {...props} library={props.page === 'library'} />
+    case 'community': return <Community {...props} />
+    case 'mentorMode': return <MentorMode {...props} />
     case 'study': return <Study {...props} />
     case 'plan': return <Plan {...props} />
     case 'mentor': return <Mentor {...props} />
