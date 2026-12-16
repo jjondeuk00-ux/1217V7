@@ -1,7 +1,39 @@
 @import 'tailwindcss';
 
+@font-face {
+  font-family: 'Noto Sans KR:Regular';
+  src: url('https://static.figma.com/font/NotoSansKR-VF_2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Sans KR:Medium';
+  src: url('https://static.figma.com/font/NotoSansKR-VF_2') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Sans KR:Bold';
+  src: url('https://static.figma.com/font/NotoSansKR-VF_2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@theme {
+  --color-brand: #734db8;
+  --color-muted: #6f6a80;
+  --color-ink: #30253f;
+  --color-lavender: #f1ecfa;
+}
+
 @layer base {
   html {
+    font-family: 'Noto Sans KR:Regular', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -21,4 +53,9 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+@layer utilities {
+  .font-bold { font-family: 'Noto Sans KR:Bold', sans-serif; }
+  .font-medium { font-family: 'Noto Sans KR:Medium', sans-serif; }
 }
