@@ -7,21 +7,18 @@ const icons = {
   book: 'e827a09d22752527', smallArrow: '2a0bf717e234d8f4', arrow: '32a52f0b1e44c759',
   home: 'e8f66c85638206a8', study: 'd327d55e9a6b8298', plan: 'c45256b9c633c8f5',
   mentor: '9289bf1744ae5421', back: '870f0c3e68cca780', sound: '6455b22fcad4b876',
+  reminder: '27c5471bab650f6f', words: '096e08033a9dc319',
+  syntax: '935c1aabd6f7c33f', grammar: '8a7050e094173df5',
 }
 
 type IconName = keyof typeof icons
-type View = 'home' | 'review' | 'plan' | 'complete'
+type View = 'home' | 'hub' | 'review'
 const frame = (node: string) => `https://www.figma.com/design/9hOCBlx5fOHUdEqepF4N7m?node-id=1386-${node}`
 const card = 'rounded-panel bg-paper p-panel'
-const primary = 'min-h-action w-full font-bold disabled:opacity-100 disabled:bg-lavender disabled:text-muted'
+const primary = 'min-h-review-action w-full rounded-control font-bold disabled:opacity-100 disabled:bg-track disabled:text-ink'
 const secondary = 'inline-flex min-h-touch items-center justify-center gap-1 rounded-control px-2 text-sm font-medium text-brand hover:bg-lavender'
-const progressStyle = 'block h-1.5 w-full appearance-none overflow-hidden rounded-full bg-lavender [&::-moz-progress-bar]:bg-brand [&::-webkit-progress-bar]:bg-lavender [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-brand'
+const progressStyle = 'block h-1.5 w-full appearance-none overflow-hidden rounded-full bg-track [&::-moz-progress-bar]:bg-brand [&::-webkit-progress-bar]:bg-track [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-brand'
 
-const plans = [
-  { name: '독해 인강', detail: 'Day 12 · 3강' },
-  { name: '편입 영단어', detail: 'Day 12 · 30개' },
-  { name: '기출 독해', detail: '2지문' },
-]
 const groups = [
   { name: '단어', items: [
     ['candid', '솔직한|진솔한|숨김없는'], ['abrupt', '갑작스러운|돌연한'], ['retain', '유지하다|보유하다'],
@@ -50,13 +47,11 @@ const groups = [
     ['The book, ___ I bought yesterday, is on the desk. (which / what)', 'which'],
   ] },
 ]
-const questions = groups.flatMap(({ name, items }) =>
-  items.map(([prompt, answers]) => ({ name, prompt, answers: answers.split('|') })),
-)
+const questions = groups[0].items.slice(0, 17).map(([prompt, answers]) => ({ prompt, answers: answers.split('|') }))
 const total = questions.length
 const today = new Date()
 const dayLabel = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' }).format(today)
-const storageKey = `kkojip-review-v1-${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`
+const storageKey = `kkojip-wireframe-words-${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`
 const normalize = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 
 function restore(): number {
@@ -77,31 +72,16 @@ function Tile({ name }: { name: IconName }) {
   return <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-lavender"><Icon name={name} /></span>
 }
 
-function PlanList() {
-  return <ol className="divide-y divide-line">
-    {plans.map(({ name, detail }, index) => <li key={name} className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
-      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-canvas font-medium text-muted tabular-nums" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-      <span className="grow font-bold">{name}</span>
-      <span className="text-muted">{detail}</span>
-    </li>)}
-  </ol>
-}
-
-function Nav({ view, go }: { view: View; go: (view: View) => void }) {
-  const style = 'flex min-h-nav flex-col items-center justify-center gap-0.5 rounded-control px-1 text-sm font-medium text-muted hover:bg-canvas aria-[current=page]:font-bold aria-[current=page]:text-brand aria-[current=page]:[&>span]:bg-lavender'
+function Nav({ go }: { go: () => void }) {
+  const style = 'flex min-h-nav flex-col items-center justify-center gap-1 rounded-control px-1 text-xs font-bold text-muted hover:bg-canvas'
   return <nav aria-label="하단 메뉴" className="sticky bottom-0 z-10 mt-auto border-t border-line bg-paper pb-[env(safe-area-inset-bottom)]">
     <div className="mx-auto grid max-w-2xl grid-cols-4 px-2">
+      <Button type="button" variant="subtle" className={`${style} text-brand`} aria-current="page" onClick={go}><Icon name="home" />홈</Button>
       {([
-        { name: '홈', icon: 'home', to: 'home' },
         { name: '학습', icon: 'study', node: '20023' },
-        { name: '플랜', icon: 'plan', to: 'plan' },
+        { name: '플랜', icon: 'plan', node: '27127' },
         { name: '멘토', icon: 'mentor', node: '32084' },
-      ] as const).map((item) => {
-        const label = <><span className="grid h-7 w-11 place-items-center rounded-full"><Icon name={item.icon} /></span>{item.name}</>
-        return 'to' in item
-          ? <button key={item.icon} type="button" className={style} aria-current={view === item.to ? 'page' : undefined} onClick={() => go(item.to)}>{label}</button>
-          : <a key={item.icon} className={style} href={frame(item.node)} target="_blank" rel="noreferrer" aria-label={`${item.name} (Figma에서 열기)`}>{label}</a>
-      })}
+      ] as const).map((item) => <a key={item.icon} className={style} href={frame(item.node)} target="_blank" rel="noreferrer" aria-label={`${item.name} (Figma에서 열기)`}><Icon name={item.icon} />{item.name}</a>)}
     </div>
   </nav>
 }
@@ -113,9 +93,7 @@ export default function App() {
 function StudyApp() {
   const [view, setView] = useState<View>('home')
   const [completed, setCompleted] = useState(restore)
-  const [started, setStarted] = useState(() => {
-    try { return sessionStorage.getItem(`${storageKey}-started`) === 'yes' } catch { return false }
-  })
+  const [speakingMode, setSpeakingMode] = useState(false)
   const [index, setIndex] = useState(0)
   const [answer, setAnswer] = useState('')
   const [result, setResult] = useState<'correct' | 'compare' | null>(null)
@@ -124,7 +102,7 @@ function StudyApp() {
   const previousView = useRef<View>('home')
   const question = questions[index]
   const finished = completed === total
-  const grapes = finished ? 3 : 2
+  const grapes = 2
 
   useEffect(() => {
     if (previousView.current === view) return
@@ -134,12 +112,11 @@ function StudyApp() {
   }, [view])
 
   function start() {
-    if (finished) { setView('complete'); return }
-    setStarted(true)
-    try { sessionStorage.setItem(`${storageKey}-started`, 'yes') } catch { /* Available in memory. */ }
-    setIndex(completed)
+    if (finished) return
+    setIndex(0)
     setAnswer('')
     setResult(null)
+    setSpeakingMode(false)
     setAudioMessage('')
     setView('review')
   }
@@ -148,14 +125,19 @@ function StudyApp() {
     event.preventDefault()
     if (!normalize(answer) || result) return
     setResult(question.answers.some((expected) => normalize(expected) === normalize(answer)) ? 'correct' : 'compare')
-    setCompleted(index + 1)
-    try { sessionStorage.setItem(storageKey, String(index + 1)) } catch { /* Available in memory. */ }
+    markChecked()
+  }
+
+  function markChecked() {
+    const count = Math.max(completed, index + 1)
+    setCompleted(count)
+    try { sessionStorage.setItem(storageKey, String(count)) } catch { /* Available in memory. */ }
     requestAnimationFrame(() => document.getElementById('answer-result')?.focus())
   }
 
   function next() {
-    if (finished) { setView('complete'); return }
-    setIndex(completed)
+    if (index + 1 === total) { setView('hub'); return }
+    setIndex(index + 1)
     setAnswer('')
     setResult(null)
     setAudioMessage('')
@@ -172,47 +154,38 @@ function StudyApp() {
     window.speechSynthesis.speak(audio)
   }
 
-  return <div lang="ko" className="kkojip flex min-h-dvh w-full flex-col bg-canvas text-ink">
-    <main className={`mx-auto w-full px-gutter pb-8 pt-[max(var(--spacing-screen-top),calc(env(safe-area-inset-top,0px)_+_var(--spacing-screen-inset)))] sm:px-8 ${view === 'home' ? 'max-w-5xl' : 'max-w-xl'}`}>
+  return <div lang="ko" className="kkojip flex min-h-dvh w-full flex-col bg-canvas bg-[linear-gradient(134deg,var(--color-gradient-start)_6.4456%,var(--color-gradient-middle)_54.355%,var(--color-gradient-end)_93.554%)] text-ink">
+    <main key={view} className={`mx-auto w-full animate-screen-dissolve px-gutter pb-8 sm:px-8 ${view === 'home' ? 'max-w-5xl pt-[max(var(--spacing-home-top),env(safe-area-inset-top))]' : 'max-w-xl pt-[max(var(--spacing-screen-top),env(safe-area-inset-top))]'}`}>
       {view === 'home' ? <>
-        <header className="mb-5 flex min-h-11 items-center gap-2 px-0.5">
-          <p className="mr-auto flex items-center gap-2 text-lg font-bold tracking-tight"><span aria-hidden="true" className="grid size-7 place-items-center rounded-control bg-brand text-sm text-paper">✦</span>꼬집</p>
+        <header className="mb-1 flex items-center gap-1 px-0.5">
+          <p className="mr-auto text-sm font-bold text-brand">신혜님</p>
           <a href={frame('19522')} target="_blank" rel="noreferrer" aria-label="알림 (Figma에서 열기)" className="grid size-touch place-items-center rounded-full bg-paper hover:bg-lavender"><Icon name="bell" /></a>
-          <a href={frame('34490')} target="_blank" rel="noreferrer" aria-label="신혜님 프로필 (Figma에서 열기)" className="grid size-11 place-items-center rounded-full bg-lavender font-bold text-brand">신</a>
+          <a href={frame('34490')} target="_blank" rel="noreferrer" aria-label="신혜님 프로필 (Figma에서 열기)" className="grid size-touch place-items-center rounded-full bg-brand font-bold text-paper">신</a>
         </header>
         <div className="mb-4 px-0.5">
-          <p className="text-sm font-medium text-muted">{dayLabel}</p>
-          <h1 ref={heading} tabIndex={-1} className="mt-1 text-page font-bold tracking-tight">오늘의 학습</h1>
+          <h1 ref={heading} tabIndex={-1} className="text-page font-bold tracking-tight text-title-ink">오늘 할 일 3개 남았어요</h1>
+          <p className="mt-2 text-note text-muted">{dayLabel} · 한양대학교 영어영문학과까지 D-39</p>
         </div>
         <div className="grid items-start gap-section md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-          <div className="grid gap-section">
-            <section aria-label="오늘 공부할 항목" className={card}>
-              <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2">
-                <h2 className="text-lg font-bold tracking-tight">오늘의 학습계획</h2>
-                <Button type="button" variant="subtle" onClick={() => setView('plan')} className={`${secondary} -mr-2`} iconEnd={<Icon name="smallArrow" />}>전체 보기</Button>
-              </div>
-              <PlanList />
-            </section>
-            <section aria-labelledby="today-review" className={`${card} grid gap-3`}>
-              <div className="flex items-center gap-3">
-                <Tile name="review" />
-                <div className="min-w-0 grow">
-                  <h2 id="today-review" className="text-lg font-bold tracking-tight">오늘의 복습</h2>
-                  <p className="text-sm text-muted">{groups.map(({ name, items }) => `${name} ${items.length}`).join(' · ')}</p>
-                </div>
-              </div>
-              {started && <div className="grid gap-1">
-                <p className="text-sm text-muted">{completed}/{total}문제 완료{finished && ' · 포도알 1개 획득'}</p>
-                <progress className={progressStyle} value={completed} max={total} aria-label="완료한 복습 문제" />
-              </div>}
-              <Button type="button" variant={finished ? 'neutral' : 'primary'} className={primary} onClick={start}>{finished ? '복습 결과 보기' : started ? '복습 이어하기' : `복습 시작 · ${total}문제`}</Button>
-            </section>
-            <a href={frame('19845')} target="_blank" rel="noreferrer" aria-label="오늘의 문법 퀴즈 (Figma에서 열기)" className={`${card} flex min-h-touch items-center gap-3 hover:bg-lavender`}>
-              <Tile name="quiz" />
-              <div className="mr-auto"><h2 className="font-bold">오늘의 문법 퀴즈</h2><p className="mt-0.5 text-sm text-muted">매일 새 5문제 · 약 2분</p></div>
-              <Icon name="arrow" />
-            </a>
-          </div>
+          <section aria-labelledby="missions">
+            <div className="mb-3 flex justify-between gap-2 px-0.5 text-sm">
+              <h2 id="missions" className="font-bold">오늘 미션</h2>
+              <p className="text-note text-muted">0 / 3 완료</p>
+            </div>
+            <ul className="divide-y divide-line rounded-panel bg-paper px-panel">
+              {([
+                { icon: 'review', title: '오늘의 복습', detail: groups.map(({ name, items }) => `${name} ${items.length}`).join(' · '), reward: true, action: '시작' },
+                { icon: 'quiz', title: '오늘의 문법 퀴즈', detail: '매일 새 5문제 · 약 2분', reward: true, action: '시작', node: '19845' },
+                { icon: 'book', title: '오늘의 학습계획', detail: '독해 인강 Day 12 · 3강 외 2개', reward: false, action: '보기', node: '27127' },
+              ] as const).map((item) => {
+                const label = <><Tile name={item.icon} /><span className="min-w-0 grow"><span className="flex flex-wrap items-center gap-x-1.5 font-bold">{item.title}{item.reward && <span className="rounded-lg bg-lavender px-2 py-0.5 text-xs text-brand">+1알</span>}</span><span className="block text-note text-muted">{item.detail}</span></span><span className={`shrink-0 rounded-full px-3.5 py-2 text-note font-bold ${item.reward ? 'bg-brand text-paper' : 'bg-lavender text-brand'}`}>{item.action}</span></>
+                const row = 'flex w-full items-center gap-3 py-3.5 text-left'
+                return <li key={item.icon}>{'node' in item
+                  ? <a href={frame(item.node)} target="_blank" rel="noreferrer" className={row}>{label}</a>
+                  : <Button type="button" variant="subtle" className={`${row} h-auto justify-start rounded-none px-0 normal-case text-ink hover:bg-transparent`} onClick={() => setView('hub')}>{label}</Button>}</li>
+              })}
+            </ul>
+          </section>
           <div className="grid gap-section">
             <section className={card} aria-labelledby="grapes">
               <div className="flex items-center justify-between gap-2">
@@ -223,59 +196,85 @@ function StudyApp() {
                 <div aria-hidden="true" className="grid min-w-0 grow grid-cols-7 gap-1.5">{Array.from({ length: 7 }, (_, i) => <span key={i} className={`aspect-square w-full max-w-grape rounded-full ${i < grapes ? 'bg-reward' : i === grapes ? 'border border-dashed border-field-edge bg-canvas' : 'bg-lavender'}`} />)}</div>
                 <p className="shrink-0 text-sm text-muted"><strong className="text-2xl text-brand">{grapes}</strong>/7</p>
               </div>
-              <p className="mt-2 text-sm text-muted">{7 - grapes}알 더 모으면 한 송이 완성</p>
+              <p className="mt-2 text-note text-muted">5일 더 모으면 한 송이 완성</p>
             </section>
             <a href={frame('28878')} target="_blank" rel="noreferrer" aria-label="목표 시험일 (Figma에서 열기)" className={`${card} flex items-center gap-3 hover:bg-lavender`}>
               <span className="shrink-0 rounded-control bg-deadline-tint px-2 py-1 text-xs font-bold text-deadline">D-39</span>
-              <div className="mr-auto"><h2 className="text-sm font-bold">한양대학교 영어영문학과 편입시험</h2><p className="mt-0.5 text-sm text-muted">다가오는 목표 시험일 · 예시</p></div>
+              <div className="mr-auto"><h2 className="text-sm font-bold">한양대학교 영어영문학과 편입시험</h2><p className="mt-0.5 text-note text-muted">다가오는 목표 시험일</p></div>
               <Icon name="arrow" />
             </a>
           </div>
         </div>
       </> : <>
-        <header className="mb-5">
-          <div className="mb-4 flex items-center justify-between">
-            <IconButton type="button" variant="neutral" onClick={() => setView('home')} className="size-touch shrink-0" aria-label="홈으로 돌아가기" icon={<Icon name="back" />} />
-            {view === 'review' && <p className="rounded-full bg-lavender px-3 py-1.5 text-sm font-bold text-brand tabular-nums">전체 {index + 1} / {total}</p>}
+        <header className="mb-3 flex items-start">
+          <IconButton type="button" variant="subtle" onClick={() => setView(view === 'review' ? 'hub' : 'home')} className="size-touch -ml-2 shrink-0 p-0" aria-label="뒤로" icon={<Icon name="back" />} />
+          <div className="min-w-0">
+            <h1 ref={heading} tabIndex={-1} className="text-page font-bold tracking-tight text-title-ink">{view === 'hub' ? '오늘의 복습' : '단어 복습'}</h1>
+            {view === 'review' && <p className="mt-0.5 text-note text-muted">{index + 1} / {total} · 뜻을 떠올려 보고 입력해요.</p>}
           </div>
-          <h1 ref={heading} tabIndex={-1} className="text-page font-bold tracking-tight">{view === 'review' ? `${question.name} 복습` : view === 'plan' ? '오늘의 학습계획' : '오늘의 복습 완료'}</h1>
-          {view !== 'review' && <p className="mt-1 text-sm text-muted">{view === 'plan' ? dayLabel : `${total}문제를 모두 풀었어요.`}</p>}
         </header>
-        {view === 'plan' ? <section aria-label="전체 계획" className={card}><PlanList /></section> : view === 'complete' ? <section className={`${card} grid gap-4`}>
-          <div className="flex items-center gap-3"><Tile name="review" /><p className="font-bold">오늘의 복습 보상으로 포도알 1개를 받았어요.</p></div>
-          <div className="flex items-center gap-3 rounded-control bg-lavender p-3">
-            <Icon name="book" />
-            <div className="min-w-0">
-              <h2 className="text-sm font-bold text-brand">이어서 할 공부</h2>
-              <p className="mt-1 font-bold">{plans[0].name} <span className="text-sm font-medium text-muted">{plans[0].detail}</span></p>
-            </div>
+        {view === 'hub' ? <div className="grid gap-4">
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-note text-muted">맞힌 건 졸업하고, 틀린 건 맞힐 때까지 다음 날 다시 보여 드려요</p>
+            <a href={frame('21133')} target="_blank" rel="noreferrer" className={`${secondary} shrink-0 border border-line bg-paper px-3`}><Icon name="reminder" />알림</a>
           </div>
           <div className="grid gap-1">
-            <Button type="button" className={primary} onClick={() => setView('plan')}>학습계획 보기</Button>
-            <Button type="button" variant="subtle" className={`${secondary} justify-self-center`} onClick={() => setView('home')}>홈으로</Button>
+            <p className="text-note font-bold">이번 주 복습 {finished ? 1 : 0}일 / 7일</p>
+            <progress className={progressStyle} value={finished ? 1 : 0} max={7} aria-label="이번 주 복습 일수" />
           </div>
-        </section> : <>
-          <progress value={completed} max={total} aria-label="완료한 복습 문제" className={`${progressStyle} mb-3`} />
+          <section className="grid gap-2" aria-labelledby="problem-review">
+            <h2 id="problem-review" className="text-sm font-bold">문제 복습 · 3문항</h2>
+            <div className={`${card} grid gap-3`}>
+              <p className="text-note text-muted">틀렸던 문제를 다시 풀고, 생각이 바로잡혔는지 확인해요</p>
+              <p className="flex gap-7 rounded-control bg-track px-4 py-2.5 text-xs font-medium text-muted"><span>독해 1</span><span>논리 1</span></p>
+              <a href={frame('21406')} target="_blank" rel="noreferrer" className="grid min-h-review-action place-items-center rounded-control bg-brand px-3 text-center font-bold text-paper hover:bg-action-hover">문제 복습 시작</a>
+            </div>
+          </section>
+          <section className="grid gap-2" aria-labelledby="type-review">
+            <h2 id="type-review" className="text-sm font-bold">단어 · 구문 · 문법 복습 · 28개</h2>
+            <ul className="divide-y divide-line rounded-panel bg-paper">
+              {([
+                { icon: 'words', title: '단어 18', detail: '뜻 입력 · 말하기 · 틀렸던 단어 2개', done: finished },
+                { icon: 'syntax', title: '구문 10', detail: '해석을 쓰면 구조를 짚어 드려요', node: '19805', done: false },
+                { icon: 'grammar', title: '문법 0', detail: '오늘은 복습할 게 없어요', done: true },
+              ] as const).map((item) => {
+                const label = <><Tile name={item.icon} /><span className="min-w-0 grow"><span className="block font-bold">{item.title}</span><span className="block text-note text-muted">{item.detail}</span></span><span className={`text-note font-bold ${item.done ? 'text-muted' : 'text-brand'}`}>{item.done ? '완료' : '시작'}</span></>
+                const row = 'flex w-full items-center gap-3 px-panel py-3.5 text-left'
+                return <li key={item.icon}>{item.done ? <div className={row}>{label}</div> : 'node' in item
+                  ? <a href={frame(item.node)} target="_blank" rel="noreferrer" className={row}>{label}</a>
+                  : <Button variant="subtle" type="button" className={`${row} h-auto justify-start rounded-none text-ink hover:bg-transparent`} onClick={start}>{label}</Button>}</li>
+              })}
+            </ul>
+          </section>
+          <p className="text-note text-muted">채점 기준: 단어는 핵심 뜻만 맞으면 정답</p>
+        </div> : <>
+          <progress value={index + 1} max={total} aria-label="현재 문제 순서" className={`${progressStyle} mb-3`} />
           <section className={`${card} mb-4`} aria-label="복습 문제">
-            <p className="mb-2 text-sm font-medium text-brand">{question.name === '단어' ? '단어의 뜻을 떠올려 보세요' : question.name === '구문' ? '문장을 해석해 보세요' : '빈칸을 채워 보세요'}</p>
-            <p lang="en" className={`break-words font-bold ${question.name === '단어' ? 'text-word' : 'text-xl'}`}>{question.prompt}</p>
-            {question.name === '단어' && <Button type="button" variant="subtle" className={`${secondary} -ml-2 text-muted`} onClick={speak} iconStart={<Icon name="sound" />}>발음 듣기</Button>}
+            <p className="mb-1 text-xs font-bold text-brand">틀렸던 단어 · 어휘</p>
+            <p lang="en" className="break-words text-word font-bold">{question.prompt}</p>
+            <Button type="button" variant="subtle" className={`${secondary} -ml-2 text-muted`} onClick={speak} iconStart={<Icon name="sound" />}>발음 듣기</Button>
             {audioMessage && <p role="status" className="text-sm text-muted">{audioMessage}</p>}
           </section>
-          {!result ? <form className={`${card} grid gap-3`} onSubmit={submit}>
-            <InputField id="review-answer" autoComplete="off" value={answer} onChange={setAnswer} label={question.name === '단어' ? '단어의 뜻' : question.name === '구문' ? '문장의 뜻' : '빈칸에 들어갈 답'} placeholder={question.name === '단어' || question.name === '구문' ? '뜻을 입력하세요' : '답을 입력하세요'} className="[&_input]:min-h-answer [&_input]:placeholder:text-muted [&_input:focus-visible]:outline-brand" />
-            <Button type="submit" disabled={!normalize(answer)} className={primary}>정답 확인</Button>
-          </form> : <section className="grid gap-3">
+          {!result ? <div className="grid gap-1">
+            <form className="grid gap-3" onSubmit={submit}>
+              <div className={`${card} grid gap-2`}>
+                {speakingMode ? <p className="text-sm font-bold">뜻을 소리 내어 말한 뒤 정답을 확인해요.</p> : <InputField id="review-answer" autoComplete="off" value={answer} onChange={setAnswer} label="단어의 뜻" placeholder="뜻을 입력하세요" className="[&_input]:min-h-answer [&_input]:placeholder:text-muted [&_input:focus-visible]:outline-brand" />}
+                <p className="text-note text-muted">핵심 단어가 맞으면 정답으로 처리해요.</p>
+              </div>
+              {speakingMode ? <Button type="button" className={primary} onClick={() => { setAnswer(''); setResult('compare'); markChecked() }}>정답 확인</Button> : <Button type="submit" disabled={!normalize(answer)} className={primary}>정답 확인</Button>}
+            </form>
+            <Button type="button" variant="subtle" className={`${secondary} justify-self-center text-note text-muted underline`} onClick={() => setSpeakingMode((mode) => !mode)}>{speakingMode ? '뜻 입력으로 돌아가기' : '소리 내어 말하며 복습하기'}</Button>
+          </div> : <section className="grid gap-3">
             <div id="answer-result" tabIndex={-1} className={card}>
               <h2 className="font-bold text-brand">{result === 'correct' ? '맞았어요!' : '예시 정답과 비교해 보세요'}</h2>
-              <p className="mt-2 text-sm text-muted">내 답: {answer}</p>
+              {answer && <p className="mt-2 text-sm text-muted">내 답: {answer}</p>}
               <p className="mt-1 font-bold">예시 정답: {question.answers.join(' · ')}</p>
             </div>
-            <Button type="button" className={primary} onClick={next}>{finished ? '복습 완료' : '다음 문제'}</Button>
+            <Button type="button" className={primary} onClick={next}>{index + 1 === total ? '복습 완료' : '다음 문제'}</Button>
           </section>}
         </>}
       </>}
     </main>
-    {(view === 'home' || view === 'plan') && <Nav view={view} go={setView} />}
+    <Nav go={() => setView('home')} />
   </div>
 }

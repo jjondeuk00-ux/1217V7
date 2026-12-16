@@ -26,16 +26,21 @@
 }
 
 @theme {
-  --color-brand: #6442a4;
+  --color-brand: #734db8;
   --color-action-hover: #503480;
-  --color-muted: #625a70;
-  --color-ink: #211a2d;
-  --color-lavender: #f0eafb;
-  --color-canvas: #f5f1fa;
+  --color-muted: #6f6a80;
+  --color-ink: #30253f;
+  --color-title-ink: #1a1721;
+  --color-lavender: #f1ecfa;
+  --color-track: #e6def4;
+  --color-canvas: #f0ebf9;
+  --color-gradient-start: #f3eefb;
+  --color-gradient-middle: #efe7f8;
+  --color-gradient-end: #f1ecfa;
   --color-paper: #fff;
   --color-line: #e9e4ef;
   --color-field-edge: #90849f;
-  --color-reward: #8458c3;
+  --color-reward: #8c66cf;
   --color-deadline: #963d49;
   --color-deadline-tint: #f9edf0;
   --radius-panel: 1.25rem;
@@ -46,14 +51,24 @@
   --spacing-touch: 2.75rem;
   --spacing-action: 3rem;
   --spacing-answer: 3.375rem;
-  --spacing-screen-top: 3rem;
+  --spacing-screen-top: 1rem;
+  --spacing-home-top: 1.375rem;
   --spacing-screen-inset: 1.5rem;
   --spacing-nav: 3.75rem;
-  --spacing-grape: 1.375rem;
-  --text-page: 1.75rem;
-  --text-page--line-height: 1.2;
+  --spacing-grape: 1.625rem;
+  --spacing-review-action: 3.25rem;
+  --text-page: 1.5rem;
+  --text-page--line-height: 1.25;
+  --text-note: .8125rem;
+  --text-note--line-height: 1.5;
   --text-word: 2rem;
   --text-word--line-height: 1.25;
+  --animate-screen-dissolve: screen-dissolve 200ms ease-out both;
+
+  @keyframes screen-dissolve {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
 }
 
 @layer base {
