@@ -155,7 +155,7 @@ export default function App() {
   }
 
   return <div lang="ko" className="flex min-h-dvh w-full flex-col bg-[linear-gradient(134deg,#f3eefb_6%,#efe7f8_54%,#f1ecfa_94%)] text-ink">
-    <main className={`mx-auto w-full px-4 pb-6 pt-4 sm:px-8 sm:pt-6 ${view === 'home' ? 'max-w-5xl' : 'max-w-2xl'}`}>
+    <main className={`mx-auto w-full px-4 pb-6 pt-[max(28px,calc(env(safe-area-inset-top,0px)+12px))] sm:px-8 sm:pt-[max(36px,calc(env(safe-area-inset-top,0px)+12px))] ${view === 'home' ? 'max-w-5xl' : 'max-w-2xl'}`}>
       {view === 'home' ? <>
         <header className="mb-2 flex min-h-11 items-center gap-2 px-0.5">
           <p className="mr-auto text-sm font-bold text-brand">신혜님</p>
