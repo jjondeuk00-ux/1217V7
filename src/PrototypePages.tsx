@@ -2,8 +2,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button, IconButton, InputField } from '@figma/astraui'
 import type { View } from './App'
 import { Entry, Omr, Market, Community, MentorMode } from './MoreFlows'
+import { StudyDetail } from './StudyDetail'
 
-export type PrototypePage = 'study' | 'plan' | 'mentor' | 'profile' | 'notifications' | 'grapes' | 'quiz' | 'syntax' | 'problem' | 'exams' | 'entry' | 'omr' | 'market' | 'community' | 'mentorMode' | 'library'
+export type PrototypePage = 'study' | 'plan' | 'mentor' | 'profile' | 'notifications' | 'grapes' | 'quiz' | 'syntax' | 'problem' | 'exams' | 'entry' | 'omr' | 'market' | 'community' | 'mentorMode' | 'library' | 'notes' | 'words' | 'formulas' | 'questions'
 type Go = (view: View) => void
 type Props = {
   page: PrototypePage; go: Go; back: () => void; name: string; setName: (value: string) => void
@@ -73,33 +74,14 @@ const studyItems = [
 ] as const
 
 function Study({ name, go }: Pick<Props, 'name' | 'go'>) {
-  const [section, setSection] = useState('')
-  const [entry, setEntry] = useState('')
-  const [entries, setEntries] = useState<Record<string, string[]>>({})
-  const [revealed, reveal] = useState(false)
-  if (section) return <>
-    <Head title={section} back={() => { setSection(''); setEntry(''); reveal(false) }} />
-    <div className="grid gap-section">
-      {section === '기출분석' ? <Panel title="채점·리포트"><Stats items={[[98, '최근 기출 점수']]} /><Button className={action} onClick={() => go('omr')}>한양대 2025 편입영어 · OMR 답안 입력</Button><Button className={subtle} variant="subtle" onClick={() => go('problem')}>문제 다시 풀기</Button></Panel>
-        : section === '공식' ? <Panel title="공식 암기장"><p>이차방정식의 근의 공식</p>{revealed && <p role="status">x = (−b ± √(b² − 4ac)) / 2a</p>}<Button className={action} onClick={() => reveal(!revealed)}>{revealed ? '가리기' : '공식 보기'}</Button></Panel>
-        : <Panel title={section === '단어장' ? '내 단어장' : section === '오답노트' ? '모아보기' : '내 질문'}>
-          {section === '오답노트' && <Button className={action} onClick={() => go('problem')}>문제 복습</Button>}
-          {section === '단어장' && <p className={note}>논리 301 · 편입 기출 단어</p>}
-          {(entries[section] ?? []).map((item, index) => <p key={index} className="rounded-control bg-lavender p-3">{item}</p>)}
-          <form className="grid gap-2" onSubmit={(event) => { event.preventDefault(); if (!entry.trim()) return; setEntries({ ...entries, [section]: [...(entries[section] ?? []), entry.trim()] }); setEntry('') }}>
-            <InputField label={section === '단어장' ? '단어와 뜻' : section === '오답노트' ? '오답 메모' : '질문 내용'} value={entry} onChange={setEntry} />
-            <Button type="submit" className={action} disabled={!entry.trim()}>이 화면에 추가</Button>
-          </form>
-        </Panel>}
-    </div>
-  </>
+  const routes = ['omr', 'notes', 'hub', 'words', 'formulas', 'questions'] as const
   return <>
     <Head title="학습" name={name} profile={() => go('profile')} />
     <div className="grid gap-section">
       <Stats items={[[4, '미복습 오답'], [18, '오늘 단어'], ['98점', '최근 기출']]} />
       <p className={note}>추천 순서는 기출풀이, 오답노트, 복습이에요</p>
       <div className="divide-y divide-line overflow-hidden rounded-panel bg-paper">
-        {studyItems.map(([title, pill, detail, icon]) => <MenuRow key={title} {...{ title, pill, detail, icon }} open={() => title === '복습노트' ? go('hub') : setSection(title)} />)}
+        {studyItems.map(([title, pill, detail, icon], index) => <MenuRow key={title} {...{ title, pill, detail, icon }} open={() => go(routes[index])} />)}
       </div>
     </div>
   </>
@@ -313,7 +295,7 @@ function Problem({ back, go }: Pick<Props, 'back' | 'go'>) {
   const total = filter === '전체 3' ? 3 : 1
   const question = filter === '논리 1' ? 1 : index
   return <div className="grid gap-3">
-    <div className="flex gap-2"><Button variant="subtle" className={`${subtle} bg-paper`} onClick={() => go('study')}>작성하기</Button><Button variant="subtle" className={`${subtle} bg-lavender`} onClick={() => go('study')}>모아보기</Button></div>
+    <div className="flex gap-2"><Button variant="subtle" className={`${subtle} bg-paper`} onClick={() => go('notes')}>작성하기</Button><Button variant="subtle" className={`${subtle} bg-lavender`} onClick={() => go('notes')}>모아보기</Button></div>
     <Head title="문제 복습" back={back} />
     <p className={note}>틀렸던 문제를 다시 풀고, 그때 내 생각과 교정 한 줄로 확인해요.</p>
     <Seg values={['전체 3', '독해 1', '논리 1']} selected={filter} choose={(value) => { setFilter(value); setIndex(0); setPick(null); setChecked(false) }} label="문제 유형" />
@@ -351,6 +333,7 @@ export function Reminder({ close, save, initial }: { close: () => void; save: (v
 
 export function PrototypePages(props: Props) {
   switch (props.page) {
+    case 'notes': case 'words': case 'formulas': case 'questions': return <StudyDetail {...props} page={props.page} />
     case 'entry': return <Entry {...props} />
     case 'omr': return <Omr {...props} />
     case 'market': case 'library': return <Market {...props} library={props.page === 'library'} />

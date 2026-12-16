@@ -74,7 +74,7 @@ function Tile({ name }: { name: IconName }) {
 
 function Nav({ go, view }: { go: (view: View) => void; view: View }) {
   const style = 'flex min-h-nav flex-col items-center justify-center gap-1 rounded-control px-1 text-xs font-bold hover:bg-canvas'
-  const active = ['study', 'problem', 'omr'].includes(view) ? 'study' : ['plan', 'exams'].includes(view) ? 'plan' : ['mentor', 'market', 'community', 'library', 'mentorMode'].includes(view) ? 'mentor' : 'home'
+  const active = ['study', 'problem', 'omr', 'notes', 'words', 'formulas', 'questions'].includes(view) ? 'study' : ['plan', 'exams'].includes(view) ? 'plan' : ['mentor', 'market', 'community', 'library', 'mentorMode'].includes(view) ? 'mentor' : 'home'
   return <nav aria-label="하단 메뉴" className="sticky bottom-0 z-10 mt-auto border-t border-line bg-paper pb-[env(safe-area-inset-bottom)]">
     <div className="mx-auto grid max-w-2xl grid-cols-4 px-2">
       {([
