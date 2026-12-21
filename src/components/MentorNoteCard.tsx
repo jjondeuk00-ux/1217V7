@@ -21,7 +21,7 @@ export function MentorNoteCard({ note, onDeleted }: { note: Note; onDeleted?: ()
   const images = note.image_urls?.length ? note.image_urls : note.image_url ? [note.image_url] : [];
 
   async function handleDelete() {
-    if (!confirm('이 학생의 오답노트를 삭제할까? 되돌릴 수 없어.')) return;
+    if (!confirm('이 학생의 오답노트를 삭제할까요? 되돌릴 수 없어요.')) return;
     setDeleting(true);
     const { error } = await supabase.from('notes').delete().eq('id', note.id);
     setDeleting(false);
@@ -38,7 +38,7 @@ export function MentorNoteCard({ note, onDeleted }: { note: Note; onDeleted?: ()
             <span className="text-micro text-primary-600 font-semibold truncate">{note.topic}</span>
           )}
           <span
-            className={`text-lg leading-none ${note.pass ? 'text-amber-400' : 'text-[#d7d7d7]'}`}
+            className={`text-section leading-none ${note.pass ? 'text-amber-400' : 'text-neutral-300'}`}
             aria-label={note.pass ? 'PASS' : '미완료'}
           >
             ★
@@ -46,11 +46,11 @@ export function MentorNoteCard({ note, onDeleted }: { note: Note; onDeleted?: ()
           <span className="text-micro text-neutral-500 font-semibold">복습 {note.review_count}/5</span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <span className="text-xs text-neutral-500">{fmt(note.created_at)}</span>
+          <span className="text-micro text-neutral-500">{fmt(note.created_at)}</span>
           <button
             onClick={handleDelete}
             disabled={deleting}
-            className="text-red-400 hover:text-red-600 transition-colors disabled:opacity-50"
+            className="text-danger hover:text-danger transition-colors disabled:opacity-50"
             aria-label="오답노트 삭제"
           >
             <Trash2 size={14} />
@@ -65,7 +65,7 @@ export function MentorNoteCard({ note, onDeleted }: { note: Note; onDeleted?: ()
         </div>
       )}
       {note.problem_text && (
-        <p className="text-sm text-[#444] mt-2 whitespace-pre-wrap leading-relaxed">
+        <p className="text-caption text-[#444] mt-2 whitespace-pre-wrap leading-relaxed">
           {note.problem_text.slice(0, 120)}{note.problem_text.length > 120 ? '…' : ''}
         </p>
       )}
@@ -75,7 +75,7 @@ export function MentorNoteCard({ note, onDeleted }: { note: Note; onDeleted?: ()
           <FileText size={13} /> 시험지 제공하기 · 해설하기
         </button>
       ) : (
-        <div className="mt-2 border-t border-[#eef2ef] pt-2">
+        <div className="mt-2 border-t border-neutral-50 pt-2">
           <button onClick={() => setShowSheet(false)} className="text-micro font-bold text-neutral-500 hover:text-primary-800 mb-1">시험지 접기 ▲</button>
           <ExamSheetView note={note} hidePhoto />
         </div>
@@ -91,7 +91,7 @@ export function MentorNoteCard({ note, onDeleted }: { note: Note; onDeleted?: ()
 
       <button
         onClick={() => setOpen(o => !o)}
-        className="flex items-center gap-1 text-primary-800 font-bold text-sm mt-2 hover:text-neutral-800 transition-colors"
+        className="flex items-center gap-1 text-primary-800 font-bold text-caption mt-2 hover:text-neutral-800 transition-colors"
       >
         {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
         자세히
@@ -104,7 +104,7 @@ export function MentorNoteCard({ note, onDeleted }: { note: Note; onDeleted?: ()
             const img = note.fields[`${f.k}_img`];
             if (!val && !img) return null;
             return (
-              <div key={f.k} className="text-sm">
+              <div key={f.k} className="text-caption">
                 <span className="font-bold text-neutral-600">{f.label}</span>
                 {val && <p className="text-[#444] mt-0.5 whitespace-pre-wrap">{val}</p>}
                 {img && <ZoomableImage src={img} alt={f.label} className="mt-1 max-h-56 rounded-lg border border-line" />}
@@ -112,7 +112,7 @@ export function MentorNoteCard({ note, onDeleted }: { note: Note; onDeleted?: ()
             );
           })}
           {note.one_line && (
-            <div className="bg-primary-100 rounded-lg px-3 py-2 text-sm text-neutral-600 font-semibold">
+            <div className="bg-primary-100 rounded-lg px-3 py-2 text-caption text-neutral-600 font-semibold">
               ✍️ {note.one_line}
             </div>
           )}

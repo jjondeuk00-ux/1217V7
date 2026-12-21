@@ -185,13 +185,13 @@ export function OdabDNA({ notes, subject }: { notes: Note[]; subject: Subject })
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {r.recent && (
-                        <span className="inline-flex items-center gap-0.5 text-micro font-bold text-amber-700 bg-amber-50 rounded px-1.5 py-0.5">
+                        <span className="inline-flex items-center gap-0.5 text-micro font-bold text-warning bg-warning-soft rounded px-1.5 py-0.5">
                           <Clock size={10} /> 최근 재발
                         </span>
                       )}
-                      {r.trend === 'up' && <span className="inline-flex items-center gap-0.5 text-micro font-bold text-red-600 bg-red-50 rounded px-1.5 py-0.5"><ArrowUpRight size={11} /> 악화</span>}
+                      {r.trend === 'up' && <span className="inline-flex items-center gap-0.5 text-micro font-bold text-danger bg-danger-soft rounded px-1.5 py-0.5"><ArrowUpRight size={11} /> 악화</span>}
                       {r.trend === 'down' && <span className="inline-flex items-center gap-0.5 text-micro font-bold text-primary-800 bg-success-soft rounded px-1.5 py-0.5"><ArrowDownRight size={11} /> 개선</span>}
-                      {r.trend === 'flat' && <span className="inline-flex items-center gap-0.5 text-micro font-bold text-neutral-500 bg-[#f0f2ed] rounded px-1.5 py-0.5"><Minus size={11} /> 유지</span>}
+                      {r.trend === 'flat' && <span className="inline-flex items-center gap-0.5 text-micro font-bold text-neutral-500 bg-neutral-50 rounded px-1.5 py-0.5"><Minus size={11} /> 유지</span>}
                     </div>
                   </div>
                   <div className="mt-1.5 flex items-center gap-2">
@@ -200,7 +200,7 @@ export function OdabDNA({ notes, subject }: { notes: Note[]; subject: Subject })
                       <div className="h-full rounded-full bg-primary-600" style={{ width: `${Math.max(uncorrPct, r.uncorrected > 0 ? 8 : 0)}%` }} />
                     </div>
                     <span className="text-micro text-primary-600 w-20 shrink-0 text-right inline-flex items-center justify-end gap-0.5">
-                      {r.uncorrected > 0 && <AlertTriangle size={10} className="text-amber-500" />}미교정 {r.uncorrected}/{r.notes}
+                      {r.uncorrected > 0 && <AlertTriangle size={10} className="text-warning" />}미교정 {r.uncorrected}/{r.notes}
                     </span>
                   </div>
                 </div>
@@ -235,7 +235,7 @@ export function OdabDNA({ notes, subject }: { notes: Note[]; subject: Subject })
                 {loading ? '진단 중…' : diag ? '다시 진단' : '내 오답 DNA 진단받기'}
               </button>
             </div>
-            {err && <p className="text-micro text-red-500 mt-1">{err}</p>}
+            {err && <p className="text-micro text-danger mt-1">{err}</p>}
             {diag ? (
               <MathText text={diag} className="text-caption text-neutral-800 mt-2" />
             ) : !err && !loading ? (

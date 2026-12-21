@@ -10,7 +10,7 @@ export function InstaLanding({ onStart }: { onStart: () => void }) {
     <div className="min-h-screen bg-primary-100 text-neutral-800">
       <div className="max-w-[440px] mx-auto px-5 pt-10 pb-16">
         {/* 브랜드 */}
-        <div className="flex items-center gap-2 font-extrabold text-lg mb-7">
+        <div className="flex items-center gap-2 font-extrabold text-section mb-7">
           <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-600 text-white">꼬</span> 꼬집
         </div>
 

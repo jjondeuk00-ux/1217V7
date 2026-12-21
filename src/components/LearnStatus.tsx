@@ -44,9 +44,9 @@ export function LearnStatus({ notes = [], counts, heading = '학습 현황', sub
     { value: vocabLearned, label: '암기한 단어', color: '#734db8', icon: BookText },
     { value: examCount, label: '푼 기출', color: '#734db8', icon: FileText },
     { value: notes.length, label: '오답노트', color: '#d65454', icon: BookmarkX },
-    { value: grammarLearned, label: '외운 문법', color: '#3d8f61', icon: SpellCheck },
+    { value: grammarLearned, label: '외운 문법', color: '#217049', icon: SpellCheck },
   ];
-  const TYPE_COLORS = ['#734db8', '#734db8', '#734db8', '#3d8f61', '#8f6bd0'];
+  const TYPE_COLORS = ['#734db8', '#734db8', '#734db8', '#217049', '#8f6bd0'];
 
   return (
     <div className="space-y-3">
@@ -60,9 +60,9 @@ export function LearnStatus({ notes = [], counts, heading = '학습 현황', sub
         {tiles.map((t) => {
           const Icon = t.icon;
           return (
-            <div key={t.label} className="rounded-card bg-paper p-3.5 shadow-[0_6px_16px_rgba(107,77,158,0.08)] border border-[#f0ecf7]">
+            <div key={t.label} className="rounded-card bg-paper p-3.5 shadow-[0_6px_16px_rgba(107,77,158,0.08)] border border-neutral-200">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center justify-center w-8 h-8 rounded-[10px] shrink-0" style={{ background: `${t.color}22`, color: t.color }}><Icon size={16} /></span>
+                <span className="inline-flex items-center justify-center w-8 h-8 rounded-control shrink-0" style={{ background: `${t.color}22`, color: t.color }}><Icon size={16} /></span>
                 <span className="text-screen font-black leading-none" style={{ color: t.color }}>{t.value ?? '–'}</span>
               </div>
               <p className="text-micro text-neutral-600 mt-1.5">{t.label}</p>
@@ -72,7 +72,7 @@ export function LearnStatus({ notes = [], counts, heading = '학습 현황', sub
       </div>
 
       {/* 주로 틀리는 유형 — 영어, 구체 유형 */}
-      <div className="rounded-[18px] bg-paper p-4 shadow-[0_7px_18px_rgba(107,77,158,0.1)] space-y-2.5">
+      <div className="rounded-card bg-paper p-4 shadow-[0_7px_18px_rgba(107,77,158,0.1)] space-y-2.5">
         <div className="flex items-center gap-1.5">
           <TrendingUp size={15} className="text-primary-600" />
           <p className="text-body font-black text-neutral-900">주로 틀리는 유형</p>
@@ -86,10 +86,10 @@ export function LearnStatus({ notes = [], counts, heading = '학습 현황', sub
             return (
               <div key={name} className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-caption font-bold text-[#3a3350] truncate">{i + 1}. {name}</span>
+                  <span className="text-caption font-bold text-neutral-800 truncate">{i + 1}. {name}</span>
                   <span className="text-micro font-bold shrink-0 ml-2" style={{ color }}>{cnt}개</span>
                 </div>
-                <div className="h-[7px] rounded-[4px] bg-primary-100 overflow-hidden"><div className="h-full rounded-[4px]" style={{ width: `${Math.round((cnt / maxType) * 100)}%`, background: color }} /></div>
+                <div className="h-[7px] rounded bg-primary-100 overflow-hidden"><div className="h-full rounded" style={{ width: `${Math.round((cnt / maxType) * 100)}%`, background: color }} /></div>
               </div>
             );
           })
@@ -98,7 +98,7 @@ export function LearnStatus({ notes = [], counts, heading = '학습 현황', sub
 
       {/* 자주 하는 실수 */}
       {causes.length > 0 && (
-        <div className="rounded-[18px] bg-paper p-4 shadow-[0_7px_18px_rgba(107,77,158,0.1)] space-y-2.5">
+        <div className="rounded-card bg-paper p-4 shadow-[0_7px_18px_rgba(107,77,158,0.1)] space-y-2.5">
           <div className="flex items-center gap-1.5">
             <AlertTriangle size={15} className="text-primary-600" />
             <p className="text-body font-black text-neutral-900">자주 하는 실수</p>
@@ -107,7 +107,7 @@ export function LearnStatus({ notes = [], counts, heading = '학습 현황', sub
             {causes.map(([name, cnt]) => (
               <div key={name} className="flex items-center gap-2.5">
                 <span className="text-micro font-semibold text-[#564a73] flex-1 min-w-0 truncate">{name}</span>
-                <div className="w-20 h-[6px] rounded-[4px] bg-primary-100 overflow-hidden shrink-0"><div className="h-full rounded-[4px] bg-primary-600" style={{ width: `${Math.round((cnt / maxCause) * 100)}%` }} /></div>
+                <div className="w-20 h-[6px] rounded bg-primary-100 overflow-hidden shrink-0"><div className="h-full rounded bg-primary-600" style={{ width: `${Math.round((cnt / maxCause) * 100)}%` }} /></div>
                 <span className="text-micro font-bold text-primary-600 shrink-0 w-7 text-right">{cnt}</span>
               </div>
             ))}

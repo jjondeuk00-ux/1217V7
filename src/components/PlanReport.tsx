@@ -93,7 +93,7 @@ export function PlanReport() {
         {reviewTotal > 0 ? (
           <ul className="space-y-1 text-micro text-neutral-600">
             <li>· 단어 복습 <b className="text-neutral-800">{rv.vocab_due || 0}개</b></li>
-            <li>· 틀린 단어 <b className="text-red-500">{rv.wrong_words || 0}개</b></li>
+            <li>· 틀린 단어 <b className="text-danger">{rv.wrong_words || 0}개</b></li>
             <li>· 오답노트 <b className="text-neutral-800">{rv.notes_todo || 0}개</b></li>
           </ul>
         ) : (

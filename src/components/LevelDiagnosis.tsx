@@ -383,7 +383,7 @@ function TestMethod({ subject, onApply }: { subject: Subject; onApply: (l: strin
           className="inline-flex items-center gap-1.5 rounded-lg bg-primary-600 text-white px-3 py-1.5 text-caption font-bold hover:bg-primary-600">
           <FlaskConical size={14} /> {mode === 'general' ? '종합' : mode === 'area' ? (area || '영역') : mode === 'weakness' ? '약점' : '학교별'} 진단 시작
         </button>
-        {err && <p className="text-micro text-red-500 mt-1.5">{err}</p>}
+        {err && <p className="text-micro text-danger mt-1.5">{err}</p>}
       </div>
     );
   }
@@ -408,7 +408,7 @@ function TestMethod({ subject, onApply }: { subject: Subject; onApply: (l: strin
                 <span className="text-micro font-bold text-neutral-500">{i + 1} / {qs.length}</span>
               </div>
               {showPassage && (
-                <div className="mb-2 bg-[#faf9f4] rounded-lg p-3 border border-primary-100">
+                <div className="mb-2 bg-neutral-50 rounded-lg p-3 border border-primary-100">
                   <p className="text-body text-neutral-800 whitespace-pre-wrap leading-[1.7]">{q.passage}</p>
                   <p className="mt-2 pt-2 border-t border-primary-100 text-micro text-neutral-600">출처 · {q.source || '창작 지문'}</p>
                 </div>
@@ -424,8 +424,8 @@ function TestMethod({ subject, onApply }: { subject: Subject; onApply: (l: strin
                       onClick={() => setPicks(p => ({ ...p, [i]: c.label }))}
                       className={`w-full text-left flex gap-1.5 rounded-lg border px-2 py-1.5 text-caption transition-colors ${
                         isAns ? 'border-primary-600 bg-primary-100 text-primary-800 font-bold'
-                        : isWrongPick ? 'border-red-300 bg-red-50 text-red-600'
-                        : on ? 'border-primary-500 bg-[#f0f7f3] text-neutral-800'
+                        : isWrongPick ? 'border-danger/30 bg-danger-soft text-danger'
+                        : on ? 'border-primary-500 bg-neutral-50 text-neutral-800'
                         : 'border-line bg-paper text-neutral-600 hover:border-primary-200'}`}>
                       <span className="shrink-0 font-bold">{c.label}</span>
                       <span className="whitespace-pre-wrap">{c.text}</span>
@@ -475,9 +475,9 @@ function TestMethod({ subject, onApply }: { subject: Subject; onApply: (l: strin
                     <div key={i} className="rounded-lg border border-primary-100 bg-paper p-2.5">
                       <p className="text-micro text-neutral-600 mb-1.5"><b className="text-primary-600">{q.area}</b> · 내 답 {picks[i]} / 정답 {q.answer} — {q.question.slice(0, 46)}{q.question.length > 46 ? '…' : ''}</p>
                       <div className="space-y-1">
-                        <input disabled={notesSaved} value={inp.reason || ''} onChange={e => set({ reason: e.target.value })} placeholder="오답 고른 이유 (간단히)" className="w-full border border-line rounded-md px-2 py-1.5 text-micro outline-none focus:border-primary-400 bg-paper disabled:bg-[#faf7f0]" />
-                        <input disabled={notesSaved} value={inp.syntax || ''} onChange={e => set({ syntax: e.target.value })} placeholder="몰랐던 구문 / 해석 안 된 문장" className="w-full border border-line rounded-md px-2 py-1.5 text-micro outline-none focus:border-primary-400 bg-paper disabled:bg-[#faf7f0]" />
-                        <input disabled={notesSaved} value={inp.words || ''} onChange={e => set({ words: e.target.value })} placeholder="모르는 단어 (쉼표로 구분)" className="w-full border border-line rounded-md px-2 py-1.5 text-micro outline-none focus:border-primary-400 bg-paper disabled:bg-[#faf7f0]" />
+                        <input disabled={notesSaved} value={inp.reason || ''} onChange={e => set({ reason: e.target.value })} placeholder="오답 고른 이유 (간단히)" className="w-full border border-line rounded-md px-2 py-1.5 text-micro outline-none focus:border-primary-400 bg-paper disabled:bg-neutral-50" />
+                        <input disabled={notesSaved} value={inp.syntax || ''} onChange={e => set({ syntax: e.target.value })} placeholder="몰랐던 구문 / 해석 안 된 문장" className="w-full border border-line rounded-md px-2 py-1.5 text-micro outline-none focus:border-primary-400 bg-paper disabled:bg-neutral-50" />
+                        <input disabled={notesSaved} value={inp.words || ''} onChange={e => set({ words: e.target.value })} placeholder="모르는 단어 (쉼표로 구분)" className="w-full border border-line rounded-md px-2 py-1.5 text-micro outline-none focus:border-primary-400 bg-paper disabled:bg-neutral-50" />
                       </div>
                     </div>
                   );

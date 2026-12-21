@@ -5,8 +5,9 @@ import { ProblemReview, isReviewableNote } from '@/components/ProblemReview';
 import { ImageGallery } from '@/components/ImageViewer';
 import { EmptyState } from '@/components/EmptyState';
 import { DrillHeader, PrimaryButton, CIRCLED } from '@/components/ReviewUI';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight, Check } from 'lucide-react';
 import { AppButton } from '@/components/CommonControls';
+import { NoteComments } from '@/components/NoteComments';
 
 // 오답노트 · 모아보기 (피그마 WF 03b 목록 / 03c 노트 펼침)
 
@@ -22,6 +23,8 @@ const circ = (no: string) => CIRCLED[Number(no) - 1] || no;
 const isExam = (n: Note) => !!n.exam_id || (n.source || '').startsWith('기출');
 const srcLabel = (n: Note) => [n.source, n.source_page ? (/^\d+$/.test(String(n.source_page)) ? `p.${n.source_page}` : n.source_page) : ''].filter(Boolean).join(' ');
 const fixLineOf = (n: Note) => (n.one_line || n.fields?.a3 || '').trim();
+// 목록 제목용 문제 한 줄 (지문이 길면 줄바꿈을 접어서)
+const problemLineOf = (n: Note) => ((n.problem_text || '').trim() || (n.exam_sheet?.question || '').trim()).replace(/\s+/g, ' ');
 
 interface ReviewLog { at?: string; ok?: boolean; qa?: { q: string; a: string }[]; why?: { no: number; text: string }[]; pick?: string; ai?: string | { good?: string; careful?: string; check?: string } }
 function parseLog(n: Note): ReviewLog | null {
@@ -55,7 +58,8 @@ function Pill({ label, value, options, onChange }: { label: string; value: strin
   );
 }
 
-function NoteDetail({ note, onBack, onRedo, onRefresh }: { note: Note; onBack: () => void; onRedo: () => void; onRefresh: () => void }) {
+// readOnly: 멘토·운영진이 멘티 노트를 볼 때 (수정·삭제·다시 풀기 없이, 아래에 코멘트)
+export function NoteDetail({ note, onBack, onRedo, onRefresh, readOnly, ownerName }: { note: Note; onBack: () => void; onRedo?: () => void; onRefresh?: () => void; readOnly?: boolean; ownerName?: string }) {
   const [showImg, setShowImg] = useState(false);
   const [edit, setEdit] = useState(false);
   const sheet = note.exam_sheet || null;
@@ -78,8 +82,8 @@ function NoteDetail({ note, onBack, onRedo, onRefresh }: { note: Note; onBack: (
   if (edit) {
     return (
       <div>
-        <DrillHeader title="노트 수정·삭제" onBack={() => { setEdit(false); onRefresh(); }} />
-        <ListTab notes={[note]} onRefresh={onRefresh} focusNoteId={note.id} />
+        <DrillHeader title="노트 수정·삭제" onBack={() => { setEdit(false); onRefresh?.(); }} />
+        <ListTab notes={[note]} onRefresh={onRefresh || (() => {})} focusNoteId={note.id} />
       </div>
     );
   }
@@ -93,15 +97,15 @@ function NoteDetail({ note, onBack, onRedo, onRefresh }: { note: Note; onBack: (
 
   return (
     <div className="space-y-3 pb-2">
-      <DrillHeader title={meta || '오답노트'} onBack={onBack}
-        right={<button onClick={() => setEdit(true)} className="text-micro font-bold text-primary-600">수정·삭제</button>} />
+      <DrillHeader title={meta || '오답노트'} sub={readOnly ? `${ownerName || '멘티'}님의 오답노트 · ${md(note.created_at)}` : undefined} onBack={onBack}
+        right={readOnly ? undefined : <button onClick={() => setEdit(true)} className="kk-text -mr-2 whitespace-nowrap">수정·삭제</button>} />
       <div className="rounded-2xl bg-paper p-4 space-y-3">
         <h3 className="text-caption text-primary-800">문제</h3>
         <p className="whitespace-pre-wrap break-words text-body leading-relaxed text-neutral-900">{body || '사진으로 올린 문제예요.'}</p>
         {choices.length > 0 && (
           <ul className="space-y-1.5">
             {choices.map((c, i) => (
-              <li key={i} className={`text-body rounded-[10px] px-2.5 py-1.5 ${String(i + 1) === ans ? 'bg-success-soft text-success font-bold' : String(i + 1) === myPick ? 'bg-danger-soft text-danger' : 'text-neutral-800'}`}>
+              <li key={i} className={`text-body rounded-control px-2.5 py-1.5 ${String(i + 1) === ans ? 'bg-success-soft text-success font-bold' : String(i + 1) === myPick ? 'bg-danger-soft text-danger' : 'text-neutral-800'}`}>
                 {CIRCLED[i]} {c.text}
               </li>
             ))}
@@ -124,7 +128,7 @@ function NoteDetail({ note, onBack, onRedo, onRefresh }: { note: Note; onBack: (
         )}
       </div>
 
-      <Card label="내 생각">{thought || '아직 기록한 생각이 없어요.'}{causes && <p className="mt-2 text-caption text-neutral-600">틀린 이유 · {causes}</p>}</Card>
+      <Card label={readOnly ? '멘티가 적은 생각' : '내 생각'}>{thought || (readOnly ? '적은 생각이 없어요.' : '아직 기록한 생각이 없어요.')}{causes && <p className="mt-2 text-caption text-neutral-600">틀린 이유 · {causes}</p>}</Card>
       <Card label="교정" tone="violet">{fix ? <span className="font-bold">{fix}</span> : '아직 기록한 교정이 없어요.'}</Card>
       {reason && <Card label="정답 근거">{reason}</Card>}
       {cn.length > 0 && (
@@ -140,7 +144,7 @@ function NoteDetail({ note, onBack, onRedo, onRefresh }: { note: Note; onBack: (
         </Card>
       )}
       {log && ((log.qa || []).some(x => x.a) || (log.why || []).some(x => x.text)) && (
-        <Card label="지난 복습 때 내가 적은 답변">
+        <Card label={readOnly ? '지난 복습 때 적은 답변' : '지난 복습 때 내가 적은 답변'}>
           <div className="space-y-2">
             {log.at && <p className="text-micro font-bold text-neutral-500">{md(log.at)}</p>}
             {(log.qa || []).filter(x => x.a).map((x, i) => (
@@ -156,9 +160,16 @@ function NoteDetail({ note, onBack, onRedo, onRefresh }: { note: Note; onBack: (
       <p className="text-micro text-neutral-500 px-1">
         복습 {note.review_count || 0}회 · 복습 오답 {wrongReviews(note)}회{log?.at ? ` · 마지막 ${md(log.at)} ${lastMark}` : ''}
       </p>
-      <section aria-label="다시 풀기">
-        <PrimaryButton onClick={onRedo}>이 문제 다시 풀기</PrimaryButton>
-      </section>
+      {readOnly ? (
+        <div className="rounded-2xl bg-paper p-4">
+          <h3 className="mb-1 text-caption text-neutral-700">멘토 코멘트</h3>
+          <NoteComments noteId={note.id} subject={note.subject} reviewer={readOnly} />
+        </div>
+      ) : (
+        <section aria-label="다시 풀기">
+          <PrimaryButton onClick={onRedo || (() => {})}>이 문제 다시 풀기</PrimaryButton>
+        </section>
+      )}
     </div>
   );
 }
@@ -226,10 +237,10 @@ export function NoteCollect({ notes, onRefresh, focusId }: { notes: Note[]; onRe
       <p className="mb-2.5 text-caption text-neutral-700">기록 <span className="kk-number font-bold">{eng.length}개</span> · 복습 완료 <span className="kk-number font-bold">{passCount}개</span></p>
       <div className="flex gap-1.5 flex-wrap mb-3">
         <Pill label="영역" value={area} options={areaOptions} onChange={setArea} />
-        <button type="button" aria-pressed={needsReview} onClick={() => setNeedsReview(v => !v)} className={`kk-chip ${needsReview ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-700'}`}>복습 필요</button>
+        <button type="button" aria-pressed={needsReview} onClick={() => setNeedsReview(v => !v)} className={`kk-chip gap-1 ${needsReview ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-700'}`}>{needsReview && <Check size={14} aria-hidden="true" />}복습 필요만</button>
       </div>
-      <details className="mb-3">
-        <summary className="min-h-touch cursor-pointer py-2 text-caption font-bold text-neutral-600">상세 필터</summary>
+      <details className="kk-disclosure mb-3">
+        <summary className="inline-flex min-h-touch cursor-pointer items-center gap-1 py-2 text-caption font-bold text-neutral-600">상세 필터 (출처·정렬·기간)<ChevronRight size={15} className="kk-disclosure-icon" aria-hidden="true" /></summary>
         <div className="flex flex-wrap gap-1.5">
         <Pill label="출처" value={src} options={srcOptions} onChange={setSrc} />
         <Pill label="정렬" value={sort} options={[{ id: 'new', label: '최신순' }, { id: 'old', label: '오래된순' }, { id: 'wrong', label: '복습 많이 틀린 순' }]} onChange={setSort} />
@@ -257,7 +268,9 @@ export function NoteCollect({ notes, onRefresh, focusId }: { notes: Note[]; onRe
                   <span className="rounded-pill bg-primary-100 px-2 py-0.5 text-micro font-bold text-primary-800">{n.area}</span>
                   <span className="kk-number shrink-0 text-micro text-neutral-600">{md(n.created_at)}</span>
                 </div>
-                <p className="mt-2 line-clamp-1 text-body font-bold text-neutral-900">{fix || (n.problem_text || '').trim() || (n.exam_sheet?.question || '사진으로 올린 문제예요')}</p>
+                {/* 제목 = 문제(무엇을 틀렸는지 알아보게), 아래 = 교정 한 줄 */}
+                <p className="mt-2 line-clamp-2 text-body font-bold text-neutral-900">{problemLineOf(n) || fix || '사진으로 올린 문제예요'}</p>
+                {fix && problemLineOf(n) && <p className="mt-1 line-clamp-1 text-caption text-primary-800">→ {fix}</p>}
                 {head && <p className="mt-1 text-caption text-neutral-600">{head}</p>}
                 <div className="flex items-center justify-between mt-2.5">
                   <span className={`text-micro font-bold rounded-pill px-2 py-0.5 ${n.pass ? 'bg-success-soft text-success' : 'bg-primary-100 text-primary-700'}`}>{n.pass ? '복습 완료' : isReviewableNote(n) ? '복습 필요' : '복습 대기'}</span>

@@ -70,7 +70,7 @@ export function RequestsList({ onBack, onWrite, onOpenItem }: { onBack: () => vo
       <p className="text-caption text-neutral-600 -mt-2 mb-3 px-0.5">필요한 자료를 적어 두면, 멘토가 참고해서 자료를 올려요</p>
       <div className="flex bg-primary-200 rounded-control p-1 mb-3">
         {([['all', `전체 ${rows?.length ?? 0}`], ['mine', `내 요청 ${mineCount}`]] as const).map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)} className={`flex-1 py-2 rounded-[11px] text-caption font-bold ${tab === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{l}</button>
+          <button key={k} onClick={() => setTab(k)} className={`flex-1 py-2 rounded-control text-caption font-bold ${tab === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{l}</button>
         ))}
       </div>
       <CatChips cat={cat} setCat={setCat} />
@@ -81,10 +81,10 @@ export function RequestsList({ onBack, onWrite, onOpenItem }: { onBack: () => vo
           {shown.map((r) => {
             const done = r.status === 'fulfilled' || r.items.length > 0;
             return (
-              <div key={r.id} className="px-[18px] py-4">
+              <div key={r.id} className="px-4 py-4">
                 <div className="flex items-start gap-2">
                   <p className="flex-1 text-section font-bold text-neutral-900">{r.title}</p>
-                  <span className={`shrink-0 text-micro font-bold rounded-lg px-2 py-[3px] ${done ? 'text-success bg-success-soft' : 'text-primary-600 bg-primary-100'}`}>{done ? '자료 올라옴' : '요청 중'}</span>
+                  <span className={`shrink-0 text-micro font-bold rounded-lg px-2 py-1 ${done ? 'text-success bg-success-soft' : 'text-primary-600 bg-primary-100'}`}>{done ? '자료 올라옴' : '요청 중'}</span>
                 </div>
                 <p className="text-caption text-neutral-600 mt-0.5">{[r.category, r.school, r.mine ? '내 요청' : null].filter(Boolean).join(' · ')}</p>
                 {r.body && <p className="text-caption text-neutral-600 mt-1 whitespace-pre-line">{r.body}</p>}
@@ -181,10 +181,10 @@ export function MentorRequests({ onBack, onRegister }: { onBack: () => void; onR
       ) : (
         <div className="rounded-card bg-paper divide-y divide-line">
           {shown.map((r) => (
-            <div key={r.id} className="px-[18px] py-4">
+            <div key={r.id} className="px-4 py-4">
               <div className="flex items-start gap-2">
                 <p className="flex-1 text-section font-bold text-neutral-900">{r.title}</p>
-                <span className="shrink-0 text-micro font-bold rounded-lg px-2 py-[3px] text-primary-600 bg-primary-100">{r.vote_count}명 필요</span>
+                <span className="shrink-0 text-micro font-bold rounded-lg px-2 py-1 text-primary-600 bg-primary-100">{r.vote_count}명 필요</span>
               </div>
               <p className="text-caption text-neutral-600 mt-0.5">{r.category}</p>
               {r.body && <p className="text-caption text-neutral-600 mt-1 whitespace-pre-line">{r.body}</p>}

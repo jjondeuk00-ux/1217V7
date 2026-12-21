@@ -35,7 +35,7 @@ export function NoteHeader({ sub, step, onBack, right }: { sub: string; step: 1 
           <div key={n} role={n === 1 && step === 2 && onBack ? 'button' : undefined} tabIndex={n === 1 && step === 2 && onBack ? 0 : undefined}
             onClick={n === 1 && step === 2 && onBack ? onBack : undefined}
             onKeyDown={n === 1 && step === 2 && onBack ? (e) => { if (e.key === 'Enter' || e.key === ' ') onBack(); } : undefined}
-            className={`flex items-center justify-center gap-2 rounded-[11px] px-3 py-2 ${step === n ? 'bg-paper text-primary-800' : 'text-neutral-600'} ${n === 1 && step === 2 && onBack ? 'cursor-pointer hover:bg-paper/60' : ''}`}>
+            className={`flex items-center justify-center gap-2 rounded-control px-3 py-2 ${step === n ? 'bg-paper text-primary-800' : 'text-neutral-600'} ${n === 1 && step === 2 && onBack ? 'cursor-pointer hover:bg-paper/60' : ''}`}>
             <span className={`w-5 h-5 rounded-full text-micro font-bold flex items-center justify-center ${step === n ? 'bg-primary-100 text-primary-600' : 'bg-paper/60 text-neutral-500'}`}>{n}</span>
             <span className="text-body font-bold">{l}</span>
           </div>
@@ -103,7 +103,7 @@ export function ThoughtForm({ area, thought, onThought, causes, onCauses, causeO
           <div className="mt-3 rounded-xl bg-neutral-100 px-3 py-2.5">
             <p className="text-caption font-bold text-primary-800">내가 본 단서</p>
             {clueText && clueText.trim() && (
-              <div className="mt-1.5 max-h-48 overflow-y-auto overscroll-contain rounded-[12px] bg-paper px-3 py-2.5">
+              <div className="mt-1.5 max-h-48 overflow-y-auto overscroll-contain rounded-control bg-paper px-3 py-2.5">
                 <ClueText text={clueText} onWord={(w) => onClues((clues || []).includes(w) ? (clues || []).filter((x) => x !== w) : [...(clues || []), w].slice(0, 12))} marked={clues} />
               </div>
             )}
@@ -264,7 +264,7 @@ export function CorrectionStep({ noteId, isMath = false, thought, causes, initia
       <div className="rounded-card bg-paper p-4">
         <p className="text-caption font-bold text-primary-800">교정 한 줄 <span className="font-medium text-neutral-600">(복습할 때 이 문장이 다시 나와요)</span></p>
         {editLine ? (
-          <textarea autoFocus rows={2} value={oneLine} onChange={(e) => setOneLine(e.target.value)} placeholder="다음에 같은 문제를 만나면 무엇부터 볼지 내 말로 적어 주세요"
+          <textarea aria-label="다음에 볼 것" autoFocus rows={2} value={oneLine} onChange={(e) => setOneLine(e.target.value)} placeholder="다음에 같은 문제를 만나면 무엇부터 볼지 내 말로 적어 주세요"
             className="mt-2 w-full rounded-control bg-neutral-100 px-3 py-2.5 text-body font-bold text-neutral-800 outline-none resize-y" />
         ) : (
           <p className="text-section font-bold text-neutral-800 leading-relaxed mt-1.5">{oneLine || '교정 한 줄을 적어 주세요.'}</p>
@@ -279,7 +279,7 @@ export function CorrectionStep({ noteId, isMath = false, thought, causes, initia
             <div className="mt-2 space-y-1.5">
               {ex.clues.map((c, i) => (
                 <div key={i} className="flex items-start gap-2">
-                  {c.label && <span className="shrink-0 rounded-lg bg-primary-100 px-2 py-[3px] text-micro font-bold text-primary-600">{c.label}</span>}
+                  {c.label && <span className="shrink-0 rounded-lg bg-primary-100 px-2 py-1 text-micro font-bold text-primary-600">{c.label}</span>}
                   <p className="text-body text-neutral-900 leading-relaxed flex-1">{T(c.text)}</p>
                 </div>
               ))}
@@ -317,10 +317,10 @@ export function CorrectionStep({ noteId, isMath = false, thought, causes, initia
       {!isMath && (vocabOpen || !options.length) && (
         <div className={card}>
           <p className="text-body font-bold text-neutral-800">모르는 단어 <span className="text-micro font-medium text-neutral-600">한 줄에 하나 · “word, 뜻”</span></p>
-          <textarea rows={3} value={vocabText} onChange={(e) => setVocabText(e.target.value)} placeholder={'deviation, 이탈·편차\nremission, 완화·면제'}
+          <textarea aria-label="모르는 단어" rows={3} value={vocabText} onChange={(e) => setVocabText(e.target.value)} placeholder={'deviation, 이탈·편차\nremission, 완화·면제'}
             className="mt-2 w-full rounded-control bg-neutral-100 px-3 py-2.5 text-body text-neutral-900 outline-none resize-y" />
           <p className="text-body font-bold text-neutral-800 mt-3">해석이 막혔던 문장 <span className="text-micro font-medium text-neutral-600">한 줄에 한 문장 · 구문 복습장</span></p>
-          <textarea rows={2} value={syntaxText} onChange={(e) => setSyntaxText(e.target.value)} placeholder="해석이 막혔던 영어 문장"
+          <textarea aria-label="해석이 막힌 문장" rows={2} value={syntaxText} onChange={(e) => setSyntaxText(e.target.value)} placeholder="해석이 막혔던 영어 문장"
             className="mt-2 w-full rounded-control bg-neutral-100 px-3 py-2.5 text-body text-neutral-900 outline-none resize-y" />
         </div>
       )}

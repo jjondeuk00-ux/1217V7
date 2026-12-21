@@ -31,7 +31,7 @@ export function LandingPage({ onStart, onLogin }: { onStart: () => void; onLogin
           const Icon = f.icon;
           return (
             <li key={f.t} className="flex items-center gap-3.5 rounded-2xl bg-paper/80 border border-paper px-4 py-3 shadow-card">
-              <span aria-hidden="true" className="inline-flex items-center justify-center size-[38px] rounded-[12px] bg-primary-100 text-primary-600 shrink-0"><Icon size={18} strokeWidth={2} /></span>
+              <span aria-hidden="true" className="inline-flex items-center justify-center size-[38px] rounded-control bg-primary-100 text-primary-600 shrink-0"><Icon size={18} strokeWidth={2} /></span>
               <span className="text-body font-bold text-neutral-900 [text-wrap:balance]">{f.t}</span>
             </li>
           );

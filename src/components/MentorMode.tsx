@@ -7,6 +7,7 @@ import { settlement, won } from '@/lib/pricing';
 import { ConsultRoom, ReportView } from '@/components/ConsultRoom';
 import { LoadingCards } from '@/components/LoadingCards';
 import { MyStudyGroupsCard, MyStudyGroupsScreen, useMyStudyGroups } from '@/components/MyStudyGroups';
+import { useConsultHistory, ConsultHistoryRows, ConsultHistoryScreen, ConsultHistoryDetail, type HistReq } from '@/components/ConsultHistory';
 import {
   type Req, type MentorCard,
   PRICE, PRICE_LABEL, TOPICS, STYLE_TAGS, Row, channelOf, stripChannel, loadMentorCards,
@@ -18,10 +19,10 @@ function Card({ children, className = '' }: { children: ReactNode; className?: s
   return <div className={`rounded-card bg-paper p-4 ${className}`}>{children}</div>;
 }
 function PrimaryButton({ children, onClick, disabled, className = '' }: { children: ReactNode; onClick?: () => void; disabled?: boolean; className?: string }) {
-  return <button onClick={onClick} disabled={disabled} className={`w-full py-[15px] rounded-card bg-primary-600 text-white text-section font-bold disabled:opacity-50 inline-flex items-center justify-center gap-1.5 ${className}`}>{children}</button>;
+  return <button onClick={onClick} disabled={disabled} className={`w-full min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold disabled:opacity-50 inline-flex items-center justify-center gap-1.5 ${className}`}>{children}</button>;
 }
 function GhostButton({ children, onClick, disabled, className = '' }: { children: ReactNode; onClick?: () => void; disabled?: boolean; className?: string }) {
-  return <button onClick={onClick} disabled={disabled} className={`w-full py-[15px] rounded-card bg-primary-100 text-primary-800 text-section font-bold disabled:opacity-50 inline-flex items-center justify-center gap-1.5 ${className}`}>{children}</button>;
+  return <button onClick={onClick} disabled={disabled} className={`w-full min-h-action py-3.5 rounded-card bg-primary-100 text-primary-800 text-section font-bold disabled:opacity-50 inline-flex items-center justify-center gap-1.5 ${className}`}>{children}</button>;
 }
 function Chip({ children, on, onClick }: { children: ReactNode; on?: boolean; onClick?: () => void }) {
   const cls = on ? 'bg-primary-600 text-white' : 'bg-primary-100 text-primary-600';
@@ -29,7 +30,7 @@ function Chip({ children, on, onClick }: { children: ReactNode; on?: boolean; on
   return onClick ? <button onClick={onClick} className={base}>{children}</button> : <span className={base}>{children}</span>;
 }
 const DIV = 'divide-y divide-line';
-const BADGE = 'text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-[3px]';
+const BADGE = 'text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-1';
 const SEC = 'text-body font-bold text-neutral-800';
 const INPUT = 'w-full mt-1.5 rounded-control bg-neutral-100 px-3.5 py-3 text-body text-neutral-900 outline-none border border-transparent focus:border-primary-400';
 const BigStat = ({ v, l }: { v: string; l: string }) => <div className="min-w-0"><p className="text-hero font-bold leading-tight text-neutral-900">{v}</p><p className="text-micro text-neutral-600 mt-0.5">{l}</p></div>;
@@ -39,7 +40,9 @@ const BigStat = ({ v, l }: { v: string; l: string }) => <div className="min-w-0"
 // 테이블·컬럼이 없으면 해당 부분만 숨기고 기존처럼 바로 상담 요청에 지원할 수 있다.
 
 type VStatus = 'unavailable' | 'none' | 'pending' | 'approved' | 'rejected';
-type MView = { k: 'home' } | { k: 'verify' } | { k: 'wait' } | { k: 'profile' } | { k: 'detail'; req: Req } | { k: 'room'; roomId: string } | { k: 'report'; req: Req } | { k: 'groups'; code?: string };
+type HistFrom = 'home' | 'history';
+type MView = { k: 'home' } | { k: 'verify' } | { k: 'wait' } | { k: 'profile' } | { k: 'detail'; req: Req } | { k: 'room'; roomId: string; back?: MView } | { k: 'report'; req: Req; back?: MView } | { k: 'groups'; code?: string }
+  | { k: 'history' } | { k: 'hdetail'; req: HistReq; name: string; from: HistFrom };
 
 type Brief = {
   preferred_slots?: string[] | null; base_level?: string | null; study_mode?: string | null; study_months?: number | null;
@@ -69,6 +72,7 @@ export function MentorConsult({ onOpenChat, onOpenCommunity }: { onOpenChat: () 
   const [loadErr, setLoadErr] = useState(false);
   const [toast, setToast] = useState('');
   const passKey = `consult_pass_${uid}`;
+  const hist = useConsultHistory(uid, view.k === 'home' ? 'home' : 'away'); // 내가 맡은 상담 내역 (홈으로 돌아올 때 새로 읽기)
 
   const load = useCallback(async () => {
     if (!uid) return;
@@ -140,8 +144,11 @@ export function MentorConsult({ onOpenChat, onOpenCommunity }: { onOpenChat: () 
   if (view.k === 'wait') return <WaitScreen status={vs} reason={rejectReason} onBack={() => setView({ k: 'home' })} onProfile={() => setView({ k: 'profile' })} onRetry={() => setView({ k: 'verify' })} />;
   if (view.k === 'profile') return <ProfileEditScreen onBack={() => setView({ k: 'home' })} />;
   if (view.k === 'detail') return <RequestDetail req={view.req} offered={offered.has(view.req.id)} needVerify={needVerify} onBack={() => setView({ k: 'home' })} onAccept={() => accept(view.req)} onPass={() => pass(view.req)} onVerify={() => setView({ k: vs === 'pending' ? 'wait' : 'verify' })} />;
-  if (view.k === 'room') return <ConsultRoom roomId={view.roomId} onBack={() => { setView({ k: 'home' }); load(); }} />;
-  if (view.k === 'report') return <ReportView req={view.req} viewer="mentor" onBack={() => setView({ k: 'home' })} />;
+  if (view.k === 'room') return <ConsultRoom roomId={view.roomId} onBack={() => { setView(view.back || { k: 'home' }); load(); }} />;
+  if (view.k === 'report') return <ReportView req={view.req} viewer="mentor" onBack={() => setView(view.back || { k: 'home' })} />;
+  if (view.k === 'history') return <ConsultHistoryScreen mentorId={uid || ''} onBack={() => setView({ k: 'home' })} onOpen={(req, name) => setView({ k: 'hdetail', req, name, from: 'history' })} />;
+  if (view.k === 'hdetail') return <ConsultHistoryDetail req={view.req} viewer="mentor" studentName={view.name} onBack={() => setView(view.from === 'history' ? { k: 'history' } : { k: 'home' })}
+    onOpenRoom={(roomId) => setView({ k: 'room', roomId, back: view })} onOpenReport={() => setView({ k: 'report', req: view.req, back: view })} />;
   if (view.k === 'groups') return <MyStudyGroupsScreen groups={groups} all={isOp} initialCode={view.code} onBack={() => setView({ k: 'home' })} />;
 
   if (loading) return <LoadingCards />;
@@ -183,7 +190,7 @@ export function MentorConsult({ onOpenChat, onOpenCommunity }: { onOpenChat: () 
             <p className="text-caption text-neutral-600 mt-0.5">원할 때만 켜 두면 돼요</p>
           </div>
           <button onClick={toggleOpen} role="switch" aria-checked={consultOpen} aria-label="상담 받기"
-            className={`relative w-[52px] h-[30px] rounded-full transition-colors ${consultOpen ? 'bg-primary-600' : 'bg-[#ddd6e8]'}`}>
+            className={`relative w-[52px] h-[30px] rounded-full transition-colors ${consultOpen ? 'bg-primary-600' : 'bg-neutral-300'}`}>
             <span className={`absolute top-[3px] w-6 h-6 rounded-full bg-paper transition-all ${consultOpen ? 'left-[25px]' : 'left-[3px]'}`} />
           </button>
         </Card>
@@ -260,13 +267,24 @@ export function MentorConsult({ onOpenChat, onOpenCommunity }: { onOpenChat: () 
         </div>
       )}
 
+      {/* 상담 내역: 내가 맡은 상담을 눌러 요청 내용·일정·후기·대화를 다시 봐요 */}
+      <Card>
+        <div className="flex items-center mb-1">
+          <p className="flex-1 text-section font-bold text-neutral-900">상담 내역 {hist.rows && <span className="text-neutral-500 font-medium">{hist.rows.length}</span>}</p>
+          {hist.rows && hist.rows.length > 3 && <button onClick={() => setView({ k: 'history' })} className="min-h-touch px-1 text-caption font-bold text-primary-600">전체 보기</button>}
+        </div>
+        {hist.rows === null ? <p className="text-caption text-neutral-600 py-2">불러오는 중이에요</p>
+          : hist.rows.length === 0 ? <p className="text-caption text-neutral-600 py-2">아직 맡은 상담이 없어요. 학생이 나를 멘토로 고르면 여기에 쌓이고, 눌러서 내용을 다시 볼 수 있어요.</p>
+          : <ConsultHistoryRows rows={hist.rows} names={hist.names} limit={3} onOpen={(r) => setView({ k: 'hdetail', req: r, name: (r.student_id && hist.names[r.student_id]) || '멘티', from: 'home' })} />}
+      </Card>
+
       <MyStudyGroupsCard groups={groups} all={isOp} onOpen={(code) => setView({ k: 'groups', code })} />
 
       <Card>
         <p className="text-section font-bold text-neutral-900 mb-3">이번 달 현황</p>
         <div className="grid grid-cols-2 gap-3">
           {doneThisMonth !== null && (
-            <BigStat v={`${doneThisMonth}건`} l="완료한 상담" />
+            <button onClick={() => setView({ k: 'history' })} className="text-left" aria-label={`이번 달 완료한 상담 ${doneThisMonth}건, 상담 내역 보기`}><BigStat v={`${doneThisMonth}건`} l="완료한 상담" /></button>
           )}
           {upcoming !== null
             ? <BigStat v={`${upcoming}건`} l="예정된 상담" />
@@ -405,23 +423,23 @@ function VerifyScreen({ onBack, onDone }: { onBack: () => void; onDone: () => vo
       <ScreenHeader title="합격자 인증" sub="인증을 마친 멘토만 상담을 할 수 있어요" onBack={onBack} />
       <div className="flex gap-1 p-1 rounded-control bg-primary-200">
         {['합격 정보', '서류 인증', '검토'].map((t, i) => (
-          <span key={t} className={`flex-1 text-center px-2 py-2 rounded-[11px] text-micro font-bold ${step === i + 1 ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{i + 1} {t}</span>
+          <span key={t} className={`flex-1 text-center px-2 py-2 rounded-control text-micro font-bold ${step === i + 1 ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{i + 1} {t}</span>
         ))}
       </div>
       <Card className="space-y-4">
         <p className="text-section font-bold text-neutral-900">합격 정보</p>
-        <div><span className={label}>합격 대학 · 학과</span><input value={schoolDept} onChange={e => setSchoolDept(e.target.value)} placeholder="예: ○○대학교 경영학과" className={sel} /></div>
+        <div><span className={label}>합격 대학 · 학과</span><input aria-label="합격 대학·학과" value={schoolDept} onChange={e => setSchoolDept(e.target.value)} placeholder="예: ○○대학교 경영학과" className={sel} /></div>
         <div className="grid grid-cols-2 gap-2">
-          <div><span className={label}>합격 학년도</span><select value={year} onChange={e => setYear(Number(e.target.value))} className={sel}>{YEARS.map(y => <option key={y} value={y}>{y}학년도</option>)}</select></div>
-          <div><span className={label}>전형</span><select value={admit} onChange={e => setAdmit(e.target.value)} className={sel}>{ADMIT_TYPES.map(t => <option key={t}>{t}</option>)}</select></div>
+          <div><span className={label}>합격 학년도</span><select aria-label="합격 학년도" value={year} onChange={e => setYear(Number(e.target.value))} className={sel}>{YEARS.map(y => <option key={y} value={y}>{y}학년도</option>)}</select></div>
+          <div><span className={label}>전형</span><select aria-label="전형" value={admit} onChange={e => setAdmit(e.target.value)} className={sel}>{ADMIT_TYPES.map(t => <option key={t}>{t}</option>)}</select></div>
         </div>
-        <div><span className={label}>전적대 (멘티에게는 유형만 보여요)</span><select value={prev} onChange={e => setPrev(e.target.value)} className={sel}>{PREV_TYPES.map(t => <option key={t}>{t}</option>)}</select></div>
+        <div><span className={label}>전적대 (멘티에게는 유형만 보여요)</span><select aria-label="전적대 유형" value={prev} onChange={e => setPrev(e.target.value)} className={sel}>{PREV_TYPES.map(t => <option key={t}>{t}</option>)}</select></div>
       </Card>
       <Card className="space-y-2.5">
         <p className="text-section font-bold text-neutral-900">인증 서류 올리기</p>
         <p className="text-caption text-neutral-600">아래 중 하나를 올려 주세요.</p>
         <input ref={fileRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={e => { setFile(e.target.files?.[0] ?? null); e.target.value = ''; }} />
-        <button onClick={() => fileRef.current?.click()} className="w-full rounded-control border-[1.5px] border-dashed border-[#b9a3e8] bg-primary-100 py-5 text-center">
+        <button onClick={() => fileRef.current?.click()} className="w-full rounded-control border-[1.5px] border-dashed border-primary-400 bg-primary-100 py-5 text-center">
           {file
             ? <span className="inline-flex items-center gap-1.5 text-body font-bold text-primary-600"><FileText size={16} /> {file.name}</span>
             : <span className="inline-flex items-center gap-1.5 text-body font-bold text-primary-600"><Upload size={16} /> 파일 선택</span>}
@@ -432,7 +450,7 @@ function VerifyScreen({ onBack, onDone }: { onBack: () => void; onDone: () => vo
       </Card>
       <Card>
         <p className="text-section font-bold text-neutral-900 mb-1.5">검토 상태</p>
-        <StatusRow c="#3d8f61" t="서류 제출" r={file ? '준비됨' : '대기'} />
+        <StatusRow c="#217049" t="서류 제출" r={file ? '준비됨' : '대기'} />
         <StatusRow c="#734db8" t="운영진 확인" r="1~2일 걸려요" />
         <StatusRow c="#a39bb5" t="인증 배지 발급" r="대기" />
       </Card>
@@ -460,7 +478,7 @@ function WaitScreen({ status, reason, onBack, onProfile, onRetry }: { status: VS
       <Card>
         <p className="text-section font-bold text-neutral-900">{rejected ? '서류를 다시 올려 주세요' : status === 'approved' ? '합격자 인증이 끝났어요' : '서류를 확인하고 있어요'}</p>
         <p className="text-caption text-neutral-600 mt-1 mb-3">{rejected ? (reason || '사유는 알림에서 확인해 주세요.') : '보통 1~2일 걸려요. 확인이 끝나면 알림으로 알려 드릴게요.'}</p>
-        <StatusRow c="#3d8f61" t="서류 제출" r="완료" />
+        <StatusRow c="#217049" t="서류 제출" r="완료" />
         <StatusRow c="#734db8" t="운영진 확인" r={rejected ? '보완 필요' : status === 'approved' ? '완료' : '진행 중'} />
         <StatusRow c="#a39bb5" t="인증 배지 발급" r={status === 'approved' ? '완료' : '대기'} />
       </Card>
@@ -564,14 +582,14 @@ function ProfileEditScreen({ onBack }: { onBack: () => void }) {
       </Card>
       <Card>
         <p className="text-section font-bold text-neutral-900 mb-1">상담 스타일 · 한 줄 소개</p>
-        <textarea value={intro} onChange={e => setIntro(e.target.value)} rows={3}
+        <textarea aria-label="상담 스타일·한 줄 소개" value={intro} onChange={e => setIntro(e.target.value)} rows={3}
           placeholder="예: 현실적으로 말해 주는 편이에요. 지금 점수에서 가능한 학교와 남은 기간에 할 수 있는 양부터 같이 따져 봐요."
           className={`${INPUT} resize-none`} />
       </Card>
       <Card>
         <p className="text-section font-bold text-neutral-900 mb-1">합격 수기</p>
         <p className="text-micro text-neutral-500 mb-2">멘토 프로필과 마켓 자료 상세에 보여요. 어떻게 준비했고 무엇이 효과 있었는지 적어 주세요.</p>
-        <textarea value={story} onChange={e => setStory(e.target.value.slice(0, 3000))} rows={7}
+        <textarea aria-label="합격 수기" value={story} onChange={e => setStory(e.target.value.slice(0, 3000))} rows={7}
           placeholder="예: 6월에 토익 650으로 시작했어요. 처음 석 달은 단어와 구문만 했고, 9월부터 목표 학교 기출을 주 2회 시간 재고 풀었어요. 틀린 문제는 왜 틀렸는지 한 줄씩 적었어요."
           className={`${INPUT} resize-y`} />
         <p className="text-micro text-neutral-500 text-right mt-1">{story.length}/3000</p>

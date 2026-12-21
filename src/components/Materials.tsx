@@ -12,7 +12,7 @@ export function Materials() {
           <button
             key={id}
             onClick={() => setTab(id)}
-            className={`flex-1 text-sm font-bold py-2.5 rounded-xl border transition-colors ${
+            className={`flex-1 text-caption font-bold py-2.5 rounded-xl border transition-colors ${
               tab === id ? 'bg-primary-600 text-white border-primary-600' : 'bg-paper text-neutral-600 border-line'
             }`}
           >

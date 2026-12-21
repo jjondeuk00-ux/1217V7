@@ -24,7 +24,7 @@ type Cmp = {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-[#f6f8f6] px-2 py-1.5 text-center">
+    <div className="rounded-lg bg-neutral-50 px-2 py-1.5 text-center">
       <p className="text-micro text-neutral-500 font-semibold">{label}</p>
       <p className="text-caption font-extrabold text-neutral-800">{value}</p>
     </div>
@@ -64,7 +64,7 @@ export function PeerCompare() {
       </div>
 
       {data.insufficient ? (
-        <p className="text-micro text-neutral-500 leading-relaxed bg-[#f6f8f6] rounded-lg px-3 py-2">
+        <p className="text-micro text-neutral-500 leading-relaxed bg-neutral-50 rounded-lg px-3 py-2">
           {line
             ? `${line} 라인 또래 데이터가 아직 쌓이는 중이야 (${data.n ?? 0}명). 더 모이면 여기에 '평균 대비·상위 %'가 떠.`
             : '목표 대학을 설정하면 같은 라인 또래와 비교해줄게.'}

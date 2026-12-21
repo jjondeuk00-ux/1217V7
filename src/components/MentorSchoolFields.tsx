@@ -9,8 +9,8 @@ export function MentorSchoolFields({ value, onChange }: {
   const schools = REGIONS.find(r => r.name === value.region)?.schools ?? [];
   const depts = value.track === '문과' || value.track === '이과' ? DEPARTMENTS[value.track as Track] : [];
 
-  const selCls = 'w-full border border-[#e4def0] rounded-[12px] px-3 py-2.5 text-sm text-neutral-900 outline-none focus:border-primary-600 bg-paper disabled:bg-primary-50 disabled:text-neutral-500';
-  const labelCls = 'block text-xs font-bold text-neutral-600 mb-1.5';
+  const selCls = 'w-full border border-neutral-300 rounded-control px-3 py-2.5 text-caption text-neutral-900 outline-none focus:border-primary-600 bg-paper disabled:bg-primary-50 disabled:text-neutral-500';
+  const labelCls = 'block text-micro font-bold text-neutral-600 mb-1.5';
 
   return (
     <div className="space-y-3 rounded-control bg-primary-50 p-3">
@@ -18,7 +18,7 @@ export function MentorSchoolFields({ value, onChange }: {
 
       <div>
         <label className={labelCls}>지역</label>
-        <select
+        <select aria-label="지역"
           className={selCls}
           value={value.region}
           onChange={e => onChange({ ...value, region: e.target.value, school: '' })}
@@ -30,7 +30,7 @@ export function MentorSchoolFields({ value, onChange }: {
 
       <div>
         <label className={labelCls}>학교 <span className="font-normal text-neutral-600">(편입 시행 학교)</span></label>
-        <select
+        <select aria-label="학교"
           className={selCls}
           value={value.school}
           disabled={!value.region}
@@ -43,7 +43,7 @@ export function MentorSchoolFields({ value, onChange }: {
 
       <div>
         <label className={labelCls}>계열</label>
-        <select
+        <select aria-label="계열"
           className={selCls}
           value={value.track}
           onChange={e => onChange({ ...value, track: e.target.value, department: '' })}
@@ -55,7 +55,7 @@ export function MentorSchoolFields({ value, onChange }: {
 
       <div>
         <label className={labelCls}>학과</label>
-        <select
+        <select aria-label="학과"
           className={selCls}
           value={value.department}
           disabled={!value.track}

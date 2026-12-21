@@ -47,7 +47,7 @@ export function GuidedReading({
     if (error || !data?.plan) {
       // AI가 형식을 못 맞추는 간헐적 실패가 있어 한 번 자동 재시도
       if (attempt < 1) return generate(rev, attempt + 1);
-      let msg = '훈련 계획을 못 받았어. 다시 시도해.';
+      let msg = '훈련 계획을 받지 못했어요. 다시 시도해 주세요.';
       try { const ctx = (error as { context?: Response })?.context; if (ctx?.json) { const j = await ctx.json(); if (j?.error) msg = j.error; } } catch { /* keep */ }
       setErr(msg); setBooting(false); return;
     }
@@ -116,8 +116,8 @@ export function GuidedReading({
     marks.forEach((m, i) => {
       if (m.start > cur) nodes.push(<span key={`t${i}`}>{P.slice(cur, m.start)}</span>);
       const cls = m.type === 'box'
-        ? (m.active ? 'rounded-[3px] bg-yellow-100 shadow-[inset_0_0_0_2px_#a58ad6] px-0.5' : 'rounded-[3px] shadow-[inset_0_0_0_1.5px_#e0d5f3] px-0.5')
-        : (m.active ? 'border-b-[3px] border-red-400 font-semibold' : 'border-b-2 border-primary-400');
+        ? (m.active ? 'rounded bg-yellow-100 shadow-[inset_0_0_0_2px_#a58ad6] px-0.5' : 'rounded shadow-[inset_0_0_0_1.5px_#e0d5f3] px-0.5')
+        : (m.active ? 'border-b-[3px] border-danger/60 font-semibold' : 'border-b-2 border-primary-400');
       nodes.push(<span key={`m${i}`} ref={m.active ? activeRef : undefined} className={cls}>{P.slice(m.start, m.end)}</span>);
       cur = m.end;
     });
@@ -160,21 +160,21 @@ export function GuidedReading({
         </div>
       ) : err ? (
         <div className="text-center py-10">
-          <p className="text-caption text-red-500 mb-3">{err}</p>
-          <button onClick={() => generate(reviews || 1)} className="text-xs font-bold text-white bg-primary-600 rounded-lg px-4 py-2">다시 시도</button>
+          <p className="text-caption text-danger mb-3">{err}</p>
+          <button onClick={() => generate(reviews || 1)} className="text-micro font-bold text-white bg-primary-600 rounded-lg px-4 py-2">다시 시도</button>
         </div>
       ) : plan ? (
         <>
           {/* 진행 표시 */}
           <div className="flex items-center gap-1.5 mb-2">
             {plan.steps.map((_, i) => (
-              <span key={i} className={`h-1.5 flex-1 rounded-full ${i < idx ? 'bg-primary-600' : i === idx ? 'bg-primary-600' : 'bg-[#e8ebe5]'}`} />
+              <span key={i} className={`h-1.5 flex-1 rounded-full ${i < idx ? 'bg-primary-600' : i === idx ? 'bg-primary-600' : 'bg-neutral-100'}`} />
             ))}
           </div>
 
           {/* 시험지 지문 */}
           <div
-            className="rounded-xl border border-line bg-[#fbfaf5] px-4 py-4 max-h-[46vh] overflow-y-auto text-[#20242b]"
+            className="rounded-xl border border-line bg-neutral-50 px-4 py-4 max-h-[46vh] overflow-y-auto text-[#20242b]"
             style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 16, lineHeight: 1.95, letterSpacing: '0.01em' }}
           >
             {plan.question && <p className="text-caption font-sans font-bold text-neutral-600 mb-2 pb-2 border-b border-dashed border-line">Q. {plan.question}</p>}
@@ -213,13 +213,13 @@ export function GuidedReading({
                             disabled={revealed}
                             className={`text-left text-body rounded-xl border px-3 py-2 transition-colors disabled:cursor-default ${
                               state === 'right' ? 'border-primary-600 bg-primary-100 text-primary-800 font-semibold'
-                                : state === 'wrong' ? 'border-red-300 bg-danger-soft text-red-600'
+                                : state === 'wrong' ? 'border-danger/30 bg-danger-soft text-danger'
                                 : 'border-line bg-paper text-neutral-800 hover:border-primary-500'
                             }`}
                           >
                             <span className="font-bold mr-1">{'①②③④⑤'[i] || '•'}</span>{o}
                             {revealed && isAns && <Check size={14} className="inline ml-1 text-primary-800" />}
-                            {revealed && picked && !isAns && <X size={14} className="inline ml-1 text-red-500" />}
+                            {revealed && picked && !isAns && <X size={14} className="inline ml-1 text-danger" />}
                           </button>
                         );
                       })}
@@ -227,12 +227,12 @@ export function GuidedReading({
                   ) : (
                     // 주관식(스스로 사고): 짧게 적고 확인 → 근거 공개
                     <div className="mt-2">
-                      <textarea
+                      <textarea aria-label="내 생각"
                         value={openAns} onChange={e => setOpenAns(e.target.value)} rows={2}
-                        placeholder="여기서만큼은 직접 생각해서 짧게 적어봐" disabled={revealed}
+                        placeholder="여기서는 직접 생각해서 짧게 적어 보세요" disabled={revealed}
                         className="w-full text-body border border-line rounded-xl px-3 py-2 outline-none resize-none focus:border-primary-500 disabled:bg-primary-100"
                       />
-                      {!revealed && <button onClick={revealOpen} className="mt-1.5 text-xs font-bold text-white bg-primary-600 rounded-lg px-4 py-1.5">확인</button>}
+                      {!revealed && <button onClick={revealOpen} className="mt-1.5 text-micro font-bold text-white bg-primary-600 rounded-lg px-4 py-1.5">확인</button>}
                     </div>
                   )}
 
@@ -240,7 +240,7 @@ export function GuidedReading({
                   {revealed && (
                     <div className="mt-2.5 rounded-xl bg-primary-100 px-3 py-2">
                       {step.options?.length > 0 && step.answer >= 0 && (
-                        <p className={`text-caption font-bold mb-0.5 ${correct ? 'text-primary-800' : 'text-red-500'}`}>{correct ? '정답이야 👍' : '아쉽지만 오답'}</p>
+                        <p className={`text-caption font-bold mb-0.5 ${correct ? 'text-primary-800' : 'text-danger'}`}>{correct ? '정답이야 👍' : '아쉽지만 오답'}</p>
                       )}
                       {step.explain && <p className="text-caption text-neutral-600 leading-relaxed">{step.explain}</p>}
                       <button onClick={next} className="mt-2 inline-flex items-center gap-1 text-caption font-bold text-white bg-primary-600 rounded-lg px-4 py-1.5 hover:bg-primary-600">
@@ -257,10 +257,10 @@ export function GuidedReading({
           {done && (
             <div className="mt-3 rounded-2xl border border-primary-200 bg-primary-100 p-3.5">
               <p className="text-caption font-extrabold text-primary-800 mb-1.5">✅ 오늘 핵심 사고</p>
-              <p className="text-body text-neutral-800 whitespace-pre-wrap leading-relaxed">{plan.summary || '방향 신호와 글 구조를 중심으로 다시 떠올려봐.'}</p>
+              <p className="text-body text-neutral-800 whitespace-pre-wrap leading-relaxed">{plan.summary || '방향 신호와 글 구조를 중심으로 다시 떠올려 보세요.'}</p>
               <div className="flex gap-2 mt-3">
-                <button onClick={() => { setDone(false); setIdx(0); setChosen(null); setRevealed(false); }} className="text-xs font-bold text-primary-800 border border-primary-200 rounded-lg px-3 py-1.5 hover:bg-primary-100">처음부터 다시 보기</button>
-                <button onClick={onBack} className="text-xs font-bold text-white bg-primary-600 rounded-lg px-4 py-1.5 hover:bg-primary-600">문제 목록으로</button>
+                <button onClick={() => { setDone(false); setIdx(0); setChosen(null); setRevealed(false); }} className="text-micro font-bold text-primary-800 border border-primary-200 rounded-lg px-3 py-1.5 hover:bg-primary-100">처음부터 다시 보기</button>
+                <button onClick={onBack} className="text-micro font-bold text-white bg-primary-600 rounded-lg px-4 py-1.5 hover:bg-primary-600">문제 목록으로</button>
               </div>
             </div>
           )}

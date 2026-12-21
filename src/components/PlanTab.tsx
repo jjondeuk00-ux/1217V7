@@ -58,7 +58,7 @@ type Sheet = null | { kind: 'add'; date: string } | { kind: 'lectureNew' };
 
 const cardCls = 'rounded-card bg-paper';
 const addBtnCls = 'w-full flex items-center justify-center gap-1.5 rounded-2xl bg-primary-100 py-3.5 text-body font-bold text-primary-800 hover:bg-primary-200 transition-colors';
-const primaryBtn = 'w-full py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold';
+const primaryBtn = 'w-full min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold';
 const shortSchool = (s: string) => s.replace(/여자대학교$/, '여대').replace(/대학교$/, '대');
 
 export function PlanTab({ notes, onOpenReview, onOpenExam, targetReq, onTargetOpened }: { notes?: Note[]; onOpenReview?: () => void; onOpenExam?: (title?: string) => void; targetReq?: number; onTargetOpened?: () => void } = {}) {
@@ -187,7 +187,7 @@ export function PlanTab({ notes, onOpenReview, onOpenExam, targetReq, onTargetOp
       )}
 
       {/* 1차 탭: 내 플랜 / 편입 일정(공식 달력) — 플랜 들어가면 바로 보이게 */}
-      <div className="mb-4 grid grid-cols-2 border-b border-line" aria-label="플랜 보기">
+      <div className="kk-hubtabs mb-4 grid grid-cols-2 border-b border-line" aria-label="플랜 보기">
         {([['myplan', '내 플랜'], ['official', '편입 일정']] as [TopTab, string][]).map(([id, label]) => (
           <button key={id} onClick={() => setTopTab(id)} aria-pressed={topTab === id}
             className={`min-h-touch border-b-2 text-body font-bold transition-colors ${topTab === id ? 'border-primary-600 text-primary-800' : 'border-transparent text-neutral-600'}`}>
@@ -271,11 +271,11 @@ export function PlanTab({ notes, onOpenReview, onOpenExam, targetReq, onTargetOp
 function FirstPlan({ onRecommend, onAdd }: { onRecommend: () => void; onAdd: () => void }) {
   return (
     <div className="flex flex-col items-center text-center pt-14 pb-6 px-2">
-      <CalendarPlus size={52} strokeWidth={1.5} className="text-[#b9a3e8] mb-4" />
+      <CalendarPlus size={52} strokeWidth={1.5} className="text-primary-400 mb-4" />
       <p className="text-section font-bold text-neutral-900">첫 플랜을 만들어 볼까요?</p>
       <p className="text-body text-neutral-600 mt-2 leading-relaxed max-w-[330px]">듣는 인강과 수강 기간을 알려 주면 주간 플랜을 먼저 짜 드려요. 마음에 안 들면 바로 고칠 수 있어요.</p>
       <button onClick={onRecommend} className={`${primaryBtn} mt-7`}>추천 플랜 받기</button>
-      <button onClick={onAdd} className="w-full mt-2.5 py-[15px] rounded-2xl bg-primary-100 text-primary-800 text-section font-bold">할 일 직접 추가</button>
+      <button onClick={onAdd} className="w-full mt-2.5 min-h-action py-3.5 rounded-2xl bg-primary-100 text-primary-800 text-section font-bold">할 일 직접 추가</button>
     </div>
   );
 }
@@ -317,7 +317,7 @@ function DayView({ today, sel, setSel, allTasks, dday, editing, notes, onOpenRev
     const ts = allTasks.filter((t) => t.due_date === d); if (!ts.length) return 'none';
     const dn = ts.filter((t) => t.done).length; return dn === ts.length ? 'done' : dn > 0 || ts.some((t) => t.status === 'partial') ? 'part' : d < today ? 'miss' : 'todo';
   };
-  const dotCls: Record<string, string> = { done: 'bg-success', part: 'bg-[#b9a3e8]', miss: 'bg-primary-600', todo: 'bg-[#e5d9f5]', none: 'bg-transparent' };
+  const dotCls: Record<string, string> = { done: 'bg-success', part: 'bg-primary-400', miss: 'bg-primary-600', todo: 'bg-primary-200', none: 'bg-transparent' };
 
   // 밀린 할 일 → 보강일로 옮기기 / 되돌리기
   const makeup = getMakeupDay();
@@ -397,8 +397,8 @@ function DayView({ today, sel, setSel, allTasks, dday, editing, notes, onOpenRev
               </button>
               <span className="flex-1 min-w-0">
                 <span className="flex items-center gap-1.5 mb-1">
-                  <span className="px-1.5 py-[1px] rounded-md text-micro font-bold" style={{ background: bg, color: fg }}>{tag}</span>
-                  {t.status === 'partial' && !t.done && <span className="px-1.5 py-[1px] rounded-md text-micro font-bold bg-primary-100 text-primary-600">일부</span>}
+                  <span className="px-1.5 py-px rounded-md text-micro font-bold" style={{ background: bg, color: fg }}>{tag}</span>
+                  {t.status === 'partial' && !t.done && <span className="px-1.5 py-px rounded-md text-micro font-bold bg-primary-100 text-primary-600">일부</span>}
                 </span>
                 <span className={`block text-section font-bold ${t.done ? 'line-through text-neutral-500' : 'text-neutral-900'}`}>{t.title}</span>
                 {(sub || t.done) && <span className="mt-0.5 block text-caption text-neutral-600">{[sub, t.done ? '끝냈어요' : ''].filter(Boolean).join(' · ')}</span>}
@@ -427,11 +427,11 @@ function DayView({ today, sel, setSel, allTasks, dday, editing, notes, onOpenRev
       {sel === today && review && onOpenReview && (
         <div className={`px-4 py-3.5 ${tasks.length > 0 ? 'border-t border-line' : ''}`}>
           <div className="flex items-center gap-3">
-            <span className={`w-[24px] h-[24px] rounded-[7px] border-2 flex items-center justify-center shrink-0 ${review.total === 0 ? 'bg-primary-600 border-primary-600 text-white' : 'border-primary-300 text-transparent'}`}><Check size={14} strokeWidth={3} /></span>
+            <span className={`w-[24px] h-[24px] rounded-lg border-2 flex items-center justify-center shrink-0 ${review.total === 0 ? 'bg-primary-600 border-primary-600 text-white' : 'border-primary-300 text-transparent'}`}><Check size={14} strokeWidth={3} /></span>
             <span className="flex-1 min-w-0">
               <span className="flex items-center gap-1.5 mb-1">
-                <span className="px-1.5 py-[1px] rounded-md text-micro font-bold bg-primary-100 text-primary-600">복습</span>
-                <span className="px-1.5 py-[1px] rounded-md text-micro font-bold bg-primary-100 text-primary-600">+1알</span>
+                <span className="px-1.5 py-px rounded-md text-micro font-bold bg-primary-100 text-primary-600">복습</span>
+                <span className="px-1.5 py-px rounded-md text-micro font-bold bg-primary-100 text-primary-600">+1알</span>
               </span>
               <span className={`block text-section font-bold truncate ${review.total === 0 ? 'line-through text-neutral-500' : 'text-neutral-900'}`}>{review.total === 0 ? '오늘의 복습' : `오늘의 복습 ${review.total}개`}</span>
               <span className="block text-micro text-neutral-600 truncate mt-0.5">{review.sub}</span>
@@ -560,7 +560,7 @@ function WeekView({ tasks, today, onToggle, onMove, onAdd, official = [], onPick
       </div>
 
       <div className="flex flex-wrap gap-x-3 gap-y-1 px-1 -mt-1">
-        <span className="inline-flex items-center gap-1 text-micro font-medium text-neutral-600"><span className="w-[7px] h-[7px] rounded-full bg-[#b9a3e8]" />내 플랜</span>
+        <span className="inline-flex items-center gap-1 text-micro font-medium text-neutral-600"><span className="w-[7px] h-[7px] rounded-full bg-primary-400" />내 플랜</span>
         <span className="inline-flex items-center gap-1 text-micro font-medium text-neutral-600"><OffMark />편입 공식 일정</span>
       </div>
       <OffList evts={official.filter(e => weekSet.has(e.date))} title="이 주 편입 공식 일정" onPick={onPickOfficial} />
@@ -588,12 +588,12 @@ function WeekView({ tasks, today, onToggle, onMove, onAdd, official = [], onPick
           <div className={`${cardCls} overflow-hidden`}>
             {overdue.map((t, i) => (
               <div key={t.id} className={`flex items-center gap-3 px-4 py-3 ${i > 0 ? 'border-t border-line' : ''}`}>
-                <button onClick={() => onToggle(t)} aria-label="완료" className="w-[22px] h-[22px] rounded-[7px] border-2 border-primary-300 flex items-center justify-center shrink-0 text-transparent hover:border-primary-600"><Check size={13} strokeWidth={3} /></button>
+                <button onClick={() => onToggle(t)} aria-label="완료" className="w-[22px] h-[22px] rounded-lg border-2 border-primary-300 flex items-center justify-center shrink-0 text-transparent hover:border-primary-600"><Check size={13} strokeWidth={3} /></button>
                 <span className="flex-1 min-w-0">
                   <span className="block text-body font-bold text-neutral-900 truncate">{t.title}{t.detail ? ` · ${t.detail.split('\n')[0]}` : ''}</span>
                   <span className="block text-micro text-neutral-600">{t.due_date ? `${mdOf(t.due_date)} ${dowOf(t.due_date)}요일에 못 함` : ''}</span>
                 </span>
-                <span className="shrink-0 px-2 py-[3px] rounded-lg bg-primary-100 text-micro font-bold text-primary-600">{makeupDay}요일</span>
+                <span className="shrink-0 px-2 py-1 rounded-lg bg-primary-100 text-micro font-bold text-primary-600">{makeupDay}요일</span>
               </div>
             ))}
           </div>
@@ -635,7 +635,7 @@ function MonthView({ tasks, today, dday, onToggle, onAdd, onPickDay, official = 
     const ts = tasks.filter((t) => t.due_date === d); if (!ts.length || d > today) return null;
     const dn = ts.filter((t) => t.done).length; return dn === ts.length ? 'done' : dn > 0 || ts.some((t) => t.status === 'partial') ? 'part' : 'miss';
   };
-  const dot: Record<string, string> = { done: 'bg-success', part: 'bg-[#b9a3e8]', miss: 'bg-[#f0d0d0]' };
+  const dot: Record<string, string> = { done: 'bg-success', part: 'bg-primary-400', miss: 'bg-danger/30' };
   const studied = cells.filter((d) => d.slice(0, 7) === ym && (stateOf(d) === 'done' || stateOf(d) === 'part')).length;
   let streak = 0;
   for (let d = today, i = 0; i < 400; d = addDays(d, -1), i++) {
@@ -660,7 +660,7 @@ function MonthView({ tasks, today, dday, onToggle, onAdd, onPickDay, official = 
             const inMonth = d.slice(0, 7) === ym; const isT = d === today; const st = inMonth ? stateOf(d) : null;
             return (
               <button key={d} onClick={() => onPickDay(d)} className={`mx-auto w-10 h-11 rounded-xl flex flex-col items-center justify-center gap-1 ${isT ? 'bg-primary-600' : ''}`}>
-                <span className={`text-body ${isT ? 'font-bold text-white' : !inMonth ? 'font-medium text-[#cfc9da]' : i % 7 === 6 ? 'font-medium text-primary-600' : 'font-medium text-neutral-800'}`}>{Number(d.slice(8))}</span>
+                <span className={`text-body ${isT ? 'font-bold text-white' : !inMonth ? 'font-medium text-neutral-500' : i % 7 === 6 ? 'font-medium text-primary-600' : 'font-medium text-neutral-800'}`}>{Number(d.slice(8))}</span>
                 <span className="flex items-center gap-1 h-[7px]">
                   <span className={`w-1.5 h-1.5 rounded-full ${isT ? 'bg-paper' : st ? dot[st] : inMonth && planOf(d) ? 'bg-primary-600' : 'bg-transparent'}`} />
                   {inMonth && official.some(e => e.date === d) && <OffMark />}
@@ -671,7 +671,7 @@ function MonthView({ tasks, today, dday, onToggle, onAdd, onPickDay, official = 
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2.5 px-1">
           <span className="text-micro font-bold text-primary-600">내 플랜</span>
-          {[['할 일', 'bg-primary-600'], ['완료', 'bg-success'], ['진행중', 'bg-[#b9a3e8]'], ['미완료', 'bg-[#f0d0d0]']].map(([l, c]) => <span key={l} className="inline-flex items-center gap-1 text-micro font-medium text-neutral-600"><span className={`w-[7px] h-[7px] rounded-full ${c}`} />{l}</span>)}
+          {[['할 일', 'bg-primary-600'], ['완료', 'bg-success'], ['진행중', 'bg-primary-400'], ['미완료', 'bg-danger/30']].map(([l, c]) => <span key={l} className="inline-flex items-center gap-1 text-micro font-medium text-neutral-600"><span className={`w-[7px] h-[7px] rounded-full ${c}`} />{l}</span>)}
           <span className="inline-flex items-center gap-1 text-micro font-bold text-primary-600"><OffMark />편입 공식 일정</span>
         </div>
       </div>

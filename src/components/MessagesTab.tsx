@@ -22,7 +22,7 @@ export interface Msg {
 }
 interface Room { id: string; name: string | null; kind?: string | null; }
 interface Noti { id: string; type: string; message: string; post_id: string | null; read: boolean; created_at: string; }
-export interface NotiTarget { type: string; postId: string | null; }
+export interface NotiTarget { type: string; postId: string | null; message?: string; }
 
 type Open =
   | { kind: 'student'; id: string; title: string }   // 멘토 → 학생 방
@@ -88,7 +88,7 @@ function FileChip({ path, name, mine }: { path: string; name: string; mine: bool
       className={`flex items-center gap-2 px-3 py-2 rounded-xl ${mine ? 'bg-paper/15 text-white' : 'bg-paper text-neutral-800'}`}
     >
       <FileText size={16} className="shrink-0" />
-      <span className="text-sm truncate max-w-[160px]">{name || '파일'}</span>
+      <span className="text-caption truncate max-w-[160px]">{name || '파일'}</span>
     </button>
   );
 }
@@ -221,7 +221,7 @@ export function MessagesTab({ onNavigate }: { onNavigate?: (t: NotiTarget) => vo
         <button
           key={c}
           onClick={() => { setCat(c); if (c === 'comment') setOpen(null); }}
-          className={`flex-1 inline-flex items-center justify-center gap-1.5 text-sm font-bold py-2 rounded-[11px] transition-colors ${
+          className={`flex-1 inline-flex items-center justify-center gap-1.5 text-caption font-bold py-2 rounded-control transition-colors ${
             cat === c ? 'bg-paper text-primary-800' : 'bg-transparent text-neutral-600'
           }`}
         >
@@ -242,21 +242,21 @@ export function MessagesTab({ onNavigate }: { onNavigate?: (t: NotiTarget) => vo
       <div>
         {CatBar}
         {notis.length === 0 ? (
-          <p className="text-sm text-neutral-500 py-8 text-center">아직 달린 댓글이 없어요.</p>
+          <p className="text-caption text-neutral-500 py-8 text-center">아직 달린 댓글이 없어요.</p>
         ) : (
           <div className="rounded-card overflow-hidden bg-paper divide-y divide-line">
             {notis.map(n => (
               <button
                 key={n.id}
                 onClick={() => openComment(n)}
-                className="block w-full text-left px-[18px] py-3.5 hover:bg-neutral-100 transition-colors"
+                className="block w-full text-left px-4 py-3.5 hover:bg-neutral-100 transition-colors"
               >
                 <div className="flex items-center gap-1.5">
                   <span className="text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-0.5 shrink-0">{n.type === 'note_comment' ? '오답노트' : '게시판'}</span>
                   {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-danger shrink-0" />}
                 </div>
                 <p className="text-caption text-neutral-600 leading-snug whitespace-pre-wrap mt-1.5">{n.message}</p>
-                <p className="text-xs text-neutral-500 mt-1">{fmt(n.created_at)}{n.post_id ? ' · 눌러서 이동' : ''}</p>
+                <p className="text-micro text-neutral-500 mt-1">{fmt(n.created_at)}{n.post_id ? ' · 눌러서 이동' : ''}</p>
               </button>
             ))}
           </div>
@@ -326,7 +326,7 @@ export function MessagesTab({ onNavigate }: { onNavigate?: (t: NotiTarget) => vo
   // 💬 멘티: 멘토 단톡방 + 참여 중인 단체채팅
   if (!isMentor) {
     if (mentors.length === 0 && rooms.length === 0) {
-      return <div>{CatBar}<PushToggle /><p className="text-sm text-neutral-500 py-8 text-center">아직 대화방이 없어요. 멘토 상담이 매칭되면 상담방이 생겨요.</p></div>;
+      return <div>{CatBar}<PushToggle /><p className="text-caption text-neutral-500 py-8 text-center">아직 대화방이 없어요. 멘토 상담이 매칭되면 상담방이 생겨요.</p></div>;
     }
     return (
       <div>
@@ -346,13 +346,13 @@ export function MessagesTab({ onNavigate }: { onNavigate?: (t: NotiTarget) => vo
                 onClick={() => setOpen({ kind: 'mentors', id: myId!, title: '그룹 멘토방' })}
               />
             </div>
-            <p className="text-xs text-neutral-500 px-1 mt-2">그룹 담당 멘토만 볼 수 있고 다른 학생에게는 보이지 않아요.</p>
+            <p className="text-micro text-neutral-500 px-1 mt-2">그룹 담당 멘토만 볼 수 있고 다른 학생에게는 보이지 않아요.</p>
           </div>
         ) : null}
 
         <SectionLabel icon="" text="단체채팅" count={groupRooms.length} />
         {groupRooms.length === 0 ? (
-          <p className="text-xs text-neutral-500 px-1">참여 중인 단체채팅이 없어요.</p>
+          <p className="text-micro text-neutral-500 px-1">참여 중인 단체채팅이 없어요.</p>
         ) : (
           <div className="rounded-card overflow-hidden bg-paper divide-y divide-line">
             {groupRooms.map(r => (
@@ -384,27 +384,27 @@ export function MessagesTab({ onNavigate }: { onNavigate?: (t: NotiTarget) => vo
       {composing ? (
         <div className="rounded-card bg-paper p-4 mb-4">
           <p className="text-caption font-bold text-neutral-600 mb-2">단체채팅 만들기 · 학생을 골라 주세요</p>
-          <input
+          <input aria-label="방 이름"
             value={roomName} onChange={e => setRoomName(e.target.value)}
             placeholder="방 이름 (예: 3월 모의고사반)"
-            className="w-full border border-transparent rounded-control px-3.5 py-2.5 text-sm outline-none focus:border-primary-400 bg-neutral-100 mb-2"
+            className="w-full border border-transparent rounded-control px-3.5 py-2.5 text-caption outline-none focus:border-primary-400 bg-neutral-100 mb-2"
           />
           <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-neutral-500">{selStudents.size}명 선택</span>
+            <span className="text-micro text-neutral-500">{selStudents.size}명 선택</span>
             <button
               onClick={() => setSelStudents(prev => prev.size === students.length ? new Set() : new Set(students.map(s => s.id)))}
               className="text-caption font-bold text-primary-600"
             >전체 선택</button>
           </div>
           <div className="max-h-60 overflow-y-auto rounded-control bg-neutral-100">
-            {students.length === 0 && <p className="text-xs text-neutral-500 p-3 text-center">아직 학생이 없어요.</p>}
+            {students.length === 0 && <p className="text-micro text-neutral-500 p-3 text-center">아직 학생이 없어요.</p>}
             {/* 같은 스터디그룹 코드끼리 폴더로 묶어서, 폴더 체크로 한 번에 전원 선택 */}
             {Object.entries(students.reduce((acc, s) => { (acc[s.group_code] ||= []).push(s); return acc; }, {} as Record<string, Profile[]>)).map(([code, list]) => {
               const allSel = list.every(s => selStudents.has(s.id));
               const someSel = list.some(s => selStudents.has(s.id));
               return (
                 <div key={code} className="border-b border-line last:border-0">
-                  <label className="flex items-center gap-2 px-3 py-2 text-sm bg-primary-100 cursor-pointer select-none sticky top-0">
+                  <label className="flex items-center gap-2 px-3 py-2 text-caption bg-primary-100 cursor-pointer select-none sticky top-0">
                     <input
                       type="checkbox"
                       checked={allSel}
@@ -412,10 +412,10 @@ export function MessagesTab({ onNavigate }: { onNavigate?: (t: NotiTarget) => vo
                       onChange={() => setSelStudents(prev => { const n = new Set(prev); list.forEach(s => allSel ? n.delete(s.id) : n.add(s.id)); return n; })}
                       className="w-4 h-4 accent-primary-600"
                     />
-                    <span className="font-bold text-neutral-800">{code} <span className="text-xs font-semibold text-neutral-500">({list.length}명)</span></span>
+                    <span className="font-bold text-neutral-800">{code} <span className="text-micro font-semibold text-neutral-500">({list.length}명)</span></span>
                   </label>
                   {list.map(s => (
-                    <label key={s.id} className="flex items-center gap-2 pl-8 pr-3 py-2 text-sm border-t border-line cursor-pointer select-none">
+                    <label key={s.id} className="flex items-center gap-2 pl-8 pr-3 py-2 text-caption border-t border-line cursor-pointer select-none">
                       <input
                         type="checkbox"
                         checked={selStudents.has(s.id)}
@@ -429,7 +429,7 @@ export function MessagesTab({ onNavigate }: { onNavigate?: (t: NotiTarget) => vo
               );
             })}
           </div>
-          {createErr && <p className="text-xs text-danger mt-1">{createErr}</p>}
+          {createErr && <p className="text-micro text-danger mt-1">{createErr}</p>}
           <div className="flex gap-2 mt-2">
             <button
               disabled={creating || selStudents.size === 0}
@@ -448,7 +448,7 @@ export function MessagesTab({ onNavigate }: { onNavigate?: (t: NotiTarget) => vo
                 await loadRooms();
                 setOpen({ kind: 'group', id: data.room_id, title: data.name, roomName: data.name });
               }}
-              className="inline-flex items-center gap-1 text-sm font-bold text-white bg-primary-600 rounded-control px-4 py-2.5 disabled:opacity-50"
+              className="inline-flex items-center gap-1 text-caption font-bold text-white bg-primary-600 rounded-control px-4 py-2.5 disabled:opacity-50"
             >
               <Users size={14} /> {creating ? '만드는 중…' : '단체채팅 만들기'}
             </button>
@@ -458,19 +458,19 @@ export function MessagesTab({ onNavigate }: { onNavigate?: (t: NotiTarget) => vo
       ) : (
         <button
           onClick={() => { setComposing(true); setSelStudents(new Set()); setRoomName(''); }}
-          className="inline-flex items-center gap-1 text-sm font-bold text-primary-800 bg-primary-100 rounded-control px-4 py-2.5 mb-4"
+          className="inline-flex items-center gap-1 text-caption font-bold text-primary-800 bg-primary-100 rounded-control px-4 py-2.5 mb-4"
         >
           <Plus size={14} /> 단체채팅 만들기
         </button>
       )}
 
       {(students.length === 0 && groupRooms.length === 0) ? (
-        <p className="text-sm text-neutral-500 py-8 text-center">아직 같은 그룹에 학생이 없어요.</p>
+        <p className="text-caption text-neutral-500 py-8 text-center">아직 같은 그룹에 학생이 없어요.</p>
       ) : (
         <>
           <SectionLabel icon="" text="단체채팅" count={groupRooms.length} />
           {groupRooms.length === 0 ? (
-            <p className="text-xs text-neutral-500 px-1 pb-3">아직 단체채팅이 없어요. 위 버튼으로 만들어 보세요.</p>
+            <p className="text-micro text-neutral-500 px-1 pb-3">아직 단체채팅이 없어요. 위 버튼으로 만들어 보세요.</p>
           ) : (
             <div className="rounded-card overflow-hidden bg-paper divide-y divide-line mb-4">
               {groupRooms.map(r => (
@@ -513,8 +513,8 @@ export function MessagesTab({ onNavigate }: { onNavigate?: (t: NotiTarget) => vo
 function SectionLabel({ icon, text, count }: { icon: string; text: string; count: number }) {
   return (
     <div className="flex items-center gap-1.5 px-1 mb-2 mt-1">
-      {icon && <span className="text-sm">{icon}</span>}
-      <span className="text-sm font-bold text-neutral-800">{text}</span>
+      {icon && <span className="text-caption">{icon}</span>}
+      <span className="text-caption font-bold text-neutral-800">{text}</span>
       <span className="text-caption text-neutral-500">{count}</span>
     </div>
   );
@@ -527,12 +527,12 @@ function RoomRow({
   nameOf: (id: string) => string; myId: string; onClick: () => void;
 }) {
   return (
-    <button onClick={onClick} className="w-full flex items-center gap-3 px-[18px] py-3.5 hover:bg-neutral-100 transition-colors text-left">
-      <div className="w-11 h-11 rounded-full bg-primary-100 text-primary-600 text-base flex items-center justify-center font-bold shrink-0">{icon}</div>
+    <button onClick={onClick} className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-neutral-100 transition-colors text-left">
+      <div className="w-11 h-11 rounded-full bg-primary-100 text-primary-600 text-body flex items-center justify-center font-bold shrink-0">{icon}</div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-base font-bold text-neutral-900 truncate">{title}</span>
-          {last && <span className="text-xs text-neutral-500 shrink-0">{fmt(last.created_at)}</span>}
+          <span className="text-body font-bold text-neutral-900 truncate">{title}</span>
+          {last && <span className="text-micro text-neutral-500 shrink-0">{fmt(last.created_at)}</span>}
         </div>
         <div className="flex items-center justify-between gap-2 mt-0.5">
           <span className="text-caption text-neutral-600 truncate">{last ? (last.sender_id === myId ? '나: ' : `${nameOf(last.sender_id)}: `) + previewOf(last.body) : '대화를 시작해 보세요'}</span>
@@ -720,12 +720,12 @@ export function Conversation({
           )}
           {editingName ? (
             <>
-              <input
+              <input aria-label="방 이름"
                 autoFocus
                 value={nameInput}
                 onChange={e => setNameInput(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter') saveRename(); if (e.key === 'Escape') { setEditingName(false); setNameInput(roomName ?? ''); } }}
-                className="flex-1 min-w-0 border border-primary-400 rounded-control px-3 py-1.5 text-base font-bold text-neutral-900 outline-none bg-neutral-100"
+                onKeyDown={e => { if ((e.key === 'Enter' && !e.nativeEvent.isComposing)) saveRename(); if (e.key === 'Escape') { setEditingName(false); setNameInput(roomName ?? ''); } }}
+                className="flex-1 min-w-0 border border-primary-400 rounded-control px-3 py-1.5 text-body font-bold text-neutral-900 outline-none bg-neutral-100"
               />
               <button onClick={saveRename} disabled={renaming} className="text-primary-600 shrink-0" aria-label="저장">
                 <Check size={16} />
@@ -736,7 +736,7 @@ export function Conversation({
             </>
           ) : (
             <>
-              <span className="text-2xl font-bold text-neutral-900 truncate">{title}</span>
+              <span className="text-screen font-bold text-neutral-900 truncate">{title}</span>
               {canRename && (
                 <button onClick={() => setEditingName(true)} className="text-neutral-500 hover:text-primary-800 shrink-0" aria-label="채팅방 이름 수정">
                   <Pencil size={13} />
@@ -746,12 +746,12 @@ export function Conversation({
           )}
         </div>
         {subtitle && <div className="text-caption text-neutral-500 mt-1 truncate">{subtitle}</div>}
-        {renameErr && <p className="text-xs text-danger mt-1">{renameErr}</p>}
+        {renameErr && <p className="text-micro text-danger mt-1">{renameErr}</p>}
       </div>
 
       <div className="flex-1 overflow-y-auto py-3 space-y-2">
         {top}
-        {msgs.length === 0 && pending.length === 0 && <p className="text-sm text-neutral-500 text-center py-8">아직 대화가 없어요. 먼저 인사해 보세요.</p>}
+        {msgs.length === 0 && pending.length === 0 && <p className="text-caption text-neutral-500 text-center py-8">아직 대화가 없어요. 먼저 인사해 보세요.</p>}
         {[...msgs, ...pending.filter(p => !msgs.some(m => m.sender_id === myId && m.body === p.body))].map(m => {
           const mine = m.sender_id === myId;
           const isTmp = m.id.startsWith('tmp-');
@@ -768,8 +768,8 @@ export function Conversation({
                 <div className="flex items-end gap-1">
                   {mine && un > 0 && <span className="text-micro font-bold text-primary-600 leading-none mb-1">{un}</span>}
                   <div className={imgOnly
-                    ? 'rounded-[18px] overflow-hidden'
-                    : `px-3.5 py-2.5 text-sm rounded-[18px] ${mine ? 'bg-primary-600 text-white rounded-br-md' : 'bg-paper text-neutral-800 rounded-bl-md'}`}>
+                    ? 'rounded-card overflow-hidden'
+                    : `px-3.5 py-2.5 text-caption rounded-card ${mine ? 'bg-primary-600 text-white rounded-br-md' : 'bg-paper text-neutral-800 rounded-bl-md'}`}>
                     <MsgContent body={m.body} mine={mine} />
                   </div>
                   {!mine && un > 0 && <span className="text-micro font-bold text-primary-600 leading-none mb-1">{un}</span>}
@@ -795,7 +795,7 @@ export function Conversation({
         <div ref={bottomRef} />
       </div>
 
-      {err && <p className="text-xs text-danger px-1 pb-1 whitespace-pre-wrap">{err}</p>}
+      {err && <p className="text-micro text-danger px-1 pb-1 whitespace-pre-wrap">{err}</p>}
       {actions && <div className="flex flex-wrap gap-1.5 pt-2 border-t border-primary-200">{actions({ openFile: () => fileRef.current?.click() })}</div>}
       <div className={`flex items-end gap-2 pt-3 pb-1 bg-paper/95 ${actions ? '' : 'border-t border-primary-200'}`}>
         <input ref={fileRef} type="file" className="hidden" onChange={onPickFile} />
@@ -809,13 +809,13 @@ export function Conversation({
             ? <span className="w-4 h-4 border-2 border-primary-600 border-t-transparent rounded-full animate-spin" />
             : <Paperclip size={16} />}
         </button>
-        <textarea
+        <textarea aria-label="메시지"
           rows={1}
           value={text}
           onChange={e => setText(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendText(); } }}
+          onKeyDown={e => { if ((e.key === 'Enter' && !e.nativeEvent.isComposing) && !e.shiftKey) { e.preventDefault(); sendText(); } }}
           placeholder="메시지를 입력하세요"
-          className="flex-1 border border-transparent rounded-control px-3.5 py-2.5 text-sm text-neutral-800 outline-none focus:border-primary-400 resize-none bg-neutral-100"
+          className="flex-1 border border-transparent rounded-control px-3.5 py-2.5 text-caption text-neutral-800 outline-none focus:border-primary-400 resize-none bg-neutral-100"
         />
         <button
           onClick={sendText}

@@ -257,7 +257,7 @@ export function MentorLanding() {
 
       <div className="bg-paper rounded-card p-5">
         <div className="flex items-center gap-2 mb-3">
-          <div className="inline-flex items-center justify-center w-10 h-10 rounded-[12px] bg-primary-100 text-primary-800">
+          <div className="inline-flex items-center justify-center w-10 h-10 rounded-control bg-primary-100 text-primary-800">
             <Users size={18} />
           </div>
           <div>
@@ -304,7 +304,7 @@ export function MentorLanding() {
       <div className="flex border-b border-line mt-4">
         <button
           onClick={() => setView('list')}
-          className={`flex-1 text-center text-body font-bold py-2.5 border-b-[3px] -mb-[2px] transition-colors ${
+          className={`flex-1 text-center text-body font-bold py-2.5 border-b-[3px] -mb-0.5 transition-colors ${
             view === 'list' ? 'border-primary-600 text-primary-800' : 'border-transparent text-neutral-500 hover:text-neutral-600'
           }`}
         >
@@ -312,7 +312,7 @@ export function MentorLanding() {
         </button>
         <button
           onClick={() => setView('group')}
-          className={`flex-1 text-center text-body font-bold py-2.5 border-b-[3px] -mb-[2px] transition-colors ${
+          className={`flex-1 text-center text-body font-bold py-2.5 border-b-[3px] -mb-0.5 transition-colors ${
             (view as View) === 'group' ? 'border-primary-600 text-primary-800' : 'border-transparent text-neutral-500 hover:text-neutral-600'
           }`}
         >
@@ -320,25 +320,25 @@ export function MentorLanding() {
         </button>
         <button
           onClick={() => setView('board')}
-          className="flex-1 text-center text-body font-bold py-2.5 border-b-[3px] -mb-[2px] border-transparent text-neutral-500 hover:text-neutral-600 transition-colors"
+          className="flex-1 text-center text-body font-bold py-2.5 border-b-[3px] -mb-0.5 border-transparent text-neutral-500 hover:text-neutral-600 transition-colors"
         >
           <span className="inline-flex items-center gap-1"><MessageSquare size={15} /> 게시판</span>
         </button>
         <button
           onClick={() => setView('calendar')}
-          className="flex-1 text-center text-body font-bold py-2.5 border-b-[3px] -mb-[2px] border-transparent text-neutral-500 hover:text-neutral-600 transition-colors"
+          className="flex-1 text-center text-body font-bold py-2.5 border-b-[3px] -mb-0.5 border-transparent text-neutral-500 hover:text-neutral-600 transition-colors"
         >
           <span className="inline-flex items-center gap-1"><CalendarDays size={15} /> 캘린더</span>
         </button>
         <button
           onClick={() => setView('message')}
-          className="flex-1 text-center text-body font-bold py-2.5 border-b-[3px] -mb-[2px] border-transparent text-neutral-500 hover:text-neutral-600 transition-colors"
+          className="flex-1 text-center text-body font-bold py-2.5 border-b-[3px] -mb-0.5 border-transparent text-neutral-500 hover:text-neutral-600 transition-colors"
         >
           <span className="inline-flex items-center gap-1"><Send size={15} /> 채팅</span>
         </button>
         <button
           onClick={() => setView('consult')}
-          className="flex-1 text-center text-body font-bold py-2.5 border-b-[3px] -mb-[2px] border-transparent text-neutral-500 hover:text-neutral-600 transition-colors"
+          className="flex-1 text-center text-body font-bold py-2.5 border-b-[3px] -mb-0.5 border-transparent text-neutral-500 hover:text-neutral-600 transition-colors"
         >
           <span className="inline-flex items-center gap-1"><Headphones size={15} /> 상담</span>
         </button>
@@ -376,7 +376,7 @@ export function MentorLanding() {
                   </div>
                   {profileSummary(s.profile) && (
                     <div className="mt-1.5">
-                      <span className="inline-block max-w-full truncate text-micro font-bold bg-primary-100 text-primary-800 rounded-lg px-2 py-[3px]">
+                      <span className="inline-block max-w-full truncate text-micro font-bold bg-primary-100 text-primary-800 rounded-lg px-2 py-1">
                         {profileSummary(s.profile)}
                       </span>
                     </div>
@@ -521,7 +521,7 @@ function StudentDetail({
           <button
             key={s}
             onClick={() => { setSubject(s); setCat('all'); }}
-            className={`flex-1 text-body font-bold py-2 rounded-[11px] transition-colors ${subject === s ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}
+            className={`flex-1 text-body font-bold py-2 rounded-control transition-colors ${subject === s ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}
           >
             {lbl}
           </button>
@@ -535,7 +535,7 @@ function StudentDetail({
             <button
               key={v}
               onClick={() => setView(v)}
-              className={`flex-1 text-body font-bold py-2 rounded-[11px] transition-colors ${view === v ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}
+              className={`flex-1 text-body font-bold py-2 rounded-control transition-colors ${view === v ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}
             >
               {lbl}
             </button>
@@ -642,7 +642,7 @@ function GroupStats({ students, onBack, embedded }: { students: StudentRow[]; on
                     <AreaBadge area={a} />
                     <span className="text-micro font-bold text-neutral-600">{areaCounts[a]}개</span>
                   </div>
-                  <div className="h-2.5 bg-[#f0f3ee] rounded-full overflow-hidden">
+                  <div className="h-2.5 bg-neutral-50 rounded-full overflow-hidden">
                     <div
                       className="h-full bg-primary-600 rounded-full transition-all"
                       style={{ width: `${(areaCounts[a] / maxArea) * 100}%` }}
@@ -663,7 +663,7 @@ function GroupStats({ students, onBack, embedded }: { students: StudentRow[]; on
                       <AreaBadge area={u} subject="math" />
                       <span className="text-micro font-bold text-neutral-600">{mathCounts[u]}개</span>
                     </div>
-                    <div className="h-2.5 bg-[#f3f0f8] rounded-full overflow-hidden">
+                    <div className="h-2.5 bg-neutral-100 rounded-full overflow-hidden">
                       <div
                         className="h-full bg-primary-600 rounded-full transition-all"
                         style={{ width: `${(mathCounts[u] / maxMath) * 100}%` }}
@@ -688,7 +688,7 @@ function GroupStats({ students, onBack, embedded }: { students: StudentRow[]; on
                   <div key={cause} className="flex items-center gap-2">
                     <span className="text-micro font-bold text-neutral-500 w-4">{i + 1}</span>
                     <span className="text-micro font-bold text-neutral-600 flex-1 truncate">{cause}</span>
-                    <div className="w-24 h-2 bg-[#f0f3ee] rounded-full overflow-hidden">
+                    <div className="w-24 h-2 bg-neutral-50 rounded-full overflow-hidden">
                       <div
                         className="h-full bg-primary-600 rounded-full"
                         style={{ width: `${(count / maxCause) * 100}%` }}
