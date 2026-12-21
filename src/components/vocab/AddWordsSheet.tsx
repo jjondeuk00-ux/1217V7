@@ -54,7 +54,7 @@ export function AddWordsSheet(p: AddSheetProps) {
 
       {tab === 'text' && (
         <div className="mt-4">
-          <textarea value={p.wordsText} onChange={e => p.setWordsText(e.target.value)}
+          <textarea aria-label="추가할 단어" value={p.wordsText} onChange={e => p.setWordsText(e.target.value)}
             placeholder={'resilient, 회복력 있는\nambiguous : 모호한'}
             className="w-full h-[150px] bg-neutral-100 rounded-card px-4 py-3.5 text-section text-neutral-900 outline-none resize-none placeholder:text-[#b8b1c8]" />
           <p className="text-micro text-neutral-500 mt-2">한 줄에 하나씩 · 단어와 뜻은 , 또는 : 로 나눠요 · 뜻은 비워 둬도 돼요</p>
@@ -70,7 +70,7 @@ export function AddWordsSheet(p: AddSheetProps) {
           <DropLabel accept=".xlsx,.xls,.csv" multiple={false} disabled={!!p.importing}
             onFiles={fs => { if (fs[0]) p.onFile(fs[0]); }}
             onReject={() => toast('.xlsx / .xls / .csv 파일만 넣을 수 있어요.')}
-            className="flex flex-col items-center justify-center gap-1.5 rounded-card border-[1.5px] border-dashed border-[#d3c7ea] bg-neutral-50 py-8 px-4 text-center">
+            className="flex flex-col items-center justify-center gap-1.5 rounded-card border-[1.5px] border-dashed border-primary-300 bg-neutral-50 py-8 px-4 text-center">
             {p.importing === '파일 읽는 중…' ? (
               <span className="inline-flex items-center gap-1.5 text-body font-bold text-primary-600"><Loader2 size={16} className="animate-spin" /> {p.importing}</span>
             ) : (

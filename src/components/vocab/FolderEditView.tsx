@@ -38,15 +38,15 @@ export function FolderEditView({ items, selected, onToggle, onCreate, sortDir, o
 
       <div className="rounded-card bg-paper">
         {adding ? (
-          <div className="flex items-center gap-2 px-[18px] py-3">
-            <input autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="새 폴더 이름"
-              onKeyDown={e => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') { setAdding(false); setName(''); } }}
+          <div className="flex items-center gap-2 px-4 py-3">
+            <input aria-label="새 폴더 이름" autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="새 폴더 이름"
+              onKeyDown={e => { if ((e.key === 'Enter' && !e.nativeEvent.isComposing)) submit(); if (e.key === 'Escape') { setAdding(false); setName(''); } }}
               className="flex-1 min-w-0 h-11 bg-neutral-100 rounded-control px-4 text-section outline-none" />
-            <button onClick={submit} disabled={!name.trim()} className="min-h-[44px] px-3 text-body font-bold text-primary-600 disabled:opacity-40">만들기</button>
-            <button onClick={() => { setAdding(false); setName(''); }} className="min-h-[44px] px-1 text-body text-neutral-500">취소</button>
+            <button onClick={submit} disabled={!name.trim()} className="min-h-touch px-3 text-body font-bold text-primary-600 disabled:opacity-40">만들기</button>
+            <button onClick={() => { setAdding(false); setName(''); }} className="min-h-touch px-1 text-body text-neutral-500">취소</button>
           </div>
         ) : (
-          <button onClick={() => setAdding(true)} className="w-full text-left px-[18px] min-h-[52px] text-section font-bold text-primary-600">+ 새 폴더</button>
+          <button onClick={() => setAdding(true)} className="w-full text-left px-4 min-h-action text-section font-bold text-primary-600">+ 새 폴더</button>
         )}
       </div>
 
@@ -56,19 +56,19 @@ export function FolderEditView({ items, selected, onToggle, onCreate, sortDir, o
       </div>
 
       <div className="rounded-card bg-paper overflow-hidden">
-        {items.length === 0 && <p className="px-[18px] py-6 text-caption text-neutral-500 text-center">아직 폴더가 없어요. 새 폴더를 만들어 보세요.</p>}
+        {items.length === 0 && <p className="px-4 py-6 text-caption text-neutral-500 text-center">아직 폴더가 없어요. 새 폴더를 만들어 보세요.</p>}
         {items.map((it, i) => {
           const on = selected.has(it.id);
           const canDrag = drag.canDrag(it.id);
           return (
             <div key={it.id} data-fid={it.id}>
               {i > 0 && <Divider inset={18 + it.depth * 22} />}
-              <div className={`flex items-center gap-3 min-h-[60px] pr-[10px] ${drag.draggingId === it.id ? 'bg-neutral-100' : on ? 'bg-[#faf7ff]' : ''}`} style={{ paddingLeft: 18 + it.depth * 22 }}>
+              <div className={`flex items-center gap-3 min-h-[60px] pr-[10px] ${drag.draggingId === it.id ? 'bg-neutral-100' : on ? 'bg-primary-50' : ''}`} style={{ paddingLeft: 18 + it.depth * 22 }}>
                 {it.shared ? (
                   <span className="shrink-0 w-[22px]" />
                 ) : (
                   <button onClick={() => onToggle(it.id)} aria-label="선택" className="shrink-0 -m-2 p-2">
-                    <span className={`w-[22px] h-[22px] rounded-full flex items-center justify-center ${on ? 'bg-primary-600' : 'border-[1.5px] border-[#d8cfe9]'}`}>
+                    <span className={`w-[22px] h-[22px] rounded-full flex items-center justify-center ${on ? 'bg-primary-600' : 'border-[1.5px] border-primary-200'}`}>
                       {on && <Check size={14} strokeWidth={3} className="text-white" />}
                     </span>
                   </button>
@@ -81,7 +81,7 @@ export function FolderEditView({ items, selected, onToggle, onCreate, sortDir, o
                 {canDrag ? (
                   <button aria-label="순서 바꾸기" style={{ touchAction: 'none' }}
                     onPointerDown={e => drag.start(e, it.id)} onPointerMove={drag.move} onPointerUp={drag.end} onPointerCancel={drag.end}
-                    className="shrink-0 w-10 h-10 flex items-center justify-center text-[#c3b8db] cursor-grab"><GripVertical size={20} /></button>
+                    className="shrink-0 w-10 h-10 flex items-center justify-center text-primary-300 cursor-grab"><GripVertical size={20} /></button>
                 ) : <span className="shrink-0 w-10" />}
               </div>
             </div>
@@ -96,8 +96,8 @@ export function FolderEditView({ items, selected, onToggle, onCreate, sortDir, o
       <div className={`${stickyClass} z-20`}>
         <div className="rounded-card bg-paper shadow-[0_4px_20px_rgba(75,44,131,0.12)] px-4 py-3 flex items-center gap-2">
           <span className="text-body font-bold text-neutral-900 flex-1">{n}개 선택</span>
-          <button onClick={onMove} disabled={n === 0} className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-control bg-primary-100 text-primary-800 text-body font-bold disabled:opacity-40"><FolderInput size={17} /> 옮기기</button>
-          <button onClick={onDelete} disabled={n === 0} className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-control bg-danger-soft text-danger text-body font-bold disabled:opacity-40"><Trash2 size={17} /> 삭제</button>
+          <button onClick={onMove} disabled={n === 0} className="inline-flex items-center gap-1.5 min-h-touch px-4 rounded-control bg-primary-100 text-primary-800 text-body font-bold disabled:opacity-40"><FolderInput size={17} /> 옮기기</button>
+          <button onClick={onDelete} disabled={n === 0} className="inline-flex items-center gap-1.5 min-h-touch px-4 rounded-control bg-danger-soft text-danger text-body font-bold disabled:opacity-40"><Trash2 size={17} /> 삭제</button>
         </div>
       </div>
     </div>

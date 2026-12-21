@@ -49,7 +49,7 @@ export function Segmented<T extends string>({ value, onChange, items }: { value:
 export function ScreenHeader({ hideTopBar, children }: { hideTopBar?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => { if (!hideTopBar || !ref.current) return; return registerSubHeader(ref.current); }, [hideTopBar]);
-  return <div ref={ref}>{children}</div>;
+  return <div ref={ref} data-subheader={hideTopBar ? '' : undefined}>{children}</div>;
 }
 
 // 흰 카드 안 목록 사이 가는 구분선 (왼쪽 들여쓰기)

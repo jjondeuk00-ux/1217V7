@@ -8,12 +8,12 @@ import { speakEn } from '@/lib/reviewStats';
 import type { VocabRow } from '@/components/VocabTab';
 
 // 단어 목록 한 줄: 단어 · 뜻 · (오늘 / D-n / 외움) · 발음. 누르면 줄 아래로 자세히가 펼쳐져요.
-// 선택 모드에서는 앞에 동그라미가 생기고, 누르면 선택/해제돼요.
-export function WordRow({ row, shared, canMark, selectMode, selected, enriching, enrichErr, onToggleSelect, onSetKnown, onRemove }: {
+// 앞의 체크박스로 단어를 골라요(체크한 단어로 시험 · 옮기기 · 삭제). 체크박스는 줄 펼치기와 따로 동작해요.
+export function WordRow({ row, shared, canMark, selectable, selected, enriching, enrichErr, onToggleSelect, onSetKnown, onRemove }: {
   row: VocabRow;
   shared?: boolean;          // 멘토(남의) 단어 → 삭제 불가
   canMark?: boolean;         // 외움/모름 변경 가능
-  selectMode?: boolean;
+  selectable?: boolean;      // 체크박스 보이기 (멘토가 학생 단어를 볼 때는 숨김)
   selected?: boolean;
   enriching: boolean;
   enrichErr?: string;
@@ -22,7 +22,7 @@ export function WordRow({ row, shared, canMark, selectMode, selected, enriching,
   onRemove: (id: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const expanded = open && !selectMode;
+  const expanded = open;
   const [detail, setDetail] = useState<{ collocations?: string; synonyms?: string; derivatives?: string } | null>(null);
   useEffect(() => {
     if (!expanded || !row.enriched || detail || row.collocations !== undefined) return;
@@ -87,42 +87,47 @@ export function WordRow({ row, shared, canMark, selectMode, selected, enriching,
 
   const secTitle = 'text-micro font-bold text-primary-600 mb-1';
   const metaEl = row.learned
-    ? <span className="text-micro font-bold text-success">외움</span>
+    ? <span className="inline-flex items-center rounded-pill bg-success-soft px-2 py-0.5 text-micro font-bold text-success">외움</span>
     : due === '오늘'
-      ? <span className="text-micro font-bold text-primary-600">오늘</span>
+      ? <span className="inline-flex items-center rounded-pill bg-primary-100 px-2 py-0.5 text-micro font-bold text-primary-700">오늘 복습</span>
       : <span className="text-micro text-neutral-500">{due}</span>;
 
   return (
-    <div className={selected ? 'bg-[#faf7ff]' : ''}>
-      <div role="button" tabIndex={0}
-        onClick={() => (selectMode ? onToggleSelect() : setOpen(o => !o))}
-        onKeyDown={e => { if (e.key === 'Enter') (selectMode ? onToggleSelect() : setOpen(o => !o)); }}
-        className="flex items-center gap-3 px-[18px] py-3.5 min-h-[56px] cursor-pointer">
-        {selectMode && (
-          <span className={`shrink-0 w-[22px] h-[22px] rounded-full flex items-center justify-center ${selected ? 'bg-primary-600' : 'border-[1.5px] border-[#d8cfe9]'}`}>
-            {selected && <Check size={14} strokeWidth={3} className="text-white" />}
-          </span>
+    <div className={selected ? 'bg-primary-50' : ''}>
+      {/* 줄 안에 버튼을 겹치지 않게: 체크 · 단어(펼치기) · 발음 버튼을 나란히 둬요 */}
+      <div className={`flex items-center gap-3 min-h-[56px] ${selectable ? 'pl-2 pr-[18px]' : 'px-4'}`}>
+        {selectable && (
+          <button type="button" role="checkbox" aria-checked={!!selected} aria-label={`${row.en} 체크`}
+            onClick={onToggleSelect}
+            className="shrink-0 -my-2 -mr-1 w-11 h-11 flex items-center justify-center">
+            <span className={`w-[22px] h-[22px] rounded-lg flex items-center justify-center transition-colors ${selected ? 'bg-primary-600' : 'bg-paper border-[1.5px] border-primary-300'}`}>
+              {selected && <Check size={15} strokeWidth={3} className="text-white" />}
+            </span>
+          </button>
         )}
-        <div className="flex-1 min-w-0">
-          <p className="text-section font-bold text-neutral-900 truncate">{row.en}</p>
-          <p className={`text-caption truncate mt-0.5 ${row.ko ? 'text-neutral-600' : 'text-[#b8b1c8]'}`}>{row.ko || '뜻 없음'}</p>
-        </div>
-        <span className="shrink-0">{metaEl}</span>
-        <button onClick={e => { e.stopPropagation(); speak(); }} aria-label="발음 듣기" className="shrink-0 -mr-2 w-9 h-9 flex items-center justify-center text-[#c3b8db]"><Volume2 size={17} /></button>
+        <button type="button" aria-expanded={!!expanded} onClick={() => setOpen(o => !o)}
+          className="flex-1 min-w-0 flex items-center gap-3 py-3.5 text-left">
+          <span className="block flex-1 min-w-0">
+            <span className="block text-section font-bold text-neutral-900 truncate">{row.en}</span>
+            <span className={`block text-caption truncate mt-0.5 ${row.ko ? 'text-neutral-600' : 'text-neutral-500 italic'}`}>{row.ko || '뜻 없음'}</span>
+          </span>
+          <span className="shrink-0">{metaEl}</span>
+        </button>
+        <button type="button" onClick={speak} aria-label="발음 듣기" className="shrink-0 -mr-2 w-10 h-10 rounded-full flex items-center justify-center text-neutral-500 hover:bg-primary-100 hover:text-primary-600 active:bg-primary-100 transition-colors"><Volume2 size={18} /></button>
       </div>
 
       {expanded && (
-        <div className="px-[18px] pb-5 space-y-4">
+        <div className="px-4 pb-5 space-y-4">
           <div className="pt-1">
             {ipaText && <p className="text-caption text-neutral-500">{ipaText}</p>}
           </div>
           <div className="flex justify-center">
             {imgLoading ? (
-              <div className="w-40 h-40 rounded-[18px] bg-neutral-100 flex items-center justify-center"><Loader2 size={20} className="animate-spin text-primary-700" /></div>
+              <div className="w-40 h-40 rounded-card bg-neutral-100 flex items-center justify-center"><Loader2 size={20} className="animate-spin text-primary-700" /></div>
             ) : imgUrl ? (
-              <img src={imgUrl} alt={row.en} loading="lazy" className="w-40 h-40 object-contain rounded-[18px] bg-neutral-100 p-1" />
+              <img src={imgUrl} alt={row.en} loading="lazy" className="w-40 h-40 object-contain rounded-card bg-neutral-100 p-1" />
             ) : (
-              <div className="w-40 h-40 rounded-[18px] bg-neutral-100 flex items-center justify-center text-micro text-neutral-500 text-center px-3">{imgErr}</div>
+              <div className="w-40 h-40 rounded-card bg-neutral-100 flex items-center justify-center text-micro text-neutral-500 text-center px-3">{imgErr}</div>
             )}
           </div>
 
@@ -153,7 +158,7 @@ export function WordRow({ row, shared, canMark, selectMode, selected, enriching,
             ) : enrichErr ? (
               <p className="text-danger text-caption">{enrichErr}</p>
             ) : (
-              <p className="text-neutral-500 text-caption">아직 만들지 않았어요. 선택 모드에서 '이것도 알자'로 만들 수 있어요.</p>
+              <p className="text-neutral-500 text-caption">아직 만들지 않았어요. 단어를 체크하고 아래 '이것도 알자'로 만들 수 있어요.</p>
             )}
           </div>
 
@@ -170,9 +175,9 @@ export function WordRow({ row, shared, canMark, selectMode, selected, enriching,
 
           <div className="flex items-center gap-3">
             {canMark && (
-              <div className="inline-flex rounded-[12px] bg-primary-200 p-1">
-                <button onClick={() => onSetKnown(true)} className={`min-h-[36px] px-4 text-caption font-bold rounded-[9px] ${row.learned ? 'bg-paper text-primary-800 shadow-sm' : 'text-neutral-600'}`}>외움</button>
-                <button onClick={() => onSetKnown(false)} className={`min-h-[36px] px-4 text-caption font-bold rounded-[9px] ${!row.learned ? 'bg-paper text-primary-800 shadow-sm' : 'text-neutral-600'}`}>모름</button>
+              <div className="inline-flex rounded-control bg-primary-200 p-1">
+                <button onClick={() => onSetKnown(true)} className={`min-h-[36px] px-4 text-caption font-bold rounded-lg ${row.learned ? 'bg-paper text-primary-800 shadow-sm' : 'text-neutral-600'}`}>외움</button>
+                <button onClick={() => onSetKnown(false)} className={`min-h-[36px] px-4 text-caption font-bold rounded-lg ${!row.learned ? 'bg-paper text-primary-800 shadow-sm' : 'text-neutral-600'}`}>모름</button>
               </div>
             )}
             {row.attempt_count > 0 && <span className="text-micro text-neutral-500">틀림 {row.wrong_count}/{row.attempt_count}</span>}
