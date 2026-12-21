@@ -6,9 +6,10 @@
 
 @layer base {
   :root {
+    /* primary 500–900 = Figma '🎨 디자인 시스템' 페이지의 Brand 400–800 (UI/UX Pro Automation 톤 스케일, 기준색 #734db8 = primary-600) */
     --primary-50: 249 247 253; --primary-100: 241 235 251; --primary-200: 229 218 247;
-    --primary-300: 208 191 236; --primary-400: 178 151 221; --primary-500: 140 103 201;
-    --primary-600: 112 70 181; --primary-700: 93 54 156; --primary-800: 74 42 126; --primary-900: 51 27 89;
+    --primary-300: 208 191 236; --primary-400: 178 151 221; --primary-500: 140 109 197;
+    --primary-600: 115 77 184; --primary-700: 94 63 151; --primary-800: 75 50 120; --primary-900: 52 35 83;
     --neutral-50: 249 248 251; --neutral-100: 244 242 247; --neutral-200: 235 231 241;
     --neutral-300: 223 217 231; --neutral-400: 160 151 172; --neutral-500: 105 96 117;
     --neutral-600: 91 82 104; --neutral-700: 73 63 87; --neutral-800: 50 41 63; --neutral-900: 29 23 38;
@@ -47,7 +48,13 @@
   button:active:not(:disabled) { transition-duration: .1s; }
   button:active:not(:disabled) { transform: scale(.97); }
   button:disabled { cursor: not-allowed; }
-  button[aria-label]:has(> svg:only-child), button[role=switch] { min-height: var(--touch); min-width: var(--touch); }
+  button[aria-label]:has(> svg:only-child) { min-height: var(--touch); min-width: var(--touch); }
+  /* 터치 영역: 눈에 보이는 크기는 그대로 두고, 누르는 범위만 최소 44×44px로 넓혀요 (작은 글자 버튼·칩·탭·토글 공통) */
+  :where(button, a[href], summary, [role=button], [role=tab], [role=checkbox], [role=switch], [role=radio]) { position: relative; touch-action: manipulation; }
+  :where(button, a[href], summary, [role=button], [role=tab], [role=checkbox], [role=switch], [role=radio])::before {
+    content: ''; position: absolute; left: 50%; top: 50%;
+    width: max(100%, var(--touch)); height: max(100%, var(--touch)); transform: translate(-50%, -50%);
+  }
   :where(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea) {
     border-radius: var(--radius-control); min-height: var(--touch); accent-color: rgb(var(--primary-600));
   }
@@ -66,9 +73,16 @@
   .kk-action-dock {
     @apply pointer-events-none fixed inset-x-0 z-20 mx-auto max-w-xl px-page pb-3 pt-6;
     bottom: calc(var(--tab-bar) + env(safe-area-inset-bottom, 0px));
-    background: linear-gradient(transparent, rgb(var(--canvas)) 32%);
+    background: linear-gradient(transparent, rgb(var(--canvas)) 20px);
   }
   .kk-action-dock > * { pointer-events: auto; }
+  /* 하위 화면(뒤로가기 머리)이 열리면 그 위의 상위 탭(작성하기/모아보기, 채점·리포트/문항 보기/학교 분석, 내 플랜/편입 일정)은 숨겨요 → 한 화면에 한 단계만 */
+  .kk-hubtabs:has(~ [data-subheader], ~ * [data-subheader]:not([hidden] *, .hidden *, [style*="display: none"] *)) { display: none; }
+  /* 펼침 목록(details): 브라우저 기본 ▶ 대신 오른쪽 화살표가 돌아가요 */
+  .kk-disclosure > summary { list-style: none; }
+  .kk-disclosure > summary::-webkit-details-marker { display: none; }
+  .kk-disclosure-icon { transition: transform .18s ease; }
+  .kk-disclosure[open] .kk-disclosure-icon { transform: rotate(90deg); }
   .kk-plan-fab { @apply pointer-events-none fixed inset-x-0 z-20 mx-auto flex max-w-xl justify-end px-page; bottom: calc(var(--tab-bar) + var(--space-card) + env(safe-area-inset-bottom, 0px)); }
   .kk-plan-fab > * { pointer-events: auto; }
   .kk-header { @apply sticky z-20 -mx-page flex items-center gap-2 bg-canvas/95 px-page pb-2 pt-3 backdrop-blur-md; top: var(--chrome-top); }
@@ -128,6 +142,8 @@
   .shadow-sm, .shadow, .shadow-md { box-shadow: var(--shadow-card); }
   .shadow-lg, .shadow-xl, .shadow-2xl { box-shadow: var(--shadow-floating); }
   .tabular-nums, table, .font-mono { font-variant-numeric: tabular-nums; }
+  /* 가로로 넘기는 칩·탭 줄은 세로로 흔들리지 않게 (넓힌 터치 영역이 세로 스크롤을 만들지 않도록) */
+  .overflow-x-auto, .overflow-x-scroll { overflow-y: hidden; }
   .kk-number { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .kk-mount { animation: kk-slide .22s cubic-bezier(.2,.75,.3,1) both; }
   .kk-stagger > :nth-child(-n+6) { animation: kk-rise .25s ease-out both; animation-delay: calc(var(--kk-order, 0) * 30ms); }
