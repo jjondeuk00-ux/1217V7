@@ -16,10 +16,14 @@ export function admissionCycleYear(from?: string | null): number {
 // 연보라 배경 + 은은한 글로우 (피그마 프레임 배경)
 export function AuthBg({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <div className="relative min-h-screen overflow-hidden bg-primary-50">
-      <div className="pointer-events-none absolute -top-40 right-0 h-[320px] w-[360px] rounded-full bg-[#d6c6f3]/50 blur-[60px]" />
-      <div className="pointer-events-none absolute top-[560px] -left-28 h-[280px] w-[300px] rounded-full bg-[#e3d6f7]/50 blur-[60px]" />
-      <div className={`relative min-h-screen flex flex-col max-w-[420px] mx-auto px-6 ${className}`}>{children}</div>
+    // 높이는 dvh 기준 — 모바일 브라우저 주소창 때문에 아래 버튼이 잘리지 않게.
+    <div className="relative min-h-dvh overflow-hidden bg-primary-50">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 right-0 h-[320px] w-[360px] rounded-full bg-[#d6c6f3]/50 blur-[60px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute top-[560px] -left-28 h-[280px] w-[300px] rounded-full bg-[#e3d6f7]/50 blur-[60px]" />
+      <main
+        className={`relative min-h-dvh flex flex-col max-w-[420px] mx-auto px-6 ${className}`}
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 24px)' }}
+      >{children}</main>
     </div>
   );
 }
@@ -29,6 +33,7 @@ export function LogoMark({ size = 62 }: { size?: number }) {
     <span
       style={{ width: size, height: size, borderRadius: Math.round(size * 0.3) }}
       className="inline-flex items-center justify-center bg-primary-600 text-white shrink-0"
+      aria-hidden="true"
     >
       <Grape size={Math.round(size * 0.46)} strokeWidth={2.2} />
     </span>
@@ -39,8 +44,8 @@ export function GradButton({ children, onClick, disabled, type = 'button', class
   children: ReactNode; onClick?: () => void; disabled?: boolean; type?: 'button' | 'submit'; className?: string;
 }) {
   return (
-    <button type={type} onClick={onClick} disabled={disabled}
-      className={`w-full py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold disabled:opacity-50 active:scale-[0.99] transition-transform ${className}`}>
+    <button type={type} onClick={onClick} disabled={disabled} aria-busy={disabled || undefined}
+      className={`w-full min-h-action py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold hover:bg-primary-700 active:bg-primary-700 disabled:bg-primary-300 ${className}`}>
       {children}
     </button>
   );
@@ -48,8 +53,8 @@ export function GradButton({ children, onClick, disabled, type = 'button', class
 
 export function CheckBox({ on }: { on: boolean }) {
   return (
-    <span className={`inline-flex items-center justify-center size-[22px] rounded-[7px] shrink-0 ${on ? 'bg-primary-600 text-white' : 'border-[1.5px] border-primary-300 bg-paper'}`}>
-      {on && <Check size={12} strokeWidth={3} />}
+    <span aria-hidden="true" className={`inline-flex items-center justify-center size-[22px] rounded-[7px] shrink-0 transition-colors ${on ? 'bg-primary-600 text-white' : 'border-[1.5px] border-primary-300 bg-paper'}`}>
+      {on && <Check size={12} strokeWidth={3} className="kk-check" />}
     </span>
   );
 }
@@ -57,9 +62,9 @@ export function CheckBox({ on }: { on: boolean }) {
 export function Divider({ text }: { text: string }) {
   return (
     <div className="flex items-center justify-center gap-2.5 w-full py-0.5">
-      <span className="w-3 h-px bg-[#ddd5ec]" />
-      <span className="text-micro text-neutral-500">{text}</span>
-      <span className="w-3 h-px bg-[#ddd5ec]" />
+      <span aria-hidden="true" className="h-px flex-1 bg-primary-200" />
+      <span className="text-micro text-neutral-600">{text}</span>
+      <span aria-hidden="true" className="h-px flex-1 bg-primary-200" />
     </div>
   );
 }

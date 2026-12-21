@@ -6,6 +6,7 @@ import type { Note } from '@/types';
 import { supabase } from '@/lib/supabase';
 import { AuthScreen } from '@/components/AuthScreen';
 import { LandingPage } from '@/components/LandingPage';
+import { LogoMark } from '@/components/AuthUi';
 import { PageTitle } from '@/components/PageTitle';
 import { GuestMarket } from '@/components/GuestMarket';
 import { recordSourceOnce, captureDeepItem, takeDeepItem, takeGoIntent } from '@/lib/track';
@@ -495,14 +496,15 @@ function Shell() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-primary-100 flex items-center justify-center">
-        <p className="text-sm text-neutral-500">불러오는 중...</p>
+      <div className="min-h-dvh bg-primary-50 flex flex-col items-center justify-center gap-4" role="status" aria-live="polite">
+        <span className="animate-pulse"><LogoMark size={62} /></span>
+        <p className="text-caption text-neutral-600">불러오는 중…</p>
       </div>
     );
   }
 
   if (!session) {
-    if (showAuth) return <AuthScreen initial={authInitial} />;
+    if (showAuth) return <AuthScreen initial={authInitial} onBack={() => setShowAuth(false)} />;
     if (guestLink) return <GuestMarket onLogin={() => { setAuthInitial('login'); setShowAuth(true); }} onSignup={() => { setAuthInitial('signup'); setShowAuth(true); }} />;
     // 로그인 전 입구 = 피그마 WF39 온보딩 환영(LandingPage). 레벨테스트 미끼 없음.
     return <LandingPage

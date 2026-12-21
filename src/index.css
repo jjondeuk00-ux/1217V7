@@ -42,7 +42,9 @@
   :where(button,a,input,textarea,select,summary,[role=button],[tabindex]):focus-visible {
     outline: 2px solid rgb(var(--primary-600)) !important; outline-offset: 2px;
   }
-  button { transition: transform .14s ease, background-color .16s ease, color .16s ease; }
+  /* 누르는 순간 바로 반응(100ms), 손을 떼면 부드럽게 돌아와요. */
+  button { transition: transform .2s cubic-bezier(.2,.75,.3,1), background-color .16s ease, color .16s ease, border-color .16s ease; touch-action: manipulation; }
+  button:active:not(:disabled) { transition-duration: .1s; }
   button:active:not(:disabled) { transform: scale(.97); }
   button:disabled { cursor: not-allowed; }
   button[aria-label]:has(> svg:only-child), button[role=switch] { min-height: var(--touch); min-width: var(--touch); }
@@ -134,7 +136,7 @@
   .kk-stagger > :nth-child(4) { --kk-order: 3; }
   .kk-stagger > :nth-child(5) { --kk-order: 4; }
   .kk-stagger > :nth-child(6) { --kk-order: 5; }
-  .kk-sheet { animation: kk-sheet .35s cubic-bezier(.24,.86,.36,1.12) both; }
+  .kk-sheet { animation: kk-sheet .38s cubic-bezier(.32,.72,0,1) both; }
   .kk-toast { animation: kk-rise .22s ease-out both; }
   .kk-check { animation: kk-pop .26s ease-out both; }
 }
@@ -142,6 +144,15 @@
 @keyframes kk-rise { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
 @keyframes kk-sheet { from { translate: 0 100%; } to { translate: 0 0; } }
 @keyframes kk-pop { 0% { scale: .7; } 65% { scale: 1.15; } 100% { scale: 1; } }
+/* 투명도 줄이기·고대비 설정: 흐림 유리 대신 불투명한 면과 또렷한 경계선. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .kk-header, .kk-tabbar { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .kk-header { background: rgb(var(--canvas)); }
+  .kk-tabbar { background: rgb(var(--paper)); }
+}
+@media (prefers-contrast: more) {
+  :root { --line: var(--neutral-400); --neutral-500: 91 82 104; --neutral-600: 73 63 87; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
