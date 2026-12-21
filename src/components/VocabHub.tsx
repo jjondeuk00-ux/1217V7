@@ -6,28 +6,36 @@ import { VocabTab, type VocabData } from '@/components/VocabTab';
 import { WordDrill } from '@/components/WordDrill';
 import { ExamPack, type ExamAdd } from '@/components/ExamPack';
 import { EmptyState } from '@/components/EmptyState';
-import { SubHeader } from '@/components/SubHeader';
 import { nextReviewLabel } from '@/lib/vocabDue';
-import { ChevronRight, Folder, Library, Plus } from 'lucide-react';
+import { ChevronRight, Folder, GraduationCap, Library } from 'lucide-react';
 import { Divider } from '@/components/vocab/Sheet';
 import { LoadingCards } from '@/components/LoadingCards';
 
-// 단어장 — 한 화면 (12.21 개편: '내 단어장 / 기출단어장' 두 탭을 합침)
-//  위에서 아래로: 요약(오늘 복습 · 모은 단어 · 연속) → '오늘 단어 복습 시작' → 내 폴더(전체 단어 · 내 폴더들 · 미분류)
-//               → '+ 기출 단어장에서 가져오기' → 최근 추가한 단어
-//  - 기출단어장은 따로 탭이 아니라 '가져오기' 화면(ExamPack)이에요. 담은 단어는 학교 이름 그대로의 일반 폴더에 들어가고
-//    '전체 단어'에도 같이 세요(단어는 한 군데에만 있어요). 예전 '📚 기출 단어장' 서재 안 학교 폴더도 맨 위 폴더처럼 보여 줘요.
+// 단어장 — [내 단어장 | 기출단어장] 두 탭으로 분류 (12.22)
+//  · 내 단어장: 요약(오늘 복습 · 모은 단어 · 연속) → '오늘 단어 복습 시작' → 내 폴더(전체 단어 · 내가 만든 폴더 · 미분류) → 최근 추가한 단어
+//  · 기출단어장: 가져온 기출 단어(학교 이름 폴더) → 학교별 기출 단어(ExamPack, 단어마다 '담기')
+//  - 기출에서 담은 단어는 학교 이름 그대로의 폴더에 들어가고, 그 폴더는 '기출단어장' 탭에 모여요.
+//    학교 이름 폴더 = 기출 학교 목록(exam_pack_catalog)의 학교 이름과 같은 내 폴더 + '이화 텐블랭크' + 예전 '📚 기출 단어장' 서재 안 폴더(채점에서 담은 단어 포함).
+//  - '전체 단어'·'모은 단어'·오늘 복습은 기출에서 담은 단어까지 같이 세요(단어는 한 군데에만 있어요).
 //  - 폴더를 누르면 기존 단어장 화면(VocabTab: 단어 카드·시험·폴더 관리)이 그 폴더로 열려요.
 //  - VocabTab은 항상 마운트해서(화면은 숨김) 노트 단어 동기화와 데이터 로딩을 한 번만 해요.
 // onGoWrite: 빈 화면의 '오답노트 쓰러 가기' (안 주면 버튼을 숨겨요)
-// initialView 'pack' = 다른 화면(영역 더보기 등)에서 기출 단어 가져오기로 바로 들어올 때
+// initialView 'pack' = 다른 화면(영역 더보기 등)에서 기출단어장 탭으로 바로 들어올 때
 const EXAM_SHELF = '📚 기출 단어장';
 const NONE = '__none__';
+// 기출단어장에서 담기는 다른 폴더 (이화여대 텐블랭크 보기 단어)
+const EXAM_EXTRA = new Set(['이화 텐블랭크']);
 export function VocabHub({ notes, onGoWrite, initialView = 'mine', initialFolder, navNonce }: { notes: Note[]; onGoWrite?: () => void; initialView?: 'mine' | 'pack'; initialFolder?: string; navNonce?: number }) {
   const { profile } = useAuth();
-  const [screen, setScreen] = useState<'hub' | 'browse' | 'review' | 'pack'>(initialView === 'pack' ? 'pack' : 'hub');
-  // 다른 화면(예: 영역 더보기)에서 기출 단어 가져오기로 바로 들어올 때
-  useEffect(() => { if (navNonce) setScreen(initialView === 'pack' ? 'pack' : 'hub'); }, [navNonce]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [tab, setTab] = useState<'mine' | 'exam'>(initialView === 'pack' ? 'exam' : 'mine');
+  const [screen, setScreen] = useState<'hub' | 'browse' | 'review'>('hub');
+  // 다른 화면(예: 영역 더보기)에서 기출단어장으로 바로 들어올 때
+  useEffect(() => { if (navNonce) { setTab(initialView === 'pack' ? 'exam' : 'mine'); setScreen('hub'); } }, [navNonce]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 기출 학교 이름 목록 (학교 이름 폴더를 '기출단어장' 탭으로 분류할 때 써요)
+  const [examLabels, setExamLabels] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    supabase.rpc('exam_pack_catalog').then(({ data: cat }) => setExamLabels(new Set(((cat || []) as { school_label: string }[]).map((r) => (r.school_label || '').trim()).filter(Boolean))));
+  }, []);
   const [data, setData] = useState<VocabData | null>(null);
   const [focus, setFocus] = useState<{ id: string; n: number } | undefined>(undefined);
   const [reloadKey, setReloadKey] = useState(0);
@@ -81,7 +89,12 @@ export function VocabHub({ notes, onGoWrite, initialView = 'mine', initialFolder
       return { kids: cs.length, label: cs.filter((c) => /^day/i.test(c.name.trim())).length * 2 > cs.length ? 'Day' : '폴더' };
     };
     const sumTree = (ids: Iterable<string>) => { let n = 0, d = 0; for (const t of ids) { n += cTotal(t); d += cDue(t); } return { n, due: d }; };
-    const list = tops.map(f => ({ id: f.id, name: f.name, shared: f.user_id !== myId, ...sumTree(tree(f.id)), ...kidInfo(f.id) }));
+    // 분류: 예전 기출 서재 안 폴더 + 기출 학교 이름과 같은 내 폴더 → 기출단어장 탭, 나머지 → 내 단어장 탭
+    const isExam = (f: typeof tops[number]) => (!!shelf && f.parent_id === shelf.id) || (f.user_id === myId && (examLabels.has(f.name.trim()) || EXAM_EXTRA.has(f.name.trim())));
+    const row = (f: typeof tops[number]) => ({ id: f.id, name: f.name, shared: f.user_id !== myId, ...sumTree(tree(f.id)), ...kidInfo(f.id) });
+    const list = tops.filter((f) => !isExam(f)).map(row);
+    const examList = tops.filter(isExam).map(row);
+    const exam = examList.reduce((a, f) => ({ n: a.n + f.n, due: a.due + f.due }), { n: 0, due: 0 });
     const none = cTotal(NONE) > 0 ? { id: NONE, name: '미분류', shared: false, ...sumTree([NONE]), kids: 0, label: '폴더' } : null;
     // 최근 단어의 위치: 'MVP 보카 › Day 1'처럼 맨 위 폴더부터 (예전 기출 서재 이름은 빼요)
     const folderName = (id: string | null) => {
@@ -91,8 +104,8 @@ export function VocabHub({ notes, onGoWrite, initialView = 'mine', initialFolder
       }
       return path.length > 2 ? `${path[0]} › ${path[path.length - 1]}` : path.join(' › ');
     };
-    return { total, due, allDue, list, none, recent, folderName, hasFolders: tops.length > 0 };
-  }, [data, myId]);
+    return { total, due, allDue, list, examList, exam, none, recent, folderName, hasFolders: tops.length > 0 };
+  }, [data, myId, examLabels]);
 
   // 기출 단어 담기 → 내 단어장의 '학교 이름' 폴더(맨 위 일반 폴더). 이미 내 단어장에 있는 단어는 건너뛰어요.
   const addExamWords = useCallback<ExamAdd>(async (school, words) => {
@@ -147,21 +160,60 @@ export function VocabHub({ notes, onGoWrite, initialView = 'mine', initialFolder
   const empty = !loading && summary && summary.total === 0 && !summary.hasFolders;
 
   const editFolders = () => { setEditKey((k) => k + 1); setFocus({ id: 'all', n: Date.now() }); setScreen('browse'); };
-  const importBtn = (
-    <button onClick={() => setScreen('pack')}
-      className="flex w-full min-h-action items-center justify-center gap-1.5 rounded-card bg-primary-100 px-4 text-body font-bold text-primary-800 hover:bg-primary-200">
-      <Plus size={18} strokeWidth={2.4} aria-hidden="true" />기출 단어장에서 가져오기
-    </button>
+  // 위 두 탭: 내 단어장 | 기출단어장
+  const tabs = (
+    <div role="tablist" aria-label="단어장 분류" className="flex rounded-control bg-primary-100 p-1">
+      {([['mine', '내 단어장'], ['exam', '기출단어장']] as const).map(([k, l]) => (
+        <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+          className={`flex-1 min-h-touch rounded-control text-body font-bold transition-colors ${tab === k ? 'bg-paper text-primary-800 shadow-card' : 'text-neutral-600'}`}>{l}</button>
+      ))}
+    </div>
   );
+  // 폴더 한 줄 (내 폴더 · 가져온 기출 단어 공통)
+  type Row = { id: string; name: string; shared: boolean; n: number; due: number; kids: number; label: string; all: boolean; school?: boolean };
+  const folderRow = (f: Row, i: number) => {
+    // 전체·미분류는 제목에 (N)을 붙이고, 일반 폴더는 보조문구에 'N단어 · Day N개 · 오늘 복습 N'
+    const special = f.all || f.id === NONE;
+    const meta = [special ? (f.all ? '기출에서 담은 단어까지 모든 단어' : '폴더에 넣지 않은 단어') : `${f.n.toLocaleString('ko-KR')}단어`,
+      f.kids > 0 ? `${f.label} ${f.kids}개` : '', f.due > 0 ? `오늘 복습 ${f.due}` : ''].filter(Boolean).join(' · ');
+    return (
+      <li key={f.id}>
+        {i > 0 && <Divider inset={68} />}
+        <button onClick={() => openFolder(f.id)} className="flex w-full min-h-[64px] items-center gap-3 px-4 py-3 text-left hover:bg-primary-50">
+          <span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center rounded-control ${f.all ? 'bg-primary-600 text-white' : 'bg-primary-100 text-primary-700'}`}>
+            {f.all ? <Library size={18} strokeWidth={2} /> : f.school ? <GraduationCap size={18} strokeWidth={2} /> : <Folder size={18} strokeWidth={2} />}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1.5 min-w-0">
+              <span className="truncate text-body font-bold text-neutral-900">{f.name}{special ? <span className="kk-number ml-1 font-semibold text-neutral-600">({f.n.toLocaleString('ko-KR')})</span> : null}</span>
+              {f.shared && <span className="shrink-0 rounded-pill bg-primary-50 px-1.5 text-micro font-bold text-neutral-600">멘토</span>}
+            </span>
+            <span className="kk-number mt-0.5 block truncate text-caption text-neutral-600">{meta}</span>
+          </span>
+          <ChevronRight size={18} className="shrink-0 text-neutral-500" aria-hidden="true" />
+        </button>
+      </li>
+    );
+  };
 
   return (
     <div className="space-y-3 mt-3">
-      {/* 기출 단어장에서 가져오기 (학교별 기출 단어 팩 → 담기) */}
-      {screen === 'pack' && (
-        <div>
-          <SubHeader title="기출 단어 가져오기" onBack={() => setScreen('hub')} />
+      {screen === 'hub' && tabs}
+
+      {/* 기출단어장 탭: 가져온 기출 단어(학교 이름 폴더) → 학교별 기출 단어 담기 */}
+      {screen === 'hub' && tab === 'exam' && (
+        <>
+          {summary && summary.examList.length > 0 && (
+            <section aria-labelledby="vh-exam" className="rounded-card bg-paper overflow-hidden">
+              <div className="flex items-baseline gap-2 px-4 pt-4 pb-1">
+                <h2 id="vh-exam" className="text-section font-bold text-neutral-900">가져온 기출 단어</h2>
+                <span className="kk-number text-caption text-neutral-600">{summary.examList.length}곳 · {summary.exam.n.toLocaleString('ko-KR')}단어{summary.exam.due > 0 ? ` · 오늘 복습 ${summary.exam.due}` : ''}</span>
+              </div>
+              <ul>{summary.examList.map((f, i) => folderRow({ ...f, all: false, school: true }, i))}</ul>
+            </section>
+          )}
           <ExamPack onAdd={addExamWords} />
-        </div>
+        </>
       )}
 
       {/* 복습 카드 화면 */}
@@ -175,18 +227,18 @@ export function VocabHub({ notes, onGoWrite, initialView = 'mine', initialFolder
         <VocabTab notes={notes} collapsed={screen !== 'browse'} focus={focus} reloadKey={reloadKey} editKey={editKey} onBack={back} onData={onData} />
       </div>
 
-      {/* 단어장 첫 화면 (한 화면) */}
-      {screen === 'hub' && (
+      {/* 내 단어장 탭 */}
+      {screen === 'hub' && tab === 'mine' && (
         loading ? (
           <LoadingCards />
         ) : empty ? (
           <div className="rounded-card bg-paper">
             <EmptyState
               title="아직 모은 단어가 없어요"
-              desc="오답노트나 해설에서 모르는 단어를 ‘단어장에 담기’로 모으거나, 기출 단어장에서 학교별 단어를 가져와 보세요. 담은 단어는 잊기 전에 다시 보여 드려요."
+              desc="오답노트나 해설에서 모르는 단어를 ‘단어장에 담기’로 모으거나, 기출단어장에서 학교별 단어를 담아 보세요. 담은 단어는 잊기 전에 다시 보여 드려요."
               action={
                 <div className="flex flex-col gap-2 w-[260px]">
-                  <button onClick={() => setScreen('pack')} className="w-full py-3 rounded-control bg-primary-600 text-white text-body font-bold">기출 단어장에서 가져오기</button>
+                  <button onClick={() => setTab('exam')} className="w-full py-3 rounded-control bg-primary-600 text-white text-body font-bold">기출단어장 둘러보기</button>
                   {onGoWrite && <button onClick={onGoWrite} className="w-full py-3 rounded-control bg-primary-100 text-primary-800 text-body font-bold">오답노트 쓰러 가기</button>}
                   <button onClick={() => { setFocus({ id: 'all', n: Date.now() }); setScreen('browse'); }} className="text-caption font-bold text-neutral-600 py-1">단어 직접 추가하기</button>
                 </div>
@@ -222,37 +274,11 @@ export function VocabHub({ notes, onGoWrite, initialView = 'mine', initialFolder
                   { id: 'all', name: '전체 단어', shared: false, n: summary.total, due: summary.allDue, kids: 0, label: '폴더', all: true },
                   ...summary.list.map((f) => ({ ...f, all: false })),
                   ...(summary.none ? [{ ...summary.none, all: false }] : []),
-                ].map((f, i) => {
-                  // 전체·미분류는 제목에 (N)을 붙이고, 일반 폴더는 보조문구에 'N단어 · Day N개 · 오늘 복습 N'
-                  const special = f.all || f.id === NONE;
-                  const meta = [special ? (f.all ? '모든 폴더의 단어' : '폴더에 넣지 않은 단어') : `${f.n.toLocaleString('ko-KR')}단어`,
-                    f.kids > 0 ? `${f.label} ${f.kids}개` : '', f.due > 0 ? `오늘 복습 ${f.due}` : ''].filter(Boolean).join(' · ');
-                  return (
-                    <li key={f.id}>
-                      {i > 0 && <Divider inset={68} />}
-                      <button onClick={() => openFolder(f.id)} className="flex w-full min-h-[64px] items-center gap-3 px-4 py-3 text-left hover:bg-primary-50">
-                        <span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center rounded-control ${f.all ? 'bg-primary-600 text-white' : 'bg-primary-100 text-primary-700'}`}>
-                          {f.all ? <Library size={18} strokeWidth={2} /> : <Folder size={18} strokeWidth={2} />}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="flex items-center gap-1.5 min-w-0">
-                            <span className="truncate text-body font-bold text-neutral-900">{f.name}{special ? <span className="kk-number ml-1 font-semibold text-neutral-600">({f.n.toLocaleString('ko-KR')})</span> : null}</span>
-                            {f.shared && <span className="shrink-0 rounded-pill bg-primary-50 px-1.5 text-micro font-bold text-neutral-600">멘토</span>}
-                          </span>
-                          <span className="kk-number mt-0.5 block truncate text-caption text-neutral-600">{meta}</span>
-                        </span>
-                        <ChevronRight size={18} className="shrink-0 text-neutral-500" aria-hidden="true" />
-                      </button>
-                    </li>
-                  );
-                })}
+                ].map(folderRow)}
               </ul>
             </section>
 
-            {/* 4. 기출 단어장에서 가져오기 */}
-            {importBtn}
-
-            {/* 5. 최근 추가한 단어 */}
+            {/* 4. 최근 추가한 단어 */}
             {summary.recent.length > 0 && (
               <section aria-labelledby="vh-recent" className="rounded-card bg-paper overflow-hidden">
                 <h2 id="vh-recent" className="px-4 pt-4 pb-1 text-section font-bold text-neutral-900">최근 추가한 단어</h2>

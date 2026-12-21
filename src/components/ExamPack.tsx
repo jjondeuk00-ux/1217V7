@@ -11,8 +11,8 @@ import { dueLabel, loadProgress, markWord, unmarkWord, wordKey, type Progress } 
 // 학교 → 연도 → 기출어휘 (뜻 · 동의어 · 반의어 · 콜로케이션 · 파생어 · 예문)
 // 이화여대 텐블랭크는 연도별 보기 단어 정리(EwhaTenBlank).
 // 빈출문법은 기출문제 > 학교 분석(SchoolAnalysis)으로 옮김 — GrammarPack을 export 해서 거기서 씀.
-// onAdd를 주면 '가져오기' 화면이 돼요(단어장 허브의 '+ 기출 단어장에서 가져오기'):
-//  단어마다 '담기', 목록 전체 '모두 담기' → 내 단어장의 '학교 이름' 폴더로. 이미 내 단어장에 있는 단어는 '담김'으로 보여요.
+// onAdd를 주면 '담기' 화면이 돼요(단어장 허브의 '기출단어장' 탭):
+//  단어마다 '담기', 목록 전체 '모두 담기' → '학교 이름' 폴더로(기출단어장 탭의 '가져온 기출 단어'). 이미 내 단어장에 있는 단어는 '담김'으로 보여요.
 
 interface Cat { school: string; school_label: string; year: number; vocab_n: number; grammar_n: number }
 export interface ExamWord {
@@ -82,7 +82,7 @@ export function ExamPack({ onAdd }: { onAdd?: ExamAdd } = {}) {
       {!onAdd && <ExamVocabReview prog={prog} onUpdate={p => upd(p)} />}
       <div className="rounded-card bg-paper p-card">
         <p className="text-section font-bold text-neutral-900">기출단어장 <span className="text-micro font-medium text-neutral-500">최근 10개년 · 2017~2026</span></p>
-        <p className="text-caption text-neutral-600 mt-1">{onAdd ? '학교를 고르고 외울 단어를 담아 주세요. 담은 단어는 내 단어장의 학교 이름 폴더에 들어가요.' : '학교를 고르면 연도별 기출 어휘를 볼 수 있어요.'}</p>
+        <p className="text-caption text-neutral-600 mt-1">{onAdd ? '학교를 고르고 외울 단어를 담아 주세요. 담은 단어는 위 ‘가져온 기출 단어’에 학교 이름 폴더로 모여요.' : '학교를 고르면 연도별 기출 어휘를 볼 수 있어요.'}</p>
         <div className="mt-3">
           <SelectRow prefix={`학교 · ${ewha ? '이화여대 텐블랭크' : label || '선택해 주세요'}`} value={ewha ? '__ewha' : school}
             onChange={v => { if (v === '__ewha') { setEwha(true); setSchool(''); } else { setEwha(false); setSchool(v); setYear(null); } }}>
@@ -165,7 +165,7 @@ function VocabPack({ school, label, year, prog, onUpdate, onAdd }: { school: str
       const r = await onAdd({ key: school, label }, uniq);
       if (!r) { setAddMsg({ ok: false, text: '담지 못했어요. 잠시 후 다시 시도해 주세요.' }); return; }
       setHave(prev => { const n = new Set(prev); for (const w of uniq) n.add(keyOf(w)); return n; });
-      setAddMsg({ ok: true, text: `내 단어장 '${r.folder}' 폴더에 ${r.added}개를 담았어요.` });
+      setAddMsg({ ok: true, text: `'${r.folder}' 폴더에 ${r.added}개를 담았어요.` });
     } catch {
       setAddMsg({ ok: false, text: '담지 못했어요. 잠시 후 다시 시도해 주세요.' });
     } finally { setAdding(''); }
