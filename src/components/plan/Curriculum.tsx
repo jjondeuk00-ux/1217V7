@@ -12,7 +12,7 @@ import {
 const COLORS = ['#734db8', '#8f6bd0', '#4b2c83', '#a58ad6', '#6f6a80'];
 const TINTS: Record<string, string> = { '#734db8': '#f1ecfa', '#8f6bd0': '#f1ecfa', '#4b2c83': '#f1ecfa', '#a58ad6': '#f1ecfa', '#6f6a80': '#f1ecfa' };
 const AREAS = ['독해', '문법', '어휘', '논리', '수학', '기타'];
-const primaryBtn = 'w-full flex items-center justify-center gap-1.5 py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold disabled:opacity-50';
+const primaryBtn = 'w-full flex items-center justify-center gap-1.5 min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold disabled:opacity-50';
 const inputCls = 'w-full px-3 py-2.5 rounded-control bg-neutral-100 border border-transparent text-body text-neutral-900 placeholder:text-neutral-500 focus:outline-none focus:border-primary-400';
 
 export function BackHead({ title, sub, onBack, right }: { title: string; sub?: React.ReactNode; onBack: () => void; right?: React.ReactNode }) {
@@ -102,17 +102,17 @@ function CourseEdit({ c, onDone, onCancel }: { c: Course; onDone: () => void; on
         ))}
       </div>
       <div className="flex gap-2">
-        <input value={total} onChange={(e) => setTotal(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder={`총 ${unitOf(c)} 수`} className={inputCls} />
-        <input value={weekly} onChange={(e) => setWeekly(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder={`주당 ${unitOf(c)} 수`} className={inputCls} />
+        <input aria-label={`총 ${unitOf(c)} 수`} value={total} onChange={(e) => setTotal(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder={`총 ${unitOf(c)} 수`} className={inputCls} />
+        <input aria-label={`주당 ${unitOf(c)} 수`} value={weekly} onChange={(e) => setWeekly(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder={`주당 ${unitOf(c)} 수`} className={inputCls} />
       </div>
       <div className="flex gap-2 pt-1">
         {confirmDel ? (
-          <button onClick={del} className="inline-flex items-center gap-1 px-3 py-2 rounded-[12px] bg-danger-soft text-danger text-caption font-bold"><Trash2 size={14} /> 정말 삭제</button>
+          <button onClick={del} className="inline-flex items-center gap-1 px-3 py-2 rounded-control bg-danger-soft text-danger text-caption font-bold"><Trash2 size={14} /> 정말 삭제</button>
         ) : (
-          <button onClick={() => setConfirmDel(true)} className="inline-flex items-center gap-1 px-3 py-2 rounded-[12px] text-danger text-caption font-bold"><Trash2 size={14} /> 삭제</button>
+          <button onClick={() => setConfirmDel(true)} className="inline-flex items-center gap-1 px-3 py-2 rounded-control text-danger text-caption font-bold"><Trash2 size={14} /> 삭제</button>
         )}
-        <button onClick={onCancel} className="ml-auto px-3.5 py-2 rounded-[12px] bg-primary-100 text-primary-800 text-caption font-bold">취소</button>
-        <button onClick={save} className="px-4 py-2 rounded-[12px] bg-primary-600 text-white text-caption font-bold">저장</button>
+        <button onClick={onCancel} className="ml-auto px-3.5 py-2 rounded-control bg-primary-100 text-primary-800 text-caption font-bold">취소</button>
+        <button onClick={save} className="px-4 py-2 rounded-control bg-primary-600 text-white text-caption font-bold">저장</button>
       </div>
       {confirmDel && <p className="text-micro text-neutral-600">커리큘럼만 지워지고, 이미 플랜에 들어간 할 일은 남아요.</p>}
     </div>
@@ -179,9 +179,9 @@ export function WeekPlan({ course, tasks, profile, onBack, onChanged }: {
         <div className="h-[7px] rounded-full bg-primary-100 mt-3 overflow-hidden"><div className="h-full rounded-full bg-primary-600" style={{ width: `${pct}%` }} /></div>
         <div className="flex items-center gap-2 mt-3">
           <span className="text-caption font-medium text-neutral-600">들은 {u} 수 맞추기</span>
-          <button onClick={() => bump(-1)} className="ml-auto w-8 h-8 rounded-[10px] bg-primary-100 text-primary-600 flex items-center justify-center" aria-label="하나 빼기"><Minus size={15} /></button>
+          <button onClick={() => bump(-1)} className="ml-auto w-8 h-8 rounded-control bg-primary-100 text-primary-600 flex items-center justify-center" aria-label="하나 빼기"><Minus size={15} /></button>
           <span className="w-10 text-center text-body font-bold text-primary-600 tabular-nums">{done}</span>
-          <button onClick={() => bump(1)} className="w-8 h-8 rounded-[10px] bg-primary-600 text-white flex items-center justify-center" aria-label="하나 더하기"><Plus size={15} /></button>
+          <button onClick={() => bump(1)} className="w-8 h-8 rounded-control bg-primary-600 text-white flex items-center justify-center" aria-label="하나 더하기"><Plus size={15} /></button>
         </div>
       </div>
 
@@ -209,7 +209,7 @@ export function WeekPlan({ course, tasks, profile, onBack, onChanged }: {
               return (
                 <div key={w.monday} className={`px-4 py-3.5 ${wi > 0 ? 'border-t border-line' : ''}`}>
                   <div className="flex items-center gap-3">
-                    <span className="px-2 py-[3px] rounded-lg text-micro font-bold" style={{ background: chip[0], color: chip[1] }}>{w.week}주차</span>
+                    <span className="px-2 py-1 rounded-lg text-micro font-bold" style={{ background: chip[0], color: chip[1] }}>{w.week}주차</span>
                     <span className="text-micro text-neutral-600">{mdOf(w.monday)}~{mdOf(w.sunday)}</span>
                     <span className="text-section font-bold text-neutral-900 ml-auto">{w.a === w.b ? `${w.a}${u}` : `${w.a}~${w.b}${u}`}</span>
                   </div>
