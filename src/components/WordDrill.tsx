@@ -311,7 +311,7 @@ export function WordDrill({ onBack, onFinish, limit = 20, finishLabel = '단어 
       </Card>
       <Card>
         <p className="text-section font-bold text-neutral-800 mb-2">단어의 뜻</p>
-        <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') submit(); }}
+        <input aria-label="단어의 뜻" value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if ((e.key === 'Enter' && !e.nativeEvent.isComposing)) submit(); }}
           placeholder="뜻을 입력하세요" autoFocus disabled={saving}
           className="w-full rounded-control border border-transparent bg-neutral-100 px-4 py-3.5 text-section text-neutral-900 outline-none focus:border-primary-400" />
         <p className="text-micro text-neutral-600 mt-2">핵심 단어가 맞으면 정답으로 처리해요.</p>

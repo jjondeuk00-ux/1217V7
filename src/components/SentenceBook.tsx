@@ -136,7 +136,7 @@ export function SentenceBook({ onStartReview, streak }: { onStartReview?: () => 
 
       {/* CTA — 복습 필요만 보기 */}
       <button onClick={() => (onStartReview ? onStartReview() : setFilter(filter === 'todo' ? 'all' : 'todo'))}
-        className="w-full flex items-center justify-center gap-2 rounded-2xl py-[15px] text-white text-section font-bold bg-primary-600">
+        className="w-full flex items-center justify-center gap-2 rounded-control min-h-action py-3.5 text-white text-section font-bold bg-primary-600">
         <Sparkles size={16} /> {onStartReview ? '오늘 구문 복습 (해석 입력)' : filter === 'todo' ? `복습 필요 ${todo}개 · 전체 보기` : '복습 필요한 구문만 보기'}
       </button>
 
@@ -154,7 +154,7 @@ export function SentenceBook({ onStartReview, streak }: { onStartReview?: () => 
             return (
               <button key={f.id} onClick={() => setExamFilter(on ? 'all' : f.id)}
                 className={`w-full flex items-center gap-3 px-4 py-3.5 ${i > 0 ? 'border-t border-line' : ''} ${on ? 'bg-neutral-100' : 'bg-paper'}`}>
-                <span className="shrink-0 w-10 h-10 rounded-[12px] flex items-center justify-center" style={{ background: tone.bg }}><Layers size={19} style={{ color: tone.fg }} /></span>
+                <span className="shrink-0 w-10 h-10 rounded-control flex items-center justify-center" style={{ background: tone.bg }}><Layers size={19} style={{ color: tone.fg }} /></span>
                 <span className="flex-1 min-w-0 text-left">
                   <span className="block text-section font-bold text-neutral-900 truncate">{f.name}</span>
                   <span className="block text-caption text-neutral-600">구문 {f.total} · 복습 {f.total - f.done}</span>
@@ -182,8 +182,8 @@ export function SentenceBook({ onStartReview, streak }: { onStartReview?: () => 
       {shown.length === 0 ? (
         <div className="text-center py-10 text-neutral-500">
           <BookOpen size={28} className="mx-auto mb-2 text-neutral-500" />
-          <p className="text-sm font-bold text-neutral-600">아직 구문이 없어요</p>
-          <p className="text-xs mt-1">오답노트 작성 시 "해석이 안 됐던 문장" 칸에 넣으면 여기로 와요.</p>
+          <p className="text-caption font-bold text-neutral-600">아직 구문이 없어요</p>
+          <p className="text-micro mt-1">오답노트 작성 시 "해석이 안 됐던 문장" 칸에 넣으면 여기로 와요.</p>
         </div>
       ) : (
         <div className="rounded-card bg-paper overflow-hidden">
@@ -195,21 +195,21 @@ export function SentenceBook({ onStartReview, streak }: { onStartReview?: () => 
                 {/* 문장 + 완료/삭제 */}
                 <div className="flex items-start gap-2.5">
                   <button onClick={() => toggleLearned(s)} title={s.learned ? '복습 완료' : '복습 필요'}
-                    className={`shrink-0 mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${s.learned ? 'bg-success border-success text-white' : 'bg-paper border-[#ddd5ec] text-transparent'}`}><Check size={13} /></button>
+                    className={`shrink-0 mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${s.learned ? 'bg-success border-success text-white' : 'bg-paper border-primary-200 text-transparent'}`}><Check size={13} /></button>
                   <p className="flex-1 text-body font-medium text-neutral-900 leading-[1.5] break-words">{s.sentence}</p>
-                  <button onClick={() => remove(s.id)} className="shrink-0 text-[#cbb6e0] hover:text-danger" aria-label="삭제"><Trash2 size={14} /></button>
+                  <button onClick={() => remove(s.id)} className="shrink-0 text-primary-300 hover:text-danger" aria-label="삭제"><Trash2 size={14} /></button>
                 </div>
 
                 {/* 분석 요약 인셋(피그마) 또는 구문 분석 버튼 */}
                 {s.analyzed ? (
-                  <button onClick={() => setOpenId(open ? null : s.id)} className="w-full flex items-center gap-2 bg-neutral-100 rounded-[11px] px-3 py-2.5">
-                    <span className="shrink-0 w-[22px] h-[22px] rounded-[7px] flex items-center justify-center bg-primary-100"><Layers size={12} className="text-primary-600" /></span>
+                  <button onClick={() => setOpenId(open ? null : s.id)} className="w-full flex items-center gap-2 bg-neutral-100 rounded-control px-3 py-2.5">
+                    <span className="shrink-0 w-[22px] h-[22px] rounded-lg flex items-center justify-center bg-primary-100"><Layers size={12} className="text-primary-600" /></span>
                     <span className="flex-1 min-w-0 text-left text-caption text-neutral-600 truncate">{summary || '구문 분석 보기'}</span>
                     {open ? <ChevronDown size={14} className="shrink-0 text-neutral-500" /> : <ChevronRight size={14} className="shrink-0 text-neutral-500" />}
                   </button>
                 ) : (
                   <button onClick={() => analyze(s)} disabled={busyId === s.id}
-                    className="inline-flex items-center gap-1.5 text-micro font-bold text-white bg-primary-600 rounded-[11px] px-3 py-2 disabled:opacity-50">
+                    className="inline-flex items-center gap-1.5 text-micro font-bold text-white bg-primary-600 rounded-control px-3 py-2 disabled:opacity-50">
                     {busyId === s.id ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />} {busyId === s.id ? '분석 중…' : '구문 분석'}
                   </button>
                 )}

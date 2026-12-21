@@ -37,7 +37,7 @@ export function ProfilePage({ notes, onClose, onEdit, onGo, onOpenPoints }: { no
     (async () => {
       const today = kstDay(new Date());
       const since = new Date(Date.now() - 60 * 86400000).toISOString();
-      const [v, p, ev, cr, mp, adm] = await Promise.all([
+      const [v, p, ev, cr, mp, adm, op] = await Promise.all([
         supabase.from('vocabulary').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('learned', true),
         supabase.from('user_points').select('points').eq('user_id', uid).maybeSingle(),
         supabase.from('point_events').select('created_at').eq('user_id', uid).gt('delta', 0).gte('created_at', since).limit(1000),
@@ -46,6 +46,7 @@ export function ProfilePage({ notes, onClose, onEdit, onGo, onOpenPoints }: { no
         profile.target_school
           ? supabase.from('admissions').select('exam_date').eq('school', profile.target_school).eq('confirmed', true).not('exam_date', 'is', null).gte('exam_date', today).order('exam_date', { ascending: true }).limit(1)
           : Promise.resolve({ data: null }),
+        supabase.from('profiles').select('is_operator').eq('id', uid).maybeSingle(),
       ]);
       setVocab(v.count ?? 0);
       setPoints((p.data as { points?: number } | null)?.points ?? 0);
@@ -60,7 +61,6 @@ export function ProfilePage({ notes, onClose, onEdit, onGo, onOpenPoints }: { no
         setConsult({ open: rows.filter((r) => r.status === 'open' || r.status === 'matched').length, done: rows.filter((r) => r.status === 'done' || r.status === 'reviewed' || r.status === 'closed').length });
       }
       if (!mp.error) setBought(mp.count ?? 0);
-      const op = await supabase.from('profiles').select('is_operator').eq('id', uid).maybeSingle();
       setIsOp(!!(op.data as { is_operator?: boolean } | null)?.is_operator);
       const exam = (adm.data as { exam_date: string }[] | null)?.[0]?.exam_date;
       if (exam) setDday(Math.ceil((new Date(exam + 'T00:00:00+09:00').getTime() - new Date(today + 'T00:00:00+09:00').getTime()) / 86400000));
@@ -69,12 +69,14 @@ export function ProfilePage({ notes, onClose, onEdit, onGo, onOpenPoints }: { no
 
   if (!profile) return null;
   const p = profile as unknown as { study_mode?: string | null; target_dept?: string | null };
-  const sub = [p.study_mode, profile.target_school ? `${profile.target_school}${p.target_dept ? ` ${p.target_dept}` : ''} 목표` : '', dday != null ? `D-${dday}` : ''].filter(Boolean).join(' · ');
+  const sub = profile.role === 'mentor'
+    ? [[profile.school, profile.department].filter(Boolean).join(' '), '합격자 멘토'].filter(Boolean).join(' · ')
+    : [p.study_mode, profile.target_school ? `${profile.target_school}${p.target_dept ? ` ${p.target_dept}` : ''} 목표` : '', dday != null ? `D-${dday}` : ''].filter(Boolean).join(' · ');
   const go = (g: ProfileGo) => { onClose(); onGo(g); };
 
   const Stat = ({ v, l }: { v: ReactNode; l: string; c?: string }) => (
     <div className="rounded-card bg-paper px-3.5 py-3.5">
-      <p className="text-screen font-bold tabular-nums text-neutral-900 leading-tight whitespace-nowrap">{v}</p>
+      <p className="text-screen font-bold tabular-nums text-neutral-900 leading-tight whitespace-nowrap">{v ?? <span className="kk-skeleton inline-block h-6 w-8 align-middle" aria-label="불러오는 중" />}</p>
       <p className="text-micro text-neutral-500 mt-0.5">{l}</p>
     </div>
   );
@@ -103,16 +105,16 @@ export function ProfilePage({ notes, onClose, onEdit, onGo, onOpenPoints }: { no
 
         <div className="grid grid-cols-4 gap-2 mt-3">
           <Stat v={notes.length} l="오답" c="#d65454" />
-          <Stat v={vocab ?? '–'} l="외운 단어" c="#3d8f61" />
-          <Stat v={streak != null ? `${streak}일` : '–'} l="연속" c="#734db8" />
-          <button onClick={onOpenPoints} className="text-left"><Stat v={points ?? '–'} l="포도알" c="#734db8" /></button>
+          <Stat v={vocab != null ? vocab.toLocaleString('ko-KR') : null} l="외운 단어" c="#217049" />
+          <Stat v={streak != null ? `${streak}일` : null} l="연속 공부" c="#734db8" />
+          <button onClick={onOpenPoints} className="text-left"><Stat v={points != null ? points.toLocaleString('ko-KR') : null} l="포도알" c="#734db8" /></button>
         </div>
 
         <p className="text-body font-bold text-neutral-800 mt-6 mb-2 px-1">내 학습</p>
         <div className="rounded-card bg-paper overflow-hidden">
           <Row icon={<FileBarChart size={18} />} title="맞춤 학습 리포트" desc="나의 약점 분석 · 학교별 분석" onClick={() => go('report')} />
           <Row icon={<BookOpen size={18} />} title="학습하기" desc={`오답노트 · 기출분석 · 복습노트${unreviewed ? ` · 미복습 ${unreviewed}` : ''}`} onClick={() => go('learn')} />
-          <Row icon={<CalendarDays size={18} />} title="나의 플랜" desc="인강 커리큘럼 · My plan" onClick={() => go('plan')} />
+          <Row icon={<CalendarDays size={18} />} title="나의 플랜" desc="인강 커리큘럼 · 주간 플랜" onClick={() => go('plan')} />
         </div>
 
         <p className="text-body font-bold text-neutral-800 mt-6 mb-2 px-1">멘토</p>
@@ -126,7 +128,7 @@ export function ProfilePage({ notes, onClose, onEdit, onGo, onOpenPoints }: { no
         </div>
 
         <div className="rounded-card bg-paper mt-4 overflow-hidden">
-          {isOp && <Row icon={<ShieldCheck size={18} />} title="운영진 도구" desc="입금·상담료 확인 · 자료 검수 · 멘토 인증 · 정산" onClick={() => setOps(true)} />}
+          {isOp && <Row icon={<ShieldCheck size={18} />} title="운영진 도구" desc="입금·상담료 확인 · 자료 검수 · 멘토 인증·목록 · 유입·다운로드 · 정산" onClick={() => setOps(true)} />}
           <Row icon={<Bell size={18} />} title="알림 설정" desc="알림 · 계정 · 약관 · 회원 탈퇴" onClick={() => setSettings(true)} />
           <Row icon={<LogOut size={18} />} title="로그아웃" tint="#fdf0f0" fg="#d65454" onClick={() => setConfirmOut(true)} />
         </div>

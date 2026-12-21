@@ -117,7 +117,7 @@ export function VocabReview() {
           단어를 등록하면 <b className="text-primary-600">3일 뒤</b>에 여기로 다시 나와요.
         </p>
         {doneCount > 0 && (
-          <button onClick={load} className="mt-4 text-micro font-bold text-primary-600 hover:text-[#5f3da0] inline-flex items-center gap-1">
+          <button onClick={load} className="mt-4 text-micro font-bold text-primary-600 hover:text-primary-700 inline-flex items-center gap-1">
             <RotateCcw size={13} /> 새로고침
           </button>
         )}
@@ -128,7 +128,7 @@ export function VocabReview() {
   return (
     <div>
       {/* 오늘 복습할 단어 — 프로토 WF19 보라 히어로 헤더 */}
-      <div className="rounded-2xl p-3.5 mb-3 bg-primary-600 text-white flex items-end justify-between">
+      <div className="rounded-2xl p-3.5 mb-3 bg-primary-700 text-white flex items-end justify-between">
         <div>
           <p className="text-micro opacity-90">오늘 복습할 단어 <span className="opacity-75">· {idx + 1}/{cards.length}{doneCount > 0 ? ` · 완료 ${doneCount}` : ''}</span></p>
           <p className="text-screen font-black leading-tight mt-0.5">{cards.length}개</p>
@@ -140,12 +140,12 @@ export function VocabReview() {
       <div className="relative select-none">
         {drag < -30 && (
           <div className="absolute inset-0 z-10 flex items-center justify-start pl-6 pointer-events-none">
-            <span className="text-red-500 font-extrabold text-section border-2 border-red-400 rounded-lg px-2 py-1 -rotate-[8deg] bg-paper/70">아직</span>
+            <span className="text-danger font-extrabold text-section border-2 border-danger rounded-lg px-2 py-1 -rotate-[8deg] bg-paper/70">아직</span>
           </div>
         )}
         {drag > 30 && (
           <div className="absolute inset-0 z-10 flex items-center justify-end pr-6 pointer-events-none">
-            <span className="text-primary-600 font-extrabold text-section border-2 border-[#8a68c9] rounded-lg px-2 py-1 rotate-[8deg] bg-paper/70">외웠어요</span>
+            <span className="text-primary-600 font-extrabold text-section border-2 border-primary-500 rounded-lg px-2 py-1 rotate-[8deg] bg-paper/70">외웠어요</span>
           </div>
         )}
         <div
@@ -154,7 +154,7 @@ export function VocabReview() {
           onPointerUp={onUp}
           onPointerCancel={onUp}
           style={{ transform: `translateX(${drag}px) rotate(${drag * 0.03}deg)`, transition: startX.current == null ? 'transform .18s ease' : 'none', touchAction: 'pan-y' }}
-          className="relative overflow-hidden w-full min-h-[190px] rounded-2xl border border-[#ece6f6] bg-paper p-6 flex flex-col items-center justify-center text-center cursor-grab active:cursor-grabbing"
+          className="relative overflow-hidden w-full min-h-[190px] rounded-2xl border border-primary-100 bg-paper p-6 flex flex-col items-center justify-center text-center cursor-grab active:cursor-grabbing"
         >
           {/* 카드 배경 이미지 (그림으로 외우기 켜면 텍스트 뒤에 깔림) */}
           {imgOpen && imgUrl && (
@@ -168,7 +168,7 @@ export function VocabReview() {
               <>
                 <span className="text-screen font-extrabold text-neutral-800 break-words">{cur.en}</span>
                 <span className="mt-3 text-micro text-neutral-600 inline-flex items-center gap-1"><Eye size={12} /> 탭해서 뜻 보기 · 좌우로 밀어서 채점</span>
-                {cur.wrong_count > 0 && <span className="mt-1 text-micro text-red-500 font-semibold">틀린 적 {cur.wrong_count}회</span>}
+                {cur.wrong_count > 0 && <span className="mt-1 text-micro text-danger font-semibold">틀린 적 {cur.wrong_count}회</span>}
               </>
             ) : (
               <>
@@ -184,11 +184,11 @@ export function VocabReview() {
       {/* 보조 도구: 발음 듣기 · 그림으로 외우기 (카드 밖이라 스와이프와 안 겹침) */}
       <div className="flex items-center gap-1.5 mt-2.5">
         <button onClick={() => cur && speak(cur.en)}
-          className="inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2.5 py-1.5 border border-[#ece6f6] bg-paper text-neutral-600 hover:border-[#b9a3e8] hover:text-primary-600">
+          className="inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2.5 py-1.5 border border-primary-100 bg-paper text-neutral-600 hover:border-primary-400 hover:text-primary-600">
           <Volume2 size={14} /> 발음 듣기
         </button>
         <button onClick={toggleImg}
-          className={`inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2.5 py-1.5 border transition-colors ${imgOpen ? 'text-[#2f7bb3] border-[#bcdcef] bg-[#eef6fc]' : 'border-[#ece6f6] bg-paper text-neutral-600 hover:text-[#2f7bb3]'}`}>
+          className={`inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2.5 py-1.5 border transition-colors ${imgOpen ? 'text-[#2f7bb3] border-[#bcdcef] bg-neutral-100' : 'border-primary-100 bg-paper text-neutral-600 hover:text-[#2f7bb3]'}`}>
           <ImageIcon size={14} /> 그림으로 외우기
         </button>
       </div>
@@ -196,7 +196,7 @@ export function VocabReview() {
         <p className="mt-1.5 text-micro text-center">
           {imgLoading
             ? <span className="inline-flex items-center gap-1 text-[#2f7bb3]"><Loader2 size={12} className="animate-spin" /> 그림을 찾고 있어요</span>
-            : <span className="text-red-500">{imgErr}</span>}
+            : <span className="text-danger">{imgErr}</span>}
         </p>
       )}
 
@@ -205,19 +205,19 @@ export function VocabReview() {
         <button
           onClick={() => grade(false)}
           disabled={saving}
-          className="flex-1 flex items-center justify-center gap-1.5 py-3 rounded-xl border border-danger-soft bg-danger-soft text-red-600 text-sm font-bold hover:bg-[#fbe9e9] disabled:opacity-50"
+          className="flex-1 flex items-center justify-center gap-1.5 py-3 rounded-xl border border-danger-soft bg-danger-soft text-danger text-caption font-bold hover:bg-danger-soft disabled:opacity-50"
         >
           <X size={16} /> 아직
         </button>
         <button
           onClick={() => grade(true)}
           disabled={saving}
-          className="flex-1 flex items-center justify-center gap-1.5 py-3 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-[#5f3da0] disabled:opacity-50"
+          className="flex-1 flex items-center justify-center gap-1.5 py-3 rounded-xl bg-primary-600 text-white text-caption font-bold hover:bg-primary-700 disabled:opacity-50"
         >
           <Check size={16} /> 외웠어요
         </button>
       </div>
-      <p className="text-micro text-neutral-500 text-center mt-2">카드를 <b className="text-red-400">왼쪽=아직</b> · <b className="text-primary-600">오른쪽=외웠어요</b>로 밀어도 돼요. (버튼도 가능)</p>
+      <p className="text-micro text-neutral-500 text-center mt-2">카드를 <b className="text-danger">왼쪽=아직</b> · <b className="text-primary-600">오른쪽=외웠어요</b>로 밀어도 돼요. (버튼도 가능)</p>
     </div>
   );
 }

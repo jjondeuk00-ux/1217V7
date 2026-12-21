@@ -64,7 +64,7 @@ export function TodayDeck() {
 
       {c.kind === 'bg' ? (
         <div>
-          <span className="inline-block text-micro font-bold text-[#3f6487] bg-[#dce7f1] rounded-full px-2.5 py-0.5 mb-2">{c.category}</span>
+          <span className="inline-block text-micro font-bold text-[#3f6487] bg-info-soft rounded-full px-2.5 py-0.5 mb-2">{c.category}</span>
           <p className="text-section font-black leading-snug text-[#23384a]">{c.title_ko}</p>
           <p className="text-micro mt-0.5 font-semibold italic text-neutral-600">{c.title_en}</p>
           <p className="mt-2.5 text-body text-[#2d4254] leading-relaxed">{c.summary}</p>

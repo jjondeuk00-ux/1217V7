@@ -152,7 +152,7 @@ function WithdrawScreen({ onBack }: { onBack: () => void }) {
   const shell = (children: ReactNode, bottom: ReactNode) => createPortal(
     <div className="fixed inset-0 z-[75] bg-primary-50 flex flex-col" onClick={(e) => e.stopPropagation()} style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
       <div className="flex-1 overflow-y-auto"><div className="max-w-[480px] mx-auto px-4 pb-6">{children}</div></div>
-      <div className="max-w-[480px] w-full mx-auto px-5 pb-[30px] pt-3 bg-paper/95 border-t border-primary-200">{bottom}</div>
+      <div className="max-w-[480px] w-full mx-auto px-5 pb-8 pt-3 bg-paper/95 border-t border-primary-200">{bottom}</div>
     </div>, portalTarget());
 
   if (done) return shell(
@@ -161,7 +161,7 @@ function WithdrawScreen({ onBack }: { onBack: () => void }) {
       <p className="text-screen font-bold text-neutral-800 mt-4">탈퇴가 완료됐어요</p>
       <p className="text-body text-neutral-600 mt-2 leading-relaxed max-w-[300px]">그동안 꼬집과 함께 공부해 줘서 고마워요. 같은 계정으로 다시 가입하면 처음부터 시작해요.</p>
     </div>,
-    <button onClick={() => signOut()} className="w-full py-[15px] rounded-card bg-primary-600 text-white text-section font-bold">처음 화면으로</button>,
+    <button onClick={() => signOut()} className="w-full min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold">처음 화면으로</button>,
   );
 
   const bullet = (t: string, c: string) => <p className="flex gap-2 text-caption text-neutral-800 leading-relaxed"><span className="mt-[7px] w-[5px] h-[5px] rounded-full shrink-0" style={{ background: c }} />{t}</p>;
@@ -194,7 +194,7 @@ function WithdrawScreen({ onBack }: { onBack: () => void }) {
         {err && <p className="text-caption text-danger text-center">{err}</p>}
       </div>
     </>,
-    <button onClick={run} disabled={!agree || busy} className="w-full py-[15px] rounded-card bg-danger text-white text-section font-bold disabled:opacity-40">{busy ? '처리하는 중…' : '탈퇴하기'}</button>,
+    <button onClick={run} disabled={!agree || busy} className="w-full min-h-action py-3.5 rounded-card bg-danger text-white text-section font-bold disabled:opacity-40">{busy ? '처리하는 중…' : '탈퇴하기'}</button>,
   );
 }
 

@@ -77,7 +77,7 @@ export function ThinkingCorrectionKPI({ notes }: { notes: Note[] }) {
             <div className="flex-1 rounded-xl border border-line bg-paper p-3 text-center flex flex-col justify-center">
               <p className="text-micro font-bold text-neutral-500 mb-1">사고 오류 비중 추세</p>
               {kpi.trend === 'down' && <p className="inline-flex items-center justify-center gap-1 text-body font-extrabold text-primary-800"><ArrowDownRight size={16} /> 개선 중</p>}
-              {kpi.trend === 'up' && <p className="inline-flex items-center justify-center gap-1 text-body font-extrabold text-red-600"><ArrowUpRight size={16} /> 늘고 있음</p>}
+              {kpi.trend === 'up' && <p className="inline-flex items-center justify-center gap-1 text-body font-extrabold text-danger"><ArrowUpRight size={16} /> 늘고 있음</p>}
               {kpi.trend === 'flat' && <p className="inline-flex items-center justify-center gap-1 text-body font-extrabold text-neutral-500"><Minus size={16} /> 유지</p>}
               <p className="text-micro text-neutral-500 mt-0.5">최근 오답 중 사고오류 비율</p>
             </div>
@@ -93,7 +93,7 @@ export function ThinkingCorrectionKPI({ notes }: { notes: Note[] }) {
                     <div className="h-full rounded-full bg-primary-600" style={{ width: `${Math.max(t.rate, 4)}%` }} />
                   </div>
                   <span className="text-micro text-neutral-500 w-20 shrink-0 text-right inline-flex items-center justify-end gap-0.5">
-                    {t.stuck > 0 && <AlertTriangle size={10} className="text-amber-500" />}{t.rate}% ({t.count})
+                    {t.stuck > 0 && <AlertTriangle size={10} className="text-warning" />}{t.rate}% ({t.count})
                   </span>
                 </div>
               ))}

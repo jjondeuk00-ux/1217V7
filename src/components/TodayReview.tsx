@@ -18,10 +18,8 @@ import { ReviewReminderSheet, loadRemindHour } from '@/components/ReviewReminder
 //  틀린 단어·구문은 다음 날 다시, 맞힌 건 졸업.
 //  포도알: 문제·단어·구문 복습을 하나 끝내면 +1(하루 1번, award_review_points 'mission_review'),
 //          문법 O/X는 기존처럼 자체 +1('mission_grammar').
-const PROBLEM_LIMIT = 5;
-const WORD_LIMIT = 20;
-const SENT_LIMIT = 10;
-const GRAMMAR_COUNT = 6;
+// 한 번에 나오는 분량은 홈·학습 허브·플랜 숫자와 같도록 reviewCounts에서 같이 써요
+import { PROBLEM_LIMIT, WORD_LIMIT, SENT_LIMIT, GRAMMAR_COUNT } from '@/lib/reviewCounts';
 type View = 'home' | 'problem' | 'word' | 'syntax' | 'grammar';
 
 const kstToday = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
@@ -120,7 +118,7 @@ export function TodayReview({ notes: notesProp, onDrill }: { notes?: Note[]; onD
       {askRemind && <ReviewReminderSheet initial={null} onClose={() => setAskRemind(false)} />}
       <div className="flex items-start gap-3 px-0.5">
         <p className="flex-1 text-caption text-neutral-600 leading-relaxed">맞힌 건 졸업하고, 틀린 건 맞힐 때까지 다음 날 다시 보여 드려요</p>
-        <button type="button" onClick={() => setAskRemind(true)} aria-label="복습 알림 시간 설정" className="shrink-0 -mt-1 inline-flex items-center gap-1 h-9 px-3 rounded-[12px] bg-paper border border-[#ece6f6] text-micro font-bold text-primary-600"><Bell size={15} /> 알림</button>
+        <button type="button" onClick={() => setAskRemind(true)} aria-label="복습 알림 시간 설정" className="shrink-0 -mt-1 inline-flex items-center gap-1 h-9 px-3 rounded-control bg-paper border border-primary-100 text-micro font-bold text-primary-600"><Bell size={15} /> 알림</button>
       </div>
 
       {streak && (
@@ -153,8 +151,8 @@ export function TodayReview({ notes: notesProp, onDrill }: { notes?: Note[]; onD
               <div className="rounded-card bg-paper p-4">
                 <p className="text-caption text-neutral-600">틀렸던 문제를 다시 풀고, 생각이 바로잡혔는지 확인해요</p>
                 <div className="flex gap-1 mt-3 p-1 rounded-control bg-primary-200">
-                  {['독해', '논리', '문법'].filter(a => areaCounts[a]).map(a => (
-                    <span key={a} className="text-micro font-medium rounded-[11px] px-3 py-1.5 text-neutral-600">{a} {areaCounts[a]}</span>
+                  {['어휘', '논리', '문법', '독해'].filter(a => areaCounts[a]).map(a => (
+                    <span key={a} className="text-micro font-medium rounded-control px-3 py-1.5 text-neutral-600">{a} {areaCounts[a]}</span>
                   ))}
                 </div>
                 <PrimaryButton className="mt-3" onClick={() => setView('problem')}>문제 복습 시작</PrimaryButton>

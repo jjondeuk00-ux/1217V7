@@ -13,7 +13,26 @@ import { Check, Loader2, CheckCircle2, AlertTriangle, HelpCircle } from 'lucide-
 //  · 없으면(예전 노트) 풀이를 적어 AI 채점(ai-review-grade)
 //  · 맞히면 PASS(복습 목록에서 빠짐), 틀리면 오답 횟수 +1 → 맞힐 때까지 다시 나옴
 
-const AREAS = ['독해', '논리', '문법'] as const;
+const AREAS = ['어휘', '논리', '문법', '독해'] as const;
+
+// 문제 글에 붙어 있는 보기(①②③④⑤)를 떼어 내요. 보기가 따로 저장되지 않은 노트도 보기를 눌러 다시 풀 수 있게.
+//  '① antiques\n② ruins', '① a ② b'(한 줄), '①\nmeticulous\n②\nirrelevant'(번호와 보기가 다른 줄) 모두 처리해요.
+export function splitChoices(text: string): { stem: string; choices: { label: string; text: string }[] } {
+  const t = text || '';
+  const at = t.indexOf('①');
+  if (at < 0 || t.indexOf('②', at) < 0) return { stem: t, choices: [] };
+  const parts = t.slice(at).split(/(?=[①②③④⑤])/);
+  const choices: { label: string; text: string }[] = [];
+  for (const part of parts) {
+    const label = part[0];
+    if (CIRCLED.indexOf(label) !== choices.length) break; // ①부터 차례대로인 것만
+    const first = part.slice(1).split('\n').map(l => l.trim()).find(Boolean) || '';
+    if (!first) break;
+    choices.push({ label, text: first });
+  }
+  if (choices.length < 2) return { stem: t, choices: [] };
+  return { stem: t.slice(0, at).trim(), choices };
+}
 
 export function isReviewableNote(n: Note) {
   return n.subject !== 'math' && !n.pass && (!!(n.problem_text || '').trim() || !!n.image_url || !!(n.image_urls && n.image_urls.length));
@@ -25,6 +44,22 @@ export function pickReviewNotes(notes: Note[], limit?: number) {
     .slice()
     .sort((a, b) => (a.review_count || 0) - (b.review_count || 0) || new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
   return limit ? q.slice(0, limit) : q;
+}
+
+// '밑줄 친 mitigate와 …' 처럼 문제에 밑줄 단어가 적혀 있으면, 영어 문장 속 그 단어에 밑줄을 그어 보여 줘요
+function withUnderline(text: string) {
+  const w = text.match(/밑줄\s*친\s*([A-Za-z][A-Za-z'-]*)/)?.[1];
+  if (!w) return text;
+  const re = new RegExp(`\\b(${w.replace(/[-']/g, '\\$&')})\\b`, 'gi');
+  return text.split('\n').map((line, li, arr) => {
+    const parts = /밑줄/.test(line) ? [line] : line.split(re);
+    return (
+      <span key={li}>
+        {parts.map((p, i) => (i % 2 === 1 ? <u key={i} className="decoration-2 underline-offset-4">{p}</u> : p))}
+        {li < arr.length - 1 ? '\n' : ''}
+      </span>
+    );
+  });
 }
 
 const md = (ts: string) => { const d = new Date(ts); return `${d.getMonth() + 1}/${d.getDate()}`; };
@@ -53,6 +88,10 @@ function buildQuestions(area: string, text: string): GQ[] {
   const paras = clean.split(/\n\s*\n/).map(p => p.trim()).filter(p => p.length > 40);
   const longest = sentences.filter(s => s.length <= 300).sort((a, b) => b.length - a.length)[0];
   const qs: GQ[] = [];
+  if (area === '어휘') {
+    qs.push({ id: 'meaning', label: '밑줄 친 말(또는 빈칸)의 뜻을 우리말로 먼저 적어 보세요', ph: '예: 완화하다' });
+    return qs;
+  }
   if (area === '문법') {
     qs.push({ id: 'point', label: '이 문제가 묻는 문법 포인트는 무엇인가요?', ph: '예: 수 일치 / 시제 / 분사구문 …' });
     if (longest) qs.push({ id: 'sv', label: '이 문장의 주어와 동사를 찾고, 문장을 해석해 보세요', quote: clip(longest), ph: '주어 / 동사 / 해석' });
@@ -88,7 +127,8 @@ export function ProblemReview({ notes, initialArea = 'all', onBack, onFinish, fi
   const [why, setWhy] = useState<Record<number, string>>({});    // 선지별 정답/오답 이유
   const [skipGuide, setSkipGuide] = useState(false);              // 질문 없이 바로 풀기
   const [aiNote, setAiNote] = useState<{ loading: boolean; text?: string; good?: string; careful?: string; check?: string; err?: string } | null>(null); // 답변 AI 코멘트
-  const [showPhoto, setShowPhoto] = useState(false);              // 글이 있을 때 사진 보기 토글
+  const [showPhoto, setShowPhoto] = useState(false);              // 시험지 글이 있을 때 사진 보기 토글
+  const [showText, setShowText] = useState(false);                // 사진이 문제일 때 적어 둔 글 보기 토글
 
   const counts = useMemo(() => {
     const m: Record<string, number> = {};
@@ -98,13 +138,15 @@ export function ProblemReview({ notes, initialArea = 'all', onBack, onFinish, fi
   const list = useMemo(() => (area === 'all' ? notes : notes.filter(n => n.area === area)), [notes, area]);
   const cur = list[idx];
 
-  function reset() { setPick(''); setAttempt(''); setErr(''); setVerdict(null); setQa({}); setWhy({}); setAiNote(null); setShowPhoto(false); }
+  function reset() { setPick(''); setAttempt(''); setErr(''); setVerdict(null); setQa({}); setWhy({}); setAiNote(null); setShowPhoto(false); setShowText(false); }
   function changeArea(a: string) { setArea(a); setIdx(0); reset(); }
 
   const answerNo = cur ? toNo(cur.fields?.answer_no) : '';
   const lastPick = cur ? toNo(cur.fields?.my_pick) : '';
   const sheet = cur?.exam_sheet || null;
-  const choices = (sheet?.choices && sheet.choices.length ? sheet.choices : sheet?.questions?.[0]?.choices) || [];
+  const sheetChoices = (sheet?.choices && sheet.choices.length ? sheet.choices : sheet?.questions?.[0]?.choices) || [];
+  const parsed = useMemo(() => splitChoices(cur?.problem_text || ''), [cur?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const choices = sheetChoices.length ? sheetChoices : parsed.choices;
   const choiceText = (no: string) => {
     const c = choices[Number(no) - 1];
     return c ? c.text : '';
@@ -162,11 +204,14 @@ export function ProblemReview({ notes, initialArea = 'all', onBack, onFinish, fi
       if (guideOn) void saveAnswers(ok);
       return;
     }
-    // 정답 번호가 없는 예전 노트: AI 채점
-    if (!attempt.trim()) return;
+    // 정답 번호가 없는 노트: 고른 보기(+근거)로 AI 채점
+    if (choices.length ? !pick : !attempt.trim()) return;
+    const tried = choices.length
+      ? `내 답: ${circ(pick)} ${choiceText(pick)}${attempt.trim() ? `\n근거: ${attempt.trim()}` : ''}`
+      : attempt.trim();
     setGrading(true); setErr('');
     const { data, error } = await supabase.functions.invoke('ai-review-grade', {
-      body: { note_id: cur.id, attempt: attempt.trim(), attempt_image_url: null, mode: 'quick', prev_wrong_reason: cur.last_wrong_reason || '' },
+      body: { note_id: cur.id, attempt: tried, attempt_image_url: null, mode: 'quick', prev_wrong_reason: cur.last_wrong_reason || '' },
     });
     setGrading(false);
     if (error || !data || typeof data.correct !== 'boolean') {
@@ -175,7 +220,7 @@ export function ProblemReview({ notes, initialArea = 'all', onBack, onFinish, fi
       setErr(msg); return;
     }
     const fb = String(data.feedback || '');
-    setVerdict({ correct: data.correct, feedback: fb });
+    setVerdict({ correct: data.correct, feedback: fb, pick: pick || undefined });
     await save(data.correct, data.correct ? undefined : fb);
   }
 
@@ -211,7 +256,7 @@ export function ProblemReview({ notes, initialArea = 'all', onBack, onFinish, fi
           <p className="text-section font-bold text-neutral-800">이 영역 복습을 마쳤어요</p>
           <p className="text-caption text-neutral-600 mt-1">{stats.done}문제 중 {stats.correct}문제를 맞혔어요</p>
         </Card>
-        <PrimaryButton className="!rounded-card !py-[15px]" onClick={() => onFinish?.(stats)}>{finishLabel}</PrimaryButton>
+        <PrimaryButton className="!rounded-card !min-h-action py-3.5" onClick={() => onFinish?.(stats)}>{finishLabel}</PrimaryButton>
       </div>
     );
   }
@@ -236,7 +281,9 @@ export function ProblemReview({ notes, initialArea = 'all', onBack, onFinish, fi
       ? (v.correct
         ? `${circ(answerNo)} 정답이에요.${lastPick && lastPick !== answerNo ? ` 지난번엔 ${circ(lastPick)}번을 골랐어요` : ''}`
         : `정답은 ${circ(answerNo)}번이에요. 이번엔 ${circ(v.pick || '')}번을 골랐어요`)
-      : (v.correct ? '정답이에요. 생각이 바로잡혔어요' : '아직 덜 잡혔어요. 한 번 더 볼게요');
+      : v.pick
+        ? (v.correct ? `${circ(v.pick)} 정답이에요. 생각이 바로잡혔어요` : `${circ(v.pick)}번은 아니에요. 한 번 더 볼게요`)
+        : (v.correct ? '정답이에요. 생각이 바로잡혔어요' : '아직 덜 잡혔어요. 한 번 더 볼게요');
     return (
       <div className="space-y-3">
         <DrillHeader title="문제 복습" onBack={onBack} sub={`${areaLabel} ${idx + 1} / ${list.length}${srcLabel ? ` · ${srcLabel}` : ''}`} />
@@ -265,7 +312,7 @@ export function ProblemReview({ notes, initialArea = 'all', onBack, onFinish, fi
               ))}
               {choices.map((c, i) => (why[i] || '').trim() ? (
                 <div key={i}>
-                  <p className="text-micro font-bold" style={{ color: String(i + 1) === answerNo ? '#3d8f61' : '#d65454' }}>{CIRCLED[i]} {String(i + 1) === answerNo ? '정답' : '오답'} · {clip(c.text, 40)}</p>
+                  <p className="text-micro font-bold" style={{ color: String(i + 1) === answerNo ? '#217049' : '#ad3140' }}>{CIRCLED[i]} {String(i + 1) === answerNo ? '정답' : '오답'} · {clip(c.text, 40)}</p>
                   <p className="whitespace-pre-wrap break-words">{why[i]}</p>
                 </div>
               ) : null)}
@@ -279,7 +326,7 @@ export function ProblemReview({ notes, initialArea = 'all', onBack, onFinish, fi
         {!thought && !fixLine && !reason && !v.feedback && (
           <p className="text-caption text-neutral-600 px-1">이 문제에는 적어 둔 생각·교정이 없어요. 오답노트에서 채워 두면 다음 복습 때 같이 보여 드려요.</p>
         )}
-        <PrimaryButton className="!rounded-card !py-[15px]" onClick={next}>{isLast ? finishLabel : nextLabel}</PrimaryButton>
+        <PrimaryButton className="!rounded-card !min-h-action py-3.5" onClick={next}>{isLast ? finishLabel : nextLabel}</PrimaryButton>
       </div>
     );
   }
@@ -287,7 +334,12 @@ export function ProblemReview({ notes, initialArea = 'all', onBack, onFinish, fi
   // ── 다시 풀기 화면 (WF 09b)
   const passage = sheet?.passage || '';
   const question = sheet?.question || sheet?.questions?.[0]?.question || '';
-  const bodyText = passage || question ? [passage, question].filter(Boolean).join('\n\n') : (cur.problem_text || '');
+  const sheetText = passage || question ? [passage, question].filter(Boolean).join('\n\n') : '';
+  // 시험지 글이 없으면 노트 글에서 보기를 뗀 문제 부분만 보여요 (보기는 아래에서 눌러 고르게)
+  const bodyText = sheetText || (parsed.choices.length ? parsed.stem : (cur.problem_text || ''));
+  // 시험지 글이 없고 사진이 있으면 사진이 곧 문제예요 → 사진을 먼저 크게 보여 줘요
+  const photoFirst = images.length > 0 && !sheetText;
+  const isVocab = cur.area === '어휘';
   return (
     <div className="space-y-3">
       <DrillHeader title="문제 복습" onBack={onBack} sub="틀렸던 문제를 다시 풀고, 그때 내 생각과 교정 한 줄로 확인해요" />
@@ -302,16 +354,31 @@ export function ProblemReview({ notes, initialArea = 'all', onBack, onFinish, fi
 
       <Card>
         {meta && <p className="text-micro font-bold text-primary-600 mb-1.5">{meta}</p>}
-        {bodyText && <p className="text-section text-neutral-900 leading-[1.8] whitespace-pre-wrap break-words" style={{ fontFamily: EXAM_FONT }}>{bodyText}</p>}
-        {images.length > 0 && bodyText && (
-          <p className="text-micro text-neutral-500 mt-2">사진은 숨겼어요 · 지문과 보기는 글로 보여요{' '}
-            <button onClick={() => setShowPhoto(v => !v)} className="font-bold text-primary-600">{showPhoto ? '사진 숨기기' : '사진 보기'}</button></p>
+        {photoFirst ? (
+          <>
+            <ImageGallery urls={images} alt="문제 사진" className="w-full max-h-[70vh] object-contain rounded-control bg-paper" />
+            {bodyText && (
+              <>
+                <button onClick={() => setShowText(v => !v)} aria-expanded={showText} className="mt-2 text-micro font-bold text-primary-700">{showText ? '적어 둔 글 숨기기' : '적어 둔 글도 보기'}</button>
+                {showText && <p className="mt-1.5 text-body text-neutral-800 leading-[1.7] whitespace-pre-wrap break-words" style={{ fontFamily: EXAM_FONT }}>{bodyText}</p>}
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            {bodyText && <p className="text-section text-neutral-900 leading-[1.8] whitespace-pre-wrap break-words" style={{ fontFamily: EXAM_FONT }}>{withUnderline(bodyText)}</p>}
+            {images.length > 0 && (
+              <p className="text-micro text-neutral-500 mt-2">원래 사진도 있어요{' '}
+                <button onClick={() => setShowPhoto(v => !v)} aria-expanded={showPhoto} className="font-bold text-primary-700">{showPhoto ? '사진 숨기기' : '사진 보기'}</button></p>
+            )}
+            {images.length > 0 && showPhoto && (
+              <div className="mt-2">
+                <ImageGallery urls={images} alt="문제 사진" className="w-full max-h-[70vh] object-contain rounded-control bg-paper" />
+              </div>
+            )}
+          </>
         )}
-        {images.length > 0 && (!bodyText || showPhoto) && (
-          <div className="mt-2">
-            <ImageGallery urls={images} alt="문제" className="w-full max-h-[70vh] object-contain rounded-control bg-paper" />
-          </div>
-        )}
+        {!bodyText && !images.length && <p className="text-body text-neutral-600">이 노트에는 문제 글이나 사진이 없어요. 오답노트에서 문제를 채워 두면 여기서 다시 풀 수 있어요.</p>}
       </Card>
 
       {guideOn && gqs.length > 0 && (
@@ -322,8 +389,8 @@ export function ProblemReview({ notes, initialArea = 'all', onBack, onFinish, fi
             {gqs.map((q, k) => (
               <div key={q.id}>
                 <p className="text-caption font-bold text-neutral-900">{k + 1}. {q.label}</p>
-                {q.quote && <p className="text-caption text-primary-800 bg-neutral-100 rounded-[12px] px-3 py-2 mt-1.5 leading-relaxed break-words">{q.quote}</p>}
-                <textarea rows={2} value={qa[q.id] || ''} onChange={e => setQa(s => ({ ...s, [q.id]: e.target.value }))} placeholder={q.ph}
+                {q.quote && <p className="text-caption text-primary-800 bg-neutral-100 rounded-control px-3 py-2 mt-1.5 leading-relaxed break-words">{q.quote}</p>}
+                <textarea aria-label={q.label} rows={2} value={qa[q.id] || ''} onChange={e => setQa(s => ({ ...s, [q.id]: e.target.value }))} placeholder={q.ph}
                   className="mt-1.5 w-full rounded-control bg-neutral-100 px-3.5 py-2.5 text-body text-neutral-900 outline-none focus:ring-1 focus:ring-primary-400 resize-y" />
               </div>
             ))}
@@ -332,31 +399,38 @@ export function ProblemReview({ notes, initialArea = 'all', onBack, onFinish, fi
         </Card>
       )}
 
-      {answerNo ? (
-        choices.length > 0 ? (
-          <div className="rounded-2xl bg-paper overflow-hidden">
-            {guideOn && <p className="px-4 pt-3 pb-1 text-caption font-bold text-neutral-800">선지마다 왜 맞는지 · 왜 틀린지 적고, 정답 하나를 고르세요</p>}
+      {choices.length > 0 ? (
+          <div className="rounded-2xl bg-paper overflow-hidden" role="radiogroup" aria-label="보기">
+            <p className="px-4 pt-3 pb-1 text-caption font-bold text-neutral-800">{guideOn ? (isVocab ? '선지 단어마다 뜻을 적고, 정답 하나를 고르세요' : '선지마다 왜 맞는지 · 왜 틀린지 적고, 정답 하나를 고르세요') : '정답이라고 생각하는 보기를 골라 주세요'}</p>
             {choices.map((c, i) => {
               const no = String(i + 1);
               const on = pick === no;
               return (
                 <div key={i} className={`${i > 0 ? 'border-t border-line' : ''}`}>
-                  <button onClick={() => setPick(on ? '' : no)} className="w-full flex items-center gap-2 text-left px-4 py-3">
+                  <button role="radio" aria-checked={on} onClick={() => setPick(on ? '' : no)} className={`w-full flex items-center gap-2 text-left px-4 py-3 ${on ? 'bg-primary-50' : ''}`}>
                     <span className="flex-1 text-body font-bold text-neutral-900 break-words">{c.label || CIRCLED[i]} {c.text}</span>
                     {on && <span className="shrink-0 text-caption font-bold text-primary-600 inline-flex items-center gap-0.5">선택 <Check size={13} /></span>}
                   </button>
                   {guideOn && (
                     <div className="px-4 pb-3">
-                      <textarea rows={2} value={why[i] || ''} onChange={e => setWhy(s => ({ ...s, [i]: e.target.value }))}
-                        placeholder={`${CIRCLED[i]}가 정답이면 근거, 오답이면 왜 틀린지 (지문 근거와 함께)`}
+                      <textarea aria-label={isVocab ? `${CIRCLED[i]} 뜻` : `${CIRCLED[i]} 근거`} rows={2} value={why[i] || ''} onChange={e => setWhy(s => ({ ...s, [i]: e.target.value }))}
+                        placeholder={isVocab ? `${CIRCLED[i]} ${c.text} 의 뜻` : `${CIRCLED[i]}가 정답이면 근거, 오답이면 왜 틀린지 (지문 근거와 함께)`}
                         className="w-full rounded-control bg-neutral-100 px-3.5 py-2.5 text-caption text-neutral-900 outline-none focus:ring-1 focus:ring-primary-400 resize-y" />
                     </div>
                   )}
                 </div>
               );
             })}
+            {!answerNo && (
+              <div className="px-4 pb-3 pt-1">
+                <textarea aria-label="고른 이유" rows={2} value={attempt} onChange={e => setAttempt(e.target.value)} disabled={grading}
+                  placeholder="왜 이 보기를 골랐는지 한 줄 적으면 AI가 더 정확히 봐 줘요 (선택)"
+                  className="w-full rounded-control bg-neutral-100 px-3.5 py-2.5 text-caption text-neutral-900 outline-none focus:ring-1 focus:ring-primary-400 resize-y" />
+                {err && <p className="text-micro text-danger mt-1">{err}</p>}
+              </div>
+            )}
           </div>
-        ) : (
+      ) : answerNo ? (
           <Card>
             <p className="text-caption font-bold text-neutral-800 mb-2">정답 번호를 골라 주세요</p>
             <div className="flex gap-2">
@@ -366,12 +440,11 @@ export function ProblemReview({ notes, initialArea = 'all', onBack, onFinish, fi
               ))}
             </div>
           </Card>
-        )
       ) : (
         <Card>
           <p className="text-caption font-bold text-neutral-800">어떤 유형이고, 어떻게 풀어야 할까요?</p>
           <p className="text-micro text-neutral-600 mt-0.5 mb-2">정답 번호가 저장되지 않은 문제예요. 답과 근거를 짧게 적으면 AI가 채점해요.</p>
-          <textarea rows={3} value={attempt} onChange={e => setAttempt(e.target.value)} disabled={grading}
+          <textarea aria-label="정답과 근거" rows={3} value={attempt} onChange={e => setAttempt(e.target.value)} disabled={grading}
             placeholder="예: 정답은 ②예요. however 뒤에서 앞 내용과 반대로 뒤집혀서요"
             className="w-full rounded-control bg-neutral-100 px-3.5 py-2.5 text-body text-neutral-900 outline-none focus:ring-1 focus:ring-primary-400 resize-y" />
           {err && <p className="text-micro text-danger mt-1">{err}</p>}
@@ -383,7 +456,7 @@ export function ProblemReview({ notes, initialArea = 'all', onBack, onFinish, fi
         <p className="text-micro text-neutral-500 mt-0.5">풀고 나면 보여요. 한 번 더 풀어 보세요.</p>
       </div>
 
-      <PrimaryButton className="!rounded-card !py-[15px]" onClick={check} disabled={grading || (answerNo ? !pick || !guideDone : !attempt.trim())}>
+      <PrimaryButton className="!rounded-card !min-h-action py-3.5" onClick={check} disabled={grading || (answerNo ? !pick || !guideDone : choices.length ? !pick : !attempt.trim())}>
         {grading ? <><Loader2 size={16} className="animate-spin" /> 채점하고 있어요</> : answerNo ? '정답 확인' : 'AI 채점받기'}
       </PrimaryButton>
     </div>

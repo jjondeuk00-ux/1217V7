@@ -51,7 +51,7 @@ export function ProblemTimer({ count }: { count: number }) {
         {n > 1 && (
           <div className="flex flex-wrap gap-1.5">
             {splits.map((s, i) => (
-              <span key={i} className={`text-micro font-semibold rounded-full px-2 py-0.5 border ${s > targetSec ? 'border-red-200 bg-red-50 text-red-500' : 'border-line bg-paper text-neutral-600'}`}>{i + 1}번 {fmt(s)}</span>
+              <span key={i} className={`text-micro font-semibold rounded-full px-2 py-0.5 border ${s > targetSec ? 'border-danger/30 bg-danger-soft text-danger' : 'border-line bg-paper text-neutral-600'}`}>{i + 1}번 {fmt(s)}</span>
             ))}
           </div>
         )}
@@ -74,7 +74,7 @@ export function ProblemTimer({ count }: { count: number }) {
   }
 
   return (
-    <div className={`mb-3 rounded-xl border px-3 py-2.5 ${over ? 'border-red-300 bg-red-50 animate-pulse' : 'border-line bg-primary-100'}`}>
+    <div className={`mb-3 rounded-xl border px-3 py-2.5 ${over ? 'border-danger/30 bg-danger-soft animate-pulse' : 'border-line bg-primary-100'}`}>
       <div className="flex items-center gap-3">
         {/* 뽀모도로 원형 시계 */}
         <svg viewBox="0 0 120 120" className="w-20 h-20 shrink-0">
@@ -90,7 +90,7 @@ export function ProblemTimer({ count }: { count: number }) {
         <div className="min-w-0 flex-1">
           <p className="text-micro font-bold text-neutral-600">문제 <b style={{ color }}>{cur + 1}</b>{n > 1 ? ` / ${n}` : ''} <span className="text-neutral-500">· 목표 {targetMin}분</span></p>
           <p className="text-screen font-black tabular-nums leading-tight" style={{ color }}>{fmt(elapsed)}</p>
-          {over && <p className="text-micro font-bold text-red-600">⏰ 목표시간 초과! 서둘러</p>}
+          {over && <p className="text-micro font-bold text-danger">⏰ 목표시간 초과! 서둘러</p>}
           {splits.length > 0 && <p className="text-micro text-neutral-500 truncate">이전: {splits.map((s, i) => `${i + 1}번 ${fmt(s)}`).join(' · ')}</p>}
         </div>
 

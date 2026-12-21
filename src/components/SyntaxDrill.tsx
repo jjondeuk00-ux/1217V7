@@ -149,7 +149,7 @@ export function SyntaxDrill({ onBack, onFinish, limit = 10, finishLabel = '구�
         ) : ai ? (
           <div className={`rounded-card px-4 py-3.5 ${tone}`}>
             <p className="text-section font-bold text-neutral-800">{ai.title}</p>
-            {ai.comment && <p className="text-caption text-[#4a4458] mt-1 leading-relaxed">{ai.comment}</p>}
+            {ai.comment && <p className="text-caption text-neutral-600 mt-1 leading-relaxed">{ai.comment}</p>}
           </div>
         ) : (
           <div className="rounded-card px-4 py-3.5 bg-primary-50">
@@ -183,7 +183,7 @@ export function SyntaxDrill({ onBack, onFinish, limit = 10, finishLabel = '구�
             <div className="space-y-2">
               {ai.parts.map((p, i) => (
                 <div key={i} className="flex items-start gap-2">
-                  <span className="shrink-0 rounded-lg bg-primary-100 text-primary-600 text-micro font-bold px-2 py-[3px]">{p.label}</span>
+                  <span className="shrink-0 rounded-lg bg-primary-100 text-primary-600 text-micro font-bold px-2 py-1">{p.label}</span>
                   <span className="text-body text-neutral-900 leading-relaxed break-words min-w-0">{p.text}</span>
                 </div>
               ))}
@@ -220,7 +220,7 @@ export function SyntaxDrill({ onBack, onFinish, limit = 10, finishLabel = '구�
       </Card>
       <Card>
         <p className="text-section font-bold text-neutral-800 mb-2">내 해석</p>
-        <textarea rows={3} value={input} onChange={e => setInput(e.target.value)} placeholder="해석을 입력해 주세요"
+        <textarea aria-label="내 해석" rows={3} value={input} onChange={e => setInput(e.target.value)} placeholder="해석을 입력해 주세요"
           className="w-full rounded-control border border-transparent bg-neutral-100 px-4 py-3 text-section text-neutral-900 outline-none focus:border-primary-400 resize-y" />
         <p className="text-micro text-neutral-600 mt-2">주어·동사·수식어를 빠짐없이 살펴봐요.</p>
       </Card>

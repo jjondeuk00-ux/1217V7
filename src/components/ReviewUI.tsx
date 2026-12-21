@@ -38,7 +38,7 @@ export function LabeledCard({ label, tone = 'plain', children }: { label: string
 // 결과 배너 (초록=정답 / 연보라=다시 보기)
 export function ResultBanner({ ok, title, desc }: { ok: boolean; title: ReactNode; desc?: ReactNode }) {
   return (
-    <div className={`rounded-2xl px-4 py-3.5 ${ok ? 'bg-success-soft' : 'bg-primary-50'}`}>
+    <div role="status" className={`rounded-2xl px-4 py-3.5 ${ok ? 'bg-success-soft' : 'bg-primary-50'}`}>
       <p className={`text-section font-bold leading-snug ${ok ? 'text-success' : 'text-neutral-800'}`}>{title}</p>
       {desc && <p className={`text-caption mt-1 leading-relaxed ${ok ? 'text-success' : 'text-neutral-600'}`}>{desc}</p>}
     </div>

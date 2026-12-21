@@ -82,7 +82,7 @@ function Attachment({ file }: { file: BoardFile }) {
       onClick={download}
       className="w-full flex items-center gap-2 mt-1.5 px-3 py-2.5 rounded-xl border border-line bg-paper hover:border-primary-500 hover:bg-primary-100 transition-colors text-left"
     >
-      <span className="text-base shrink-0">{fileEmoji(file)}</span>
+      <span className="text-body shrink-0">{fileEmoji(file)}</span>
       <span className="flex-1 min-w-0 text-caption font-semibold text-neutral-800 truncate">{file.name}</span>
       <span className="shrink-0 text-micro text-neutral-500">{sizeLabel(file.size)}</span>
       <Download size={14} className="shrink-0 text-neutral-500" />
@@ -277,7 +277,7 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
       <div className="bg-paper border border-line rounded-2xl p-4 mt-4 shadow-sm">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <h2 className="text-sm font-bold text-neutral-800 flex items-center gap-1.5">
+            <h2 className="text-caption font-bold text-neutral-800 flex items-center gap-1.5">
               <FolderOpen size={15} className="text-primary-800" /> 자료있어요
             </h2>
             <p className="text-micro text-neutral-500 mt-0.5">
@@ -287,7 +287,7 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
           {isMentor && (
             <button
               onClick={() => setWriting(w => !w)}
-              className="flex items-center gap-1 text-sm font-bold px-3 py-2 rounded-xl bg-primary-600 text-white hover:bg-primary-600 transition-colors shrink-0"
+              className="flex items-center gap-1 text-caption font-bold px-3 py-2 rounded-xl bg-primary-600 text-white hover:bg-primary-600 transition-colors shrink-0"
             >
               <PenLine size={15} /> 자료 올리기
             </button>
@@ -300,7 +300,7 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
             value={q}
             onChange={e => setQ(e.target.value)}
             placeholder="제목 · 내용 · 작성자 · 파일명 검색"
-            className="w-full border border-line rounded-xl pl-9 pr-8 py-2.5 text-sm text-neutral-800 outline-none focus:border-primary-500 bg-paper"
+            className="w-full border border-line rounded-xl pl-9 pr-8 py-2.5 text-caption text-neutral-800 outline-none focus:border-primary-500 bg-paper"
           />
           {q && (
             <button onClick={() => setQ('')} aria-label="검색어 지우기"
@@ -317,7 +317,7 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
               <button
                 key={id || 'all'}
                 onClick={() => setCat(id as Category | '')}
-                className={`text-xs font-bold px-2.5 py-1.5 rounded-full border transition-colors ${on ? 'bg-primary-100 text-primary-800 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}
+                className={`text-micro font-bold px-2.5 py-1.5 rounded-full border transition-colors ${on ? 'bg-primary-100 text-primary-800 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}
               >{label}</button>
             );
           })}
@@ -332,7 +332,7 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
                   key={c}
                   type="button"
                   onClick={() => setWcat(c)}
-                  className={`text-xs font-bold px-2.5 py-1.5 rounded-full border transition-colors ${wcat === c ? 'bg-primary-600 text-white border-primary-600' : 'bg-paper text-neutral-600 border-line'}`}
+                  className={`text-micro font-bold px-2.5 py-1.5 rounded-full border transition-colors ${wcat === c ? 'bg-primary-600 text-white border-primary-600' : 'bg-paper text-neutral-600 border-line'}`}
                 >{c}</button>
               ))}
             </div>
@@ -340,24 +340,24 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
               value={title}
               onChange={e => setTitle(e.target.value)}
               placeholder="제목"
-              className="w-full border border-line rounded-xl px-3 py-2.5 text-sm font-semibold text-neutral-800 outline-none focus:border-primary-500 bg-paper"
+              className="w-full border border-line rounded-xl px-3 py-2.5 text-caption font-semibold text-neutral-800 outline-none focus:border-primary-500 bg-paper"
             />
             <textarea
               rows={4}
               value={body}
               onChange={e => setBody(e.target.value)}
               placeholder="자료 설명 (어떤 자료인지, 어떻게 쓰면 되는지)"
-              className="w-full mt-2 border border-line rounded-xl px-3 py-2.5 text-sm text-neutral-800 outline-none focus:border-primary-500 resize-y bg-paper"
+              className="w-full mt-2 border border-line rounded-xl px-3 py-2.5 text-caption text-neutral-800 outline-none focus:border-primary-500 resize-y bg-paper"
             />
 
             {/* 학습법·요약정리는 과목 선택 시 AI 코치가 해설 근거로 인용 (RAG 편입) */}
             {(wcat === '학습법' || wcat === '요약정리') && (
-              <div className="mt-2 rounded-xl border border-primary-200 bg-[#f3f8f5] p-2.5">
+              <div className="mt-2 rounded-xl border border-primary-200 bg-neutral-50 p-2.5">
                 <p className="text-micro font-bold text-primary-800 mb-1.5">AI 코치에 흘려보내기 <span className="font-normal text-neutral-600">(과목 선택 시, 이 자료가 학생 해설의 근거로 인용돼요)</span></p>
                 <div className="flex gap-1.5">
                   {([['', '안 함'], ['english', '영어'], ['math', '수학']] as ['' | 'english' | 'math', string][]).map(([s, l]) => (
                     <button key={s} type="button" onClick={() => setWsubject(s)}
-                      className={`text-xs font-bold px-2.5 py-1.5 rounded-full border transition-colors ${wsubject === s ? 'bg-primary-600 text-white border-primary-600' : 'bg-paper text-neutral-600 border-line'}`}>{l}</button>
+                      className={`text-micro font-bold px-2.5 py-1.5 rounded-full border transition-colors ${wsubject === s ? 'bg-primary-600 text-white border-primary-600' : 'bg-paper text-neutral-600 border-line'}`}>{l}</button>
                   ))}
                 </div>
               </div>
@@ -365,13 +365,13 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
 
             <div className="mt-2">
               <label className="block text-micro font-bold text-neutral-600 mb-1">
-                원출처 주소 {wcat === '기출' ? <span className="text-red-500">*필수</span> : <span className="text-neutral-500">(선택)</span>}
+                원출처 주소 {wcat === '기출' ? <span className="text-danger">*필수</span> : <span className="text-neutral-500">(선택)</span>}
               </label>
               <input
                 value={srcUrl}
                 onChange={e => setSrcUrl(e.target.value)}
                 placeholder="https://대학 입학처 공개 페이지 주소"
-                className={`w-full border rounded-xl px-3 py-2.5 text-caption text-neutral-800 outline-none focus:border-primary-500 bg-paper ${wcat === '기출' && !srcUrl.trim() ? 'border-[#e7b4b4]' : 'border-line'}`}
+                className={`w-full border rounded-xl px-3 py-2.5 text-caption text-neutral-800 outline-none focus:border-primary-500 bg-paper ${wcat === '기출' && !srcUrl.trim() ? 'border-danger/30' : 'border-line'}`}
               />
               {wcat === '기출' && (
                 <p className="text-micro text-neutral-500 mt-1 leading-relaxed">
@@ -391,7 +391,7 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
                     <span className="flex-1 min-w-0 text-micro text-neutral-800 truncate">{f.name}</span>
                     <span className="shrink-0 text-micro text-neutral-500">{sizeLabel(f.size)}</span>
                     <button onClick={() => setPicked(prev => prev.filter((_, idx) => idx !== i))}
-                      className="shrink-0 text-neutral-500 hover:text-red-500" aria-label={`${f.name} 제외`}>
+                      className="shrink-0 text-neutral-500 hover:text-danger" aria-label={`${f.name} 제외`}>
                       <X size={14} />
                     </button>
                   </div>
@@ -403,7 +403,7 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
               className="w-full mt-3 py-3 rounded-xl bg-primary-600 hover:bg-primary-600 text-white text-section font-bold transition-colors disabled:opacity-60">
               {saving ? '올리는 중...' : '자료 등록'}
             </button>
-            {msg && <p className="text-xs mt-2 text-red-500">{msg}</p>}
+            {msg && <p className="text-micro mt-2 text-danger">{msg}</p>}
             <p className="text-micro text-neutral-500 mt-2 leading-relaxed">
               자료있어요 운영 방침 — <b>대학이 공개 배포한 기출</b>과 <b>직접 만든 정리본</b>만 올린다.
               학원 교재나 유료 인강 자료는 올리지 않는다.
@@ -416,7 +416,7 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
       {loading ? (
         <LoadingCards />
       ) : filtered.length === 0 ? (
-        <p className="text-sm text-center text-neutral-500 py-8">
+        <p className="text-caption text-center text-neutral-500 py-8">
           {q || cat ? '조건에 맞는 자료가 없어.' : '아직 올라온 자료가 없어.'}
         </p>
       ) : (
@@ -462,20 +462,20 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
                     {editId === p.id ? (
                       <div className="space-y-2">
                         <input value={editTitle} onChange={e => setEditTitle(e.target.value)} placeholder="제목"
-                          className="w-full border border-primary-500 rounded-lg px-2.5 py-1.5 text-sm outline-none bg-paper" />
+                          className="w-full border border-primary-500 rounded-lg px-2.5 py-1.5 text-caption outline-none bg-paper" />
                         <textarea value={editBody} onChange={e => setEditBody(e.target.value)} rows={4} placeholder="내용"
-                          className="w-full border border-primary-500 rounded-lg px-2.5 py-1.5 text-sm outline-none resize-y bg-paper" />
+                          className="w-full border border-primary-500 rounded-lg px-2.5 py-1.5 text-caption outline-none resize-y bg-paper" />
                         <input value={editUrl} onChange={e => setEditUrl(e.target.value)} placeholder="원출처 URL (선택)"
                           className="w-full border border-line rounded-lg px-2.5 py-1.5 text-caption outline-none focus:border-primary-500 bg-paper" />
                         <p className="text-micro text-neutral-500">※ 첨부파일·카테고리는 수정에서 제외돼(삭제 후 다시 올려줘).</p>
                         <div className="flex gap-2">
-                          <button onClick={() => saveEdit(p.id)} disabled={savingEdit} className="text-xs font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 disabled:opacity-60">{savingEdit ? '저장 중…' : '저장'}</button>
-                          <button onClick={() => setEditId(null)} className="text-xs text-neutral-500 px-2">취소</button>
+                          <button onClick={() => saveEdit(p.id)} disabled={savingEdit} className="text-micro font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 disabled:opacity-60">{savingEdit ? '저장 중…' : '저장'}</button>
+                          <button onClick={() => setEditId(null)} className="text-micro text-neutral-500 px-2">취소</button>
                         </div>
                       </div>
                     ) : (
                       <>
-                    {p.body && <p className="text-sm text-neutral-800 whitespace-pre-wrap leading-relaxed">{p.body}</p>}
+                    {p.body && <p className="text-caption text-neutral-800 whitespace-pre-wrap leading-relaxed">{p.body}</p>}
 
                     {p.source_url && (
                       <a
@@ -500,7 +500,7 @@ export function ResourceBoard({ focusId }: { focusId?: string }) {
                       {mine && (
                         <div className="ml-auto flex items-center gap-2.5">
                           <button onClick={() => startEdit(p)} className="text-micro font-semibold text-neutral-500 hover:text-primary-800" aria-label="자료 수정">편집</button>
-                          <button onClick={() => remove(p)} className="text-red-400 hover:text-red-600" aria-label="자료 삭제">
+                          <button onClick={() => remove(p)} className="text-danger hover:text-danger" aria-label="자료 삭제">
                             <Trash2 size={14} />
                           </button>
                         </div>

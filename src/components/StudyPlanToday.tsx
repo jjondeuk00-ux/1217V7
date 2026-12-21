@@ -105,8 +105,8 @@ export function StudyPlanToday() {
           </p>
           <ul className="space-y-1.5">
             {out.todayMissions.map((m, i) => (
-              <li key={i} className="flex items-start gap-2 rounded-xl bg-[#f7faf8] border border-[#eef1ec] px-3 py-2">
-                <span className={`shrink-0 mt-0.5 px-1.5 py-0.5 rounded-md text-micro font-bold ${m.kind === 'review' ? 'bg-[#eaf1fb] text-[#3b6fb0]' : m.kind === 'material' ? 'bg-primary-100 text-primary-800' : 'bg-primary-100 text-primary-600'}`}>{KIND_LABEL[m.kind] || m.kind}</span>
+              <li key={i} className="flex items-start gap-2 rounded-xl bg-neutral-50 border border-neutral-50 px-3 py-2">
+                <span className={`shrink-0 mt-0.5 px-1.5 py-0.5 rounded-md text-micro font-bold ${m.kind === 'review' ? 'bg-info-soft text-info' : m.kind === 'material' ? 'bg-primary-100 text-primary-800' : 'bg-primary-100 text-primary-600'}`}>{KIND_LABEL[m.kind] || m.kind}</span>
                 <div className="min-w-0">
                   <p className="text-caption font-bold text-neutral-800">{m.title} <span className="text-neutral-500 font-semibold">· {m.estMinutes}분</span></p>
                   {m.reason && <p className="text-micro text-neutral-500 leading-snug">{m.reason}</p>}

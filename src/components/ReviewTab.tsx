@@ -166,14 +166,14 @@ export function ReviewTab({ notes, onRefresh, subject }: ReviewTabProps) {
   return (
     <div>
       <div className="bg-paper border border-line rounded-2xl p-4 mt-4 shadow-sm">
-        <p className="text-sm text-neutral-600 leading-relaxed">
+        <p className="text-caption text-neutral-600 leading-relaxed">
           PASS 안 된 오답노트를 <strong>복습 횟수 적은 것부터</strong> 다시 봐. 스스로 설명되면 ⭐ PASS.
         </p>
 
         <select
           value={statusFilter}
           onChange={e => setStatusFilter(e.target.value as 'todo' | 'pass' | 'all')}
-          className="w-full border border-line rounded-xl px-3 py-2 text-sm font-semibold text-neutral-800 bg-paper outline-none focus:border-primary-500 mt-3"
+          className="w-full border border-line rounded-xl px-3 py-2 text-caption font-semibold text-neutral-800 bg-paper outline-none focus:border-primary-500 mt-3"
         >
           <option value="todo">복습 필요 (PASS 안 된 것)</option>
           <option value="pass">⭐ PASS 한 것 다시 보기</option>
@@ -184,7 +184,7 @@ export function ReviewTab({ notes, onRefresh, subject }: ReviewTabProps) {
           <select
             value={srcFilter}
             onChange={e => setSrcFilter(e.target.value)}
-            className="flex-1 min-w-0 border border-line rounded-xl px-3 py-2 text-sm text-neutral-800 bg-paper outline-none focus:border-primary-500"
+            className="flex-1 min-w-0 border border-line rounded-xl px-3 py-2 text-caption text-neutral-800 bg-paper outline-none focus:border-primary-500"
           >
             <option value="">전체 출처</option>
             {sources.map(s => <option key={s} value={s}>{s}</option>)}
@@ -192,7 +192,7 @@ export function ReviewTab({ notes, onRefresh, subject }: ReviewTabProps) {
           <select
             value={dateFilter}
             onChange={e => setDateFilter(e.target.value)}
-            className="flex-1 min-w-0 border border-line rounded-xl px-3 py-2 text-sm text-neutral-800 bg-paper outline-none focus:border-primary-500"
+            className="flex-1 min-w-0 border border-line rounded-xl px-3 py-2 text-caption text-neutral-800 bg-paper outline-none focus:border-primary-500"
           >
             <option value="">전체 날짜</option>
             {dates.map(d => <option key={d} value={d}>{dateLabel(d)}</option>)}
@@ -204,7 +204,7 @@ export function ReviewTab({ notes, onRefresh, subject }: ReviewTabProps) {
           onClick={startReview}
           disabled={matched.length === 0}
           className={`flex items-center justify-center w-full mt-2 py-3 rounded-xl bg-paper border text-section font-bold transition-colors disabled:opacity-40 ${
-            isMathSubj ? 'text-primary-600 border-primary-200 hover:bg-[#f6f4fc]' : 'text-primary-800 border-primary-200 hover:bg-primary-100'
+            isMathSubj ? 'text-primary-600 border-primary-200 hover:bg-primary-50' : 'text-primary-800 border-primary-200 hover:bg-primary-100'
           }`}
         >
           복습 시작
@@ -212,7 +212,7 @@ export function ReviewTab({ notes, onRefresh, subject }: ReviewTabProps) {
       </div>
 
       {done && (
-        <p className="text-sm text-center text-neutral-500 py-6">
+        <p className="text-caption text-center text-neutral-500 py-6">
           {queue?.length === 0
             ? '복습할 오답노트가 없어. (다 PASS했거나 비어있어)'
             : '복습 완료! 잘했어.'}
@@ -231,8 +231,8 @@ export function ReviewTab({ notes, onRefresh, subject }: ReviewTabProps) {
                 {current.source}{current.source_page ? ` · ${current.source_page}` : ''}
               </span>
             )}
-            <span className="text-xs text-neutral-500">복습 {current.review_count}회</span>
-            <span className="ml-auto text-xs text-neutral-600 font-semibold shrink-0">{idx + 1} / {queue!.length}</span>
+            <span className="text-micro text-neutral-500">복습 {current.review_count}회</span>
+            <span className="ml-auto text-micro text-neutral-600 font-semibold shrink-0">{idx + 1} / {queue!.length}</span>
           </div>
 
           {(current.image_urls?.length ? current.image_urls : current.image_url ? [current.image_url] : []).length > 0 && (
@@ -246,7 +246,7 @@ export function ReviewTab({ notes, onRefresh, subject }: ReviewTabProps) {
             </div>
           )}
 
-          <p className="text-sm text-neutral-800 whitespace-pre-wrap leading-relaxed">
+          <p className="text-caption text-neutral-800 whitespace-pre-wrap leading-relaxed">
             {current.problem_text || '(사진 문제)'}
           </p>
 
@@ -256,14 +256,14 @@ export function ReviewTab({ notes, onRefresh, subject }: ReviewTabProps) {
               <div className="flex gap-1.5 mb-2">
                 {([['quick', '⚡ 빠른 인출'], ['full', '✍️ 완전 풀이']] as ['quick' | 'full', string][]).map(([m, l]) => (
                   <button key={m} onClick={() => setMode(m)}
-                    className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-colors ${
+                    className={`text-micro font-bold px-3 py-1.5 rounded-full border transition-colors ${
                       mode === m ? 'bg-primary-100 text-primary-800 border-primary-200' : 'bg-paper text-neutral-600 border-line'
                     }`}>{l}</button>
                 ))}
               </div>
               {mode === 'quick' ? (
                 <>
-                  <p className="text-sm font-bold text-neutral-600">⚡ 무슨 유형이고, 어떻게 풀어야 할까요?</p>
+                  <p className="text-caption font-bold text-neutral-600">⚡ 무슨 유형이고, 어떻게 풀어야 할까요?</p>
                   <p className="text-micro text-neutral-600 mb-1.5">
                     {current.subject === 'math'
                       ? '다 계산하지 말고 “○○ 유형 → ○○ 공식/정리로 시작” 핵심 접근만 적어주세요.'
@@ -272,7 +272,7 @@ export function ReviewTab({ notes, onRefresh, subject }: ReviewTabProps) {
                 </>
               ) : (
                 <>
-                  <p className="text-sm font-bold text-neutral-600">🤔 이 문제 다시 풀어보세요.</p>
+                  <p className="text-caption font-bold text-neutral-600">🤔 이 문제 다시 풀어보세요.</p>
                   <p className="text-micro text-neutral-600 mb-1.5">
                     {current.subject === 'math'
                       ? '풀이 과정을 적거나, 손글씨·사진으로 올려주세요.'
@@ -286,7 +286,7 @@ export function ReviewTab({ notes, onRefresh, subject }: ReviewTabProps) {
                   <div className="flex flex-wrap gap-1 px-2 pt-2">
                     {MATH_SYMBOLS.map(s => (
                       <button key={s} type="button" onClick={() => setAttempt(a => a + s)}
-                        className="w-7 h-7 text-sm rounded-md border border-line bg-[#faf9fc] text-[#5b4b7a] hover:border-primary-200 hover:bg-primary-100 transition-colors">{s}</button>
+                        className="w-7 h-7 text-caption rounded-md border border-line bg-neutral-50 text-[#5b4b7a] hover:border-primary-200 hover:bg-primary-100 transition-colors">{s}</button>
                     ))}
                   </div>
                 )}
@@ -297,7 +297,7 @@ export function ReviewTab({ notes, onRefresh, subject }: ReviewTabProps) {
                   placeholder={mode === 'quick'
                     ? (current.subject === 'math' ? '예: 곱의 적분 → 부분적분(∫u dv = uv − ∫v du)으로 시작' : '예: 빈칸 앞뒤가 대비 → 역접 연결사, 반대 의미 선지')
                     : (current.subject === 'math' ? '예: 부분적분으로 ∫x·eˣ dx = xeˣ − ∫eˣ dx …' : '예: 정답은 ②예요. 둘째 문단 however 뒤에서 앞과 반대로 뒤집히니까…')}
-                  className="w-full px-3 py-2 text-sm outline-none resize-y bg-transparent border-0"
+                  className="w-full px-3 py-2 text-caption outline-none resize-y bg-transparent border-0"
                 />
                 {attemptImg && (
                   <div className="px-2 pb-2 relative inline-block">
@@ -305,20 +305,20 @@ export function ReviewTab({ notes, onRefresh, subject }: ReviewTabProps) {
                     <button type="button" onClick={() => setAttemptImg(null)} className="absolute top-1 right-3 w-6 h-6 rounded-full bg-black/55 text-white flex items-center justify-center hover:bg-black/70" aria-label="첨부 제거"><X size={13} /></button>
                   </div>
                 )}
-                <div className="flex gap-2 flex-wrap px-2 py-2 border-t border-line bg-[#fbfcfa]">
-                  <button type="button" onClick={() => setDrawOpen(true)} className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${current.subject === 'math' ? 'bg-primary-100 text-primary-600 border border-primary-200 hover:bg-primary-100' : 'bg-primary-100 text-primary-800 border border-primary-200 hover:bg-primary-100'}`}><PenLine size={13} /> 손글씨</button>
-                  <button type="button" onClick={() => setCameraOpen(true)} className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-paper text-neutral-600 border border-line text-xs font-bold hover:border-primary-500 transition-colors"><Camera size={13} /> 카메라</button>
+                <div className="flex gap-2 flex-wrap px-2 py-2 border-t border-line bg-neutral-50">
+                  <button type="button" onClick={() => setDrawOpen(true)} className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-micro font-bold transition-colors ${current.subject === 'math' ? 'bg-primary-100 text-primary-600 border border-primary-200 hover:bg-primary-100' : 'bg-primary-100 text-primary-800 border border-primary-200 hover:bg-primary-100'}`}><PenLine size={13} /> 손글씨</button>
+                  <button type="button" onClick={() => setCameraOpen(true)} className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-paper text-neutral-600 border border-line text-micro font-bold hover:border-primary-500 transition-colors"><Camera size={13} /> 카메라</button>
                   <PhotoPickButton onPick={attachAttemptPhoto} />
                 </div>
               </div>
               <button
                 onClick={grade}
                 disabled={grading || (!attempt.trim() && !attemptImg)}
-                className="flex items-center justify-center gap-1.5 w-full mt-2 py-2.5 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-600 transition-colors disabled:opacity-50"
+                className="flex items-center justify-center gap-1.5 w-full mt-2 py-2.5 rounded-xl bg-primary-600 text-white text-caption font-bold hover:bg-primary-600 transition-colors disabled:opacity-50"
               >
                 {grading ? 'AI가 채점 중…' : 'AI 채점받기'}
               </button>
-              {gradeErr && <p className="text-micro text-red-500 mt-1">{gradeErr}</p>}
+              {gradeErr && <p className="text-micro text-danger mt-1">{gradeErr}</p>}
               <input ref={fileRef} type="file" accept="image/*" className="hidden"
                 onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) attachAttemptPhoto(f); }} />
             </div>
@@ -327,34 +327,34 @@ export function ReviewTab({ notes, onRefresh, subject }: ReviewTabProps) {
               {/* 저번에 틀린 이유 (직전 오답이 있을 때만) */}
               {result.prevReason && (
                 <div className="rounded-xl px-3 py-2.5 border border-primary-100 bg-primary-100 mb-2">
-                  <p className="text-xs font-bold text-primary-600">📌 저번에 틀린 이유</p>
-                  <p className="text-sm text-neutral-800 mt-0.5 whitespace-pre-wrap leading-relaxed">{result.prevReason}</p>
+                  <p className="text-micro font-bold text-primary-600">📌 저번에 틀린 이유</p>
+                  <p className="text-caption text-neutral-800 mt-0.5 whitespace-pre-wrap leading-relaxed">{result.prevReason}</p>
                 </div>
               )}
-              <div className={`rounded-xl px-3 py-2.5 border ${result.correct ? 'bg-paper border-primary-200' : 'bg-[#fff4f4] border-red-200'}`}>
-                <p className={`text-sm font-bold ${result.correct ? 'text-primary-800' : 'text-red-500'}`}>
+              <div className={`rounded-xl px-3 py-2.5 border ${result.correct ? 'bg-paper border-primary-200' : 'bg-neutral-50 border-danger/30'}`}>
+                <p className={`text-caption font-bold ${result.correct ? 'text-primary-800' : 'text-danger'}`}>
                   {result.correct
                     ? (result.prevReason ? '✅ 이번엔 맞았어요! 사고가 교정됐어요.' : '✅ 정답이에요! 잘했어요.')
                     : `❌ 이번에도 틀렸어요 · 이 문제 누적 ${result.wrong}회`}
                 </p>
                 {result.feedback && (
                   <>
-                    {!result.correct && <p className="text-xs font-bold text-red-400 mt-1.5">❌ 이번에 틀린 이유</p>}
-                    {result.correct && result.prevReason && <p className="text-xs font-bold text-primary-800 mt-1.5">🔧 교정된 사고</p>}
-                    <p className="text-sm text-neutral-800 mt-0.5 whitespace-pre-wrap leading-relaxed">{result.feedback}</p>
+                    {!result.correct && <p className="text-micro font-bold text-danger mt-1.5">❌ 이번에 틀린 이유</p>}
+                    {result.correct && result.prevReason && <p className="text-micro font-bold text-primary-800 mt-1.5">🔧 교정된 사고</p>}
+                    <p className="text-caption text-neutral-800 mt-0.5 whitespace-pre-wrap leading-relaxed">{result.feedback}</p>
                   </>
                 )}
               </div>
               <div className="flex gap-2 mt-2 flex-wrap">
                 {result.correct ? (
                   <>
-                    <button onClick={handlePass} className="flex-1 py-2.5 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-600 transition-colors">⭐ PASS</button>
-                    <button onClick={next} className="flex-1 py-2.5 rounded-xl bg-paper text-primary-800 border border-primary-200 text-sm font-bold hover:bg-primary-100 transition-colors">다음 문제</button>
+                    <button onClick={handlePass} className="flex-1 py-2.5 rounded-xl bg-primary-600 text-white text-caption font-bold hover:bg-primary-600 transition-colors">⭐ PASS</button>
+                    <button onClick={next} className="flex-1 py-2.5 rounded-xl bg-paper text-primary-800 border border-primary-200 text-caption font-bold hover:bg-primary-100 transition-colors">다음 문제</button>
                   </>
                 ) : (
                   <>
-                    <button onClick={() => { setResult(null); setGradeErr(''); }} className="flex-1 py-2.5 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-600 transition-colors">다시 풀기</button>
-                    <button onClick={next} className="flex-1 py-2.5 rounded-xl bg-paper text-neutral-500 border border-line text-sm font-bold hover:bg-primary-100 transition-colors">다음 문제</button>
+                    <button onClick={() => { setResult(null); setGradeErr(''); }} className="flex-1 py-2.5 rounded-xl bg-primary-600 text-white text-caption font-bold hover:bg-primary-600 transition-colors">다시 풀기</button>
+                    <button onClick={next} className="flex-1 py-2.5 rounded-xl bg-paper text-neutral-500 border border-line text-caption font-bold hover:bg-primary-100 transition-colors">다음 문제</button>
                   </>
                 )}
               </div>
@@ -364,7 +364,7 @@ export function ReviewTab({ notes, onRefresh, subject }: ReviewTabProps) {
           {/* 정답·모범답안 (선택) */}
           <button
             onClick={() => setShowAnswer(v => !v)}
-            className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-neutral-600 hover:text-primary-800"
+            className="mt-3 inline-flex items-center gap-1 text-micro font-bold text-neutral-600 hover:text-primary-800"
           >
             {showAnswer ? '정답·보완 사고 숨기기' : '정답·보완 사고 보기'}
           </button>
@@ -375,7 +375,7 @@ export function ReviewTab({ notes, onRefresh, subject }: ReviewTabProps) {
                 const img = current.fields[`${f.k}_img`];
                 if (!val && !img) return null;
                 return (
-                  <div key={f.k} className="text-sm bg-paper/70 rounded-lg px-3 py-2">
+                  <div key={f.k} className="text-caption bg-paper/70 rounded-lg px-3 py-2">
                     <span className="font-bold text-neutral-600">{f.label}</span>
                     {val && <p className="text-[#444] mt-0.5 whitespace-pre-wrap">{val}</p>}
                     {img && <ZoomableImage src={img} alt={f.label} className="mt-1 max-h-56 rounded-lg border border-line" />}
@@ -383,7 +383,7 @@ export function ReviewTab({ notes, onRefresh, subject }: ReviewTabProps) {
                 );
               })}
               {current.one_line && (
-                <div className="bg-paper rounded-lg px-3 py-2 text-sm text-neutral-600 font-semibold">✍️ {current.one_line}</div>
+                <div className="bg-paper rounded-lg px-3 py-2 text-caption text-neutral-600 font-semibold">✍️ {current.one_line}</div>
               )}
             </div>
           )}

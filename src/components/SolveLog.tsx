@@ -82,7 +82,7 @@ export function SolveLogForm({ value, onChange, areas, numQ, limitMin }: { value
         </div>
         {hasFlag === true && (<>
         <div className="flex items-center gap-2 rounded-control bg-neutral-100 focus-within:ring-1 focus-within:ring-primary-400 px-4 py-2.5">
-          <input value={qInput} onChange={(e) => setQInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addQ(); } }}
+          <input aria-label="찍어서 맞힌 문항 번호" value={qInput} onChange={(e) => setQInput(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addQ(); } }}
             placeholder="문항 번호를 적어 주세요 (예: 29, 41)" className="flex-1 min-w-0 text-body outline-none bg-transparent" />
           <button type="button" onClick={addQ} className="text-caption font-bold text-primary-600">추가</button>
         </div>
@@ -91,7 +91,7 @@ export function SolveLogForm({ value, onChange, areas, numQ, limitMin }: { value
             {tags.map(([n, k]) => (
               <span key={n} className="inline-flex items-center gap-1.5 rounded-full bg-primary-100 pl-3 pr-2 py-1">
                 <button type="button" onClick={() => flip(n)} className="text-caption font-bold text-neutral-800">{n}번 <span className="text-micro font-medium text-primary-600">{k === 'skip' ? '못 풂' : '찍음'}</span></button>
-                <button type="button" onClick={() => remove(n)} aria-label={`${n}번 빼기`} className="text-[#a79fba]"><X size={12} strokeWidth={3} /></button>
+                <button type="button" onClick={() => remove(n)} aria-label={`${n}번 빼기`} className="text-neutral-400"><X size={12} strokeWidth={3} /></button>
               </span>
             ))}
           </div>

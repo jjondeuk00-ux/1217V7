@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Note } from '@/types';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
-import { Search, Layers, PenLine, ListChecks, BookOpen, Trash2, Sparkles, Loader2, GraduationCap, X, Check, ChevronDown, ChevronRight, ChevronLeft, FolderInput, MessageCircle, Folder, Library, Shuffle, ListOrdered, Plus, MoreHorizontal } from 'lucide-react';
+import { Search, Layers, PenLine, Quote, Keyboard, Mic, BookOpen, Trash2, Sparkles, Loader2, GraduationCap, X, Check, ChevronDown, ChevronRight, ChevronLeft, FolderInput, MessageCircle, Folder, Library, Shuffle, ListOrdered, Plus, MoreHorizontal } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { WordRow } from '@/components/vocab/WordRow';
 import { AddWordsSheet } from '@/components/vocab/AddWordsSheet';
@@ -150,7 +150,6 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
   const [subTab, setSubTab] = useState<string | null>(null);        // 하위폴더 탭 (null = 전체)
   const [seg, setSeg] = useState<'unknown' | 'known'>('unknown');  // 모르는 단어 / 아는 단어
   useEffect(() => { setVocabPage(1); }, [active, subTab]);
-  const [selectMode, setSelectMode] = useState(false);
   const [forceSet, setForceSet] = useState(false);                   // Day 목록에서 '전체 단어로 공부하기'
   const [q, setQ] = useState('');                                    // Day·단어 검색
   const [kidSort, setKidSort] = useState<'num' | 'name' | 'recent'>('num');
@@ -159,7 +158,7 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
   const [cardIdx, setCardIdx] = useState(0);
   const [cardFlip, setCardFlip] = useState(false);
   const swipeX = useRef<number | null>(null);
-  const [sheet, setSheet] = useState<null | 'add' | 'menu' | 'moveWords' | 'moveFolders' | 'hidden'>(null);
+  const [sheet, setSheet] = useState<null | 'add' | 'menu' | 'moveWords' | 'moveFolders' | 'hidden' | 'card' | 'example'>(null);
   const [editing, setEditing] = useState(false);                     // 폴더 편집 화면
   const editFromHub = useRef(false);
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
@@ -217,7 +216,13 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
   const tracksOf = (sk: string, yr: number) => examCat.filter(r => r.school === sk && r.year === yr);
   // 시험
   const [setupOpen, setSetupOpen] = useState(false);
-  const [quiz, setQuiz] = useState<{ words: VocabRow[]; shuffle: boolean; mode: 'meaning' | 'example' } | null>(null);
+  const [quiz, setQuiz] = useState<{ words: VocabRow[]; shuffle: boolean; mode: 'meaning' | 'example'; answer: QuizAnswer } | null>(null);
+  // 낱말카드: 답하는 방법(입력/말)과 순서 섞기 — 마지막 선택을 기억해요
+  const [cardAnswer, setCardAnswer] = useState<'type' | 'voice'>(() => { try { return localStorage.getItem('kk_card_answer') === 'voice' ? 'voice' : 'type'; } catch { return 'type'; } });
+  const [cardShuffle, setCardShuffle] = useState<boolean>(() => { try { return localStorage.getItem('kk_card_shuffle') !== '0'; } catch { return true; } });
+  // 예문퀴즈: 예문 없는 단어가 있을 때 고르는 시트 + 예문 만드는 진행
+  const [exPrep, setExPrep] = useState<{ words: VocabRow[]; shuffle: boolean } | null>(null);
+  const [exMaking, setExMaking] = useState<{ done: number; total: number } | null>(null);
   const inited = useRef(false);
 
   // 멘토가 학생 단어장을 조회할 땐 그 학생 것만.
@@ -325,9 +330,8 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
   function pageArgsFor(activeVal: typeof active, fs: Folder[], hid: Set<string>) {
     const tree = (id: string) => { const out = [id]; for (let i = 0; i < out.length; i++) for (const f of fs) if (f.parent_id === out[i] && !out.includes(f.id)) out.push(f.id); return out; };
     if (activeVal === 'all') {
-      const shelf = fs.find(f => !f.parent_id && f.name === '📚 기출 단어장' && mine(f.user_id));
+      // 기출에서 가져온 단어도 '전체 단어'에 같이 들어가요(학교 이름 폴더 = 일반 폴더). 숨긴 폴더만 빼요.
       const exclude = new Set<string>();
-      if (shelf) for (const t of tree(shelf.id)) exclude.add(t);
       for (const h of hid) for (const t of tree(h)) exclude.add(t);
       return { view: 'all', folderIds: null as string[] | null, excludeIds: [...exclude] as string[] | null };
     }
@@ -476,7 +480,7 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
   }
   // 폴더 화면 열기 (하위폴더 탭·선택 상태는 초기화)
   function selectFolder(id: 'all' | typeof NONE | string) {
-    setActive(id); setSubTab(null); setSeg('unknown'); setSelectMode(false); setSelected(new Set());
+    setActive(id); setSubTab(null); setSeg('unknown'); setSelected(new Set());
     setForceSet(false); setQ(''); setShown({ unknown: 50, known: 50 }); setCardFlip(false);
   }
 
@@ -492,9 +496,8 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
   const byOrder = (a: Folder, b: Folder) => (a.sort_order ?? 1e9) - (b.sort_order ?? 1e9);
   const childrenOf = (id: string) => folders.filter(f => f.parent_id === id).sort(byOrder);
   const topFolders = folders.filter(f => !f.parent_id).sort(byOrder);
-  // 기출 서재 폴더 + 그 하위 전체 id (내 단어장/기출 단어장 분류용)
+  // 예전 방식의 기출 서재(📚 기출 단어장). 이제는 학교 폴더를 맨 위 일반 폴더처럼 보여 주고, 서재 자체는 거치지 않아요.
   const examShelf = topFolders.find(f => f.name === '📚 기출 단어장' && mine(f.user_id));
-  const examTreeIds = examShelf ? new Set(folderTree(examShelf.id)) : new Set<string>();
 
   // 숨긴 단어장(+그 하위 전체) — 책꽂이/목록/카운트에서 제외
   const hiddenTree = new Set<string>();
@@ -537,30 +540,25 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
     if (data) setFolders(f => [...f, data as Folder]);
     return (data as Folder) ?? null;
   }
-  // 학교별 기출 단어를 폴더로 가져온다. year/track 지정 시 그것만, 없으면 전체.
-  const EXAM_SHELF = '📚 기출 단어장'; // 기출 단어장들을 담는 상위 서재(책)
+  // 학교별 기출 단어를 가져온다. year/track 지정 시 그것만, 없으면 전체.
+  // 가져온 단어는 '학교 이름' 그대로의 일반 폴더(맨 위)에 들어가고 '전체 단어'에도 같이 세요. (따로 '기출 서재'를 만들지 않아요)
+  const EXAM_SHELF = '📚 기출 단어장'; // 예전에 쓰던 상위 서재 이름 — 안에 같은 학교 폴더가 있으면 그대로 이어서 써요
   async function importSchool(schoolKey: string, label: string, year?: number, track?: string) {
     if (importing) return;
-    const trackTag = track && track !== '공통' ? ` ${track}` : '';
-    const yearName = year ? `${year}${trackTag}` : '전체'; // 학교 폴더 하위의 연도 폴더명
     setImporting(schoolKey + (year ? `:${year}` : '') + (track ? `:${track}` : ''));
     try {
       const grp = [...regGroups][0] ?? null;
-      // 서재(📚 기출 단어장) → 학교 폴더 → 연도 폴더 로 중첩. 학교별/연도별 암기 모두 가능.
-      const shelf = folders.find(f => f.name === EXAM_SHELF && !f.parent_id && mine(f.user_id))
-        ?? await createFolder(EXAM_SHELF, null, grp);
-      if (!shelf) { setImporting(''); return; }
-      const schoolFolder = folders.find(f => f.name === label && f.parent_id === shelf.id && mine(f.user_id))
-        ?? await createFolder(label, shelf.id, grp);
-      if (!schoolFolder) { setImporting(''); return; }
-      const folder = await createFolder(yearName, schoolFolder.id, grp);
+      const shelf = folders.find(f => f.name === EXAM_SHELF && !f.parent_id && mine(f.user_id));
+      const folder = folders.find(f => f.name === label && !f.parent_id && mine(f.user_id))
+        ?? (shelf ? folders.find(f => f.name === label && f.parent_id === shelf.id && mine(f.user_id)) : undefined)
+        ?? await createFolder(label, null, grp);
       if (!folder) { setImporting(''); return; }
       const { data, error } = await supabase.rpc('import_school_vocab', {
         p_school: schoolKey, p_folder: folder.id, p_group: folder.group_code ?? '', p_year: year ?? null, p_track: track ?? null,
       });
       if (error) { toast(`가져오기 실패: ${error.message}`); setImporting(''); return; }
       setImportOpen(false); setPickSchool(null); setPickYear(null); setSheet(null);
-      toast(`'${EXAM_SHELF} > ${label} > ${yearName}' 에 단어 ${data ?? 0}개를 담았어요.\n뜻이 비어 있으면 'AI로 채우기'로 채울 수 있어요.`);
+      toast(`'${label}' 폴더에 단어 ${data ?? 0}개를 담았어요.\n뜻이 비어 있으면 'AI로 채우기'로 채울 수 있어요.`);
       await loadAll({ current: false });
     } catch {
       toast('가져오는 중 오류가 났어요. 다시 시도해 주세요.');
@@ -764,7 +762,7 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
     if (!(await ask(`${targets.length}개 단어를 삭제할까요?`, '삭제', '되돌릴 수 없어요.'))) return;
     const ids = targets.map(r => r.id);
     setRows(prev => prev.filter(r => !ids.includes(r.id)));
-    setSelected(new Set()); setSelectMode(false);
+    setSelected(new Set());
     for (let i = 0; i < ids.length; i += 200) await supabase.from('vocabulary').delete().in('id', ids.slice(i, i + 200));
     await excludeWords(targets.map(r => r.en));
     await refreshCounts();
@@ -960,7 +958,7 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
   // 선택한 단어들만 AI 확장정보 생성 → DB(vocabulary 행)에 저장.
   // 이미 생성된(enriched) 단어는 건너뛰어 크레딧을 아낀다. 생성 전에 몇 개·저장 여부를 확인받는다.
   async function enrichSelected() {
-    if (selected.size === 0) { toast('먼저 단어를 펼쳐 \'선택\'에 체크해 주세요.'); return; }
+    if (selected.size === 0) { toast('먼저 단어 앞 네모를 체크해 주세요.'); return; }
     // 공유(멘토) 단어는 내가 확장정보를 저장할 수 없으니(RLS) 내 단어만 대상
     const targets = rows.filter(r => selected.has(r.id) && !r.enriched && mine(r.user_id));
     const skip = selected.size - targets.length;
@@ -1011,9 +1009,9 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
   // active(또는 키)의 트리 합(하위 폴더 포함). pick으로 total/known/due/noKo 중 고름.
   const aggregate = (key: 'all' | typeof NONE | string, pick: (c: VocabCounts) => number): number => {
     if (key === 'all') {
-      // '전체'는 내 단어장(기출 서재·숨김 제외) + 미분류만 센다.
+      // '전체'는 숨긴 폴더만 빼고 모두(기출에서 가져온 학교 폴더 포함) + 미분류.
       let s = counts.get(NONE) ? pick(counts.get(NONE)!) : 0;
-      for (const [fid, c] of counts) if (fid !== NONE && !hiddenTree.has(fid) && !examTreeIds.has(fid)) s += pick(c);
+      for (const [fid, c] of counts) if (fid !== NONE && !hiddenTree.has(fid)) s += pick(c);
       return s;
     }
     if (key === WRONG) { let s = 0; for (const c of counts.values()) s += pick(c); return s; } // 전역(기출/숨김 포함)
@@ -1028,7 +1026,7 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
 
   const activeIds = typeof active === 'string' && active !== 'all' && active !== NONE && active !== WRONG ? new Set(folderTree(active)) : null;
   const inFolder = rows.filter(r =>
-    active === 'all' ? (!(r.folder_id && hiddenTree.has(r.folder_id)) && !(r.folder_id && examTreeIds.has(r.folder_id)))
+    active === 'all' ? !(r.folder_id && hiddenTree.has(r.folder_id))
       : active === WRONG ? (r.wrong_count > 0 && !r.learned)
         : active === NONE ? !r.folder_id
           : !!(r.folder_id && activeIds!.has(r.folder_id)));
@@ -1080,7 +1078,7 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
     return <PastQuizView session={viewQuiz} onExit={() => setViewQuiz(null)} />;
   }
   if (quiz) {
-    return <QuizView words={quiz.words} shuffle={quiz.shuffle} mode={quiz.mode} onExit={() => { setQuiz(null); loadPastQuizzes(); refreshCounts(); refreshView(); }} record={quizAnswer} />;
+    return <QuizView words={quiz.words} shuffle={quiz.shuffle} mode={quiz.mode} answer={quiz.answer} onExit={() => { setQuiz(null); loadPastQuizzes(); refreshCounts(); refreshView(); }} record={quizAnswer} />;
   }
   if (setupOpen) {
     return (
@@ -1088,10 +1086,10 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
         counts={counts}
         folders={folders}
         initialActive={subTab ?? active}
-        picked={selectMode ? rows.filter(r => selected.has(r.id)) : []}
+        picked={rows.filter(r => selected.has(r.id))}
         loadWords={fetchWordsForQuiz}
         onCancel={() => setSetupOpen(false)}
-        onStart={async (words, shuffle, mode) => { setSetupOpen(false); await startQuizSession(words); setQuiz({ words, shuffle, mode }); }}
+        onStart={async (words, shuffle, mode) => { setSetupOpen(false); if (mode === 'example') { await openExampleQuiz(words, shuffle); return; } await startQuizSession(words); setQuiz({ words, shuffle, mode, answer: 'flip' }); }}
       />
     );
   }
@@ -1109,11 +1107,11 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
   const stickyBase = onBack ? 'sticky bottom-[calc(68px+env(safe-area-inset-bottom))]' : 'sticky bottom-3';
   const stickyCls = `${stickyBase} mt-4`;
 
-  function resetSelect() { setSelectMode(false); setSelected(new Set()); }
+  function resetSelect() { setSelected(new Set()); }
   function goBack() {
     resetSelect();
     if (forceSet && kidFolders.length > 0) { setForceSet(false); return; }
-    if (activeFolder?.parent_id) { selectFolder(activeFolder.parent_id); return; }
+    if (activeFolder?.parent_id && !(onBack && activeFolder.parent_id === examShelf?.id)) { selectFolder(activeFolder.parent_id); return; }
     if (standalone) { if (active !== 'all') selectFolder('all'); return; }
     onBack?.();
   }
@@ -1154,6 +1152,9 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
 
   // 세트 화면 단어
   const deck = inFolder;
+  // 체크한 단어가 있으면 시험(낱말카드 · 예문퀴즈)은 그 단어들만, 없으면 이 세트 전체로 봐요.
+  const checkedWords = selected.size ? deck.filter(r => selected.has(r.id)) : [];
+  const quizDeck = checkedWords.length ? checkedWords : deck;
   const unknownAll = deck.filter(r => !r.learned);
   const knownAll = deck.filter(r => r.learned);
   const dueBase = (r: VocabRow) => r.reviewed_at || r.created_at || '';
@@ -1165,12 +1166,50 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
   const emptyKoCount = active === WRONG ? viewWords.filter(r => mine(r.user_id) && !(r.ko && r.ko.trim())).length : aggregate(active, c => c.noKo);
   const WSORT_LABEL = { orig: '원래 순서', abc: '가나다순', due: '복습 빠른 순' } as const;
   const KSORT_LABEL = { num: '번호순', name: '이름순', recent: '최근 추가순' } as const;
-  async function launchQuiz(words: VocabRow[], shuffle: boolean, mode: 'meaning' | 'example') {
+  async function launchQuiz(words: VocabRow[], shuffle: boolean, mode: 'meaning' | 'example', answer: QuizAnswer = 'flip') {
     if (!words.length) { toast('시험 볼 단어가 없어요.'); return; }
-    await startQuizSession(words); setQuiz({ words, shuffle, mode });
+    await startQuizSession(words); setQuiz({ words, shuffle, mode, answer });
+  }
+  // 예문퀴즈: 예문이 있는 단어로만 봐요. 예문 없는 단어가 있으면 바로 시작하지 않고 '만들고 시작 / 있는 것만' 시트를 띄워요.
+  //  (예전에는 예문 없는 단어가 그냥 단어 카드로 나와서 예문퀴즈가 아니라 낱말카드처럼 보였어요)
+  function hasExample(r: VocabRow) { return !!(r.example && splitExample(r.example).en); }
+  async function openExampleQuiz(words: VocabRow[], shuffle: boolean) {
+    if (!words.length) { toast('시험 볼 단어가 없어요.'); return; }
+    if (words.every(hasExample)) { await launchQuiz(words, shuffle, 'example'); return; }
+    setExPrep({ words, shuffle }); setSheet('example');
+  }
+  async function makeExamplesAndStart() {
+    if (!exPrep || exMaking) return;
+    const { words, shuffle } = exPrep;
+    const targets = words.filter(r => !hasExample(r) && mine(r.user_id));
+    const got = new Map<string, Partial<VocabRow>>();
+    setExMaking({ done: 0, total: targets.length });
+    for (let i = 0; i < targets.length; i++) {
+      const row = targets[i];
+      try {
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const { data, error } = await supabase.functions.invoke('enrich-vocab', { body: { vocab_id: row.id } });
+          if (!error && data?.data) { got.set(row.id, { ...(data.data as Partial<VocabRow>), enriched: true }); break; }
+          const status = ((error as { context?: Response } | null)?.context as Response | undefined)?.status ?? 0;
+          if (status === 429 && attempt < 2) { await new Promise(r => setTimeout(r, 2000 * (attempt + 1))); continue; }
+          break;
+        }
+      } catch { /* 이 단어는 건너뛰어요 */ }
+      setExMaking({ done: i + 1, total: targets.length });
+    }
+    if (got.size) setRows(prev => prev.map(x => (got.has(x.id) ? ({ ...x, ...got.get(x.id) } as VocabRow) : x)));
+    const ready = words.map(r => (got.has(r.id) ? ({ ...r, ...got.get(r.id) } as VocabRow) : r)).filter(hasExample);
+    setExMaking(null); setSheet(null); setExPrep(null);
+    if (!ready.length) { toast('예문을 만들지 못했어요. 잠시 뒤 다시 해 주세요.'); return; }
+    if (ready.length < words.length) toast(`예문이 있는 ${ready.length}단어로 시작해요.`);
+    await launchQuiz(ready, shuffle, 'example');
+  }
+  function startCards() {
+    try { localStorage.setItem('kk_card_answer', cardAnswer); localStorage.setItem('kk_card_shuffle', cardShuffle ? '1' : '0'); } catch { /* ignore */ }
+    setSheet(null);
+    launchQuiz(quizDeck, cardShuffle, 'meaning', cardAnswer);
   }
   const moveCard = (d: number) => { if (!deck.length) return; setCardIdx(Math.max(0, Math.min(deck.length - 1, ci + d))); setCardFlip(false); };
-  function enterSelect() { setForceSet(true); setSelectMode(true); setSheet(null); }
 
   // 단어를 넣을 폴더 이름 (하위폴더 탭을 골랐으면 그 폴더)
   const addFolder = (() => {
@@ -1263,7 +1302,7 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
             {hiddenTopFolders.map((f, i) => (
               <div key={f.id}>
                 {i > 0 && <Divider inset={0} />}
-                <div className="flex items-center gap-3 min-h-[52px]">
+                <div className="flex items-center gap-3 min-h-action">
                   <Folder size={20} strokeWidth={1.8} className="shrink-0 text-primary-700" />
                   <span className="flex-1 text-section text-neutral-900 truncate">{f.name}</span>
                   <button onClick={() => { unhideFolder(f.id); if (hiddenTopFolders.length <= 1) setSheet(null); }} className="min-h-[36px] px-2 text-body font-bold text-primary-600">다시 보기</button>
@@ -1281,17 +1320,20 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
   const menuKind: 'mine' | 'shared' | 'virtual' = readOnly || !activeFolder || isExamShelf ? 'virtual' : activeShared ? 'shared' : 'mine';
   const metaText = isList
     ? `${countIn(active)}단어 · ${kidLabel} ${kids.length}개 · 오늘 복습 ${dueCount}`
-    : `${parentFolder ? `${displayName(parentFolder)} · ` : ''}${countIn(active)}단어 · 외운 ${knownTotal}`;
-  const hbtn = 'shrink-0 w-[38px] h-[38px] rounded-[12px] bg-paper flex items-center justify-center text-primary-800';
+    : `${parentFolder && parentFolder.id !== examShelf?.id ? `${displayName(parentFolder)} · ` : ''}${countIn(active)}단어 · 외운 ${knownTotal}`;
+  const hbtn = 'shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-neutral-700 hover:bg-primary-100 active:bg-primary-100 transition-colors';
+  const setTotal = countIn(active);
+  const setPct = setTotal ? Math.round((knownTotal / setTotal) * 100) : 0;
   const sectionHead = (label: string, n: number, list: VocabRow[], right?: React.ReactNode) => {
     const all = list.length > 0 && list.every(r => selected.has(r.id));
     return (
       <div className="flex items-center mt-6 mb-2 px-0.5">
         <p className="text-body font-bold text-neutral-900">{label} <span className="text-neutral-500 font-medium">{n}</span></p>
-        <div className="ml-auto">
-          {selectMode ? (
-            <button onClick={() => setSelected(prev => { const nx = new Set(prev); list.forEach(r => (all ? nx.delete(r.id) : nx.add(r.id))); return nx; })} className="min-h-[36px] px-1 text-caption font-bold text-primary-600">{all ? '전체 해제' : '전체 선택'}</button>
-          ) : right}
+        <div className="ml-auto flex items-center gap-3">
+          {right}
+          {!readOnly && (
+            <button onClick={() => setSelected(prev => { const nx = new Set(prev); list.forEach(r => (all ? nx.delete(r.id) : nx.add(r.id))); return nx; })} className="min-h-[36px] px-1 text-caption font-bold text-primary-600">{all ? '전체 해제' : '전체 체크'}</button>
+          )}
         </div>
       </div>
     );
@@ -1304,7 +1346,7 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
           {list.slice(0, lim).map((r, i) => (
             <div key={r.id}>
               {i > 0 && <Divider />}
-              <WordRow row={r} shared={!mine(r.user_id)} canMark={!readOnly} selectMode={selectMode} selected={selected.has(r.id)}
+              <WordRow row={r} shared={!mine(r.user_id)} canMark={!readOnly} selectable={!readOnly} selected={selected.has(r.id)}
                 enriching={enrichingIds.has(r.id)} enrichErr={enrichErrs[r.id]} onToggleSelect={() => toggleSelect(r.id)}
                 onSetKnown={learned => setKnown(r, learned)} onRemove={removeWord} />
             </div>
@@ -1320,27 +1362,28 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
   return (
     <div className="mt-1">
       <ScreenHeader hideTopBar={!standalone}>
-        {selectMode ? (
-          <div className="flex items-center min-h-[40px]">
-            <h2 className="flex-1 text-screen font-bold text-neutral-900 tracking-[-0.01em]">{selected.size}개 선택</h2>
-            <button onClick={resetSelect} className="min-h-[36px] px-1 text-body font-bold text-primary-800">완료</button>
-          </div>
-        ) : (
           <>
             <div className="flex items-center gap-2">
               {showBack && <button onClick={goBack} aria-label="뒤로" className="-ml-2 w-10 h-10 shrink-0 flex items-center justify-center text-neutral-900"><ChevronLeft size={22} /></button>}
               <h2 className={`flex-1 min-w-0 truncate text-screen font-bold text-neutral-900 tracking-[-0.01em] ${showBack ? '-ml-2' : ''}`}>{title}</h2>
-              {!readOnly && <button onClick={() => setSheet('add')} aria-label="단어 추가" className={hbtn}><Plus size={20} /></button>}
-              <button onClick={() => setSheet('menu')} aria-label="폴더 메뉴" className={hbtn}><MoreHorizontal size={20} /></button>
+              <div className="-mr-2 flex items-center">
+                {!readOnly && <button onClick={() => setSheet('add')} aria-label="단어 추가" className={hbtn}><Plus size={22} /></button>}
+                <button onClick={() => setSheet('menu')} aria-label="폴더 메뉴" className={hbtn}><MoreHorizontal size={22} /></button>
+              </div>
             </div>
             <p className={`text-caption text-neutral-500 mt-0.5 ${showBack ? 'pl-8' : ''}`}>{metaText}</p>
+            {!isList && setTotal > 0 && (
+              <div className={`mt-2.5 flex items-center gap-2.5 ${showBack ? 'pl-8' : ''}`} aria-label={`외운 단어 ${knownTotal}개 / ${setTotal}개`}>
+                <span className="h-1.5 flex-1 max-w-[200px] rounded-full bg-primary-200 overflow-hidden"><span className="block h-full rounded-full bg-primary-600 transition-[width] duration-500" style={{ width: `${setPct}%` }} /></span>
+                <span className="text-micro font-bold text-primary-700">{setPct}%</span>
+              </div>
+            )}
             {activeFolder?.mentor_note && (
               <p className={`flex items-start gap-1.5 mt-1.5 text-caption text-neutral-600 leading-relaxed ${showBack ? 'pl-8' : ''}`}>
                 <MessageCircle size={13} className="shrink-0 mt-[3px] text-primary-600" /><span className="whitespace-pre-wrap break-words">{activeFolder.mentor_note}</span>
               </p>
             )}
           </>
-        )}
       </ScreenHeader>
 
       {loading ? (
@@ -1348,14 +1391,14 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
       ) : loadErr ? (
         <div className="text-center py-8">
           <p className="text-caption text-danger mb-2">단어를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>
-          <button onClick={() => loadAll({ current: false })} className="min-h-[36px] text-caption font-bold text-white bg-primary-600 rounded-[12px] px-4">다시 시도</button>
+          <button onClick={() => loadAll({ current: false })} className="min-h-[36px] text-caption font-bold text-white bg-primary-600 rounded-control px-4">다시 시도</button>
         </div>
       ) : isList ? (
         /* ── Day 목록 ── */
         <div>
           <div className="mt-4 flex items-center gap-2 rounded-control bg-paper px-4 min-h-[46px]">
             <Search size={18} className="shrink-0 text-neutral-500" />
-            <input value={q} onChange={e => setQ(e.target.value)} placeholder={`${kidLabel}나 단어 찾기`} className="flex-1 min-w-0 bg-transparent outline-none text-section text-neutral-900 placeholder:text-[#b8b1c8]" />
+            <input aria-label={`${kidLabel}나 단어 찾기`} value={q} onChange={e => setQ(e.target.value)} placeholder={`${kidLabel}나 단어 찾기`} className="flex-1 min-w-0 bg-transparent outline-none text-section text-neutral-900 placeholder:text-[#b8b1c8]" />
             {q && <button onClick={() => setQ('')} aria-label="지우기" className="shrink-0 -mr-2 w-9 h-9 flex items-center justify-center text-neutral-500"><X size={16} /></button>}
           </div>
 
@@ -1366,7 +1409,7 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
                 {wordHits.map((r, i) => (
                   <div key={r.id}>
                     {i > 0 && <Divider />}
-                    <button onClick={() => selectFolder(r.folder_id || NONE)} className="w-full text-left px-[18px] py-3 min-h-[56px]">
+                    <button onClick={() => selectFolder(r.folder_id || NONE)} className="w-full text-left px-4 py-3 min-h-[56px]">
                       <span className="flex items-baseline gap-2 min-w-0"><span className="text-section font-bold text-neutral-900 truncate">{r.en}</span>{r.ko && <span className="text-caption text-neutral-600 truncate">{r.ko}</span>}</span>
                       <span className="block text-micro text-neutral-500 mt-0.5">{r.folder_id ? (folders.find(f => f.id === r.folder_id)?.name ?? '') : '미분류'}</span>
                     </button>
@@ -1378,7 +1421,7 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
 
           {!qq && (
             <button onClick={() => setForceSet(true)} className="mt-4 w-full rounded-card bg-paper px-4 py-3.5 flex items-center gap-3.5 text-left">
-              <span className="shrink-0 w-10 h-10 rounded-[12px] bg-primary-600 flex items-center justify-center"><GraduationCap size={22} className="text-white" /></span>
+              <span className="shrink-0 w-10 h-10 rounded-control bg-primary-600 flex items-center justify-center"><GraduationCap size={22} className="text-white" /></span>
               <span className="flex-1 min-w-0">
                 <span className="block text-section font-bold text-neutral-900">전체 단어로 공부하기</span>
                 <span className="block text-caption text-neutral-500 mt-0.5">{countIn(active)}단어 · 외운 {knownTotal}</span>
@@ -1396,7 +1439,7 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
             {shownKids.map((k, i) => (
               <div key={k.id}>
                 {i > 0 && <Divider />}
-                <button onClick={() => selectFolder(k.id)} className="w-full text-left px-[18px] py-3.5 min-h-[68px] flex items-center gap-3">
+                <button onClick={() => selectFolder(k.id)} className="w-full text-left px-4 py-3.5 min-h-[68px] flex items-center gap-3">
                   <span className="flex-1 min-w-0">
                     <span className="block text-section font-bold text-neutral-900 truncate">{k.name}</span>
                     <span className="block text-caption text-neutral-500 mt-0.5">{k.subs > 0 ? `${labelFor(k.id)} ${k.subs}개 · ` : ''}{k.n}단어 · 외운 {k.known}</span>
@@ -1416,25 +1459,25 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
       ) : (
         /* ── 세트 ── */
         <div>
-          {!selectMode && deck.length > 0 && (
+          {deck.length > 0 && (
             <div className="mt-4 space-y-2">
-              <AppButton onClick={() => launchQuiz(deck, true, 'meaning')}><Shuffle size={18} aria-hidden="true" /> 섞어서 시험</AppButton>
-              <details className="rounded-control border border-line bg-paper px-card">
-                <summary className="flex min-h-touch cursor-pointer items-center justify-between text-caption font-bold text-neutral-800">다른 시험 방법 <ChevronDown size={16} aria-hidden="true" /></summary>
-                <div className="divide-y divide-line">
+              <div className="grid grid-cols-2 gap-2">
                 {([
-                  { icon: <Layers size={22} />, t: '낱말카드', s: '넘기면서 알아요 · 몰라요', go: () => launchQuiz(deck, false, 'meaning') },
-                  { icon: <PenLine size={22} />, t: '예문 밑줄', s: '예문 속 밑줄 단어 뜻 맞히기', go: () => launchQuiz(deck, false, 'example') },
-                  { icon: <ListChecks size={22} />, t: '골라서 시험', s: '원하는 단어만', go: () => setSelectMode(true) },
+                  { icon: <Layers size={22} />, t: '낱말카드', s: checkedWords.length ? `체크한 ${checkedWords.length}단어로` : '입력·말로 맞히기', go: () => setSheet('card') },
+                  { icon: <Quote size={20} />, t: '예문퀴즈', s: checkedWords.length ? `체크한 ${checkedWords.length}단어로` : '예문으로 맞히기', go: () => openExampleQuiz(quizDeck, cardShuffle) },
                 ]).map(t => (
-                  <button key={t.t} onClick={t.go} className="flex min-h-touch w-full items-center gap-2 py-2 text-left">
-                    <span className="text-primary-700" aria-hidden="true">{t.icon}</span>
-                    <span><span className="block text-caption font-bold text-neutral-900">{t.t}</span>
-                    <span className="block text-caption text-neutral-600">{t.s}</span></span>
+                  <button key={t.t} onClick={t.go} className="flex min-h-[112px] flex-col items-start gap-2.5 rounded-card bg-paper p-4 text-left shadow-card transition-colors active:bg-primary-50">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-100 text-primary-700" aria-hidden="true">{t.icon}</span>
+                    <span className="block">
+                      <span className="block text-section font-bold text-neutral-900">{t.t}</span>
+                      <span className="block mt-0.5 text-caption leading-snug text-neutral-500">{t.s}</span>
+                    </span>
                   </button>
                 ))}
-                </div>
-              </details>
+              </div>
+              {!readOnly && !checkedWords.length && (
+                <p className="px-0.5 text-caption text-neutral-500">단어 앞 네모를 체크하면 그 단어로만 시험 볼 수 있어요.</p>
+              )}
             </div>
           )}
 
@@ -1463,23 +1506,87 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
         </div>
       )}
 
-      {/* 선택 모드 아래 바 */}
-      {selectMode && !isList && (
+      {/* 체크한 단어가 있을 때 아래 바: 시험(낱말카드 · 예문퀴즈) · 옮기기 · 이것도 알자 · 삭제 */}
+      {checkedWords.length > 0 && !isList && !readOnly && (
         <div className={`${stickyCls} z-20`}>
-          <div className="rounded-[22px] bg-paper shadow-[0_4px_20px_rgba(75,44,131,0.14)] grid grid-cols-4 py-1.5">
+          <div className="rounded-[22px] bg-paper shadow-[0_4px_20px_rgba(75,44,131,0.14)] px-1.5 pt-1.5 pb-1">
+          <div className="flex items-center px-3 min-h-[32px]">
+            <p className="text-caption font-bold text-neutral-900" aria-live="polite">{checkedWords.length}단어 체크함</p>
+            <button onClick={resetSelect} className="ml-auto min-h-[32px] px-1 text-caption font-bold text-primary-600">체크 해제</button>
+          </div>
+          <div className="grid grid-cols-5">
             {([
-              { key: 'move', icon: <FolderInput size={22} />, label: '옮기기', color: '#4b2c83', onClick: () => { if (!selected.size) { toast('옮길 단어를 먼저 골라 주세요.'); return; } setSheet('moveWords'); } },
-              { key: 'quiz', icon: <GraduationCap size={22} />, label: '시험', color: '#4b2c83', onClick: () => { if (!selected.size) { toast('시험 볼 단어를 먼저 골라 주세요.'); return; } setSetupOpen(true); } },
-              { key: 'enrich', icon: bulkEnriching ? (stopping ? <Loader2 size={22} className="animate-spin" /> : <X size={22} />) : <Sparkles size={22} />, label: bulkEnriching ? (stopping ? '멈추는 중' : `멈추기 ${bulkEnriching.done}/${bulkEnriching.total}`) : '이것도 알자', color: '#4b2c83', disabled: stopping, onClick: () => { if (bulkEnriching) { setStopping(true); stopEnrichRef.current = true; } else enrichSelected(); } },
-              { key: 'del', icon: <Trash2 size={22} />, label: '삭제', color: '#d65454', onClick: () => { if (!selected.size) { toast('삭제할 단어를 먼저 골라 주세요.'); return; } deleteSelectedWords(); } },
+              { key: 'card', icon: <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-600 text-white"><Layers size={19} /></span>, label: '낱말카드', color: '#4b2c83', onClick: () => setSheet('card') },
+              { key: 'example', icon: <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-600 text-white"><Quote size={17} /></span>, label: '예문퀴즈', color: '#4b2c83', onClick: () => openExampleQuiz(checkedWords, cardShuffle) },
+              { key: 'move', icon: <span className="flex h-9 w-9 items-center justify-center"><FolderInput size={22} /></span>, label: '옮기기', color: '#4b2c83', onClick: () => setSheet('moveWords') },
+              { key: 'enrich', icon: <span className="flex h-9 w-9 items-center justify-center">{bulkEnriching ? (stopping ? <Loader2 size={22} className="animate-spin" /> : <X size={22} />) : <Sparkles size={22} />}</span>, label: bulkEnriching ? (stopping ? '멈추는 중' : `멈추기 ${bulkEnriching.done}/${bulkEnriching.total}`) : '이것도 알자', color: '#4b2c83', disabled: stopping, onClick: () => { if (bulkEnriching) { setStopping(true); stopEnrichRef.current = true; } else enrichSelected(); } },
+              { key: 'del', icon: <span className="flex h-9 w-9 items-center justify-center"><Trash2 size={22} /></span>, label: '삭제', color: '#d65454', onClick: () => { if (!checkedWords.some(r => mine(r.user_id))) { toast('멘토가 공유한 단어는 삭제할 수 없어요.'); return; } deleteSelectedWords(); } },
             ]).map(b => (
-              <button key={b.key} onClick={b.onClick} disabled={b.disabled} className="flex flex-col items-center justify-center gap-1 min-h-[52px] disabled:opacity-60" style={{ color: b.color }}>
-                {b.icon}<span className="text-micro font-bold">{b.label}</span>
+              <button key={b.key} onClick={b.onClick} disabled={b.disabled} className="flex flex-col items-center justify-center gap-0.5 min-h-[60px] disabled:opacity-60" style={{ color: b.color }}>
+                {b.icon}<span className="text-micro font-bold whitespace-nowrap">{b.label}</span>
               </button>
             ))}
           </div>
+          </div>
         </div>
       )}
+
+      {/* 낱말카드 시트: 답하는 방법 고르기 */}
+      {sheet === 'card' && (
+        <BottomSheet title="낱말카드" sub={`${checkedWords.length ? '체크한 ' : ''}${quizDeck.length}단어 · 어떻게 답할까요?`} onClose={() => setSheet(null)}>
+          <div className="space-y-2" role="radiogroup" aria-label="답하는 방법">
+            {([
+              { k: 'type', icon: <Keyboard size={22} />, t: '입력해서 답하기', s: '뜻을 직접 써서 맞혀요' },
+              { k: 'voice', icon: <Mic size={22} />, t: '말로 답하기', s: '뜻을 소리 내어 말하면 알아들어요' },
+            ] as const).map(o => (
+              <button key={o.k} role="radio" aria-checked={cardAnswer === o.k} onClick={() => setCardAnswer(o.k)}
+                className={`flex w-full items-center gap-3 rounded-control border-[1.5px] px-4 py-3 text-left transition-colors ${cardAnswer === o.k ? 'border-primary-600 bg-primary-50' : 'border-line bg-paper'}`}>
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${cardAnswer === o.k ? 'bg-primary-600 text-white' : 'bg-primary-100 text-primary-700'}`} aria-hidden="true">{o.icon}</span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-body font-bold text-neutral-900">{o.t}</span>
+                  <span className="block text-caption text-neutral-600">{o.s}</span>
+                </span>
+                <span className={`h-5 w-5 shrink-0 rounded-full border-2 ${cardAnswer === o.k ? 'border-primary-600 bg-primary-600 shadow-[inset_0_0_0_3px_white]' : 'border-neutral-300'}`} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+          <button role="switch" aria-checked={cardShuffle} onClick={() => setCardShuffle(v => !v)} className="mt-2 flex w-full items-center justify-between px-1 text-left">
+            <span className="text-body font-bold text-neutral-800">순서 섞기</span>
+            <span className={`relative h-7 w-12 rounded-pill transition-colors ${cardShuffle ? 'bg-primary-600' : 'bg-neutral-300'}`} aria-hidden="true">
+              <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-[left] ${cardShuffle ? 'left-6' : 'left-1'}`} />
+            </span>
+          </button>
+          <AppButton className="mt-3" onClick={startCards}>시작하기 · {quizDeck.length}단어</AppButton>
+        </BottomSheet>
+      )}
+
+      {/* 예문퀴즈 시트: 예문 없는 단어가 있을 때 */}
+      {sheet === 'example' && exPrep && (() => {
+        const withEx = exPrep.words.filter(hasExample).length;
+        const canMake = exPrep.words.filter(r => !hasExample(r) && mine(r.user_id)).length;
+        const missing = exPrep.words.length - withEx;
+        return (
+          <BottomSheet title="예문퀴즈" sub={withEx ? `${exPrep.words.length}단어 중 ${missing}단어는 아직 예문이 없어요.` : '이 단어들은 아직 예문이 없어요.'} onClose={() => { if (!exMaking) { setSheet(null); setExPrep(null); } }}>
+            <div className="space-y-2">
+              {canMake > 0 && (
+                <AppButton busy={!!exMaking} onClick={makeExamplesAndStart}>
+                  {exMaking ? `예문 만드는 중 ${exMaking.done}/${exMaking.total}` : `예문 만들고 시작 · ${withEx + canMake}단어`}
+                </AppButton>
+              )}
+              {withEx > 0 && (
+                <AppButton variant="secondary" className="w-full" disabled={!!exMaking}
+                  onClick={() => { const w = exPrep.words.filter(hasExample); const sh = exPrep.shuffle; setSheet(null); setExPrep(null); launchQuiz(w, sh, 'example'); }}>
+                  예문 있는 {withEx}단어만 시작
+                </AppButton>
+              )}
+              {canMake === 0 && withEx === 0 && (
+                <p className="rounded-control bg-neutral-50 px-4 py-3 text-caption text-neutral-700">멘토가 공유한 단어는 예문을 만들 수 없어요. 낱말카드로 공부해 보세요.</p>
+              )}
+            </div>
+            {canMake > 0 && <p className="mt-3 text-micro text-neutral-500">AI가 편입 수준 예문을 만들어 단어에 저장해요. 한 번 만든 예문은 다음부터 바로 나와요.</p>}
+          </BottomSheet>
+        );
+      })()}
 
       {/* 단어 추가 시트 */}
       {sheet === 'add' && !readOnly && (
@@ -1498,8 +1605,8 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
         <TargetSheet title="단어 옮기기" sub={`${selected.size}개를 옮길 곳을 골라 주세요`}
           targets={treeTargets(f => canAddTo(f.user_id))}
           topOptions={[{ id: NONE, label: '미분류' }]}
-          onPick={async id => { setSheet(null); await assignMany(id === NONE ? null : id); setSelectMode(false); }}
-          onNewFolder={async name => { setSheet(null); await bulkToNewFolder(name); setSelectMode(false); }}
+          onPick={async id => { setSheet(null); await assignMany(id === NONE ? null : id); }}
+          onNewFolder={async name => { setSheet(null); await bulkToNewFolder(name); }}
           onClose={() => setSheet(null)} />
       )}
 
@@ -1519,7 +1626,6 @@ export function VocabTab({ notes, viewUserId, collapsed, focus, reloadKey, editK
           onDelete={async () => { if (!activeFolder) return; setSheet(null); if (await deleteFolder(activeFolder.id)) goBack(); }}
           onHide={() => { if (activeFolder) { hideFolder(activeFolder.id); setSheet(null); goBack(); } }}
           onSaveNote={v => { if (activeFolder) saveMentorNote(activeFolder.id, v); setSheet(null); }}
-          onSelect={readOnly ? undefined : (kidFolders.length > 0 ? enterSelect : () => { setSelectMode(true); setSheet(null); })}
           subLabel={isList && kidLabel === 'Day' ? 'Day 추가' : '하위 폴더 추가'}
           onEditFolders={standalone && !readOnly ? () => { setSheet(null); editFromHub.current = false; setEditing(true); } : undefined}
           onClose={() => setSheet(null)}
@@ -1609,26 +1715,26 @@ function QuizSetup({ counts, folders, initialActive, picked = [], loadWords, onC
       <div className="bg-paper border border-line rounded-2xl p-4 space-y-4">
         {picked.length > 0 && (
           <div>
-            <p className="text-xs font-bold text-neutral-600 mb-2">시험 범위</p>
+            <p className="text-micro font-bold text-neutral-600 mb-2">시험 범위</p>
             <div className="flex gap-2">
               {([[true, `고른 단어 ${picked.length}개`], [false, '단어장으로 고르기']] as const).map(([v, label]) => (
                 <button key={String(v)} onClick={() => { setUsePicked(v); setChosen(null); }}
-                  className={`flex-1 text-sm font-bold py-2.5 rounded-xl border transition-colors ${usePicked === v ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}>{label}</button>
+                  className={`flex-1 text-caption font-bold py-2.5 rounded-xl border transition-colors ${usePicked === v ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}>{label}</button>
               ))}
             </div>
           </div>
         )}
         {!usePicked && <div>
-          <p className="text-xs font-bold text-neutral-600 mb-2">시험 볼 단어장 (여러 개 선택 가능)</p>
+          <p className="text-micro font-bold text-neutral-600 mb-2">시험 볼 단어장 (여러 개 선택 가능)</p>
           {openBook === null ? (
             <div className="space-y-1.5">
               {(counts.get(NONE)?.total ?? 0) > 0 && (
                 <button
                   onClick={() => toggle(NONE)}
-                  className={`w-full flex items-center justify-between text-left text-sm font-bold px-3 py-2 rounded-xl border transition-colors ${pick.has(NONE) ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}
+                  className={`w-full flex items-center justify-between text-left text-caption font-bold px-3 py-2 rounded-xl border transition-colors ${pick.has(NONE) ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}
                 >
                   <span className="inline-flex items-center gap-1"><Folder size={13} /> 미분류</span>
-                  <span className="text-xs font-normal opacity-70">{cntOf(NONE)}개</span>
+                  <span className="text-micro font-normal opacity-70">{cntOf(NONE)}개</span>
                 </button>
               )}
               {tops.map(f => {
@@ -1639,15 +1745,15 @@ function QuizSetup({ counts, folders, initialActive, picked = [], loadWords, onC
                   <div key={f.id} className="flex items-center gap-1.5">
                     <button
                       onClick={() => toggle(f.id)}
-                      className={`flex-1 flex items-center justify-between text-left text-sm font-bold px-3 py-2 rounded-xl border transition-colors ${full ? 'bg-primary-100 text-primary-600 border-primary-200' : partial ? 'bg-[#faf7ff] text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}
+                      className={`flex-1 flex items-center justify-between text-left text-caption font-bold px-3 py-2 rounded-xl border transition-colors ${full ? 'bg-primary-100 text-primary-600 border-primary-200' : partial ? 'bg-primary-50 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}
                     >
                       <span className="inline-flex items-center gap-1"><BookOpen size={13} /> {f.name}</span>
-                      <span className="text-xs font-normal opacity-70">{cntOf(f.id)}개</span>
+                      <span className="text-micro font-normal opacity-70">{cntOf(f.id)}개</span>
                     </button>
                     {hasKids && (
                       <button
                         onClick={() => setOpenBook(f.id)}
-                        className="shrink-0 inline-flex items-center gap-0.5 text-xs font-bold text-neutral-600 border border-line rounded-xl px-2.5 py-2 hover:border-primary-400"
+                        className="shrink-0 inline-flex items-center gap-0.5 text-micro font-bold text-neutral-600 border border-line rounded-xl px-2.5 py-2 hover:border-primary-400"
                       >
                         폴더 <ChevronRight size={12} />
                       </button>
@@ -1658,17 +1764,17 @@ function QuizSetup({ counts, folders, initialActive, picked = [], loadWords, onC
             </div>
           ) : (
             <div className="space-y-1.5">
-              <button onClick={() => setOpenBook(null)} className="inline-flex items-center gap-1 text-xs font-bold text-neutral-600 hover:text-primary-600 mb-1">
+              <button onClick={() => setOpenBook(null)} className="inline-flex items-center gap-1 text-micro font-bold text-neutral-600 hover:text-primary-600 mb-1">
                 <ChevronLeft size={13} /> 단어장 목록
               </button>
-              <p className="inline-flex items-center gap-1 text-xs text-neutral-600 mb-1"><BookOpen size={12} /> {currentBook?.name} <ChevronRight size={11} className="inline" /> 폴더 선택</p>
+              <p className="inline-flex items-center gap-1 text-micro text-neutral-600 mb-1"><BookOpen size={12} /> {currentBook?.name} <ChevronRight size={11} className="inline" /> 폴더 선택</p>
               {currentBook && (
                 <button
                   onClick={() => toggle(currentBook.id)}
-                  className={`w-full flex items-center justify-between text-left text-sm font-bold px-3 py-2 rounded-xl border transition-colors ${fullyPicked(currentBook.id) ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}
+                  className={`w-full flex items-center justify-between text-left text-caption font-bold px-3 py-2 rounded-xl border transition-colors ${fullyPicked(currentBook.id) ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}
                 >
                   <span>전체 챕터</span>
-                  <span className="text-xs font-normal opacity-70">{cntOf(currentBook.id)}개</span>
+                  <span className="text-micro font-normal opacity-70">{cntOf(currentBook.id)}개</span>
                 </button>
               )}
               {currentKids.map(c => {
@@ -1677,10 +1783,10 @@ function QuizSetup({ counts, folders, initialActive, picked = [], loadWords, onC
                   <button
                     key={c.id}
                     onClick={() => toggle(c.id)}
-                    className={`w-full flex items-center justify-between text-left text-sm font-bold px-3 py-2 rounded-xl border transition-colors ${on ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}
+                    className={`w-full flex items-center justify-between text-left text-caption font-bold px-3 py-2 rounded-xl border transition-colors ${on ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}
                   >
                     <span>└ {c.name}</span>
-                    <span className="text-xs font-normal opacity-70">{cntOf(c.id)}개</span>
+                    <span className="text-micro font-normal opacity-70">{cntOf(c.id)}개</span>
                   </button>
                 );
               })}
@@ -1692,25 +1798,25 @@ function QuizSetup({ counts, folders, initialActive, picked = [], loadWords, onC
         {base.length > 0 && (
           <div>
             <button onClick={() => setListOpen(v => !v)} className="w-full flex items-center justify-between text-left">
-              <span className="text-xs font-bold text-neutral-600">시험 볼 단어 <span className="text-primary-600">{words.length}</span> / {base.length}개</span>
-              <span className="inline-flex items-center gap-0.5 text-xs font-bold text-primary-600">단어 고르기 {listOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />}</span>
+              <span className="text-micro font-bold text-neutral-600">시험 볼 단어 <span className="text-primary-600">{words.length}</span> / {base.length}개</span>
+              <span className="inline-flex items-center gap-0.5 text-micro font-bold text-primary-600">단어 고르기 {listOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />}</span>
             </button>
             {listOpen && (
               <div className="mt-2 rounded-xl border border-line">
-                <div className="flex items-center gap-3 px-3 py-2 border-b border-primary-100 text-xs font-bold">
+                <div className="flex items-center gap-3 px-3 py-2 border-b border-primary-100 text-micro font-bold">
                   <button onClick={() => setChosen(null)} className="text-primary-600">전체 선택</button>
                   <button onClick={() => setChosen(new Set())} className="text-neutral-600">전체 해제</button>
                   <button onClick={() => setChosen(new Set(base.filter(r => !r.learned).map(r => r.id)))} className="text-neutral-600">모르는 단어만</button>
                   <button onClick={() => setChosen(new Set(base.filter(r => (r.wrong_count ?? 0) > 0).map(r => r.id)))} className="text-neutral-600">틀린 단어만</button>
                 </div>
-                <div className="max-h-[300px] overflow-y-auto divide-y divide-[#f6f2fb]">
+                <div className="max-h-[300px] overflow-y-auto divide-y divide-neutral-100">
                   {base.map(r => (
                     <label key={r.id} className="flex items-center gap-2.5 px-3 py-2 cursor-pointer">
                       <input type="checkbox" checked={isOn(r.id)} onChange={() => flip(r.id)} className="accent-primary-600 w-4 h-4 shrink-0" />
                       <span className="flex-1 min-w-0">
                         <span className="flex items-baseline gap-2 min-w-0">
-                          <span className="text-sm font-bold text-neutral-800 truncate">{r.en}</span>
-                          <span className="text-xs text-neutral-600 truncate">{r.ko}</span>
+                          <span className="text-caption font-bold text-neutral-800 truncate">{r.en}</span>
+                          <span className="text-micro text-neutral-600 truncate">{r.ko}</span>
                         </span>
                         <span className="block text-micro text-neutral-500 mt-0.5">{r.learned ? '외운 단어' : (r.wrong_count ?? 0) > 0 ? `틀린 적 ${r.wrong_count}회` : '아직 외우는 중'}</span>
                       </span>
@@ -1724,13 +1830,13 @@ function QuizSetup({ counts, folders, initialActive, picked = [], loadWords, onC
         )}
 
         <div>
-          <p className="text-xs font-bold text-neutral-600 mb-2">출제 순서</p>
+          <p className="text-micro font-bold text-neutral-600 mb-2">출제 순서</p>
           <div className="flex gap-2">
             {([['random', '랜덤', Shuffle], ['seq', '순서대로', ListOrdered]] as const).map(([v, label, Icon]) => (
               <button
                 key={v}
                 onClick={() => setOrder(v)}
-                className={`flex-1 inline-flex items-center justify-center gap-1.5 text-sm font-bold py-2.5 rounded-xl border transition-colors ${order === v ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}
+                className={`flex-1 inline-flex items-center justify-center gap-1.5 text-caption font-bold py-2.5 rounded-xl border transition-colors ${order === v ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}
               >
                 <Icon size={15} /> {label}
               </button>
@@ -1739,22 +1845,22 @@ function QuizSetup({ counts, folders, initialActive, picked = [], loadWords, onC
         </div>
 
         <div className="mb-3">
-          <p className="text-xs font-bold text-neutral-600 mb-2">시험 유형</p>
+          <p className="text-micro font-bold text-neutral-600 mb-2">시험 유형</p>
           <div className="flex gap-2">
-            {([['meaning', '뜻 맞히기'], ['example', '예문 밑줄']] as ['meaning' | 'example', string][]).map(([v, label]) => (
+            {([['meaning', '뜻 맞히기'], ['example', '예문퀴즈']] as ['meaning' | 'example', string][]).map(([v, label]) => (
               <button key={v} onClick={() => setTestMode(v)}
-                className={`flex-1 text-sm font-bold py-2.5 rounded-xl border transition-colors ${testMode === v ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}>
+                className={`flex-1 text-caption font-bold py-2.5 rounded-xl border transition-colors ${testMode === v ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-line'}`}>
                 {label}
               </button>
             ))}
           </div>
-          {testMode === 'example' && <p className="text-micro text-neutral-600 mt-1.5">예문 속 그 단어에 밑줄이 쳐져 나와요. 예문이 없는 단어는 자동으로 뜻 맞히기로 대체돼요.</p>}
+          {testMode === 'example' && <p className="text-micro text-neutral-600 mt-1.5">예문 속 그 단어에 밑줄이 쳐져 나와요. 예문이 없는 단어는 시작할 때 예문을 만들 수 있어요.</p>}
         </div>
 
         <button
           onClick={() => onStart(words, order === 'random', testMode)}
           disabled={words.length === 0}
-          className="w-full py-3 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-800 transition-colors disabled:opacity-40"
+          className="w-full py-3 rounded-xl bg-primary-600 text-white text-caption font-bold hover:bg-primary-800 transition-colors disabled:opacity-40"
         >
           {words.length > 0 ? `${words.length}개 단어로 시험 시작` : '고른 단어가 없어요'}
         </button>
@@ -1763,13 +1869,86 @@ function QuizSetup({ counts, folders, initialActive, picked = [], loadWords, onC
   );
 }
 
-function QuizView({ words, shuffle, onExit, record, mode }: {
+// 낱말카드 답하는 방법: flip=스스로 뒤집어 채점, type=뜻 입력, voice=뜻 말하기(음성 인식)
+export type QuizAnswer = 'flip' | 'type' | 'voice';
+
+// 뜻 채점: 괄호·기호·띄어쓰기를 무시하고, 쉼표 등으로 나뉜 뜻 중 하나와 비슷하면 정답
+//  (예: '정체된, 변화 없는' → '정체된' '변화없음' '정체' 모두 정답). 헷갈리면 화면에서 직접 바꿀 수 있어요.
+const normKo = (s: string) => s.toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]|<[^>]*>/g, '').replace(/[^0-9a-z가-힣]/g, '');
+// 어미를 떼고 줄기만 남겨요: '줄이는 것'·'줄이다'·'줄임' → '줄이', '비참한'·'비참하다' → '비참'
+const KO_ENDS = ['입니다', '이에요', '시키다', '스러운', '스럽다', '스럽게', '스러움', '적으로', '에요', '하다', '하는', '하게', '하기', '했다', '되다', '되는', '되게', '적인', '있는', '있다', '있음', '없는', '없다', '없음', '한', '된', '함', '것', '기', '음', '다', '는', '은', '의', '게', '히', '요'];
+const stripKoEnd = (s: string) => {
+  let out = s;
+  for (let pass = 0; pass < 3; pass++) {
+    const e = KO_ENDS.find(x => out.endsWith(x) && out.length - x.length >= 1);
+    if (!e) break;
+    out = out.slice(0, -e.length);
+  }
+  // 끝 글자의 받침 ㄴ·ㄹ·ㅁ(관형형·명사형)을 떼요: '버림' → '버리', '줄인' → '줄이'
+  const last = out.charCodeAt(out.length - 1);
+  if (last >= 0xac00 && last <= 0xd7a3) { const fin = (last - 0xac00) % 28; if (fin === 4 || fin === 8 || fin === 16) out = out.slice(0, -1) + String.fromCharCode(last - fin); }
+  return out;
+};
+function koSim(a: string, b: string) {
+  if (a === b) return 1;
+  const m = a.length, n = b.length; if (!m || !n) return 0;
+  const d = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { let prev = d[0]; d[0] = i; for (let j = 1; j <= n; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } }
+  return 1 - d[n] / Math.max(m, n);
+}
+export function gradeMeaning(answers: string[], ko: string): boolean {
+  const cands = (ko || '').split(/[,;/·\n]|\d+[.)]/).map(normKo).filter(Boolean);
+  if (!cands.length) return false;
+  return answers.some(raw => {
+    const a = normKo(raw || ''); if (!a) return false;
+    const sa = stripKoEnd(a) || a;
+    return cands.some(c => {
+      const sc = stripKoEnd(c) || c;
+      if (a === c || sa === sc) return true;
+      if (sa.length >= 2 && sc.length >= 2 && (sc.includes(sa) || sa.includes(sc))) return true;
+      return koSim(sa, sc) >= 0.7;
+    });
+  });
+}
+// 예문에서 영어 문장과 한국어 해석을 나눠요. 문제(앞면)에는 영어만, 해석은 답한 뒤(뒷면)에만 보여요.
+//  '문장 (해석)' · '문장\n해석' · '문장 / 해석' · '문장 - 해석' 모두 처리(첫 한글이 나오는 곳에서 나눔)
+const splitExample = (ex: string) => {
+  const s = (ex || '').trim();
+  const m = s.match(/^([\s\S]*?)\s*[(（]([^()（）]*[가-힣][^()（）]*)[)）]\s*$/);
+  if (m && !/[가-힣]/.test(m[1])) return { en: m[1].trim(), ko: m[2].trim() };
+  const i = s.search(/[가-힣]/);
+  if (i < 0) return { en: s, ko: '' };
+  return {
+    en: s.slice(0, i).replace(/[\s(（[【/|:→·\-–—]+$/, '').trim(),
+    ko: s.slice(i).replace(/[)）\]】]+\s*$/, '').trim(),
+  };
+};
+// 브라우저 음성 인식(Chrome·Safari의 webkitSpeechRecognition)
+type SRecResult = ArrayLike<{ transcript: string }> & { isFinal: boolean };
+type SRec = {
+  lang: string; interimResults: boolean; maxAlternatives: number; continuous: boolean;
+  start: () => void; stop: () => void; abort: () => void;
+  onresult: ((e: { results: ArrayLike<SRecResult> }) => void) | null;
+  onerror: ((e: { error: string }) => void) | null;
+  onend: (() => void) | null;
+};
+const getSpeechRec = (): (new () => SRec) | null => {
+  if (typeof window === 'undefined') return null;
+  const w = window as unknown as { SpeechRecognition?: new () => SRec; webkitSpeechRecognition?: new () => SRec };
+  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
+};
+
+function QuizView({ words, shuffle, onExit, record, mode, answer = 'flip' }: {
   words: VocabRow[];
   shuffle: boolean;
   onExit: () => void;
   record: (r: VocabRow, correct: boolean) => void;
   mode: 'meaning' | 'example';
+  answer?: QuizAnswer;
 }) {
+  // 예문퀴즈는 밑줄 친 단어의 뜻을 입력해서 답해요. 낱말카드는 고른 방법(입력/말/뒤집기)대로.
+  const ans: QuizAnswer = mode === 'example' ? 'type' : answer;
+  const inputMode = ans !== 'flip';
   // 예문 모드: 예문 속 해당 단어(어형변화 포함)에 밑줄을 쳐 보여주고, 그 단어의 '뜻'을 해석하게 한다
   //  (편입 단어는 영어를 보고 뜻을 아는 게 핵심 — 뜻을 보고 영어를 떠올리는 방향이 아님)
   const underlineWord = (ex: string, en: string) => {
@@ -1801,6 +1980,22 @@ function QuizView({ words, shuffle, onExit, record, mode }: {
 
   const done = step >= order.length;
   const cur = !done ? words[order[step]] : null;
+  const [askExit, setAskExit] = useState(false); // 푸는 도중 '나가기'를 누르면 한 번 물어봐요
+  // 예문퀴즈 앞면: 영어 문장만(해석 숨김). 문장 안에서 단어를 못 찾으면(불규칙 변화 등) 어떤 단어인지 따로 알려줘요.
+  const exEn = mode === 'example' && cur?.example ? splitExample(cur.example).en : '';
+  const exHit = !!exEn && !!cur && (() => { try { return new RegExp('\\b' + cur.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\w*', 'i').test(exEn); } catch { return true; } })();
+
+  // 입력·말하기 상태
+  const [typed, setTyped] = useState('');
+  const [verdict, setVerdict] = useState<null | { ok: boolean; said: string }>(null);
+  const [listening, setListening] = useState(false);
+  const [heard, setHeard] = useState('');
+  const [voiceMsg, setVoiceMsg] = useState('');
+  const [srOk] = useState(() => !!getSpeechRec());
+  const [showType, setShowType] = useState(false);
+  const recRef = useRef<SRec | null>(null);
+  const stopRec = () => { try { recRef.current?.abort(); } catch { /* ignore */ } recRef.current = null; setListening(false); };
+  useEffect(() => () => { try { recRef.current?.abort(); } catch { /* ignore */ } }, []);
 
   function mark(correct: boolean) {
     if (!cur) return;
@@ -1808,7 +2003,37 @@ function QuizView({ words, shuffle, onExit, record, mode }: {
     if (correct) setCorrectCnt(c => c + 1);
     else setWrongWords(w => [...w, cur]);
     setFlipped(false);
+    stopRec(); setTyped(''); setVerdict(null); setHeard(''); setVoiceMsg(''); setShowType(false);
     setStep(s => s + 1);
+  }
+  function submit(answers: string[]) {
+    if (!cur || verdict) return;
+    const said = (answers.find(a => a && a.trim()) || '').trim();
+    if (!said) return;
+    setVerdict({ ok: cur.ko ? gradeMeaning(answers, cur.ko) : false, said });
+    setFlipped(true);
+  }
+  function reveal() { if (!cur || verdict) return; stopRec(); setVerdict({ ok: false, said: '' }); setFlipped(true); }
+  function listen() {
+    const SR = getSpeechRec(); if (!SR || !cur || verdict) return;
+    stopRec();
+    const rec = new SR(); recRef.current = rec;
+    rec.lang = 'ko-KR'; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = false;
+    let finalDone = false;
+    rec.onresult = (e) => {
+      const res = e.results[e.results.length - 1]; if (!res) return;
+      const alts = Array.from(res).map(x => (x.transcript || '').trim()).filter(Boolean);
+      if (alts[0]) setHeard(alts[0]);
+      if (res.isFinal && !finalDone && alts.length) { finalDone = true; submit(alts); }
+    };
+    rec.onerror = (e) => {
+      setListening(false);
+      setVoiceMsg(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? '마이크 사용을 허용해 주세요. 입력으로도 답할 수 있어요.' : e.error === 'no-speech' ? '말소리가 들리지 않았어요. 다시 눌러 말해 주세요.' : e.error === 'aborted' ? '' : '잘 못 알아들었어요. 다시 말해 주세요.');
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') setShowType(true);
+    };
+    rec.onend = () => setListening(false);
+    setHeard(''); setVoiceMsg('');
+    try { rec.start(); setListening(true); } catch { setVoiceMsg('음성 인식을 시작하지 못했어요. 입력으로 답해 주세요.'); setShowType(true); }
   }
 
   // 스와이프: 왼쪽=모르는 단어, 오른쪽=아는 단어. 탭=카드 뒤집기.
@@ -1830,16 +2055,25 @@ function QuizView({ words, shuffle, onExit, record, mode }: {
     if (startX.current == null) return;
     const dx = dragRef.current;
     startX.current = null; dragRef.current = 0; setDrag(0);
+    if (inputMode) { if (verdict && !movedRef.current) setFlipped(f => !f); return; } // 입력·말하기: 밀어서 채점 없음, 답한 뒤에만 뒤집기
     if (Math.abs(dx) > 90) { mark(dx > 0); return; }
     if (!movedRef.current) setFlipped(f => !f);
   }
+  const typeForm = (
+    <form onSubmit={e => { e.preventDefault(); submit([typed]); }} className="mt-3 flex gap-2">
+      <input value={typed} onChange={e => setTyped(e.target.value)} placeholder="뜻을 입력하세요" aria-label="뜻 입력" autoFocus={ans === 'type'}
+        enterKeyHint="done" autoComplete="off" className="min-w-0 flex-1 border-[1.5px] border-line bg-paper px-4 text-body text-neutral-900 focus:border-primary-600 focus:outline-none" />
+      <button type="submit" disabled={!typed.trim()} className="kk-primary !w-auto shrink-0 px-5">확인</button>
+    </form>
+  );
 
   return (
     <div className="mt-4">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-screen font-bold text-neutral-900">단어 시험</h2>
-        <button onClick={onExit} className="inline-flex items-center gap-1 text-caption font-bold text-neutral-600 hover:text-neutral-600"><X size={14} /> 나가기</button>
+        <h2 className="text-screen font-bold text-neutral-900">{mode === 'example' ? '예문퀴즈' : '낱말카드'}</h2>
+        <button onClick={() => (step > 0 && !done ? setAskExit(true) : onExit())} className="inline-flex items-center gap-1 text-caption font-bold text-neutral-600 hover:text-neutral-800"><X size={14} /> 나가기</button>
       </div>
+      {askExit && <ConfirmDialog title="그만할까요?" desc={`지금까지 푼 ${step}단어의 기록은 저장돼요.`} okLabel="그만하기" cancelLabel="계속 풀기" onOk={() => { setAskExit(false); onExit(); }} onCancel={() => setAskExit(false)} />}
 
       {done ? (
         <div>
@@ -1862,15 +2096,15 @@ function QuizView({ words, shuffle, onExit, record, mode }: {
       ) : cur ? (
         <div>
           <p className="text-caption text-neutral-600 font-bold mb-2 text-center">{step + 1} / {order.length}</p>
-          <div className="h-[6px] rounded-full bg-[#e5ddf3] overflow-hidden mb-4"><div className="h-full rounded-full bg-primary-600 transition-all" style={{ width: `${(step / Math.max(1, order.length)) * 100}%` }} /></div>
+          <div className="h-[6px] rounded-full bg-primary-200 overflow-hidden mb-4"><div className="h-full rounded-full bg-primary-600 transition-all" style={{ width: `${(step / Math.max(1, order.length)) * 100}%` }} /></div>
 
           <div className="relative select-none">
-            {drag < -30 && (
+            {!inputMode && drag < -30 && (
               <div className="absolute inset-0 z-20 flex items-center justify-start pl-4 pointer-events-none">
-                <span className="text-red-500 font-extrabold text-section border-2 border-red-400 rounded-lg px-2 py-1 -rotate-[8deg] bg-paper/80">모르는 ✕</span>
+                <span className="text-danger font-extrabold text-section border-2 border-danger/60 rounded-lg px-2 py-1 -rotate-[8deg] bg-paper/80">모르는 ✕</span>
               </div>
             )}
-            {drag > 30 && (
+            {!inputMode && drag > 30 && (
               <div className="absolute inset-0 z-20 flex items-center justify-end pr-4 pointer-events-none">
                 <span className="text-primary-600 font-extrabold text-section border-2 border-primary-600 rounded-lg px-2 py-1 rotate-[8deg] bg-paper/80">아는 ✓</span>
               </div>
@@ -1891,29 +2125,40 @@ function QuizView({ words, shuffle, onExit, record, mode }: {
                 style={{ transformStyle: 'preserve-3d', transition: 'transform 0.5s', transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
               >
                 <div aria-hidden={flipped} className="col-start-1 row-start-1 flex flex-col items-center justify-center rounded-card border border-line bg-paper px-card py-5 shadow-card" style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}>
-                  {mode === 'example' && cur.example ? (
+                  {mode === 'example' && exEn ? (
                     <>
-                      <p className="text-lg font-semibold text-neutral-800 text-center leading-relaxed whitespace-pre-wrap">{underlineWord(cur.example, cur.en)}</p>
-                      <p className="text-micro text-neutral-500 mt-3">밑줄 친 단어의 뜻을 떠올린 뒤, 카드를 눌러 확인하세요</p>
+                      <p className="text-section font-semibold text-neutral-800 text-center leading-relaxed whitespace-pre-wrap">{underlineWord(exEn, cur.en)}</p>
+                      {!exHit && <p className="mt-2 rounded-pill bg-primary-100 px-3 py-1 text-caption font-bold text-primary-700">밑줄 단어: {cur.en}</p>}
+                      <p className="text-micro text-neutral-500 mt-3 text-center">밑줄 친 단어의 뜻을 입력해 보세요</p>
                     </>
                   ) : (
                     <>
                       <p className="text-display font-bold text-neutral-800 text-center break-words max-w-full">{cur.en}</p>
-                      <p className="text-micro text-neutral-500 mt-4 text-center">{mode === 'example' ? '(예문이 없어 단어로 표시) 뜻을 떠올린 뒤 확인하세요' : '뜻을 소리 내어 말한 뒤, 카드를 눌러 확인하세요'}</p>
+                      <p className="text-micro text-neutral-500 mt-4 text-center">{mode === 'example' ? '예문이 없는 단어예요. 이 단어의 뜻을 입력해 보세요' : ans === 'type' ? '이 단어의 뜻을 입력해 보세요' : ans === 'voice' ? '이 단어의 뜻을 말해 보세요' : '뜻을 소리 내어 말한 뒤, 카드를 눌러 확인하세요'}</p>
                     </>
                   )}
                 </div>
                 <div aria-hidden={!flipped} className="col-start-1 row-start-1 flex flex-col items-center justify-center rounded-card border border-primary-200 bg-primary-100 px-card py-5 shadow-card" style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}>
                   {mode === 'example' ? (
                     <>
-                      <p className="text-2xl font-bold text-primary-600 text-center">{cur.en}</p>
-                      {cur.ko && <p className="text-sm text-neutral-600 mt-1 text-center">{cur.ko}</p>}
-                      {cur.example && <p className="text-xs text-neutral-600 mt-3 text-center whitespace-pre-wrap">{cur.example}</p>}
+                      <p className="text-screen font-bold text-primary-600 text-center">{cur.en}</p>
+                      {cur.ko && <p className="text-body font-bold text-neutral-800 mt-1 text-center">{cur.ko}</p>}
+                      {cur.example && (() => { const ex = splitExample(cur.example); return (
+                        <div className="mt-3 text-center">
+                          <p className="text-caption text-neutral-700 whitespace-pre-wrap">{underlineWord(ex.en, cur.en)}</p>
+                          {ex.ko && <p className="mt-1 text-caption text-neutral-500 whitespace-pre-wrap">{ex.ko}</p>}
+                        </div>
+                      ); })()}
                     </>
                   ) : (
                     <>
                       <p className="text-screen font-bold text-neutral-800 text-center leading-relaxed">{cur.ko || '(뜻 없음)'}</p>
-                      {cur.example && <p className="text-xs text-neutral-600 mt-3 text-center whitespace-pre-wrap">{cur.example}</p>}
+                      {cur.example && (() => { const ex = splitExample(cur.example); return (
+                        <div className="mt-3 text-center">
+                          <p className="text-caption text-neutral-700 whitespace-pre-wrap">{underlineWord(ex.en, cur.en)}</p>
+                          {ex.ko && <p className="mt-1 text-caption text-neutral-500 whitespace-pre-wrap">{ex.ko}</p>}
+                        </div>
+                      ); })()}
                     </>
                   )}
                 </div>
@@ -1921,11 +2166,67 @@ function QuizView({ words, shuffle, onExit, record, mode }: {
             </div>
 
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <AppButton variant="secondary" onClick={() => mark(false)}><X size={18} aria-hidden="true" /> 못 외움</AppButton>
-            <AppButton variant="secondary" onClick={() => mark(true)}><Check size={18} aria-hidden="true" /> 외움</AppButton>
-          </div>
-          <p className="mt-3 text-center text-caption text-neutral-600">누르면 뒤집혀요. 왼쪽으로 밀면 못 외움, 오른쪽은 외움이에요.</p>
+          {!inputMode ? (
+            <>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <AppButton variant="secondary" onClick={() => mark(false)}><X size={18} aria-hidden="true" /> 못 외움</AppButton>
+                <AppButton variant="secondary" onClick={() => mark(true)}><Check size={18} aria-hidden="true" /> 외움</AppButton>
+              </div>
+              <p className="mt-3 text-center text-caption text-neutral-600">누르면 뒤집혀요. 왼쪽으로 밀면 못 외움, 오른쪽은 외움이에요.</p>
+            </>
+          ) : verdict ? (
+            cur.ko ? (
+              <div className="mt-3">
+                <div className={`rounded-control px-4 py-3 ${verdict.ok ? 'bg-success-soft' : 'bg-danger-soft'}`} aria-live="polite">
+                  <p className={`flex items-center gap-1.5 text-body font-bold ${verdict.ok ? 'text-success' : 'text-danger'}`}>
+                    {verdict.ok ? <Check size={18} aria-hidden="true" /> : <X size={18} aria-hidden="true" />}
+                    {verdict.ok ? '정답이에요' : verdict.said ? '아쉬워요' : '정답을 확인해 보세요'}
+                  </p>
+                  {verdict.said && <p className="mt-0.5 text-caption text-neutral-700">내 답: <b className="font-bold">{verdict.said}</b></p>}
+                  {verdict.said && (
+                    <button onClick={() => setVerdict(v => (v ? { ...v, ok: !v.ok } : v))} className="mt-1 min-h-[32px] text-caption font-bold text-primary-700 underline underline-offset-2">
+                      {verdict.ok ? '틀린 걸로 할게요' : '맞은 걸로 할게요'}
+                    </button>
+                  )}
+                </div>
+                <AppButton className="mt-3" onClick={() => mark(verdict.ok)}>{step + 1 < order.length ? '다음 단어' : '결과 보기'} <ChevronRight size={18} aria-hidden="true" /></AppButton>
+              </div>
+            ) : (
+              <div className="mt-3">
+                <p className="rounded-control bg-neutral-50 px-4 py-3 text-caption text-neutral-700">뜻이 비어 있어 자동 채점을 못 했어요. 직접 골라 주세요.</p>
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <AppButton variant="secondary" onClick={() => mark(false)}><X size={18} aria-hidden="true" /> 못 외움</AppButton>
+                  <AppButton variant="secondary" onClick={() => mark(true)}><Check size={18} aria-hidden="true" /> 외움</AppButton>
+                </div>
+              </div>
+            )
+          ) : ans === 'voice' && srOk && !showType ? (
+            <div className="mt-5 flex flex-col items-center">
+              <button onClick={listening ? stopRec : listen} aria-label={listening ? '듣는 중 · 눌러서 멈추기' : '눌러서 말하기'}
+                className={`relative flex h-[76px] w-[76px] items-center justify-center rounded-full text-white shadow-floating ${listening ? 'bg-danger' : 'bg-primary-600'}`}>
+                {listening && <span className="absolute inset-0 rounded-full bg-danger/40 animate-ping motion-reduce:animate-none" aria-hidden="true" />}
+                <Mic size={32} className="relative" />
+              </button>
+              <p className="mt-3 min-h-[24px] text-center text-body font-bold text-neutral-800" aria-live="polite">
+                {listening ? (heard || '듣고 있어요…') : (voiceMsg || '누르고 뜻을 말해 보세요')}
+              </p>
+              <div className="mt-2 flex items-center gap-4">
+                <button onClick={() => { stopRec(); setShowType(true); }} className="min-h-touch px-1 text-caption font-bold text-neutral-600">입력으로 답하기</button>
+                <span className="h-3 w-px bg-line" aria-hidden="true" />
+                <button onClick={reveal} className="min-h-touch px-1 text-caption font-bold text-neutral-600">모르겠어요</button>
+              </div>
+            </div>
+          ) : (
+            <div>
+              {ans === 'voice' && !srOk && <p className="mt-3 rounded-control bg-warning-soft px-4 py-2.5 text-caption text-warning">이 브라우저는 말로 답하기를 지원하지 않아요. 입력으로 답해 주세요.</p>}
+              {ans === 'voice' && srOk && voiceMsg && <p className="mt-3 text-center text-caption text-neutral-600">{voiceMsg}</p>}
+              {typeForm}
+              <div className="mt-1 flex items-center justify-center gap-4">
+                {ans === 'voice' && srOk && <><button onClick={() => { setShowType(false); setVoiceMsg(''); }} className="min-h-touch px-1 text-caption font-bold text-neutral-600">말로 답하기</button><span className="h-3 w-px bg-line" aria-hidden="true" /></>}
+                <button onClick={reveal} className="min-h-touch px-1 text-caption font-bold text-neutral-600">모르겠어요 · 정답 보기</button>
+              </div>
+            </div>
+          )}
         </div>
       ) : null}
     </div>
@@ -1955,8 +2256,8 @@ function PastQuizView({ session, onExit }: {
           const rightW = words.filter(w => results[w.id] === true);
           const skipW = words.filter(w => results[w.id] === undefined);
           const Row = ({ w, tone }: { w: { id: string; en: string; ko: string }; tone: 'wrong' | 'right' | 'skip' }) => (
-            <div key={w.id} className={`flex items-center gap-2 text-body rounded-[10px] px-3 py-2 ${tone === 'wrong' ? 'bg-[#fdf4f4]' : tone === 'right' ? 'bg-primary-100' : 'bg-neutral-50'}`}>
-              <span className={`font-bold w-4 shrink-0 text-center ${tone === 'wrong' ? 'text-red-500' : tone === 'right' ? 'text-primary-600' : 'text-neutral-500'}`}>{tone === 'wrong' ? '✕' : tone === 'right' ? '✓' : '·'}</span>
+            <div key={w.id} className={`flex items-center gap-2 text-body rounded-control px-3 py-2 ${tone === 'wrong' ? 'bg-neutral-50' : tone === 'right' ? 'bg-primary-100' : 'bg-neutral-50'}`}>
+              <span className={`font-bold w-4 shrink-0 text-center ${tone === 'wrong' ? 'text-danger' : tone === 'right' ? 'text-primary-600' : 'text-neutral-500'}`}>{tone === 'wrong' ? '✕' : tone === 'right' ? '✓' : '·'}</span>
               <b className="text-neutral-800">{w.en}</b>
               <span className="text-neutral-600 truncate">— {w.ko}</span>
             </div>
@@ -1965,19 +2266,19 @@ function PastQuizView({ session, onExit }: {
             <div className="mt-4 space-y-3">
               {wrongW.length > 0 && (
                 <div>
-                  <p className="text-xs font-bold text-red-500 mb-1.5">✕ 몰랐던 단어 ({wrongW.length})</p>
+                  <p className="text-micro font-bold text-danger mb-1.5">✕ 몰랐던 단어 ({wrongW.length})</p>
                   <div className="space-y-1">{wrongW.map(w => <Row key={w.id} w={w} tone="wrong" />)}</div>
                 </div>
               )}
               {rightW.length > 0 && (
                 <div>
-                  <p className="text-xs font-bold text-primary-600 mb-1.5">✓ 맞춘 단어 ({rightW.length})</p>
+                  <p className="text-micro font-bold text-primary-600 mb-1.5">✓ 맞춘 단어 ({rightW.length})</p>
                   <div className="space-y-1">{rightW.map(w => <Row key={w.id} w={w} tone="right" />)}</div>
                 </div>
               )}
               {skipW.length > 0 && (
                 <div>
-                  <p className="text-xs font-bold text-neutral-500 mb-1.5">· 응답 안 함 ({skipW.length})</p>
+                  <p className="text-micro font-bold text-neutral-500 mb-1.5">· 응답 안 함 ({skipW.length})</p>
                   <div className="space-y-1">{skipW.map(w => <Row key={w.id} w={w} tone="skip" />)}</div>
                 </div>
               )}

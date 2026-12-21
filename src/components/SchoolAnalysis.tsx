@@ -52,7 +52,7 @@ export function SchoolAnalysis({ onStart }: { onStart?: (school: string, year: s
   const catKey = useMemo(() => cat.find(r => r.grammar_n > 0 && nS(r.school_label) === nS(school))?.school || '', [cat, school]);
   const years = useMemo(() => cat.filter(r => r.school === catKey && r.grammar_n > 0).sort((a, b) => b.year - a.year), [cat, catKey]);
   const chip = (on: boolean) => `text-caption font-bold px-3 py-1.5 rounded-full ${on ? 'on bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`;
-  const segBtn = (on: boolean) => `flex-1 py-2 rounded-[11px] text-body font-bold ${on ? 'bg-paper text-primary-800' : 'text-neutral-600'}`;
+  const segBtn = (on: boolean) => `flex-1 py-2 rounded-control text-body font-bold ${on ? 'bg-paper text-primary-800' : 'text-neutral-600'}`;
 
   return (
     <div className="space-y-3">
@@ -83,7 +83,7 @@ export function SchoolAnalysis({ onStart }: { onStart?: (school: string, year: s
             <>
               <div className="flex gap-1.5 flex-wrap">
                 <button onClick={() => setYear(null)} className={chip(year === null)}>5개년 전체</button>
-                {years.map((y) => <button key={y.year} onClick={() => setYear(y.year)} className={chip(year === y.year)}>{y.year} <span className="opacity-70 font-semibold">{y.grammar_n}</span></button>)}
+                {years.map((y) => <button key={y.year} onClick={() => setYear(y.year)} className={chip(year === y.year)}>{y.year} <span className="kk-number font-semibold">{y.grammar_n}</span></button>)}
               </div>
               <GrammarPack school={catKey} label={school} year={year} />
             </>

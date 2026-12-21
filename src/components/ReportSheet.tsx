@@ -35,11 +35,11 @@ export function ReportSheet({ target, onClose, onBlocked }: { target: ReportTarg
 
   return createPortal(
     <div className="fixed inset-0 z-[80] flex items-end justify-center bg-[rgba(26,23,33,0.32)]" onClick={close} role="dialog" aria-modal="true" aria-label="신고하기">
-      <div className="w-full max-w-[480px] rounded-t-[28px] bg-paper px-5 pt-3 pb-8" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 28px)' }} onClick={(e) => e.stopPropagation()}>
-        <div className="w-9 h-1 rounded-full bg-[#ddd5ec] mx-auto mb-4" />
+      <div className="w-full max-w-[480px] rounded-t-card bg-paper px-5 pt-3 pb-8" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 28px)' }} onClick={(e) => e.stopPropagation()}>
+        <div className="w-9 h-1 rounded-full bg-primary-200 mx-auto mb-4" />
         {done ? (
           <div className="text-center py-3">
-            <CheckCircle size={44} strokeWidth={1.7} className={`mx-auto ${done.ok ? 'text-primary-600' : 'text-[#b9a3e8]'}`} />
+            <CheckCircle size={44} strokeWidth={1.7} className={`mx-auto ${done.ok ? 'text-primary-600' : 'text-primary-400'}`} />
             <p className="text-section font-bold text-neutral-800 mt-3">{done.ok ? '신고를 접수했어요' : '신고를 접수하지 못했어요'}</p>
             <p className="text-body text-neutral-600 mt-1.5 leading-relaxed">
               {done.ok ? '운영진이 24시간 안에 확인하고, 운영 정책에 어긋나면 내용을 내리고 작성자를 제한해요.' : '잠시 후 다시 시도해 주세요.'}
@@ -50,7 +50,7 @@ export function ReportSheet({ target, onClose, onBlocked }: { target: ReportTarg
                 <p className="text-micro text-neutral-600 mt-0.5">이 사용자의 글과 댓글이 보이지 않아요. 차단 목록은 설정 &gt; 계정에서 풀 수 있어요.</p>
               </div>
             )}
-            <button onClick={close} className="mt-5 w-full py-[15px] rounded-card bg-primary-600 text-white text-section font-bold">{target.kind === 'post' || target.kind === 'comment' ? '커뮤니티로 돌아가기' : '확인'}</button>
+            <button onClick={close} className="mt-5 w-full min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold">{target.kind === 'post' || target.kind === 'comment' ? '커뮤니티로 돌아가기' : '확인'}</button>
           </div>
         ) : (
           <>
@@ -59,7 +59,7 @@ export function ReportSheet({ target, onClose, onBlocked }: { target: ReportTarg
             <div className="mt-2">
               {REPORT_REASONS.map((r) => (
                 <button key={r} onClick={() => setReason(r)} className="w-full flex items-center gap-3 py-2.5 text-left">
-                  <span className={`w-5 h-5 rounded-full shrink-0 ${reason === r ? 'border-[6px] border-primary-600' : 'border-[1.6px] border-[#ddd5ec]'}`} />
+                  <span className={`w-5 h-5 rounded-full shrink-0 ${reason === r ? 'border-[6px] border-primary-600' : 'border-[1.6px] border-primary-200'}`} />
                   <span className={`text-body ${reason === r ? 'font-bold' : ''} text-neutral-800`}>{r}</span>
                 </button>
               ))}
@@ -70,10 +70,10 @@ export function ReportSheet({ target, onClose, onBlocked }: { target: ReportTarg
                   <span className="block text-body font-bold text-neutral-800">이 사용자 차단하기</span>
                   <span className="block text-micro text-neutral-600">차단하면 이 사용자의 글과 댓글이 보이지 않아요</span>
                 </span>
-                <span className={`w-[46px] h-7 rounded-full relative shrink-0 ${block ? 'bg-primary-600' : 'bg-[#ddd4ee]'}`}><span className={`absolute top-[3px] w-[22px] h-[22px] rounded-full bg-paper transition-all ${block ? 'left-[21px]' : 'left-[3px]'}`} /></span>
+                <span className={`w-[46px] h-7 rounded-full relative shrink-0 ${block ? 'bg-primary-600' : 'bg-primary-200'}`}><span className={`absolute top-[3px] w-[22px] h-[22px] rounded-full bg-paper transition-all ${block ? 'left-[21px]' : 'left-[3px]'}`} /></span>
               </button>
             )}
-            <button onClick={submit} disabled={!reason || busy} className="mt-4 w-full py-[15px] rounded-card bg-danger text-white text-section font-bold disabled:opacity-40">{busy ? '보내는 중…' : '신고하기'}</button>
+            <button onClick={submit} disabled={!reason || busy} className="mt-4 w-full min-h-action py-3.5 rounded-card bg-danger text-white text-section font-bold disabled:opacity-40">{busy ? '보내는 중…' : '신고하기'}</button>
           </>
         )}
       </div>

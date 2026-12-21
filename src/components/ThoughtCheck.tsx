@@ -42,7 +42,7 @@ export function ThoughtCheck({ subject, area, problemText, thought }: {
         {loading ? '사고 진단 중…' : result ? '다시 점검' : '내 사고 점검 (AI)'}
       </button>
       <p className="text-micro text-neutral-500 mt-1">정답 대신, 네 ‘생각의 구멍’을 짚어줘요. 교정해서 아래 칸들을 채워봐요.</p>
-      {err && <p className="text-micro text-red-500 mt-1">{err}</p>}
+      {err && <p className="text-micro text-danger mt-1">{err}</p>}
       {result && (
         <div className="mt-1.5 rounded-xl border border-line bg-primary-100 p-2.5">
           <MathText text={result} className="text-caption text-neutral-800 leading-relaxed whitespace-pre-wrap" />

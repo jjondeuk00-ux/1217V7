@@ -30,9 +30,9 @@ export function RoleSelect({ value, onChange }: { value: Role | null; onChange: 
                 <p className="text-section font-black text-neutral-900">{o.title}</p>
                 <p className="text-caption text-neutral-600 mt-1">{o.desc}</p>
               </div>
-              <span className={`mt-0.5 inline-flex items-center justify-center size-[22px] rounded-full shrink-0 ${on ? 'border-[6px] border-primary-600 bg-paper' : 'border-[1.5px] border-[#c7c2d6]'}`} />
+              <span className={`mt-0.5 inline-flex items-center justify-center size-[22px] rounded-full shrink-0 ${on ? 'border-[6px] border-primary-600 bg-paper' : 'border-[1.5px] border-neutral-300'}`} />
             </div>
-            <div className="mt-3 rounded-[12px] bg-primary-100 px-3.5 py-2.5 space-y-0.5">
+            <div className="mt-3 rounded-control bg-primary-100 px-3.5 py-2.5 space-y-0.5">
               {o.items.map((t) => <p key={t} className="text-micro font-medium text-primary-800">{t}</p>)}
             </div>
           </button>
