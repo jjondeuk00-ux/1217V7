@@ -189,7 +189,7 @@ export function DrawingPad({
   }
 
   const toolBtn = (active: boolean) =>
-    `flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-colors ${
+    `flex items-center gap-1.5 px-3 py-2 rounded-xl text-caption font-bold whitespace-nowrap transition-colors ${
       active ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600 border border-line'
     }`;
 
@@ -199,21 +199,21 @@ export function DrawingPad({
         className="relative bg-neutral-800 rounded-2xl flex flex-col overflow-hidden shadow-xl max-w-full max-h-full"
         style={{ width: size.w, height: size.h }}
       >
-        <div className="flex items-center gap-2 px-3 py-2 bg-[#241b30]">
+        <div className="flex items-center gap-2 px-3 py-2 bg-neutral-900">
           <button onClick={() => setTool('pen')} className={toolBtn(tool === 'pen')}>
             <PenLine size={16} /> 펜
           </button>
           <button onClick={() => setTool('eraser')} className={toolBtn(tool === 'eraser')}>
             <Eraser size={16} /> 지우개
           </button>
-          <button onClick={clearAll} aria-label="전체 지우기" title="전체 지우기" className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-sm font-bold whitespace-nowrap bg-paper text-danger border border-line">
+          <button onClick={clearAll} aria-label="전체 지우기" title="전체 지우기" className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-caption font-bold whitespace-nowrap bg-paper text-danger border border-line">
             <Trash2 size={16} /> <span className="hidden sm:inline">전체 지우기</span>
           </button>
           <div className="ml-auto flex gap-2">
-            <button onClick={onClose} aria-label="취소" title="취소" className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-sm font-bold whitespace-nowrap bg-paper/10 text-white">
+            <button onClick={onClose} aria-label="취소" title="취소" className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-caption font-bold whitespace-nowrap bg-paper/10 text-white">
               <X size={16} /> <span className="hidden sm:inline">취소</span>
             </button>
-            <button onClick={save} className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap bg-primary-600 text-white hover:bg-primary-600">
+            <button onClick={save} className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-caption font-bold whitespace-nowrap bg-primary-600 text-white hover:bg-primary-600">
               <Check size={16} /> 저장
             </button>
           </div>
@@ -275,7 +275,7 @@ export function DrawingPad({
                 <button
                   key={t.key}
                   onClick={() => toggleTarget(t.key)}
-                  className={`text-xs font-bold px-2.5 py-1 rounded-full border transition-colors ${
+                  className={`text-micro font-bold px-2.5 py-1 rounded-full border transition-colors ${
                     on ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-transparent text-white/70 border-paper/25'
                   }`}
                 >

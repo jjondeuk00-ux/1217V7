@@ -403,20 +403,20 @@ export function ExamCropBrowser() {
                 <div className="inline-flex gap-1 p-1 rounded-control bg-primary-200">
                   {([['english', '영어'], ['math', '수학']] as [Subject, string][]).map(([s2, l]) => (
                     <button key={s2} onClick={() => { setSubject(s2); setSel(null); setSchoolSel(null); setQ(''); }}
-                      className={`text-caption font-bold px-4 py-1.5 rounded-[11px] transition-colors ${subject === s2 ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{l}</button>
+                      className={`text-caption font-bold px-4 py-1.5 rounded-control transition-colors ${subject === s2 ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{l}</button>
                   ))}
                 </div>
               </div>
               <div className="relative mb-3">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#b6abc7]" />
-                <input
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+                <input aria-label="학교 검색"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="학교 검색 (예: 한양대)"
                   className="w-full bg-neutral-100 rounded-control pl-9 pr-9 py-3 text-body text-neutral-800 outline-none focus:ring-1 focus:ring-primary-400 placeholder:text-neutral-500"
                 />
                 {q && (
-                  <button onClick={() => setQ('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#b6abc7] hover:text-primary-600"><X size={14} /></button>
+                  <button onClick={() => setQ('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-neutral-400 hover:text-primary-600"><X size={14} /></button>
                 )}
               </div>
               {schools.length === 0 ? (
@@ -438,7 +438,7 @@ export function ExamCropBrowser() {
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
                             <span className="text-section font-bold text-neutral-900 leading-tight">{s.school}</span>
-                            {mine && <span className="shrink-0 text-micro font-bold text-primary-600 bg-primary-100 rounded-[8px] px-2 py-[3px]">{REG}</span>}
+                            {mine && <span className="shrink-0 text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-1">{REG}</span>}
                           </div>
                           <div className="text-caption text-neutral-500 mt-0.5">시험지 {s.papers}개 · {mn === mx ? mn : `${mn}~${mx}`}</div>
                         </div>
@@ -462,8 +462,8 @@ export function ExamCropBrowser() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-section font-bold text-neutral-900 leading-tight">{it.year}학년도</span>
-                    {trackLabel && <span className="text-micro font-bold text-primary-600 bg-primary-100 rounded-[8px] px-2 py-[3px]">{trackLabel}</span>}
-                    {isReg && <span className="text-micro font-bold text-primary-600 bg-primary-100 rounded-[8px] px-2 py-[3px]">{REG}</span>}
+                    {trackLabel && <span className="text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-1">{trackLabel}</span>}
+                    {isReg && <span className="text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-1">{REG}</span>}
                   </div>
                   <div className="text-caption text-neutral-500 mt-0.5">{paperCount(it.school, it.year, it.track)}문항</div>
                 </div>
@@ -482,17 +482,17 @@ export function ExamCropBrowser() {
                   const sc = Number(score), tt = Number(total);
                   if (score.trim() !== '' && total.trim() !== '' && tt > 0 && Number.isFinite(sc) && Number.isFinite(tt)) {
                     const pct = Math.round((sc / tt) * 100);
-                    return <span className="text-micro font-bold text-primary-600 bg-primary-100 rounded-[8px] px-2 py-[3px]">{sc} / {tt} · {pct}%</span>;
+                    return <span className="text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-1">{sc} / {tt} · {pct}%</span>;
                   }
-                  if (score.trim() !== '' && Number.isFinite(sc)) return <span className="text-micro font-bold text-primary-600 bg-primary-100 rounded-[8px] px-2 py-[3px]">{sc}점</span>;
+                  if (score.trim() !== '' && Number.isFinite(sc)) return <span className="text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-1">{sc}점</span>;
                   return null;
                 })()}
               </div>
               <div className="flex items-center gap-2">
-                <input type="number" inputMode="decimal" value={score} onChange={(e) => { setScore(e.target.value); setScoreSaved(false); }}
+                <input aria-label="내 점수" type="number" inputMode="decimal" value={score} onChange={(e) => { setScore(e.target.value); setScoreSaved(false); }}
                   placeholder="점수" className="w-20 text-body text-center bg-neutral-100 rounded-control px-2 py-2.5 outline-none focus:ring-1 focus:ring-primary-400" />
-                <span className="text-body text-[#b3a7c4]">/</span>
-                <input type="number" inputMode="decimal" value={total} onChange={(e) => { setTotal(e.target.value); setScoreSaved(false); }}
+                <span className="text-body text-neutral-500" aria-hidden="true">/</span>
+                <input aria-label="만점" type="number" inputMode="decimal" value={total} onChange={(e) => { setTotal(e.target.value); setScoreSaved(false); }}
                   placeholder="만점" className="w-20 text-body text-center bg-neutral-100 rounded-control px-2 py-2.5 outline-none focus:ring-1 focus:ring-primary-400" />
                 <button onClick={saveScore} disabled={scoreSaving}
                   className={`text-body font-bold rounded-control px-4 py-2.5 transition ${scoreSaved ? 'bg-primary-100 text-primary-800' : 'bg-primary-600 text-white disabled:opacity-50'}`}>
@@ -530,7 +530,7 @@ export function ExamCropBrowser() {
                     const done = noted.has(`${c.exam_id}|${c.no}`);
                     return (
                       <button key={c.id} onClick={() => openCrop(c)} title={`${c.no}번${done ? ' · 오답노트함' : ''}`}
-                        className="relative aspect-square rounded-[12px] bg-paper text-body font-bold text-primary-800 flex items-center justify-center">
+                        className="relative aspect-square rounded-control bg-paper text-body font-bold text-primary-800 flex items-center justify-center">
                         {c.no}
                         {done && <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-success text-white flex items-center justify-center"><Check size={10} strokeWidth={3} /></span>}
                       </button>
@@ -552,15 +552,15 @@ export function ExamCropBrowser() {
       {/* 문항 상세 모달 */}
       {open && (
         <div className="fixed inset-0 z-50 bg-neutral-900/[0.32] flex items-end sm:items-center justify-center" onClick={() => setOpen(null)}>
-          <div className="bg-paper w-full sm:max-w-md sm:rounded-[28px] rounded-t-[28px] max-h-[92vh] max-h-[92dvh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-paper w-full sm:max-w-md sm:rounded-card rounded-t-card max-h-[92vh] max-h-[92dvh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between px-4 py-3 border-b border-line">
               <div className="flex items-center gap-2 min-w-0">
                 <b className="text-section text-neutral-900">{open.school} {open.year} · {open.no}번</b>
                 {noted.has(`${open.exam_id}|${open.no}`) && (
-                  <span className="shrink-0 text-micro font-bold text-primary-600 bg-primary-100 rounded-[8px] px-2 py-[3px]">오답노트함</span>
+                  <span className="shrink-0 text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-1">오답노트함</span>
                 )}
               </div>
-              <button onClick={() => setOpen(null)} className="p-1.5 rounded-[10px] hover:bg-primary-100 text-primary-600"><X size={18} /></button>
+              <button onClick={() => setOpen(null)} aria-label="닫기" className="p-1.5 rounded-control hover:bg-primary-100 text-primary-600"><X size={18} /></button>
             </div>
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 bg-primary-50 [-webkit-overflow-scrolling:touch]">
               {open.reg_files ? (
@@ -574,7 +574,7 @@ export function ExamCropBrowser() {
                 // 재구성 텍스트: 시험지처럼 보이는 종이 위에 드래그·복사 가능한 본문
                 <ExamPaper text={open.question_text} no={open.no} label={isTenCrop(open) ? '텐블랭크 · 보기 20개 중 고르기' : open.passage_group ? '독해 지문' : undefined} footer={<>
                   {open.image_path && <button onClick={async () => { if (!openUrl) setOpenUrl(await signedUrl(open.image_path)); setShowImg(true); }}
-                    className="mt-3 text-micro font-bold text-primary-600 underline decoration-[#d9c8ef] underline-offset-2 hover:decoration-[#734db8]">{isPageImg(open.image_path) ? '이 문항이 있는 시험지 페이지 보기' : '원본 이미지 보기'}</button>}
+                    className="mt-3 text-micro font-bold text-primary-600 underline decoration-primary-300 underline-offset-2 hover:decoration-primary-600">{isPageImg(open.image_path) ? '이 문항이 있는 시험지 페이지 보기' : '원본 이미지 보기'}</button>}
                 {open.school === EWHA && open.no <= 10 && isPageImg(open.image_path) && !/\[밑줄\]/.test(open.question_text || '') && <p className="mt-2 text-micro text-neutral-500">밑줄 친 단어는 시험지 페이지에서 확인할 수 있어요.</p>}
                 </>} />
               ) : openUrl ? (
@@ -582,7 +582,7 @@ export function ExamCropBrowser() {
                   <PreviewThumb src={openUrl} alt={`${open.no}번 문항`} className="w-full rounded-control bg-paper" />
                   {open.question_text && open.question_text.trim() && (
                     <button onClick={() => setShowImg(false)}
-                      className="mt-3 text-micro font-bold text-primary-600 underline decoration-[#d9c8ef] underline-offset-2 hover:decoration-[#734db8]">텍스트로 보기 (복사 가능)</button>
+                      className="mt-3 text-micro font-bold text-primary-600 underline decoration-primary-300 underline-offset-2 hover:decoration-primary-600">텍스트로 보기 (복사 가능)</button>
                   )}
                 </div>
               ) : (
@@ -591,7 +591,7 @@ export function ExamCropBrowser() {
             </div>
             <div className="px-5 pt-3 pb-5 border-t border-primary-200">
               <button onClick={() => toNote(open)} disabled={preparing}
-                className="w-full flex items-center justify-center gap-1.5 bg-primary-600 text-white font-bold text-section py-[15px] rounded-card disabled:opacity-60">
+                className="w-full flex items-center justify-center gap-1.5 bg-primary-600 text-white font-bold text-section min-h-action py-3.5 rounded-control disabled:opacity-60">
                 <PenLine size={16} /> {preparing ? '준비 중…' : '이 문항으로 오답노트 쓰기'}
               </button>
               <p className="text-micro text-neutral-500 text-center mt-2">{open.reg_files ? '학교, 연도, 문항 번호가 채워진 채로 열려요. 문제 사진은 직접 붙여 주세요.' : open.question_text && open.question_text.trim() && !imgFirst(open) ? '사진 없이 문항 텍스트가 그대로 들어가요. 복사하고 고칠 수 있어요.' : '사진이나 타이핑 없이 이 이미지가 문제로 자동 첨부돼요.'}</p>

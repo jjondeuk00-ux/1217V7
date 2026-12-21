@@ -158,7 +158,7 @@ export function Avatar({ name, size = 44, dark }: { name?: string | null; size?:
 
 export function Chip({ children, on, onClick, muted }: { children: ReactNode; on?: boolean; onClick?: () => void; muted?: boolean }) {
   const cls = on ? 'bg-primary-600 text-white'
-    : muted ? 'bg-[#f4f1f8] text-neutral-500'
+    : muted ? 'bg-neutral-100 text-neutral-500'
     : 'bg-primary-100 text-primary-800';
   if (!onClick) return <span className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-caption font-bold ${cls}`}>{children}</span>;
   return <button onClick={onClick} aria-pressed={on} className={`kk-chip ${cls}`}>{children}</button>;
@@ -221,7 +221,7 @@ export function MentorProfileBody({ m, verified, fit, reasons }: { m: MentorCard
             <p className="text-caption font-bold text-neutral-800 mt-0.5 truncate">{sub || '학교 정보 없음'}</p>
             {admitLine(m) && <p className="text-micro font-bold text-success mt-0.5">{admitLine(m)}</p>}
             <p className="text-micro text-neutral-600 mt-0.5">
-              상담 {m.consult_count}회{rated ? <> · <Star size={11} className="inline -mt-0.5 text-primary-600 fill-[#734db8]" /> {m.avg_rating.toFixed(1)}</> : ' · 새 멘토'}
+              상담 {m.consult_count}회{rated ? <> · <Star size={11} className="inline -mt-0.5 text-primary-600 fill-primary-600" /> {m.avg_rating.toFixed(1)}</> : ' · 새 멘토'}
             </p>
           </div>
         </div>

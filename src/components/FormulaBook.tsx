@@ -140,7 +140,7 @@ export function FormulaBook({ viewUserId }: { viewUserId?: string } = {}) {
       <div className="border border-line rounded-xl p-2.5 mt-2 bg-paper">
         <div className="flex items-center justify-between gap-2 mb-1.5">
           <span className="text-micro text-neutral-500 font-semibold">{shared ? '🎓 ' : ''}{r.unit}</span>
-          {editable && <button onClick={() => remove(r.id)} className="text-red-300 hover:text-red-500 shrink-0" aria-label="삭제"><Trash2 size={14} /></button>}
+          {editable && <button onClick={() => remove(r.id)} className="text-danger hover:text-danger shrink-0" aria-label="삭제"><Trash2 size={14} /></button>}
         </div>
         {/* 공식이 가장 크고 진하게 — 실제 수식으로 조판(KaTeX) */}
         <div
@@ -159,11 +159,11 @@ export function FormulaBook({ viewUserId }: { viewUserId?: string } = {}) {
         ) : (
           <div className="flex gap-2 mt-2">
             {r.learned ? (
-              <button onClick={() => setLearned(r.id, false)} className="flex items-center gap-1 text-xs font-bold text-neutral-600 border border-line rounded-lg px-3 py-1.5 hover:border-primary-400">
+              <button onClick={() => setLearned(r.id, false)} className="flex items-center gap-1 text-micro font-bold text-neutral-600 border border-line rounded-lg px-3 py-1.5 hover:border-primary-400">
                 <RotateCcw size={13} /> 다시 모름
               </button>
             ) : (
-              <button onClick={() => setLearned(r.id, true)} className="flex items-center gap-1 text-xs font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 hover:bg-primary-600">
+              <button onClick={() => setLearned(r.id, true)} className="flex items-center gap-1 text-micro font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 hover:bg-primary-600">
                 <Check size={13} /> 외웠어요
               </button>
             )}
@@ -178,7 +178,7 @@ export function FormulaBook({ viewUserId }: { viewUserId?: string } = {}) {
       <div className="bg-paper border border-line rounded-2xl p-4 shadow-sm">
         <div className="flex items-center gap-1.5">
           <Sigma size={16} className="text-primary-600" />
-          <h2 className="text-sm font-bold text-neutral-800">공식 암기장</h2>
+          <h2 className="text-caption font-bold text-neutral-800">공식 암기장</h2>
         </div>
         <p className="text-micro text-neutral-600 mt-0.5">
           {profile?.role === 'mentor'
@@ -188,23 +188,23 @@ export function FormulaBook({ viewUserId }: { viewUserId?: string } = {}) {
 
         {!viewOnly && (
           adding ? (
-            <div className="mt-3 rounded-xl border border-primary-200 bg-[#f6f2fc] p-2.5 space-y-2">
-              <input value={nf} onChange={e => setNf(e.target.value)} placeholder="공식 (예: \int x^n dx = x^{n+1}/(n+1) + C 또는 ∫x^n dx=…)" className="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm outline-none focus:border-primary-400 bg-paper" />
-              <input value={nd} onChange={e => setNd(e.target.value)} placeholder="설명·언제 쓰는지 (선택)" className="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm outline-none focus:border-primary-400 bg-paper" />
+            <div className="mt-3 rounded-xl border border-primary-200 bg-primary-50 p-2.5 space-y-2">
+              <input aria-label="공식" value={nf} onChange={e => setNf(e.target.value)} placeholder="공식 (예: \int x^n dx = x^{n+1}/(n+1) + C 또는 ∫x^n dx=…)" className="w-full border border-line rounded-lg px-2.5 py-1.5 text-caption outline-none focus:border-primary-400 bg-paper" />
+              <input aria-label="공식 설명" value={nd} onChange={e => setNd(e.target.value)} placeholder="설명·언제 쓰는지 (선택)" className="w-full border border-line rounded-lg px-2.5 py-1.5 text-caption outline-none focus:border-primary-400 bg-paper" />
               <div className="flex items-center gap-2">
-                <select value={nu} onChange={e => { setNu(e.target.value); setNt(''); }} className="border border-line rounded-lg px-2 py-1.5 text-sm bg-paper outline-none">
+                <select aria-label="단원" value={nu} onChange={e => { setNu(e.target.value); setNt(''); }} className="border border-line rounded-lg px-2 py-1.5 text-caption bg-paper outline-none">
                   {MATH_UNIT_NAMES.map(u => <option key={u} value={u}>{u}</option>)}
                 </select>
-                <select value={nt} onChange={e => setNt(e.target.value)} className="border border-line rounded-lg px-2 py-1.5 text-sm bg-paper outline-none">
+                <select aria-label="세부 단원" value={nt} onChange={e => setNt(e.target.value)} className="border border-line rounded-lg px-2 py-1.5 text-caption bg-paper outline-none">
                   <option value="">소단원(선택)</option>
                   {topicsOf(nu).map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
-                <button onClick={addFormula} disabled={!nf.trim()} className="text-xs font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 hover:bg-primary-600 disabled:opacity-50">추가</button>
-                <button onClick={() => { setAdding(false); setNf(''); setNd(''); }} className="text-xs text-neutral-600">취소</button>
+                <button onClick={addFormula} disabled={!nf.trim()} className="text-micro font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 hover:bg-primary-600 disabled:opacity-50">추가</button>
+                <button onClick={() => { setAdding(false); setNf(''); setNd(''); }} className="text-micro text-neutral-600">취소</button>
               </div>
             </div>
           ) : (
-            <button onClick={() => setAdding(true)} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary-600 px-2 py-1.5 rounded-lg hover:bg-primary-100">＋ 공식 직접 추가</button>
+            <button onClick={() => setAdding(true)} className="mt-2 inline-flex items-center gap-1 text-micro font-bold text-primary-600 px-2 py-1.5 rounded-lg hover:bg-primary-100">＋ 공식 직접 추가</button>
           )
         )}
 
@@ -277,28 +277,28 @@ export function FormulaBook({ viewUserId }: { viewUserId?: string } = {}) {
       {loading ? (
         <LoadingCards />
       ) : rows.length === 0 ? (
-        <p className="text-sm text-center text-neutral-500 py-8">아직 저장된 공식이 없어요. 수학 오답노트를 저장하면 여기에 모여요.</p>
+        <p className="text-caption text-center text-neutral-500 py-8">아직 저장된 공식이 없어요. 수학 오답노트를 저장하면 여기에 모여요.</p>
       ) : mode === 'book' ? (
         filtered.length === 0 ? (
-          <p className="text-sm text-center text-neutral-500 py-8">이 책에는 아직 공식이 없어요.</p>
+          <p className="text-caption text-center text-neutral-500 py-8">이 책에는 아직 공식이 없어요.</p>
         ) : (
           <>
             <div className="mt-2">
-              <h3 className="text-xs font-bold text-neutral-600">📕 아직 못 외운 공식 ({unknown.length})</h3>
+              <h3 className="text-micro font-bold text-neutral-600">📕 아직 못 외운 공식 ({unknown.length})</h3>
               {unknown.map(r => <Card key={r.id} r={r} />)}
             </div>
             {known.length > 0 && (
               <div className="mt-5">
-                <h3 className="text-xs font-bold text-neutral-600">📗 외운 공식 ({known.length})</h3>
+                <h3 className="text-micro font-bold text-neutral-600">📗 외운 공식 ({known.length})</h3>
                 {known.map(r => <Card key={r.id} r={r} />)}
               </div>
             )}
           </>
         )
       ) : filtered.length === 0 ? (
-        <p className="text-sm text-center text-neutral-500 py-8">이 책에는 퀴즈로 풀 공식이 없어요.</p>
+        <p className="text-caption text-center text-neutral-500 py-8">이 책에는 퀴즈로 풀 공식이 없어요.</p>
       ) : qi >= filtered.length ? (
-        <div className="mt-4 rounded-2xl border border-primary-200 bg-[#f6f2fc] p-6 text-center">
+        <div className="mt-4 rounded-2xl border border-primary-200 bg-primary-50 p-6 text-center">
           <p className="text-section font-extrabold text-primary-600 mb-1">이 책 공식을 다 봤어요</p>
           <p className="text-caption text-neutral-600 mb-3">외운 공식은 외움으로, 헷갈린 공식은 다시 떠올려 보세요.</p>
           <button onClick={() => { setQi(0); setRevealed(false); }} className="text-caption font-bold text-white bg-primary-600 rounded-xl px-4 py-2 hover:bg-primary-600">다시 처음부터</button>
@@ -319,13 +319,13 @@ export function FormulaBook({ viewUserId }: { viewUserId?: string } = {}) {
                 dangerouslySetInnerHTML={{ __html: revealed ? renderMath(bigFormula) : maskedMath(bigFormula) }}
               />
               {!revealed ? (
-                <button onClick={() => setRevealed(true)} className="w-full mt-3 py-2.5 rounded-xl text-white text-sm font-bold bg-primary-600 hover:bg-primary-600">정답 보기</button>
+                <button onClick={() => setRevealed(true)} className="w-full mt-3 py-2.5 rounded-xl text-white text-caption font-bold bg-primary-600 hover:bg-primary-600">정답 보기</button>
               ) : (
                 <>
                   {desc && <p className="text-micro text-neutral-600 mt-2 text-center">{desc}</p>}
                   <div className="flex gap-2 mt-3">
-                    <button onClick={() => { if (!card.learned) setLearned(card.id, true); setRevealed(false); setQi(i => i + 1); }} className="flex-1 py-2.5 rounded-xl text-white text-sm font-bold bg-primary-600 hover:bg-primary-600">외웠어요</button>
-                    <button onClick={() => { if (card.learned) setLearned(card.id, false); setRevealed(false); setQi(i => i + 1); }} className="flex-1 py-2.5 rounded-xl text-sm font-bold border border-line bg-paper text-neutral-600 hover:border-primary-400">아직</button>
+                    <button onClick={() => { if (!card.learned) setLearned(card.id, true); setRevealed(false); setQi(i => i + 1); }} className="flex-1 py-2.5 rounded-xl text-white text-caption font-bold bg-primary-600 hover:bg-primary-600">외웠어요</button>
+                    <button onClick={() => { if (card.learned) setLearned(card.id, false); setRevealed(false); setQi(i => i + 1); }} className="flex-1 py-2.5 rounded-xl text-caption font-bold border border-line bg-paper text-neutral-600 hover:border-primary-400">아직</button>
                   </div>
                 </>
               )}

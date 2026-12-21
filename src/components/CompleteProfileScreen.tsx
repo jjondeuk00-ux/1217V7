@@ -68,7 +68,7 @@ export function CompleteProfileScreen() {
         <RoleSelect value={role} onChange={(r) => { setRole(r); setError(''); }} />
 
         <p className="text-micro font-bold text-neutral-600 pt-1">닉네임</p>
-        {field(<User size={17} />, <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="ex. 김편입" maxLength={20} className={inputCls} />)}
+        {field(<User size={17} />, <input aria-label="닉네임" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="ex. 김편입" maxLength={20} className={inputCls} />)}
 
         {role === 'mentor' && (
           <div className="rounded-2xl bg-paper p-4"><MentorSchoolFields value={mentor} onChange={setMentor} /></div>
@@ -77,7 +77,7 @@ export function CompleteProfileScreen() {
         <p className="text-micro font-bold text-neutral-600 pt-1">
           {role === 'mentor' ? '스터디그룹 코드 (새로 만들기 · 선택)' : '스터디그룹 코드 (선택)'}
         </p>
-        {field(<Ticket size={17} />, <input type="text" value={groupCode} onChange={(e) => setGroupCode(e.target.value)} placeholder={role === 'mentor' ? '예: KIM2024' : '그룹장에게 받은 코드'} className={inputCls} />)}
+        {field(<Ticket size={17} />, <input aria-label={role === 'mentor' ? '멘토 그룹 코드' : '스터디그룹 코드'} type="text" value={groupCode} onChange={(e) => setGroupCode(e.target.value)} placeholder={role === 'mentor' ? '예: KIM2024' : '그룹장에게 받은 코드'} className={inputCls} />)}
         <p className="text-micro text-neutral-600 px-1 -mt-1">나중에 내 정보에서 추가해도 돼요.</p>
 
         {error && <p className="text-micro text-danger px-1">{error}</p>}

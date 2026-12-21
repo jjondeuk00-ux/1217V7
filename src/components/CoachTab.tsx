@@ -166,7 +166,7 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
       body: { source_type: 'note', source_id: note.id, history },
     });
     if (error || !data?.text) {
-      let msg = '코치 응답을 못 받았어. 잠시 후 다시 시도해.';
+      let msg = '코치 답변을 받지 못했어요. 잠시 후 다시 시도해 주세요.';
       try {
         const ctx = (error as { context?: Response })?.context;
         if (ctx && typeof ctx.json === 'function') { const j = await ctx.json(); if (j?.error) msg = j.error; }
@@ -235,7 +235,7 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
     try {
       const f = enhance ? await enhancePhoto(file).catch(() => file) : file;
       const { path, error } = await uploadNoteImage(f, profile.id);
-      if (error || !path) { setErr('사진 업로드에 실패했어. 다시 시도해.'); return; }
+      if (error || !path) { setErr('사진을 올리지 못했어요. 다시 시도해 주세요.'); return; }
       await sendAnswer({ image_url: path });
     } finally {
       setUploading(false);
@@ -308,11 +308,11 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
               {redoList.map(({ note: n, due_at }) => {
                 const due = Date.now() >= new Date(due_at).getTime();
                 return (
-                  <div key={n.id} className={`rounded-xl border p-3 ${accent === 'violet' ? 'border-primary-200 bg-[#faf9fd]' : 'border-primary-200 bg-primary-100'}`}>
+                  <div key={n.id} className={`rounded-xl border p-3 ${accent === 'violet' ? 'border-primary-200 bg-neutral-50' : 'border-primary-200 bg-primary-100'}`}>
                     <div className="flex items-center gap-2 mb-1">
                       <AreaBadge area={n.area} subject={n.subject} />
                       {n.topic && <span className="text-micro font-semibold text-primary-600">{n.topic}</span>}
-                      <span className={`text-micro font-bold px-1.5 py-0.5 rounded ${due ? 'bg-amber-100 text-amber-700' : 'bg-primary-100 text-neutral-500'}`}>{due ? '복습 필요' : '3일 뒤 알림'}</span>
+                      <span className={`text-micro font-bold px-1.5 py-0.5 rounded ${due ? 'bg-warning-soft text-warning' : 'bg-primary-100 text-neutral-500'}`}>{due ? '복습 필요' : '3일 뒤 알림'}</span>
                       <button
                         onClick={() => { setQueue([]); open(n); }}
                         className={`ml-auto inline-flex items-center gap-1 text-micro font-bold px-2.5 py-1 rounded-lg text-white ${accent === 'violet' ? 'bg-primary-600 hover:bg-primary-600' : 'bg-primary-600 hover:bg-primary-600'}`}
@@ -332,7 +332,7 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
         {dueList.length > 0 && (
           <button
             onClick={() => { setQueue(dueList); setQIdx(0); open(dueList[0]); }}
-            className={`w-full mb-3 flex items-center justify-center gap-2 py-3 rounded-2xl text-white text-sm font-bold transition-colors ${accent === 'violet' ? 'bg-primary-600 hover:bg-primary-600' : 'bg-primary-600 hover:bg-primary-600'}`}
+            className={`w-full mb-3 flex items-center justify-center gap-2 py-3 rounded-2xl text-white text-caption font-bold transition-colors ${accent === 'violet' ? 'bg-primary-600 hover:bg-primary-600' : 'bg-primary-600 hover:bg-primary-600'}`}
           >
             오늘 복습 시작 <span className="opacity-90">{dueList.length}개 · 순서대로 ▶</span>
           </button>
@@ -411,7 +411,7 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
 
       {/* 순서대로 복습 진행 */}
       {queue.length > 0 && (
-        <div className={`flex items-center justify-between gap-2 mb-2 px-3 py-2 rounded-xl ${accent === 'violet' ? 'bg-[#f4f1fa]' : 'bg-primary-100'}`}>
+        <div className={`flex items-center justify-between gap-2 mb-2 px-3 py-2 rounded-xl ${accent === 'violet' ? 'bg-neutral-100' : 'bg-primary-100'}`}>
           <span className="text-micro font-bold text-neutral-600">오늘 복습 {qIdx + 1} / {queue.length}</span>
           {qIdx + 1 < queue.length ? (
             <button
@@ -428,7 +428,7 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
       )}
 
       {/* 문제 원문 — 문제집처럼 지문·선지를 크게 보며 함께 풀어내려간다 */}
-      <div className={`rounded-xl border p-3.5 mb-3 ${accent === 'violet' ? 'border-primary-200 bg-[#faf9fd]' : 'border-primary-200 bg-primary-100'}`}>
+      <div className={`rounded-xl border p-3.5 mb-3 ${accent === 'violet' ? 'border-primary-200 bg-neutral-50' : 'border-primary-200 bg-primary-100'}`}>
         <p className="text-micro font-extrabold text-neutral-600 mb-1.5">📖 지금 푸는 문제</p>
         {sel.problem_text && (isMath
           ? <MathText text={sel.problem_text} className="text-body text-neutral-800" />
@@ -451,7 +451,7 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
               <div className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-body leading-relaxed ${m.role === 'coach' ? '' : ''} ${
                 m.role === 'student'
                   ? (accent === 'violet' ? 'bg-primary-600 text-white' : 'bg-primary-600 text-white')
-                  : (accent === 'violet' ? 'bg-[#f4f1fa] text-neutral-800' : 'bg-[#f1f4ef] text-neutral-800')
+                  : (accent === 'violet' ? 'bg-neutral-100 text-neutral-800' : 'bg-neutral-50 text-neutral-800')
               }`}>
                 {m.role === 'coach'
                   ? (<><span className={`block text-micro font-bold mb-0.5 ${accent === 'violet' ? 'text-primary-600' : 'text-primary-800'}`}>🧑‍🏫 코치</span>{isMath ? <MathText text={body} className="text-body" /> : <span className="whitespace-pre-wrap">{body}</span>}</>)
@@ -465,12 +465,12 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
         })}
         {(loading || booting || uploading) && (
           <div className="flex justify-start">
-            <div className={`rounded-2xl px-3.5 py-2 text-caption inline-flex items-center gap-1.5 ${accent === 'violet' ? 'bg-[#f4f1fa]' : 'bg-[#f1f4ef]'} text-neutral-500`}>
+            <div className={`rounded-2xl px-3.5 py-2 text-caption inline-flex items-center gap-1.5 ${accent === 'violet' ? 'bg-neutral-100' : 'bg-neutral-50'} text-neutral-500`}>
               <Loader2 size={13} className="animate-spin" /> {uploading ? '사진 올리는 중…' : '코치가 생각 중…'}
             </div>
           </div>
         )}
-        {err && <p className="text-micro text-red-500 text-center">{err}</p>}
+        {err && <p className="text-micro text-danger text-center">{err}</p>}
       </div>
 
       {/* 객관식 선택지 */}
@@ -482,7 +482,7 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
               onClick={() => sendAnswer({ text: o })}
               disabled={loading || uploading}
               className={`text-caption font-semibold rounded-xl border px-3 py-2 text-left transition-colors disabled:opacity-50 ${
-                accent === 'violet' ? 'border-primary-200 bg-[#f7f5fc] text-primary-600 hover:bg-[#efeafa]' : 'border-primary-200 bg-primary-100 text-primary-800 hover:bg-primary-100'
+                accent === 'violet' ? 'border-primary-200 bg-primary-50 text-primary-600 hover:bg-primary-100' : 'border-primary-200 bg-primary-100 text-primary-800 hover:bg-primary-100'
               }`}
             >{isMath ? <MathText text={`${'①②③④⑤⑥⑦⑧⑨'[i] || '•'} ${o}`} /> : `${'①②③④⑤⑥⑦⑧⑨'[i] || '•'} ${o}`}</button>
           ))}
@@ -504,7 +504,7 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
         </div>
       )}
       {isMath && showPalette && (
-        <div className="flex flex-wrap gap-1 mt-1.5 p-2 rounded-xl border border-line bg-[#faf9fd]">
+        <div className="flex flex-wrap gap-1 mt-1.5 p-2 rounded-xl border border-line bg-neutral-50">
           {MATH_SYMBOLS.map((s, i) => (
             <button key={i} onClick={() => insertSymbol(s)} className="min-w-8 h-8 px-2 rounded-lg border border-line bg-paper text-caption text-neutral-800 hover:border-primary-200 hover:bg-primary-100">
               {s.label}
@@ -515,15 +515,15 @@ export function CoachTab({ notes, subject, initialNote, onConsumeInitial }: {
 
       {/* 주관식 입력 */}
       <div className="flex items-end gap-1.5 mt-2">
-        <textarea
+        <textarea aria-label="코치에게 답하기"
           ref={taRef}
           rows={1}
           value={input}
           onChange={e => setInput(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendAnswer({ text: input }); } }}
-          placeholder={booting ? '코치를 기다리는 중…' : isMath ? '답·풀이를 적거나, 수식기호·촬영·손글씨로 답해' : options.length ? '위에서 고르거나, 직접 답을 적어도 돼' : '짧게 답해봐 (Enter로 전송)'}
+          onKeyDown={e => { if ((e.key === 'Enter' && !e.nativeEvent.isComposing) && !e.shiftKey) { e.preventDefault(); sendAnswer({ text: input }); } }}
+          placeholder={booting ? '코치를 기다리는 중…' : isMath ? '답과 풀이를 적거나, 수식 기호·촬영·손글씨로 답해 주세요' : options.length ? '위에서 고르거나 직접 답을 적어도 돼요' : '짧게 답해 보세요 (Enter로 보내기)'}
           disabled={loading || booting || uploading || msgs.length === 0}
-          className={`flex-1 border border-line rounded-xl px-3 py-2 text-sm text-neutral-800 outline-none resize-y bg-paper disabled:bg-primary-100 ${accent === 'violet' ? 'focus:border-primary-200' : 'focus:border-primary-500'}`}
+          className={`flex-1 border border-line rounded-xl px-3 py-2 text-caption text-neutral-800 outline-none resize-y bg-paper disabled:bg-primary-100 ${accent === 'violet' ? 'focus:border-primary-200' : 'focus:border-primary-500'}`}
         />
         <button
           onClick={() => sendAnswer({ text: input })}

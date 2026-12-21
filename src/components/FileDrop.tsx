@@ -76,7 +76,7 @@ export function AttachedFiles({ items, onRemove, className = '' }: {
         const img = /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(it.name);
         return (
           <div key={it.id} className="flex items-center gap-2.5 px-3.5 py-2.5">
-            <span className={`w-8 h-8 rounded-[9px] flex items-center justify-center shrink-0 ${pdf ? 'bg-[#fdecec] text-danger' : 'bg-primary-100 text-primary-600'}`}>{img ? <ImageIcon size={15} /> : <FileText size={15} />}</span>
+            <span className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${pdf ? 'bg-danger-soft text-danger' : 'bg-primary-100 text-primary-600'}`}>{img ? <ImageIcon size={15} /> : <FileText size={15} />}</span>
             <span className="min-w-0 flex-1">
               <span className="block text-caption font-bold text-neutral-800 truncate">{it.name}</span>
               <span className="flex items-center gap-1 text-micro font-bold text-success"><CheckCircle2 size={12} /> 첨부됐어요{it.size != null ? ` · ${sz(it.size)}` : ''}</span>

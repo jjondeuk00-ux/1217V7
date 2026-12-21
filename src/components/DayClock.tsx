@@ -122,7 +122,7 @@ export function DayClock() {
                   <span className="text-neutral-500">~</span>
                   <TimeField value={b.e} onChange={v => editBlock(idx, { e: v })} />
                   <input value={b.label} onChange={e => editBlock(idx, { label: e.target.value })} className="flex-1 min-w-[80px] border border-line rounded-md px-2 py-1 text-caption outline-none focus:border-primary-500" />
-                  <button onClick={() => removeBlock(idx)} className="text-neutral-500 hover:text-red-500 shrink-0"><Trash2 size={14} /></button>
+                  <button onClick={() => removeBlock(idx)} className="text-neutral-500 hover:text-danger shrink-0"><Trash2 size={14} /></button>
                 </div>
               ))}
             </div>
@@ -165,7 +165,7 @@ export function DayClock() {
           <TimeField value={ns} onChange={setNs} />
           <span className="text-neutral-500">~</span>
           <TimeField value={ne} onChange={setNe} />
-          <input value={nl} onChange={e => setNl(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addBlock(); }} placeholder="할 일 (예: 영어 독해)"
+          <input value={nl} onChange={e => setNl(e.target.value)} onKeyDown={e => { if ((e.key === 'Enter' && !e.nativeEvent.isComposing)) addBlock(); }} placeholder="할 일 (예: 영어 독해)"
             className="flex-1 min-w-[90px] border border-line rounded-lg px-2.5 py-1.5 text-caption outline-none focus:border-primary-500" />
           <button onClick={addBlock} className="px-3 py-1.5 rounded-lg bg-primary-600 text-white text-caption font-bold inline-flex items-center gap-1"><Plus size={14} /> 추가</button>
         </div>

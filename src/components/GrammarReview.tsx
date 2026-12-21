@@ -88,7 +88,7 @@ export function GrammarReview({ notes, count = 6, onDone, onBack, doneLabel = '�
     return (
       <div className="space-y-3">{title}
         <EmptyState title="아직 틀린 문법 문제가 없어요" desc="기출 채점이나 오답노트에서 문법 문제를 틀리면, 그 문제에 나온 개념을 요약해서 여기서 복습해요." />
-        {onDone && <PrimaryButton className="!rounded-card !py-[15px]" onClick={onDone}>{doneLabel}</PrimaryButton>}
+        {onDone && <PrimaryButton className="!rounded-card !min-h-action py-3.5" onClick={onDone}>{doneLabel}</PrimaryButton>}
       </div>
     );
   }
@@ -112,7 +112,7 @@ export function GrammarReview({ notes, count = 6, onDone, onBack, doneLabel = '�
         <div className="space-y-1.5">
           {cards.map((c, i) => <p key={i} className="text-caption text-neutral-800 px-1"><b className="text-primary-600">{c.title}</b> · {c.rule.split(/(?<=[.요다])\s/)[0]}</p>)}
         </div>
-        {onDone && <PrimaryButton className="!rounded-card !py-[15px]" onClick={onDone}>{doneLabel}</PrimaryButton>}
+        {onDone && <PrimaryButton className="!rounded-card !min-h-action py-3.5" onClick={onDone}>{doneLabel}</PrimaryButton>}
       </div>
     );
   }
@@ -124,11 +124,11 @@ export function GrammarReview({ notes, count = 6, onDone, onBack, doneLabel = '�
       {title}
       <ProgressBar value={pos + 1} total={order.length} />
       <Card>
-        <span className="inline-block text-micro font-bold text-primary-600 bg-primary-100 rounded-[8px] px-2 py-[3px]">{c.title}</span>
+        <span className="inline-block text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-1">{c.title}</span>
         <p className="text-section text-neutral-900 leading-relaxed mt-2.5">{c.rule}</p>
         {(c.wrong || c.right) && (
           <div className="mt-3 rounded-control bg-neutral-100 px-3.5 py-3 space-y-1.5">
-            {c.wrong && <p className="text-body leading-relaxed"><span className="font-bold text-danger mr-1.5">×</span><span className="text-neutral-600 line-through decoration-[#d65454]/60">{c.wrong}</span></p>}
+            {c.wrong && <p className="text-body leading-relaxed"><span className="font-bold text-danger mr-1.5">×</span><span className="text-neutral-600 line-through decoration-danger/60">{c.wrong}</span></p>}
             {c.right && <p className="text-body leading-relaxed"><span className="font-bold text-success mr-1.5">○</span><span className="text-neutral-900">{c.right}</span></p>}
           </div>
         )}
@@ -148,8 +148,8 @@ export function GrammarReview({ notes, count = 6, onDone, onBack, doneLabel = '�
         </div>
       )}
       <div className="flex gap-2">
-        <button onClick={later} className="flex-1 py-[15px] rounded-card bg-primary-100 text-primary-800 text-section font-bold">{again.has(order[pos]) ? '넘어가기' : '다시 볼래요'}</button>
-        <button onClick={ok} className="flex-[1.4] py-[15px] rounded-card bg-primary-600 text-white text-section font-bold">{pos + 1 >= order.length ? '알겠어요 · 마치기' : '알겠어요'}</button>
+        <button onClick={later} className="flex-1 min-h-action py-3.5 rounded-card bg-primary-100 text-primary-800 text-section font-bold">{again.has(order[pos]) ? '넘어가기' : '다시 볼래요'}</button>
+        <button onClick={ok} className="flex-[1.4] min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold">{pos + 1 >= order.length ? '알겠어요 · 마치기' : '알겠어요'}</button>
       </div>
     </div>
   );

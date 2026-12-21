@@ -79,7 +79,7 @@ const CAT_CLS: Record<string, string> = {
 const catCls = (c: string) => CAT_CLS[c] || 'bg-primary-100 text-primary-600';
 const chipCls = (on: boolean) => `shrink-0 text-caption font-bold px-3.5 py-1.5 rounded-full ${on ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`;
 const fieldCls = 'w-full rounded-control bg-neutral-100 px-3.5 py-3 text-body text-neutral-900 outline-none border border-transparent focus:border-primary-400';
-const mainBtn = 'w-full py-[15px] rounded-card bg-primary-600 text-white text-section font-bold';
+const mainBtn = 'w-full min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold';
 
 function BackBar({ label, onBack, right }: { label: string; onBack: () => void; right?: ReactNode }) {
   return <SubHeader title={label} onBack={onBack} right={right} className="mt-1 mb-3" />;
@@ -90,7 +90,7 @@ function Segment({ value, onChange }: { value: Kind; onChange: (k: Kind) => void
     <div className="flex rounded-control bg-primary-200 p-1 mb-3">
       {([['together', '멘티 커뮤니티'], ['lounge', '멘토 커뮤니티']] as [Kind, string][]).map(([k, l]) => (
         <button key={k} onClick={() => onChange(k)}
-          className={`flex-1 py-2 rounded-[11px] text-body font-bold ${value === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{l}</button>
+          className={`flex-1 py-2 rounded-control text-body font-bold ${value === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{l}</button>
       ))}
     </div>
   );
@@ -109,7 +109,7 @@ function useCommunityPosts(kind: Kind, school: string, enabled: boolean) {
       .eq('board_type', kind === 'together' ? 'community' : 'lounge')
       .order('created_at', { ascending: false })
       .limit(100);
-    if (kind === 'together') q = q.eq('source', school);
+    if (kind === 'together' && school) q = q.eq('source', school); // 학교가 비어 있으면(멘토 '전체 학교') 모든 학교 글
     const { data, error } = await q;
     const rows = error ? [] : ((data || []) as CPost[]);
     setPosts(rows);
@@ -143,7 +143,7 @@ function useMemberCount(kind: Kind, school: string) {
 
 function RecruitBadge({ status }: { status?: 'open' | 'closed' | null }) {
   if (!status) return null;
-  return <span className={`inline-block text-micro font-bold px-2 py-[3px] rounded-[8px] ${status === 'open' ? 'bg-success-soft text-success' : 'bg-[#eeeaf3] text-neutral-500'}`}>{status === 'open' ? '모집 중' : '모집 마감'}</span>;
+  return <span className={`inline-block text-micro font-bold px-2 py-1 rounded-lg ${status === 'open' ? 'bg-success-soft text-success' : 'bg-neutral-200 text-neutral-500'}`}>{status === 'open' ? '모집 중' : '모집 마감'}</span>;
 }
 
 export function Community({ open }: { open?: { kind: Kind; nonce: number } | null } = {}) {
@@ -167,9 +167,13 @@ export function Community({ open }: { open?: { kind: Kind; nonce: number } | nul
   }, [uid]);
   useEffect(() => { scrollAppTop(); }, [openId, writing, seg]);
 
-  const school = entry ? normalizeSchool(entry.school) : '';
+  // 멘토(합격자)는 입장 화면 없이 바로 들어가요. 합격 학교가 있으면 그 학교, 없으면 전체 학교 글을 보여 줘요.
+  const mentorEntry = useMemo<Entry | null>(() => (isMentor ? { school: normalizeSchool(profile?.school || ''), dept: '', interests: [] } : null), [isMentor, profile?.school]);
+  const cur = entry ?? mentorEntry;
+  const school = cur ? normalizeSchool(cur.school) : '';
+  const allSchools = isMentor && !!cur && !school;
   const canLounge = isMentor || isOperator; // 멘토 커뮤니티: 멘토 + 운영진
-  const enabled = seg === 'together' ? !!school : canLounge;
+  const enabled = seg === 'together' ? (!!school || allSchools) : canLounge;
   const { posts, stats, loading, reload } = useCommunityPosts(seg, school, enabled);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   useEffect(() => { if (uid && !openId) myBookmarkIds(uid, 'post').then(ids => setSavedIds(new Set(ids))); }, [uid, openId]);
@@ -180,7 +184,7 @@ export function Community({ open }: { open?: { kind: Kind; nonce: number } | nul
   // ── 게시글 상세 ──
   const opened = openId ? visible.find(p => p.id === openId) : null;
   if (opened) {
-    return <PostDetail kind={seg} post={opened} schoolLabel={seg === 'together' ? school : ''} commentCount={stats[opened.id]?.comments ?? 0}
+    return <PostDetail kind={seg} post={opened} schoolLabel={seg === 'together' ? (school || opened.source) : ''} commentCount={stats[opened.id]?.comments ?? 0}
       onBack={() => { setOpenId(null); reload(); }} onRemoved={() => { setOpenId(null); reload(); }} />;
   }
   // ── 글쓰기 ──
@@ -193,10 +197,10 @@ export function Community({ open }: { open?: { kind: Kind; nonce: number } | nul
     <div>
       <Segment value={seg} onChange={switchSeg} />
       {seg === 'together' ? (
-        !entry || editEntry ? (
-          <EntryForm initial={entry} onDone={(e) => { saveEntry(uid, e); setEntry(e); setEditEntry(false); }} onCancel={entry ? () => setEditEntry(false) : undefined} />
+        !cur || editEntry ? (
+          <EntryForm initial={cur} onDone={(e) => { saveEntry(uid, e); setEntry(e); setEditEntry(false); }} onCancel={cur ? () => setEditEntry(false) : undefined} />
         ) : (
-          <TogetherList school={school} dept={entry.dept} interests={entry.interests} posts={visible} stats={stats} loading={loading} savedIds={savedIds}
+          <TogetherList school={school} dept={cur.dept} interests={cur.interests} allSchools={allSchools} posts={visible} stats={stats} loading={loading} savedIds={savedIds}
             onOpen={setOpenId} onWrite={() => setWriting(true)} onChangeSchool={() => setEditEntry(true)} />
         )
       ) : canLounge ? (
@@ -218,23 +222,25 @@ function EntryForm({ initial, onDone, onCancel }: { initial: Entry | null; onDon
     const extra = isMentor && profile?.school ? [normalizeSchool(profile.school)] : [];
     return [...new Set([...targets, ...extra].filter(Boolean))];
   }, [targets, isMentor, profile?.school]);
-  const [school, setSchool] = useState(initial?.school || targets[0] || '');
+  const [school, setSchool] = useState(initial ? initial.school : (targets[0] || ''));
   const [dept, setDept] = useState(initial?.dept || splitList(profile?.target_dept)[0] || '');
   const [interests, setInterests] = useState<string[]>(initial?.interests || []);
-  const [agreed, setAgreed] = useState(!!initial);
+  const [agreed, setAgreed] = useState(!!initial || isMentor);
   const toggle = (c: string) => setInterests(v => v.includes(c) ? v.filter(x => x !== c) : [...v, c]);
-  const ok = !!normalizeSchool(school) && agreed;
+  // 멘토는 학교를 비워 두면 전체 학교 글을 봐요. 약속 체크도 따로 받지 않아요(합격 인증 회원).
+  const ok = isMentor || (!!normalizeSchool(school) && agreed);
   return (
     <div className="pb-4">
       {onCancel && <BackBar label="커뮤니티" onBack={onCancel} />}
-      <p className="text-caption font-bold text-neutral-600 mt-2 mb-2">목표 학교 · 학과</p>
-      {suggestions.length > (school ? 1 : 0) && (
+      <p className="text-caption font-bold text-neutral-600 mt-2 mb-2">{isMentor ? '볼 학교 · 학과' : '목표 학교 · 학과'}</p>
+      {(isMentor || suggestions.length > (school ? 1 : 0)) && (
         <div className="flex gap-1.5 flex-wrap mb-2">
+          {isMentor && <button onClick={() => setSchool('')} className={chipCls(!normalizeSchool(school))}>전체 학교</button>}
           {suggestions.map(s => <button key={s} onClick={() => setSchool(s)} className={chipCls(normalizeSchool(school) === s)}>{s}</button>)}
         </div>
       )}
-      <input value={school} onChange={e => setSchool(e.target.value)} placeholder="학교 (예: 한양대)" className={fieldCls} />
-      <input value={dept} onChange={e => setDept(e.target.value)} placeholder="학과 (선택)" className={`${fieldCls} mt-2`} />
+      <input aria-label={isMentor ? '볼 학교' : '목표 학교'} value={school} onChange={e => setSchool(e.target.value)} placeholder={isMentor ? '학교 (비워 두면 전체 학교)' : '학교 (예: 한양대)'} className={fieldCls} />
+      <input aria-label="목표 학과" value={dept} onChange={e => setDept(e.target.value)} placeholder="학과 (선택)" className={`${fieldCls} mt-2`} />
 
       <p className="text-section font-bold text-neutral-900 mt-5 mb-2">관심 있는 글</p>
       <div className="flex gap-2 flex-wrap">
@@ -248,10 +254,12 @@ function EntryForm({ initial, onDone, onCancel }: { initial: Entry | null; onDon
         <p className="text-body font-bold text-neutral-800">커뮤니티 약속</p>
         {RULES.map(r => <p key={r} className="text-caption text-neutral-600 mt-1">· {r}</p>)}
       </div>
-      <button onClick={() => setAgreed(v => !v)} className="w-full mt-3 flex items-center gap-2.5 rounded-card bg-paper px-4 py-3.5 text-left">
-        <span className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${agreed ? 'bg-primary-600' : 'border-[1.6px] border-[#ddd5ec]'}`}>{agreed && <Check size={14} className="text-white" strokeWidth={3} />}</span>
-        <span className="text-body font-bold text-neutral-800">약속을 지킬게요</span>
-      </button>
+      {!isMentor && (
+        <button onClick={() => setAgreed(v => !v)} className="w-full mt-3 flex items-center gap-2.5 rounded-card bg-paper px-4 py-3.5 text-left">
+          <span className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${agreed ? 'bg-primary-600' : 'border-[1.6px] border-primary-200'}`}>{agreed && <Check size={14} className="text-white" strokeWidth={3} />}</span>
+          <span className="text-body font-bold text-neutral-800">약속을 지킬게요</span>
+        </button>
+      )}
       <button disabled={!ok} onClick={() => onDone({ school: normalizeSchool(school), dept: dept.trim(), interests })} className={`${mainBtn} mt-5 disabled:opacity-40`}>
         커뮤니티 입장하기
       </button>
@@ -273,15 +281,15 @@ function Meta({ p, s }: { p: CPost; s?: Stat }) {
 
 function WriteBtn({ onClick }: { onClick: () => void }) {
   return (
-    <button onClick={onClick} className="shrink-0 inline-flex items-center gap-1 text-caption font-bold px-3 py-1.5 rounded-[12px] bg-primary-600 text-white">
+    <button onClick={onClick} className="shrink-0 inline-flex items-center gap-1 text-caption font-bold px-3 py-1.5 rounded-control bg-primary-600 text-white">
       <PenLine size={14} /> 글쓰기
     </button>
   );
 }
 
 // WF 커뮤니티 · 함께 (준비생 + 합격자)
-function TogetherList({ school, dept, interests, posts, stats, loading, savedIds, onOpen, onWrite, onChangeSchool }: {
-  school: string; dept: string; interests: string[]; posts: CPost[]; stats: Record<string, Stat>; loading: boolean; savedIds: Set<string>;
+function TogetherList({ school, dept, interests, allSchools, posts, stats, loading, savedIds, onOpen, onWrite, onChangeSchool }: {
+  school: string; dept: string; interests: string[]; allSchools?: boolean; posts: CPost[]; stats: Record<string, Stat>; loading: boolean; savedIds: Set<string>;
   onOpen: (id: string) => void; onWrite: () => void; onChangeSchool: () => void;
 }) {
   const [cat, setCat] = useState<string>('all');
@@ -293,10 +301,10 @@ function TogetherList({ school, dept, interests, posts, stats, loading, savedIds
     <div>
       <div className="flex items-center justify-between gap-2 px-1 py-1">
         <div className="min-w-0">
-          <p className="text-body font-bold text-neutral-800 truncate">{school}{dept ? ` ${dept}` : ''} · 멘티 커뮤니티</p>
-          {memberN !== null && <p className="text-micro text-neutral-500 mt-0.5">멤버 {memberN.toLocaleString()}명</p>}
+          <p className="text-body font-bold text-neutral-800 truncate">{allSchools ? '전체 학교' : `${school}${dept ? ` ${dept}` : ''}`} · 멘티 커뮤니티</p>
+          {!allSchools && memberN !== null && <p className="text-micro text-neutral-500 mt-0.5">멤버 {memberN.toLocaleString()}명</p>}
         </div>
-        <button onClick={onChangeSchool} className="shrink-0 text-caption font-bold text-primary-600">학교 바꾸기</button>
+        <button onClick={onChangeSchool} className="shrink-0 text-caption font-bold text-primary-600 py-2">{allSchools ? '학교 고르기' : '학교 바꾸기'}</button>
       </div>
       <div className="flex items-center gap-2 mt-3">
         <div className="flex gap-1.5 overflow-x-auto pb-0.5 flex-1 min-w-0">
@@ -307,12 +315,13 @@ function TogetherList({ school, dept, interests, posts, stats, loading, savedIds
       {loading ? (
         <LoadingCards />
       ) : list.length === 0 ? (
-        <EmptyState title={cat === SAVED ? '저장한 글이 없어요' : '아직 올라온 글이 없어요'} desc={cat === SAVED ? '글에서 저장을 누르면 여기에 모여요.' : `${school} 준비생과 합격 선배가 함께 쓰는 곳이에요. 첫 글을 올려 보세요.`} />
+        <EmptyState title={cat === SAVED ? '저장한 글이 없어요' : '아직 올라온 글이 없어요'} desc={cat === SAVED ? '글에서 저장을 누르면 여기에 모여요.' : `${allSchools ? '' : `${school} `}준비생과 합격 선배가 함께 쓰는 곳이에요. 첫 글을 올려 보세요.`} />
       ) : (
         <div className="rounded-card bg-paper mt-3 overflow-hidden">
           {list.map((p, i) => (
-            <button key={p.id} onClick={() => onOpen(p.id)} className={`block w-full text-left px-[18px] py-4 ${i < list.length - 1 ? 'border-b border-line' : ''}`}>
-              <span className={`inline-block text-micro font-bold px-2 py-[3px] rounded-[8px] ${catCls(p.topic)}`}>{p.topic || '자유'}</span>
+            <button key={p.id} onClick={() => onOpen(p.id)} className={`block w-full text-left px-4 py-4 ${i < list.length - 1 ? 'border-b border-line' : ''}`}>
+              <span className={`inline-block text-micro font-bold px-2 py-1 rounded-lg ${catCls(p.topic)}`}>{p.topic || '자유'}</span>
+              {allSchools && p.source && <span className="ml-1.5 text-micro font-bold text-neutral-500">{p.source}</span>}
               <p className="text-section font-bold text-neutral-900 mt-2 leading-snug line-clamp-2">{splitBody(p.body).title}</p>
               <Meta p={p} s={stats[p.id]} />
             </button>
@@ -362,12 +371,12 @@ function LoungeList({ posts, stats, loading, savedIds, onOpen, onWrite }: {
             const notice = p.topic === '공지사항';
             const meta = [notice ? '' : p.topic, `${p.author_name || '탈퇴한 회원'}${p.source ? ` (${p.source})` : ''}`, s?.likes ? `좋아요 ${s.likes}` : '', s?.comments ? `댓글 ${s.comments}` : '', ago(p.created_at)];
             return (
-              <button key={p.id} onClick={() => onOpen(p.id)} className="flex items-start gap-2 w-full text-left px-[18px] py-3.5">
+              <button key={p.id} onClick={() => onOpen(p.id)} className="flex items-start gap-2 w-full text-left px-4 py-3.5">
                 <span className="flex-1 min-w-0">
                   <span className="block text-section font-bold text-neutral-900 truncate">{notice ? `[공지] ${title}` : title}</span>
                   <span className="block text-caption text-neutral-600 mt-0.5 truncate">{meta.filter(Boolean).join(' · ')}</span>
                 </span>
-                {notice && <span className="shrink-0 text-micro font-bold px-2 py-[3px] rounded-[8px] bg-primary-100 text-primary-600">공지</span>}
+                {notice && <span className="shrink-0 text-micro font-bold px-2 py-1 rounded-lg bg-primary-100 text-primary-600">공지</span>}
               </button>
             );
           })}
@@ -383,7 +392,7 @@ function LoungeLocked({ onGoTogether }: { onGoTogether: () => void }) {
   return (
     <div>
       <div className="rounded-card bg-paper px-4 py-10">
-        <span className="w-10 h-10 rounded-[12px] bg-primary-100 text-primary-600 flex items-center justify-center"><Lock size={20} strokeWidth={1.8} /></span>
+        <span className="w-10 h-10 rounded-control bg-primary-100 text-primary-600 flex items-center justify-center"><Lock size={20} strokeWidth={1.8} /></span>
         <p className="text-section font-bold text-neutral-900 mt-3">합격·재학 인증 회원만 들어갈 수 있어요</p>
         <p className="text-caption text-neutral-600 mt-1">합격자들끼리 상담 노하우·자료 제작·학교 생활을 나누는 곳이에요.</p>
       </div>
@@ -404,12 +413,16 @@ function WriteForm({ kind, school, isOperator, onCancel, onDone }: { kind: Kind;
   const isMentor = profile?.role === 'mentor';
   const cats: string[] = kind === 'together' ? [...TOGETHER_CATS] : LOUNGE_CATS.filter(c => c !== '공지사항' || isOperator);
   const [topic, setTopic] = useState<string>(cats[0]);
+  // 멘토가 전체 학교에서 글을 쓰면 올릴 학교를 여기서 적어요
+  const [sch, setSch] = useState(school || normalizeSchool(profile?.school || ''));
+  const target = kind === 'together' ? (school || normalizeSchool(sch)) : '';
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
   async function submit() {
     if (!profile || saving) return;
+    if (kind === 'together' && !target) { setMsg('어느 학교 커뮤니티에 올릴지 적어 주세요.'); return; }
     if (!title.trim()) { setMsg('제목을 입력해 주세요.'); return; }
     if (!body.trim()) { setMsg('내용을 입력해 주세요.'); return; }
     setSaving(true); setMsg('');
@@ -418,7 +431,7 @@ function WriteForm({ kind, school, isOperator, onCancel, onDone }: { kind: Kind;
       board_type: kind === 'together' ? 'community' : 'lounge',
       topic,
       area: isMentor ? '합격 선배' : '준비생',
-      source: kind === 'together' ? school : [profile.school, profile.department].filter(Boolean).join(' '),
+      source: kind === 'together' ? target : [profile.school, profile.department].filter(Boolean).join(' '),
       body: `${title.trim().replace(/\n/g, ' ')}\n${body.trim()}`,
       author_name: profile.name,
     });
@@ -429,13 +442,16 @@ function WriteForm({ kind, school, isOperator, onCancel, onDone }: { kind: Kind;
   return (
     <div>
       <BackBar label="글쓰기" onBack={onCancel} />
-      <p className="text-caption text-neutral-600 -mt-1 mb-3">{kind === 'together' ? `${school} 멘티 커뮤니티에 올라가요` : '멘토 커뮤니티에 올라가요'}</p>
+      <p className="text-caption text-neutral-600 -mt-1 mb-3">{kind === 'together' ? (target ? `${target} 멘티 커뮤니티에 올라가요` : '올릴 학교를 적어 주세요') : '멘토 커뮤니티에 올라가요'}</p>
+      {kind === 'together' && !school && (
+        <input value={sch} onChange={e => setSch(e.target.value)} placeholder="학교 (예: 한양대)" aria-label="올릴 학교" className={`${fieldCls} mb-4`} />
+      )}
       <p className="text-caption font-bold text-neutral-600 mb-2">말머리</p>
       <div className="flex gap-2 flex-wrap mb-4">
         {cats.map(c => <button key={c} onClick={() => setTopic(c)} className={chipCls(topic === c)}>{c}</button>)}
       </div>
-      <input value={title} onChange={e => setTitle(e.target.value)} maxLength={80} placeholder="제목" className={fieldCls} />
-      <textarea value={body} onChange={e => setBody(e.target.value)} rows={8} placeholder="내용을 적어 주세요" className={`${fieldCls} mt-2 resize-y`} />
+      <input aria-label="제목" value={title} onChange={e => setTitle(e.target.value)} maxLength={80} placeholder="제목" className={fieldCls} />
+      <textarea aria-label="내용" value={body} onChange={e => setBody(e.target.value)} rows={8} placeholder="내용을 적어 주세요" className={`${fieldCls} mt-2 resize-y`} />
       <div className="rounded-card bg-paper p-4 mt-3">
         {RULES.map(r => <p key={r} className="text-caption text-neutral-600">· {r}</p>)}
       </div>
@@ -524,8 +540,8 @@ function PostDetail({ kind, post, schoolLabel, commentCount, onBack, onRemoved }
         <p className="text-caption font-bold text-primary-600">{[post.topic, kind === 'together' ? schoolLabel : '멘토 커뮤니티'].filter(Boolean).join(' · ')}</p>
         {editing ? (
           <div className="mt-2">
-            <input value={eTitle} onChange={e => setETitle(e.target.value)} maxLength={80} className={editCls} />
-            <textarea value={eBody} onChange={e => setEBody(e.target.value)} rows={6} className={`${editCls} mt-2 resize-y`} />
+            <input aria-label="제목 수정" value={eTitle} onChange={e => setETitle(e.target.value)} maxLength={80} className={editCls} />
+            <textarea aria-label="내용 수정" value={eBody} onChange={e => setEBody(e.target.value)} rows={6} className={`${editCls} mt-2 resize-y`} />
             <div className="flex gap-3 mt-1.5">
               <button onClick={saveEdit} className="text-caption font-bold text-primary-600">저장</button>
               <button onClick={() => setEditing(false)} className="text-caption text-neutral-600">취소</button>
@@ -541,7 +557,7 @@ function PostDetail({ kind, post, schoolLabel, commentCount, onBack, onRemoved }
         <div className="flex items-center gap-3 mt-3">
           <Reactions targetType="board_post" targetId={post.id} />
           <button onClick={toggleSave} aria-pressed={saved} className={`inline-flex items-center gap-1 text-caption font-bold ${saved ? 'text-primary-600' : 'text-neutral-600'}`}>
-            <Bookmark size={16} className={saved ? 'fill-[#734db8]' : ''} /> 저장 {saveN}
+            <Bookmark size={16} className={saved ? 'fill-primary-600' : ''} /> 저장 {saveN}
           </button>
           <span className="text-micro text-neutral-600">댓글 {commentCount}</span>
           {post.topic === '스터디' && <RecruitBadge status={recruit} />}
@@ -562,7 +578,7 @@ function PostDetail({ kind, post, schoolLabel, commentCount, onBack, onRemoved }
           <p className="text-body font-bold text-neutral-800 px-0.5">이 선배의 노하우가 궁금하다면?</p>
           {items.map(it => (
             <button key={it.id} type="button" onClick={() => { try { sessionStorage.setItem('kkojib:openItem', it.id); } catch { /* ignore */ } window.dispatchEvent(new CustomEvent('kkojib:go', { detail: { to: 'market', itemId: it.id } })); }} className="w-full text-left flex items-center gap-3 rounded-card bg-paper p-3.5 mt-2.5">
-              <span className="w-10 h-10 rounded-[12px] bg-primary-100 flex items-center justify-center text-micro font-bold text-primary-600 shrink-0">자료</span>
+              <span className="w-10 h-10 rounded-control bg-primary-100 flex items-center justify-center text-micro font-bold text-primary-600 shrink-0">자료</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-body font-bold text-neutral-900 truncate">{it.title}</span>
                 <span className="block text-micro text-neutral-600 truncate">{[it.category, it.school].filter(Boolean).join(' · ')}</span>

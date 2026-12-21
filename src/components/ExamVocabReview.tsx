@@ -58,7 +58,7 @@ export function ExamVocabReview({ prog, onUpdate }: { prog: Map<string, Progress
             </>
           )}
         </button>
-        <button onClick={() => speak(cur.word)} className="inline-flex items-center gap-1 text-micro font-bold rounded-[10px] px-2.5 py-1.5 bg-paper text-primary-600"><Volume2 size={14} /> 발음 듣기</button>
+        <button onClick={() => speak(cur.word)} className="inline-flex items-center gap-1 text-micro font-bold rounded-control px-2.5 py-1.5 bg-paper text-primary-600"><Volume2 size={14} /> 발음 듣기</button>
         <div className="flex gap-2">
           <button disabled={saving} onClick={() => grade(false)} className="flex-1 py-3 rounded-2xl bg-danger-soft text-danger text-body font-bold inline-flex items-center justify-center gap-1 disabled:opacity-50"><X size={15} /> 아직 (내일 다시)</button>
           <button disabled={saving} onClick={() => grade(true)} className="flex-1 py-3 rounded-2xl bg-primary-600 text-white text-body font-bold inline-flex items-center justify-center gap-1 disabled:opacity-50"><Check size={15} /> 외웠어요 ({SRS_STEPS[Math.min(cur.stage + 1, SRS_STEPS.length - 1)]}일 뒤)</button>
@@ -68,7 +68,7 @@ export function ExamVocabReview({ prog, onUpdate }: { prog: Map<string, Progress
   }
 
   return (
-    <div className="rounded-card p-[18px] bg-primary-600 text-white">
+    <div className="rounded-card p-card bg-primary-600 text-white">
       <div className="flex items-end justify-between">
         <div>
           <p className="text-micro opacity-90">오늘 복습할 기출단어</p>

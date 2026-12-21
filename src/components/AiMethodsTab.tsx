@@ -58,14 +58,14 @@ export function AiMethodsTab() {
     const t = title.trim();
     const c = content.trim();
     if (!t) { setErr('제목을 입력해 주세요.'); return; }
-    if (!c) { setErr('내용을 입력해줘.'); return; }
+    if (!c) { setErr('내용을 입력해 주세요.'); return; }
     setSaving(true); setErr('');
     const { data, error } = await supabase.functions.invoke('save-method', {
       body: { subject, area, title: t, content: c },
     });
     setSaving(false);
     if (error || !data?.ok) {
-      let msg = '저장에 실패했어.';
+      let msg = '저장하지 못했어요.';
       try {
         const ctx = (error as { context?: Response })?.context;
         if (ctx && typeof ctx.json === 'function') { const j = await ctx.json(); if (j?.error) msg = j.error; }
@@ -78,7 +78,7 @@ export function AiMethodsTab() {
   }
 
   async function remove(id: string) {
-    if (!confirm('이 학습자료를 삭제할까?')) return;
+    if (!confirm('이 학습자료를 삭제할까요?')) return;
     await supabase.from('ai_methods').delete().eq('id', id);
     load();
   }
@@ -95,7 +95,7 @@ export function AiMethodsTab() {
           <button
             key={s}
             onClick={() => setSubject(s)}
-            className={`flex-1 text-sm font-bold py-2 rounded-xl border transition-colors ${
+            className={`flex-1 text-caption font-bold py-2 rounded-xl border transition-colors ${
               subject === s
                 ? (s === 'math' ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-primary-100 text-primary-800 border-primary-200')
                 : 'bg-paper text-neutral-600 border-line'
@@ -109,24 +109,24 @@ export function AiMethodsTab() {
       {!adding ? (
         <button
           onClick={() => setAdding(true)}
-          className="w-full mb-3 flex items-center justify-center gap-1.5 rounded-xl border border-line bg-paper py-2.5 text-sm font-bold text-neutral-600 hover:border-primary-500 transition-colors"
+          className="w-full mb-3 flex items-center justify-center gap-1.5 rounded-xl border border-line bg-paper py-2.5 text-caption font-bold text-neutral-600 hover:border-primary-500 transition-colors"
         >
           <Plus size={15} /> 학습법·메커니즘 추가
         </button>
       ) : (
         <div className="border border-line rounded-xl p-3 mb-3 bg-primary-100">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-neutral-600">새 학습자료</span>
+            <span className="text-micro font-bold text-neutral-600">새 학습자료</span>
             <button onClick={() => { setAdding(false); setErr(''); }} className="text-neutral-500 hover:text-neutral-600">
               <X size={15} />
             </button>
           </div>
-          <input
+          <input aria-label="학습자료 제목"
             type="text"
             value={title}
             onChange={e => setTitle(e.target.value)}
             placeholder="제목 (예: 빈칸추론 논리흐름 잡는 법)"
-            className="w-full border border-line rounded-lg px-3 py-2 text-sm outline-none focus:border-primary-500 bg-paper mb-2"
+            className="w-full border border-line rounded-lg px-3 py-2 text-caption outline-none focus:border-primary-500 bg-paper mb-2"
           />
           <div className="flex gap-1.5 flex-wrap mb-2">
             {(subject === 'english' ? AREAS : MATH_UNIT_NAMES).map(a => (
@@ -134,7 +134,7 @@ export function AiMethodsTab() {
                 key={a}
                 type="button"
                 onClick={() => setArea(v => (v === a ? '' : a))}
-                className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors ${
+                className={`text-micro font-semibold px-3 py-1.5 rounded-full border transition-colors ${
                   area === a
                     ? (subject === 'math' ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-primary-100 text-primary-800 border-primary-200')
                     : 'bg-paper text-neutral-600 border-line'
@@ -144,18 +144,18 @@ export function AiMethodsTab() {
               </button>
             ))}
           </div>
-          <textarea
+          <textarea aria-label="학습자료 내용"
             value={content}
             onChange={e => setContent(e.target.value)}
             rows={6}
-            placeholder="긁어온 학습법·풀이 메커니즘을 그대로 붙여넣어."
-            className="w-full border border-line rounded-lg px-3 py-2 text-sm outline-none focus:border-primary-500 resize-y bg-paper"
+            placeholder="가져온 학습법이나 풀이 방법을 그대로 붙여 넣어 주세요."
+            className="w-full border border-line rounded-lg px-3 py-2 text-caption outline-none focus:border-primary-500 resize-y bg-paper"
           />
-          {err && <p className="text-micro text-red-500 mt-1.5">{err}</p>}
+          {err && <p className="text-micro text-danger mt-1.5">{err}</p>}
           <button
             onClick={submit}
             disabled={saving}
-            className="mt-2 w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-600 text-white text-sm font-bold transition-colors disabled:opacity-60"
+            className="mt-2 w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-600 text-white text-caption font-bold transition-colors disabled:opacity-60"
           >
             {saving ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
             {saving ? '저장 중…' : '저장'}
@@ -170,7 +170,7 @@ export function AiMethodsTab() {
       ) : (
         <div className="space-y-1.5">
           {filtered.map(m => (
-            <div key={m.id} className="rounded-lg px-3 py-2 text-sm bg-primary-100 border border-line">
+            <div key={m.id} className="rounded-lg px-3 py-2 text-caption bg-primary-100 border border-line">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-caption font-bold text-neutral-800 flex items-center gap-1 min-w-0">
                   <BookOpen size={12} className="shrink-0 text-neutral-500" />
@@ -180,7 +180,7 @@ export function AiMethodsTab() {
                   {m.area && <span className="text-micro bg-paper border border-line rounded-full px-2 py-0.5 text-neutral-600">{m.area}</span>}
                   <span className="text-micro text-neutral-500">{fmt(m.created_at)}</span>
                   {m.added_by === myId && (
-                    <button onClick={() => remove(m.id)} className="text-red-400 hover:text-red-600" aria-label="삭제">
+                    <button onClick={() => remove(m.id)} className="text-danger hover:text-danger" aria-label="삭제">
                       <Trash2 size={13} />
                     </button>
                   )}

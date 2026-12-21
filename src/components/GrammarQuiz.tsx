@@ -233,7 +233,7 @@ export function GrammarQuiz({ onClose, onGoNote }: { onClose: (changed: boolean)
   if (loading) return shell(<>
     <TopBar step={1} />
     <div className="flex-1 flex flex-col items-center justify-center gap-2 text-neutral-600">
-      <Loader2 className="animate-spin text-[#b9a3e8]" size={26} />
+      <Loader2 className="animate-spin text-primary-400" size={26} />
       <p className="text-body font-medium">오늘의 문제를 만들고 있어요</p>
     </div>
   </>);
@@ -242,7 +242,7 @@ export function GrammarQuiz({ onClose, onGoNote }: { onClose: (changed: boolean)
     <TopBar step={1} />
     <div className="flex-1 flex flex-col items-center justify-center gap-4 px-8 text-center">
       <p className="text-section font-bold text-neutral-800">{err || '오늘의 문제가 아직 없어요'}</p>
-      <button onClick={() => load(true)} className="inline-flex items-center gap-1.5 px-5 py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold"><RotateCcw size={16} /> 다시 시도</button>
+      <button onClick={() => load(true)} className="inline-flex items-center gap-1.5 px-5 min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold"><RotateCcw size={16} /> 다시 시도</button>
     </div>
   </>);
 
@@ -253,7 +253,7 @@ export function GrammarQuiz({ onClose, onGoNote }: { onClose: (changed: boolean)
       <div className="text-center pt-2 pb-5">
         <p className="text-body text-neutral-600">오늘의 문법 퀴즈 미션 성공!</p>
         <p className="mt-1 leading-none"><span className="text-hero font-bold text-neutral-900 tabular-nums">{correctN}</span><span className="text-screen text-neutral-500"> / {qs.length}</span></p>
-        <span className="inline-block mt-3 px-2 py-[3px] rounded-lg bg-primary-100 text-micro font-bold text-primary-600">포도알 +1</span>
+        <span className="inline-block mt-3 px-2 py-1 rounded-lg bg-primary-100 text-micro font-bold text-primary-600">포도알 +1</span>
       </div>
       <div className="rounded-card bg-paper px-4">
         {qs.map((q, i) => {
@@ -296,7 +296,7 @@ export function GrammarQuiz({ onClose, onGoNote }: { onClose: (changed: boolean)
       })()}
       <p className="text-center text-caption text-neutral-500 mt-4">내일 새 5문제가 열려요</p>
     </div>
-    <div className="px-5 pb-[30px] pt-3 bg-paper/95 border-t border-primary-200"><button onClick={close} className="w-full py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold">돌아가기</button></div>
+    <div className="px-5 pb-8 pt-3 bg-paper/95 border-t border-primary-200"><button onClick={close} className="w-full min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold">돌아가기</button></div>
   </>);
 
   // ---------- 문제 / 채점 ----------
@@ -322,15 +322,15 @@ export function GrammarQuiz({ onClose, onGoNote }: { onClose: (changed: boolean)
     <TopBar step={idx + 1} />
     <div className="flex-1 overflow-y-auto px-6 pt-9">
       <div className="flex gap-1.5">
-        <span className="px-2 py-[3px] rounded-lg bg-primary-100 text-micro font-bold text-primary-600">{cur.topic}</span>
-        <span className="py-[3px] text-micro text-neutral-500">편입 빈출</span>
+        <span className="px-2 py-1 rounded-lg bg-primary-100 text-micro font-bold text-primary-600">{cur.topic}</span>
+        <span className="py-1 text-micro text-neutral-500">편입 빈출</span>
       </div>
       <p className="text-body font-bold text-neutral-600 mt-4">이 문장, 어법상 맞을까요?</p>
       <p className="text-screen font-bold text-neutral-900 leading-[1.4] mt-3 break-words" style={{ fontFamily: EXAM_FONT }}>{cur.sentence}</p>
     </div>
     <div className="px-6 pb-2 pt-3 flex gap-3">{btn('O')}{btn('X')}</div>
     {picked ? (
-      <div className={`bg-paper rounded-t-[28px] px-5 pt-5 pb-[30px] mt-2`} aria-live="polite">
+      <div className={`bg-paper rounded-t-card px-5 pt-5 pb-8 mt-2`} aria-live="polite">
         <p className={`flex items-center gap-2 text-section font-bold ${right ? 'text-success' : 'text-danger'}`}>
           {right ? <CheckCircle2 size={26} strokeWidth={2.2} /> : <XCircle size={26} strokeWidth={2.2} />}
           {right ? '맞았어요!' : `아쉬워요, 정답은 ${cur.answer}예요`}
@@ -350,7 +350,7 @@ export function GrammarQuiz({ onClose, onGoNote }: { onClose: (changed: boolean)
             )}
           </div>
         )}
-        <button onClick={goNext} className="mt-3.5 w-full py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold">
+        <button onClick={goNext} className="mt-3.5 w-full min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold">
           {idx + 1 < qs.length ? '다음 문제' : '결과 보기'}
         </button>
       </div>

@@ -147,12 +147,12 @@ export function CommentThread({ postId, subject = '', placeholder = '댓글 달�
     const kids = childrenOf(c.id);
     return (
       <div key={c.id} className={depth > 0 ? 'mt-1.5 pl-3.5 border-l-2 border-primary-100' : ''}>
-        <div className="rounded-xl px-3 py-2.5 text-sm bg-primary-50">
+        <div className="rounded-xl px-3 py-2.5 text-caption bg-primary-50">
           <div className="flex items-center justify-between gap-2">
             <span className="text-micro font-bold text-neutral-800">{c.author_name || '익명'}</span>
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-micro text-neutral-500">{fmt(c.created_at)}</span>
-              {!mine && <button onClick={() => setReportC(c)} className="text-[#b9a3e8] hover:text-primary-600" aria-label="댓글 신고·차단"><MoreHorizontal size={14} /></button>}
+              {!mine && <button onClick={() => setReportC(c)} className="text-primary-400 hover:text-primary-600" aria-label="댓글 신고·차단"><MoreHorizontal size={14} /></button>}
               {(mine || isMentor) && !editing && (
                 <>
                   {isMentor && c.body && (
@@ -187,7 +187,7 @@ export function CommentThread({ postId, subject = '', placeholder = '댓글 달�
           </div>
           {editing ? (
             <div className="mt-1">
-              <textarea value={editText} onChange={e => setEditText(e.target.value)} rows={2} className="w-full border border-primary-400 rounded-lg px-2 py-1 text-sm outline-none resize-y bg-paper" />
+              <textarea aria-label="댓글 수정" value={editText} onChange={e => setEditText(e.target.value)} rows={2} className="w-full border border-primary-400 rounded-lg px-2 py-1 text-caption outline-none resize-y bg-paper" />
               <div className="flex gap-2 mt-1">
                 <button onClick={() => saveEdit(c.id)} className="text-micro font-bold text-primary-600">저장</button>
                 <button onClick={() => { setEditId(null); setEditText(''); }} className="text-micro text-neutral-600">취소</button>
@@ -213,13 +213,13 @@ export function CommentThread({ postId, subject = '', placeholder = '댓글 달�
 
         {replyTo === c.id && (
           <div className="flex items-end gap-1.5 mt-1.5 pl-1">
-            <textarea
+            <textarea aria-label="답글"
               rows={1}
               autoFocus
               value={replyText}
               onChange={e => setReplyText(e.target.value)}
               placeholder="답글 달기"
-              className="flex-1 border border-primary-100 rounded-xl px-3 py-1.5 text-sm text-neutral-900 outline-none focus:border-primary-400 resize-y bg-paper"
+              className="flex-1 border border-primary-100 rounded-xl px-3 py-1.5 text-caption text-neutral-900 outline-none focus:border-primary-400 resize-y bg-paper"
             />
             <button
               onClick={() => sendReply(c.id)}
@@ -239,7 +239,7 @@ export function CommentThread({ postId, subject = '', placeholder = '댓글 달�
 
   return (
     <div className="mt-3 pt-2.5 border-t border-dashed border-primary-100">
-      <div className="flex items-center gap-1 text-xs font-bold text-neutral-600 mb-2">
+      <div className="flex items-center gap-1 text-micro font-bold text-neutral-600 mb-2">
         <MessageSquare size={13} /> 댓글{comments.length > 0 ? ` ${comments.length}` : ''}
       </div>
       <div className="space-y-1.5">
@@ -247,12 +247,12 @@ export function CommentThread({ postId, subject = '', placeholder = '댓글 달�
       </div>
 
       <div className="flex items-end gap-1.5 mt-2">
-        <textarea
+        <textarea aria-label={placeholder}
           rows={1}
           value={body}
           onChange={e => setBody(e.target.value)}
           placeholder={placeholder}
-          className="flex-1 border border-primary-100 rounded-xl px-3 py-2 text-sm text-neutral-900 outline-none focus:border-primary-400 resize-y bg-paper"
+          className="flex-1 border border-primary-100 rounded-xl px-3 py-2 text-caption text-neutral-900 outline-none focus:border-primary-400 resize-y bg-paper"
         />
         <button
           onClick={send}

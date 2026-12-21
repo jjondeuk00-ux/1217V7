@@ -17,7 +17,7 @@ import { AuthBg, LogoMark, GradButton, CheckBox, Divider, GoogleG, admissionCycl
 type Mode = 'login' | 'signup' | 'role' | 'mentor';
 type Via = 'email' | 'google';
 
-const SIGNUP_CONFIRM_MSG = '가입 메일을 확인한 뒤 로그인해.';
+const SIGNUP_CONFIRM_MSG = '가입 메일을 확인한 뒤 로그인해 주세요.';
 
 export function AuthScreen({ initial = 'login', onBack }: { initial?: 'login' | 'signup'; onBack?: () => void }) {
   const { signIn, signUp, signInWithOAuth } = useAuth();

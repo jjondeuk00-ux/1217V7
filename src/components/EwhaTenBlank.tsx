@@ -91,7 +91,7 @@ export function EwhaTenBlank() {
         ))}
       </div>
 
-      <div className="rounded-card bg-paper px-[18px]">
+      <div className="rounded-card bg-paper px-4">
         {shown.length === 0 && <p className="text-caption text-neutral-600 text-center py-6">해당하는 단어가 없어요</p>}
         {shown.map((b, i) => {
           const q = answerOf.get(b.no); const m = marks[key(b.w)];
@@ -113,7 +113,7 @@ export function EwhaTenBlank() {
 
       <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] z-10 pt-2">
       <button onClick={saveUnknown} disabled={!unknownWords.length || saving}
-        className="w-full py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold shadow-[0_8px_24px_rgba(75,44,131,0.18)] disabled:opacity-40 disabled:shadow-none">
+        className="w-full min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold shadow-[0_8px_24px_rgba(75,44,131,0.18)] disabled:opacity-40 disabled:shadow-none">
         {saving ? '저장하는 중…' : unknownWords.length ? `모르는 단어 ${unknownWords.length}개 저장하기` : '모르는 단어 저장하기'}
       </button>
       </div>

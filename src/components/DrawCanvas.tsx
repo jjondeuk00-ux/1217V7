@@ -69,7 +69,7 @@ export function DrawCanvas({ onDone, onClose }: { onDone: (file: File) => void; 
     <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-3" onClick={onClose}>
       <div className="w-full max-w-md bg-paper rounded-2xl p-3" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-bold text-neutral-600">✏️ 손글씨로 풀이 쓰기</span>
+          <span className="text-caption font-bold text-neutral-600">✏️ 손글씨로 풀이 쓰기</span>
           <button onClick={onClose} className="text-neutral-500 hover:text-neutral-600"><X size={18} /></button>
         </div>
         <canvas
@@ -82,16 +82,16 @@ export function DrawCanvas({ onDone, onClose }: { onDone: (file: File) => void; 
           style={{ touchAction: 'none' }}
         />
         <div className="flex items-center gap-2 mt-2">
-          <button onClick={() => setErase(v => !v)} className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-2 rounded-lg border ${erase ? 'bg-[#fff4ee] border-[#f6c1a8] text-primary-600' : 'bg-paper border-line text-neutral-600'}`}>
+          <button onClick={() => setErase(v => !v)} className={`inline-flex items-center gap-1 text-micro font-bold px-2.5 py-2 rounded-lg border ${erase ? 'bg-danger-soft border-[#f6c1a8] text-primary-600' : 'bg-paper border-line text-neutral-600'}`}>
             <Eraser size={13} /> 지우개
           </button>
-          <button onClick={clear} className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-2 rounded-lg border bg-paper border-line text-neutral-600">
+          <button onClick={clear} className="inline-flex items-center gap-1 text-micro font-bold px-2.5 py-2 rounded-lg border bg-paper border-line text-neutral-600">
             <RotateCcw size={13} /> 전체 지우기
           </button>
           <button
             onClick={done}
             disabled={!dirty}
-            className="ml-auto inline-flex items-center gap-1 text-sm font-bold px-4 py-2 rounded-xl bg-primary-600 text-white hover:bg-primary-600 disabled:opacity-50"
+            className="ml-auto inline-flex items-center gap-1 text-caption font-bold px-4 py-2 rounded-xl bg-primary-600 text-white hover:bg-primary-600 disabled:opacity-50"
           >
             <Check size={15} /> 이 풀이로 답하기
           </button>
