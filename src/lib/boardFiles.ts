@@ -20,7 +20,7 @@ export async function uploadBoardFile(
   userId: string,
 ): Promise<{ meta: BoardFile | null; error: string | null }> {
   if (file.size > MAX_FILE_BYTES) {
-    return { meta: null, error: `${file.name} 은(는) 20MB를 넘어. 더 작게 줄여서 올려줘.` };
+    return { meta: null, error: `${file.name} 은(는) 20MB를 넘어요. 더 작게 줄여서 올려 주세요.` };
   }
   // 원본 파일명은 한글·공백·특수문자가 섞여 있어 경로로 쓰면 깨진다.
   // 경로는 안전한 문자로만 만들고, 진짜 이름은 DB(meta.name)에 따로 보관한다.
