@@ -49,10 +49,10 @@ const SEED: Record<string, any> = {
   ],
   board_comment_reactions: [],
   notes: [
-    { id: 'n1', user_id: 'demo', subject: 'english', area: '독해', type: '빈칸', source: '기출 · 이화여대 2023', source_page: null, problem_text: 'Calculus is (A) different from the mathematics that you have studied previously. Calculus is less static and more (B).', one_line: '빈칸이 주제라면 가장 큰 개념 고르기', causes: ['단어 뜻 몰라서'], fields: { answer_no: '5', my_answer: '3', a1: 'utterly를 완전히로 알고 stationary와 짝이 맞는다고 봤어요.', a2: 'less static and more (B)이므로 B는 dynamic.', review_log: JSON.stringify({ at: '2026-12-05T03:00:00Z', ok: false, qa: [{ q: '이 글의 핵심 소재는?', a: '미적분과 이전 수학의 차이' }], why: [], pick: '3', ai: { good: '방향은 잘 잡았어요.', careful: '', check: '③ stationary가 static과 같은 뜻인지 확인해 보세요.' } }) }, review_count: 2, wrong_count: 1, pass: false, created_at: '2026-12-15T03:00:00Z', image_urls: [] },
-    { id: 'n2', user_id: 'demo', subject: 'english', area: '문법', type: '시제', source: '교재 · 해커스 리딩 1200제', source_page: '84', problem_text: 'By the time the committee reached a decision, the funds ____ already been spent.', one_line: 'by the time 절이 과거면 주절은 과거완료', causes: ['개념 몰라서'], fields: { answer_no: '2', my_answer: '1' }, review_count: 3, wrong_count: 0, pass: true, created_at: '2026-12-12T03:00:00Z', image_urls: [] },
-    { id: 'n3', user_id: 'demo', subject: 'english', area: '논리', type: '역접', source: '기출 · 한양대 2025', source_page: null, problem_text: 'Although the theory was initially dismissed as ______, later experiments confirmed its accuracy.', one_line: 'Although 뒤는 주절과 반대 방향', causes: ['신호어 놓침'], fields: { answer_no: '4', my_answer: '2' }, review_count: 1, wrong_count: 1, pass: false, created_at: '2026-12-10T03:00:00Z', image_urls: [] },
-    { id: 'n4', user_id: 'demo', subject: 'english', area: '어휘', type: '동의어', source: '인강 · 김영편입 어휘', source_page: null, problem_text: 'The new policy will mitigate the impact of rising costs.', one_line: 'mitigate = alleviate, 완화하다', causes: ['단어 뜻 몰라서'], fields: { answer_no: '1', my_answer: '3' }, review_count: 0, wrong_count: 0, pass: false, created_at: '2026-12-08T03:00:00Z', image_urls: [] },
+    { id: 'n1', user_id: 'demo', subject: 'english', area: '독해', type: '빈칸', source: '기출 · 이화여대 2023', source_page: null, problem_text: 'Calculus is (A) different from the mathematics that you have studied previously. Calculus is less static and more (B).\n\n① slightly — static\n② hardly — fixed\n③ utterly — stationary\n④ partly — rigid\n⑤ fundamentally — dynamic', one_line: '빈칸이 주제라면 가장 큰 개념 고르기', causes: ['단어 뜻 몰라서'], fields: { answer_no: '5', my_answer: '3', a1: 'utterly를 완전히로 알고 stationary와 짝이 맞는다고 봤어요.', a2: 'less static and more (B)이므로 B는 dynamic.', review_log: JSON.stringify({ at: '2026-12-05T03:00:00Z', ok: false, qa: [{ q: '이 글의 핵심 소재는?', a: '미적분과 이전 수학의 차이' }], why: [], pick: '3', ai: { good: '방향은 잘 잡았어요.', careful: '', check: '③ stationary가 static과 같은 뜻인지 확인해 보세요.' } }) }, review_count: 2, wrong_count: 1, pass: false, created_at: '2026-12-15T03:00:00Z', image_urls: [] },
+    { id: 'n2', user_id: 'demo', subject: 'english', area: '문법', type: '시제', source: '교재 · 해커스 리딩 1200제', source_page: '84', problem_text: 'By the time the committee reached a decision, the funds ____ already been spent.\n\n① has\n② had\n③ have\n④ having', one_line: 'by the time 절이 과거면 주절은 과거완료', causes: ['개념 몰라서'], fields: { answer_no: '2', my_answer: '1' }, review_count: 3, wrong_count: 0, pass: true, created_at: '2026-12-12T03:00:00Z', image_urls: [] },
+    { id: 'n3', user_id: 'demo', subject: 'english', area: '논리', type: '역접', source: '기출 · 한양대 2025', source_page: null, problem_text: 'Although the theory was initially dismissed as ______, later experiments confirmed its accuracy.\n\n① rigorous\n② promising\n③ credible\n④ far-fetched', one_line: 'Although 뒤는 주절과 반대 방향', causes: ['신호어 놓침'], fields: { answer_no: '4', my_answer: '2' }, review_count: 1, wrong_count: 1, pass: false, created_at: '2026-12-10T03:00:00Z', image_urls: [] },
+    { id: 'n4', user_id: 'demo', subject: 'english', area: '어휘', type: '동의어', source: '인강 · 김영편입 어휘', source_page: null, problem_text: '밑줄 친 mitigate와 뜻이 가장 가까운 것을 고르세요.\nThe new policy is expected to mitigate the impact of rising costs on small businesses.\n\n① alleviate\n② aggravate\n③ anticipate\n④ overlook', one_line: 'mitigate = alleviate, 완화하다', causes: ['단어 뜻 몰라서'], fields: { answer_no: '1', my_pick: '3', my_answer: '3', a1: 'anticipate랑 헷갈려서 예상하다로 골랐어요' }, review_count: 0, wrong_count: 0, pass: false, created_at: '2026-12-08T03:00:00Z', image_urls: [] },
   ],
   chat_rooms: [{ id: 'room1', name: 'DEMO 스터디그룹', kind: 'group', created_at: '2026-12-01T00:00:00Z' }],
   messages: [
@@ -96,7 +96,19 @@ const SEED: Record<string, any> = {
   vocab_folders: [{ id: 'f1', name: '논리 301', user_id: 'demo', parent_id: null, sort_order: 0 }, { id: 'f1a', name: 'Day 1', user_id: 'demo', parent_id: 'f1', sort_order: 0 }, { id: 'f2', name: 'MVP 보카', user_id: 'demo', parent_id: null, sort_order: 1 }, { id: 'd1', name: 'Day 1', user_id: 'demo', parent_id: 'f2', sort_order: 0 }, { id: 'd2', name: 'Day 2', user_id: 'demo', parent_id: 'f2', sort_order: 1 }, { id: 'd3', name: 'Day 3', user_id: 'demo', parent_id: 'f2', sort_order: 2 }, { id: 'd4', name: 'Day 4', user_id: 'demo', parent_id: 'f2', sort_order: 3 }, { id: 'd5', name: 'Day 5', user_id: 'demo', parent_id: 'f2', sort_order: 4 }, { id: 'd6', name: 'Day 6', user_id: 'demo', parent_id: 'f2', sort_order: 5 }, { id: 'd7', name: 'Day 7', user_id: 'demo', parent_id: 'f2', sort_order: 6 }, { id: 'd8', name: 'Day 8', user_id: 'demo', parent_id: 'f2', sort_order: 7 }, { id: 'd9', name: 'Day 9', user_id: 'demo', parent_id: 'f2', sort_order: 8 }, { id: 'd10', name: 'Day 10', user_id: 'demo', parent_id: 'f2', sort_order: 9 }, { id: 'd11', name: 'Day 11', user_id: 'demo', parent_id: 'f2', sort_order: 10 }, { id: 'd12', name: 'Day 12', user_id: 'demo', parent_id: 'f2', sort_order: 11 }, { id: 'f3', name: '오답노트 단어', user_id: 'demo', parent_id: null, sort_order: 2 }],
   vocab_quiz_sessions: [{ id: 'q1', total: 5, words: [{ id: 'v1', en: 'ambiguous', ko: '모호한, 애매한' }, { id: 'v2', en: 'remission', ko: '완화, 경감' }, { id: 'v4', en: 'fortuitous', ko: '뜻밖의, 우연한' }, { id: 'v5', en: 'resilient', ko: '회복력 있는' }, { id: 'v7', en: 'candid', ko: '솔직한' }], results: { v1: false, v2: true, v4: true, v5: true }, created_at: new Date(Date.now() - 2 * 86400000).toISOString() }],
   vocab_hidden_folders: [], vocab_excluded: [], vocab_progress: [], group_memberships: [], word_mnemonics: [],
-  sentences: Array.from({ length: 10 }, () => ({ reviewed_at: null })),
+  // 미리보기 전용: 구문 복습장 예시 문장 (실제 앱은 사용자가 넣은 문장)
+  sentences: ([
+    ['What matters is not how much you read but how carefully you read it.', '중요한 것은 얼마나 많이 읽느냐가 아니라 얼마나 꼼꼼히 읽느냐이다.'],
+    ['Had it not been for her advice, I would have given up long ago.', '그녀의 조언이 없었다면 나는 오래전에 포기했을 것이다.'],
+    ['The more you practice, the more natural the structure becomes.', '연습할수록 그 구조는 더 자연스러워진다.'],
+    ['It was not until the results came out that he realized his mistake.', '결과가 나오고 나서야 그는 자신의 실수를 깨달았다.'],
+    ['Little did they know that the policy would change everything.', '그 정책이 모든 것을 바꿀 줄은 그들은 전혀 몰랐다.'],
+    ['Not only did the theory explain the data, but it also predicted new results.', '그 이론은 데이터를 설명했을 뿐 아니라 새로운 결과도 예측했다.'],
+    ['Those who fail to learn from history are doomed to repeat it.', '역사에서 배우지 못하는 사람들은 그것을 되풀이하게 된다.'],
+    ['So complex was the problem that no one could solve it quickly.', '문제가 너무 복잡해서 아무도 빨리 풀 수 없었다.'],
+    ['The book, which was published last year, has already been translated into ten languages.', '작년에 출간된 그 책은 이미 10개 언어로 번역되었다.'],
+    ['Whether the plan succeeds depends largely on public support.', '그 계획이 성공할지는 주로 대중의 지지에 달려 있다.'],
+  ] as [string, string][]).map(([sentence, translation], i) => ({ id: `s${i + 1}`, user_id: 'demo', sentence, translation, structure: '', grammar: '', vocab: '', analyzed: false, learned: false, exam_id: null, created_at: new Date(Date.now() - (i + 1) * 86400000).toISOString(), reviewed_at: null })),
   user_points: { points: 1500 },
   profiles: [{ id: 'demo', name: '신혜', is_operator: true, group_code: 'DEMO', role: 'student', target_school: '한양대학교 영어영문학과' }, { id: 'm1', name: '김OO', role: 'mentor', group_code: 'DEMO', admit_school: '한양대' }, { id: 's2', name: '박지윤', role: 'student', group_code: 'DEMO' }],
   mentor_payouts: [{ id: 'p1', amount: 7740, gross: 10000, paid_at: '2026-11-30T00:00:00Z', memo: '자료 2건' }],
@@ -131,6 +143,60 @@ for (const row of SEED.market_reviews) row.item_id = 'i1';
 for (const row of SEED.board_posts) if (row.board_type === 'community') row.source ??= '한양대';
 SEED.consult_payments = SEED.consult_payments ? [{ ...SEED.consult_payments, request_id: 'r2' }] : [];
 SEED.consult_offers = SEED.consult_offers.map((row: any) => ({ ...row, request_id: 'r1' }));
+// ── 미리보기 전용 (12.21): 운영진 가입한 멘토 · 멘토 상담 내역 · 멤버 학습현황 · 유입·다운로드 ──
+{
+  const H = (d: number) => new Date(Date.now() - d * 86400000).toISOString();
+  const S: any = SEED;
+  const add = (t: string, rows: any[]) => { S[t] ||= []; for (const r of rows) if (!r.id || !S[t].some((x: any) => x.id === r.id)) S[t].push(r); };
+  add('profiles', [
+    { id: 'm2', name: '박OO', role: 'mentor', is_operator: false, consult_open: true, school: '이화여대', department: '영어영문학과', created_at: H(40), mentor_intro: '(미리보기 예시) 텐블랭크·논리 위주로 알려 드려요', mentor_topics: ['학교별 전략', '논리'], mentor_style_tags: ['꼼꼼한 피드백'], mentor_available: '평일 저녁', study_months: 10, base_level: '토익 700' },
+    { id: 'm3', name: '이OO', role: 'mentor', is_operator: false, consult_open: false, school: '중앙대', department: '경영학부', created_at: H(2) },
+    { id: 'm4', name: '최OO', role: 'mentor', is_operator: false, consult_open: true, school: '', department: '', created_at: H(1) },
+    { id: 's3', name: '김민서', role: 'student', group_code: 'DEMO', created_at: H(60) },
+  ]);
+  const m1 = S.profiles.find((p: any) => p.id === 'm1');
+  if (m1) Object.assign(m1, { is_operator: true, consult_open: true, school: '한양대', department: '영어영문학과', created_at: H(150), mentor_intro: '(미리보기 예시) 인강 독학으로 합격했어요. 계획 짜기를 같이 해요', mentor_topics: ['학습 방향', '독해'], mentor_style_tags: ['현실 조언'], mentor_available: '주말 오후', study_months: 12, base_level: '토익 600' });
+  S.mentor_verifications = [
+    { mentor_id: 'demo', status: 'approved', reject_reason: null, created_at: H(30), school_dept: '홍익대 경영학과', admit_year: 2025, admission_type: '일반편입', prev_school_type: '지방 4년제', doc_path: 'demo/doc.jpg', reviewed_at: H(29) },
+    { mentor_id: 'm1', status: 'approved', reject_reason: null, created_at: H(140), school_dept: '한양대 영어영문학과', admit_year: 2025, admission_type: '일반편입', prev_school_type: '수도권 4년제', doc_path: 'm1/doc.jpg', reviewed_at: H(139) },
+    { mentor_id: 'm2', status: 'approved', reject_reason: null, created_at: H(38), school_dept: '이화여대 영어영문학과', admit_year: 2026, admission_type: '학사편입', prev_school_type: '전문대', doc_path: 'm2/doc.jpg', reviewed_at: H(37) },
+    { mentor_id: 'm3', status: 'pending', reject_reason: null, created_at: H(1), school_dept: '중앙대 경영학부', admit_year: 2026, admission_type: '일반편입', prev_school_type: '학점은행제', doc_path: 'm3/doc.jpg', reviewed_at: null },
+  ];
+  const r1 = S.consult_requests.find((r: any) => r.id === 'r1'); if (r1 && !r1.created_at) r1.created_at = H(1);
+  const r2 = S.consult_requests.find((r: any) => r.id === 'r2'); if (r2) Object.assign(r2, { student_id: r2.student_id || 's2', created_at: r2.created_at || H(3), chosen_at: r2.chosen_at || H(2) });
+  add('consult_requests', [
+    { id: 'r3', title: '편입 할지말지 고민이에요', body: '전적대 3학년인데 지금 시작해도 늦지 않을까요? 하루 공부 시간을 얼마나 잡아야 할지 모르겠어요.\n\n[방식: 화상]', status: 'done', category: '학습 방향', chosen_mentor_id: 'demo', student_id: 's2', room_id: 'croom1', created_at: H(18), chosen_at: H(17), done_at: H(15) },
+    { id: 'r4', title: '한양대 논리 시간 배분', body: '논리 12문제를 20분 안에 못 풀어요.\n\n[방식: 채팅]', status: 'done', category: '학교별 전략', chosen_mentor_id: 'demo', student_id: 's3', room_id: null, created_at: H(30), chosen_at: H(29), done_at: H(27) },
+  ]);
+  add('chat_rooms', [{ id: 'croom1', kind: 'consult', name: '상담방' }]);
+  add('messages', [
+    { id: 'cm1', sender_id: 'op', recipient_id: null, room_student_id: null, room_id: 'croom1', body: '상담방이 열렸어요. 편하게 이야기 나눠 주세요.', created_at: H(17) },
+    { id: 'cm2', sender_id: 's2', recipient_id: null, room_student_id: null, room_id: 'croom1', body: '안녕하세요! 상담 전에 제 공부 기록 먼저 보셔도 돼요.', created_at: H(16.9) },
+    { id: 'cm3', sender_id: 'demo', recipient_id: null, room_student_id: null, room_id: 'croom1', body: '네, 오답노트 보니 논리에서 역접 신호를 자주 놓치시네요. 화요일 저녁 8시 어떠세요?', created_at: H(16.8) },
+    { id: 'cm5', sender_id: 's2', recipient_id: null, room_student_id: null, room_id: 'croom1', body: '감사합니다! 말씀하신 대로 하루 4시간부터 시작해 볼게요.', created_at: H(15.1) },
+  ]);
+  S.chat_members = [...(S.chat_members || []), { room_id: 'croom1', user_id: 'demo' }, { room_id: 'croom1', user_id: 's2' }];
+  S.consult_reviews = [...(S.consult_reviews || []), { request_id: 'r3', mentor_id: 'demo', student_id: 's2', rating: 5, comment: '현실적인 계획을 같이 짜 주셔서 마음이 놓였어요.', created_at: H(15) }];
+  const sn = (S.notes || []).filter((x: any) => x.user_id === 'demo' && x.one_line).slice(0, 2);
+  S.learning_reports = [...(S.learning_reports || []), { id: 'lr1', consult_request_id: 'r2', student_id: 's2', mentor_id: 'demo', generated_at: H(0.2), payload: { summary: '(미리보기 예시) 논리·독해에서 신호어를 놓치는 오답이 많아요.', profile: { name: '박지윤', study_mode: '인강·독학', dday: 34, target: '한양대 영어영문' }, kpi: { latest_score: 69, acc_first: 58, acc_last: 69, acc_n: 3 }, gichul_notes: { by_area: { 논리: 3, 독해: 2, 문법: 1 }, top_causes: [{ cause: '신호어 놓침', count: 3 }, { cause: '단어 뜻 몰라서', count: 2 }] }, recent_notes: sn.map((x: any) => ({ title: x.source || '오답노트', area: x.area, one_line: String(x.one_line).slice(0, 200) })) } }];
+  add('notes', (S.notes || []).filter((x: any) => x.user_id === 'demo').slice(0, 6).map((n: any, i: number) => ({ ...n, id: 'sn' + i, user_id: 's2', created_at: H(i * 2 + 1) })));
+  add('my_exams', [
+    { id: 'sx1', user_id: 's2', school: '한양대', year: '2025', subject: 'english', track: '인문', title: '한양대 2025 영어', correct: 24, total: 35, score: 69, total_score: 69, wrong_q: [3, 7, 12, 15, 18, 21, 22, 26, 29, 31, 34], created_at: H(4), solve_minutes: 58, area_map: null },
+    { id: 'sx2', user_id: 's2', school: '이화여대', year: '2024', subject: 'english', track: '공통', title: '이화여대 2024 영어', correct: 31, total: 50, score: 62, total_score: 62, wrong_q: [2, 5, 9, 11, 14, 16, 20, 23, 27, 30, 33, 36, 38, 41, 44, 46, 47, 49, 50], created_at: H(9), solve_minutes: 70, area_map: null },
+  ]);
+  add('vocabulary', (S.vocabulary || []).filter((v: any) => v.user_id === 'demo').slice(0, 12).map((v: any, i: number) => ({ ...v, id: 'sv' + i, user_id: 's2', learned: i % 3 === 0, wrong_count: i % 4 })));
+  add('grammar_points', [{ id: 'g1', user_id: 's2', title: '도치 · 부정어 문두', topic: '도치', unit: '특수구문', learned: true, created_at: H(5) }, { id: 'g2', user_id: 's2', title: '수일치 · each of + 복수명사', topic: '수일치', unit: '주어-동사', learned: false, created_at: H(8) }]);
+  for (const it of S.market_items || []) it.download_count ??= it.price === 0 ? 63 : 12;
+  // 미리보기: 예전 방식 '📚 기출 단어장' 서재 안 학교 폴더(단어장에서는 맨 위 폴더처럼 보여요) + 이화 텐블랭크 폴더
+  S.vocab_folders = [...S.vocab_folders, { id: 'fx', name: '📚 기출 단어장', user_id: 'demo', parent_id: null, sort_order: 9 }, { id: 'fx1', name: '중앙대', user_id: 'demo', parent_id: 'fx', sort_order: 0 }, { id: 'fe', name: '이화 텐블랭크', user_id: 'demo', parent_id: null, sort_order: 3 }];
+  S.vocabulary = [...S.vocabulary, ...([['obfuscate', '흐리게 하다', 'fx1'], ['ostensible', '표면상의', 'fx1'], ['pernicious', '해로운', 'fx1'], ['laconic', '말수가 적은', 'fe'], ['venerate', '존경하다', 'fe']] as const).map(([en, ko, folder_id], i) => ({ id: `xv${i}`, user_id: 'demo', en, ko, folder_id, learned: false, attempt_count: 0, wrong_count: 0, created_at: new Date(Date.now() - (30 + i) * 86400000).toISOString(), reviewed_at: null, example: '', enriched: false, group_code: null }))];
+  S.market_downloads = [
+    { item_id: 'i2', user_id: null, visitor: 'v1', channel: 'guest', ref: 'ig_dm', src: 'instagram', file_name: 'b.pdf', created_at: H(0.05) },
+    { item_id: 'i2', user_id: null, visitor: 'v2', channel: 'guest', ref: 'ig', src: 'threads', file_name: 'b.pdf', created_at: H(0.3) },
+    { item_id: 'i2', user_id: 's2', visitor: null, channel: 'app', ref: null, src: 'web', file_name: 'b.pdf', created_at: H(1.2) },
+    { item_id: 'i1', user_id: 's3', visitor: null, channel: 'app', ref: null, src: 'kakao', file_name: 'a.pdf', created_at: H(3) },
+  ];
+}
 const store = createStore(SEED);
 const DATA = store.data;
 async function localRpc(n: string, args: any = {}) {
@@ -178,6 +244,27 @@ async function localRpc(n: string, args: any = {}) {
   if (n === 'get_mentor_cards' && Array.isArray(args.mentor_ids) && args.mentor_ids.length) result.data = result.data.filter((row: any) => args.mentor_ids.includes(row.mentor_id));
   return result;
 }
+// 미리보기 전용: 예문퀴즈·'이것도 알자'의 예문 만들기(enrich-vocab) 응답 흉내
+const MOCK_EX: Record<string, [string, string]> = {
+  abate: ['The storm finally began to {w} after midnight.', '폭풍은 자정이 지나서야 마침내 잦아들기 시작했다.'],
+  aberrant: ['His {w} behavior worried his teachers.', '그의 일탈적인 행동은 선생님들을 걱정시켰다.'],
+  abject: ['They lived in {w} poverty for years.', '그들은 수년간 비참한 가난 속에 살았다.'],
+  abhor: ['Most people {w} violence of any kind.', '대부분의 사람들은 어떤 폭력이든 혐오한다.'],
+  abjure: ['He was forced to {w} his former beliefs.', '그는 예전 신념을 버리도록 강요받았다.'],
+  remission: ['The patient has been in {w} for two years.', '그 환자는 2년째 증상이 완화된 상태다.'],
+  static: ['Wages have remained {w} despite rising prices.', '물가가 올랐는데도 임금은 제자리에 머물러 있다.'],
+  fortuitous: ['Their meeting was purely {w}.', '그들의 만남은 순전히 우연이었다.'],
+  resilient: ['Children are often more {w} than adults.', '아이들은 어른보다 회복력이 강한 경우가 많다.'],
+  ubiquitous: ['Smartphones have become {w} in modern life.', '스마트폰은 현대 생활 어디에나 있게 되었다.'],
+  candid: ['She gave a {w} answer about her mistakes.', '그녀는 자신의 실수에 대해 솔직하게 답했다.'],
+  scrutinize: ['Experts will {w} the data carefully.', '전문가들이 그 자료를 면밀히 조사할 것이다.'],
+};
+function mockEnrich(row: any) {
+  const base = String(row.en).toLowerCase().replace(/\d+$/, '');
+  const t = MOCK_EX[base];
+  const example = t ? `${t[0].replace('{w}', row.en)} (${t[1]})` : `This sentence shows how to use ${row.en} in context. (미리보기 예시 · ${row.ko || row.en})`;
+  return { example, enriched: true };
+}
 export const supabase: any = {
   from: store.query,
   __profile: () => store.rows('profiles').find((row) => row.id === 'demo'),
@@ -194,6 +281,13 @@ export const supabase: any = {
   ] : n === 'exam_pack_catalog' ? [{ school: 'hanyang', school_label: '한양대', year: 2025, vocab_n: 124, grammar_n: 18 }, { school: 'hanyang', school_label: '한양대', year: 2024, vocab_n: 118, grammar_n: 16 }, { school: 'cau', school_label: '중앙대', year: 2025, vocab_n: 96, grammar_n: 14 }, { school: 'skku', school_label: '성균관대', year: 2025, vocab_n: 88, grammar_n: 12 }] : n === 'grammar_for_me' ? [] : n === 'mentor_payout_due' ? [{ mentor_id: 'm1', mentor_name: '김OO', market_n: 3, market_gross: 14700, consult_n: 2, consult_gross: 20000, since: '2026-11-30T00:00:00Z' }] : n === 'consult_pending_transfers' ? [{ id: 'c1', title: '이화여대 텐블랭크 시간 배분', amount: 10000, depositor: '신혜', student_name: '신혜', mentor_name: '박OO', created_at: '2026-12-06T03:00:00Z' }] : n === 'market_pending_transfers' ? [{ id: 't1', item_title: '한양대 영어 핵심 어휘 1200', price: 9900, depositor: '김신혜', buyer_name: '신혜', created_at: '2026-12-05T03:00:00Z' }] : n === 'market_seller_summary' ? [{ item_id: 'i1', sold: 128, gross: 1267200, month_sold: 18, month_gross: 178200 }] : n === 'get_mentor_cards' ? [{ mentor_id: 'm1', name: '김OO', school: '한양대', department: '영어영문학과', track: '일반편입', base_level: '토익 650', study_months: 10, mentor_intro: '독학으로 논리 60%에서 85%까지 올렸어요.', mentor_topics: ['학습방향·슬럼프', '독해'], consult_count: 12, avg_rating: 4.8, temperature: 40 }, { mentor_id: 'm2', name: '박OO', school: '이화여대', department: '경영학부', track: '일반편입', base_level: null, study_months: 8, mentor_intro: null, mentor_topics: ['학교별 전략'], consult_count: 2, avg_rating: 5, temperature: 36 }] : 33)),
   functions: { invoke: async (name: string, options: any = {}) => {
     const body = options.body ?? {};
+    if (name === 'enrich-vocab') {
+      const row = store.rows('vocabulary').find((v: any) => v.id === body.vocab_id);
+      if (!row) return { data: null, error: { message: '미리보기 단어를 찾지 못했어요.' } };
+      const data = mockEnrich(row);
+      await store.query('vocabulary').update(data).eq('id', row.id);
+      return res({ ok: true, data });
+    }
     if (name === 'create-consult-room') {
       const room_id = `preview-consult-${body.consult_request_id}`;
       await store.query('consult_requests').update({ room_id }).eq('id', body.consult_request_id);
@@ -218,3 +312,25 @@ export const supabase: any = {
   auth: { getSession: () => Promise.resolve({ data: { session: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) },
   storage: { from: storage },
 };
+
+// ── 미리보기 전용 (12.21): 멤버 학습현황 · 유입·다운로드 RPC 흉내 ──
+{
+  const H = (d: number) => new Date(Date.now() - d * 86400000).toISOString();
+  const rpcOld = supabase.__rpc;
+  supabase.__rpc = (n: string, args?: any) => {
+    if (n === 'my_study_groups') return Promise.resolve(res([{ group_code: 'DEMO', member_id: 's2', name: '박지윤', target_school: '한양대학교 영어영문학과', week_notes: 4, last_note_at: H(0.5) }, { group_code: 'DEMO', member_id: 's3', name: '김민서', target_school: '이화여대', week_notes: 1, last_note_at: H(3) }]));
+    if (n === 'member_learning_status') return Promise.resolve(res({ vocab_learned: 4, vocab_total: 12, exam_count: 2, grammar_learned: 1, notes: 6, week_notes: 4, reviewed: 3, week_minutes: 245, last_at: H(0.5), recent_exams: [] }));
+    if (n === 'market_log_download' || n === 'market_link_visitor') return Promise.resolve(res(n === 'market_link_visitor' ? 0 : 64));
+    if (n === 'ops_inflow') {
+      const k = (scope: string, item_id: string | null, label: string, visitors: number, cta: number, downloads: number, signups: number) => ({ scope, item_id, label, visitors, cta, downloads, signups });
+      const f = args?.p_days === 7 ? 0.4 : 1; const r = (x: number) => Math.round(x * f);
+      return Promise.resolve(res([
+        k('item', 'i2', '인스타 DM(CTA)', r(48), r(9), r(31), r(4)), k('item', 'i2', '인스타그램', r(22), r(3), r(12), r(1)), k('item', 'i2', '스레드', r(9), r(1), r(5), 0), k('item', 'i2', '바로 들어옴', r(6), 0, r(3), 0),
+        k('item', 'i1', '인스타그램', r(14), r(2), r(3), r(1)), k('item', 'i1', '카카오톡', r(4), 0, r(1), 0),
+        k('item', null, '인스타그램', r(31), 0, 0, r(2)), k('item', null, '바로 들어옴', r(120), 0, 0, r(6)),
+        k('total', null, '인스타 DM(CTA)', r(48), r(9), r(31), r(4)), k('total', null, '인스타그램', r(60), r(5), r(14), r(4)), k('total', null, '스레드', r(9), r(1), r(5), 0), k('total', null, '카카오톡', r(4), 0, r(1), 0), k('total', null, '바로 들어옴', r(124), 0, r(3), r(6)),
+      ]));
+    }
+    return rpcOld(n, args);
+  };
+}
