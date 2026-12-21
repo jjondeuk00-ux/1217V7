@@ -1,7 +1,7 @@
 {
   "name": "꼬집 — 나만의 맞춤 편입 멘토링 서비스",
   "short_name": "꼬집",
-  "description": "내 오답을 분석해 나만을 위해 코칭하는 편입 영어·수학 AI 과외쌤",
+  "description": "오답노트, 복습, 암기장, 질문게시판을 활용해보세요. 내 학습데이터로 맞춤멘토링을 제공해드려요.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
