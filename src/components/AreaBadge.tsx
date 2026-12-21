@@ -2,9 +2,9 @@ import type { Subject } from '@/types';
 import { getNoteConfig } from '@/types';
 
 const colors: Record<string, string> = {
-  독해: 'bg-amber-500',
+  독해: 'bg-amber-700',
   논리: 'bg-primary-600',
-  문법: 'bg-blue-500',
+  문법: 'bg-blue-600',
 };
 
 export function AreaBadge({ area, subject }: { area: string; subject?: Subject }) {

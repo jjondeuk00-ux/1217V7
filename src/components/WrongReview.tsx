@@ -76,7 +76,7 @@ export function WrongReview() {
   if (!items.length || idx >= items.length) {
     if (done === 0) return null;
     return (
-      <div className="rounded-3xl border border-primary-200 bg-[#f3f8f5] p-4 text-center">
+      <div className="rounded-3xl border border-primary-200 bg-neutral-50 p-4 text-center">
         <p className="text-caption font-extrabold text-primary-800">전날 오답 교정 {done}개 확인 완료 👍</p>
       </div>
     );
@@ -89,7 +89,7 @@ export function WrongReview() {
         <span className="text-micro font-bold text-primary-700 bg-primary-100 rounded-full px-2 py-0.5">{cur.area}</span>
       </div>
 
-      <p className="text-caption text-neutral-800 leading-relaxed whitespace-pre-wrap bg-[#faf7f2] rounded-xl px-3 py-2.5 mb-2.5">
+      <p className="text-caption text-neutral-800 leading-relaxed whitespace-pre-wrap bg-neutral-50 rounded-xl px-3 py-2.5 mb-2.5">
         {cur.problem.slice(0, 220)}{cur.problem.length > 220 ? '…' : ''}
       </p>
 

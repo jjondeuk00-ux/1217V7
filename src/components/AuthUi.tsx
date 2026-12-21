@@ -18,8 +18,8 @@ export function AuthBg({ children, className = '' }: { children: ReactNode; clas
   return (
     // 높이는 dvh 기준 — 모바일 브라우저 주소창 때문에 아래 버튼이 잘리지 않게.
     <div className="relative min-h-dvh overflow-hidden bg-primary-50">
-      <div aria-hidden="true" className="pointer-events-none absolute -top-40 right-0 h-[320px] w-[360px] rounded-full bg-[#d6c6f3]/50 blur-[60px]" />
-      <div aria-hidden="true" className="pointer-events-none absolute top-[560px] -left-28 h-[280px] w-[300px] rounded-full bg-[#e3d6f7]/50 blur-[60px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 right-0 h-[320px] w-[360px] rounded-full bg-primary-300/50 blur-[60px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute top-[560px] -left-28 h-[280px] w-[300px] rounded-full bg-primary-200/50 blur-[60px]" />
       <main
         className={`relative min-h-dvh flex flex-col max-w-[420px] mx-auto px-6 ${className}`}
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 24px)' }}
@@ -45,7 +45,7 @@ export function GradButton({ children, onClick, disabled, type = 'button', class
 }) {
   return (
     <button type={type} onClick={onClick} disabled={disabled} aria-busy={disabled || undefined}
-      className={`w-full min-h-action py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold hover:bg-primary-700 active:bg-primary-700 disabled:bg-primary-300 ${className}`}>
+      className={`w-full min-h-action min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold hover:bg-primary-700 active:bg-primary-700 disabled:bg-primary-300 ${className}`}>
       {children}
     </button>
   );
@@ -53,7 +53,7 @@ export function GradButton({ children, onClick, disabled, type = 'button', class
 
 export function CheckBox({ on }: { on: boolean }) {
   return (
-    <span aria-hidden="true" className={`inline-flex items-center justify-center size-[22px] rounded-[7px] shrink-0 transition-colors ${on ? 'bg-primary-600 text-white' : 'border-[1.5px] border-primary-300 bg-paper'}`}>
+    <span aria-hidden="true" className={`inline-flex items-center justify-center size-[22px] rounded-lg shrink-0 transition-colors ${on ? 'bg-primary-600 text-white' : 'border-[1.5px] border-primary-300 bg-paper'}`}>
       {on && <Check size={12} strokeWidth={3} className="kk-check" />}
     </span>
   );
@@ -90,7 +90,5 @@ export function friendlyAuthError(msg: string): string {
   if (m.includes('password should be')) return '비밀번호가 너무 짧아요. 8자 이상으로 입력해 주세요.';
   if (m.includes('rate limit') || m.includes('too many')) return '잠시 후 다시 시도해 주세요.';
   if (m.includes('invalid email') || m.includes('unable to validate email')) return '이메일 주소를 다시 확인해 주세요.';
-  if (msg === '회원가입에 실패했어.') return '회원가입에 실패했어요. 잠시 후 다시 시도해 주세요.';
-  if (msg === '로그인이 필요해.') return '로그인이 필요해요.';
   return msg;
 }

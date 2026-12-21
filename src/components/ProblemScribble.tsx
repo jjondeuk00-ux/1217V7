@@ -32,9 +32,9 @@ export function ProblemScribble({ children }: { children: React.ReactNode }) {
                 <span className="rounded-full bg-[#333]" style={{ width: w + 1, height: w + 1 }} />
               </button>
             ))}
-            <button onClick={() => setErase(e => !e)} className={`inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2 py-1 border ${erase ? 'bg-amber-100 border-amber-300 text-amber-700' : 'bg-paper border-line text-neutral-600'}`}><Eraser size={13} /> 지우개</button>
+            <button onClick={() => setErase(e => !e)} className={`inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2 py-1 border ${erase ? 'bg-warning-soft border-warning/30 text-warning' : 'bg-paper border-line text-neutral-600'}`}><Eraser size={13} /> 지우개</button>
             <button onClick={() => ref.current?.undo()} className="inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2 py-1 bg-paper border border-line text-neutral-600"><Undo2 size={13} /></button>
-            <button onClick={() => ref.current?.clear()} className="inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2 py-1 bg-paper border border-danger-soft text-red-500"><Trash2 size={13} /></button>
+            <button onClick={() => ref.current?.clear()} className="inline-flex items-center gap-1 text-micro font-bold rounded-lg px-2 py-1 bg-paper border border-danger-soft text-danger"><Trash2 size={13} /></button>
           </>
         )}
       </div>

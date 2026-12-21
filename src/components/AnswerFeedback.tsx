@@ -30,14 +30,14 @@ export function AnswerFeedback({ sourceType, sourceId, label = 'AI 답변이 도
           <button onClick={() => save(1)} className="inline-flex items-center gap-1 text-micro font-bold text-primary-800 border border-primary-200 bg-paper rounded-lg px-2.5 py-1 hover:bg-primary-100">
             <ThumbsUp size={13} /> 도움됨
           </button>
-          <button onClick={() => { setRating(-1); setShowReason(true); }} className="inline-flex items-center gap-1 text-micro font-bold text-[#c2614a] border border-primary-100 bg-paper rounded-lg px-2.5 py-1 hover:bg-[#fdf3f0]">
+          <button onClick={() => { setRating(-1); setShowReason(true); }} className="inline-flex items-center gap-1 text-micro font-bold text-danger border border-primary-100 bg-paper rounded-lg px-2.5 py-1 hover:bg-neutral-50">
             <ThumbsDown size={13} /> 아쉬움
           </button>
         </>
       )}
       {rating === -1 && showReason && (
         <div className="w-full mt-1 flex items-center gap-1.5">
-          <input value={reason} onChange={e => setReason(e.target.value)} placeholder="어떤 점이 아쉬웠나요? (선택)"
+          <input aria-label="아쉬운 점" value={reason} onChange={e => setReason(e.target.value)} placeholder="어떤 점이 아쉬웠나요? (선택)"
             className="flex-1 border border-line rounded-lg px-2.5 py-1.5 text-caption outline-none focus:border-primary-500 bg-paper" />
           <button onClick={() => { setShowReason(false); save(-1, reason); }} className="text-micro font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 shrink-0">보내기</button>
         </div>

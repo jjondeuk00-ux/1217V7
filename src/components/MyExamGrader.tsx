@@ -247,7 +247,7 @@ export function MyExamGrader({ subject = 'english', onSubject, startWith }: { su
       <div className="kk-card space-y-3">
         <h2 className="text-section text-neutral-900">학교와 연도 선택</h2>
         <input aria-label="학교 검색" placeholder="학교 검색" value={schoolSearch} onFocus={() => setSchoolOpen(true)} onChange={e => { setSchoolSearch(e.target.value); setSchoolOpen(true); }}
-          onKeyDown={e => { if (e.key === 'Enter' && query) chooseSchool(matchingSchools[0] || query); if (e.key === 'Escape') setSchoolOpen(false); }}
+          onKeyDown={e => { if ((e.key === 'Enter' && !e.nativeEvent.isComposing) && query) chooseSchool(matchingSchools[0] || query); if (e.key === 'Escape') setSchoolOpen(false); }}
           className="w-full rounded-control bg-neutral-100 px-3 text-body text-neutral-900" />
         {!!recent.length && !query && <div className="flex flex-wrap items-center gap-1" aria-label="최근 본 학교">
           <span className="mr-1 text-caption font-bold text-neutral-600">최근</span>
@@ -522,7 +522,7 @@ function NewExam({ initial, prev, onBack, onDone }: { initial: { school: string;
     <SubHeader title={t} sub={sub} onBack={back || onBack} className="" />
   );
   const chip = (on: boolean) => `text-caption font-bold px-3 py-1.5 rounded-full ${on ? 'bg-primary-600 text-white' : 'bg-neutral-100 text-neutral-600'}`;
-  const inCls = 'rounded-[12px] bg-neutral-100 px-3 py-2 text-body text-neutral-800 outline-none focus:ring-1 focus:ring-primary-400';
+  const inCls = 'rounded-control bg-neutral-100 px-3 py-2 text-body text-neutral-800 outline-none focus:ring-1 focus:ring-primary-400';
 
   // ── WF 20 채점 결과 ──
   if (step === 'result' && saved) {
@@ -597,7 +597,7 @@ function NewExam({ initial, prev, onBack, onDone }: { initial: { school: string;
           <div className="rounded-2xl bg-paper p-5 text-center"><p className="text-section font-bold text-neutral-800">모두 맞혔어요</p><p className="text-caption text-neutral-600 mt-1">찍어서 맞힌 문항이 있다면 리포트에서 다시 볼 수 있어요.</p></div>
         )}
 
-        {saved.wrong.length > 0 && <button onClick={() => onDone(saved.id, 'report', saved.wrong[0])} className="w-full py-[15px] rounded-card bg-primary-600 text-white text-section font-bold">오답노트 하러 가기</button>}
+        {saved.wrong.length > 0 && <button onClick={() => onDone(saved.id, 'report', saved.wrong[0])} className="w-full min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold">오답노트 하러 가기</button>}
         <button onClick={() => onDone(saved.id, 'school')} className="w-full py-2 text-body font-bold text-primary-600">이번 기출 · {school} 분석 리포트 보기</button>
       </div>
     );
@@ -644,9 +644,9 @@ function NewExam({ initial, prev, onBack, onDone }: { initial: { school: string;
         {infoOpen && (
           <div className="mt-3 space-y-2.5">
             <div className="flex gap-1.5">
-              <input list="myexam-schools" value={school} onChange={e => setSchool(e.target.value)} placeholder="학교 (예: 경희대)" className={`${inCls} flex-1 min-w-0`} />
+              <input aria-label="학교" list="myexam-schools" value={school} onChange={e => setSchool(e.target.value)} placeholder="학교 (예: 경희대)" className={`${inCls} flex-1 min-w-0`} />
               <datalist id="myexam-schools">{SCHOOLS.map(s => <option key={s} value={s} />)}</datalist>
-              <input value={year} onChange={e => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" placeholder="연도" className={`${inCls} w-[76px]`} />
+              <input aria-label="연도" value={year} onChange={e => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" placeholder="연도" className={`${inCls} w-[76px]`} />
             </div>
             <div className="flex gap-1.5 flex-wrap">
               {([['학사', '학사편입'], ['일반', '일반편입']] as [string, string][]).map(([v, l]) => <button key={v} onClick={() => setExamType(v)} className={chip(examType === v)}>{l}</button>)}
@@ -669,17 +669,17 @@ function NewExam({ initial, prev, onBack, onDone }: { initial: { school: string;
         <div className="rounded-2xl bg-success-soft p-4">
           <p className="text-body font-bold text-success inline-flex items-center gap-1.5 flex-wrap">
             <Check size={16} /> {bank && bank.uploader_id && bank.uploader_id !== OFFICIAL_UPLOADER ? (bank.uploader_id === profile?.id ? '내가 등록한 정답이 있어요' : '같은 그룹에서 등록한 정답이 있어요') : '꼬집에 이 시험 정답이 있어요'}
-            {sm && <span className={`px-2 py-0.5 rounded-full text-micro font-bold ${sm.ok ? 'bg-[#d8f0e1] text-[#2f7a50]' : 'bg-[#fbe6c4] text-[#9a6a16]'}`}>{sm.label}</span>}
+            {sm && <span className={`px-2 py-0.5 rounded-full text-micro font-bold ${sm.ok ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning'}`}>{sm.label}</span>}
           </p>
           <p className="text-caption text-success mt-1 leading-relaxed">{bank ? `${bank.school} ${bank.year} ${bankLabel(bank)} · ${bank.answer_key.length}문항이에요. 정답은 따로 넣지 않아도 돼요. 내 답만 마킹하면 바로 채점해요.` : '같은 해에 시험지가 여러 개예요. 내가 푼 시험지를 골라 주세요.'}</p>
           {bank && sm && !sm.ok && (
-            <p className="mt-2 rounded-[12px] bg-[#fdf3e2] px-3 py-2 text-micro font-bold text-[#9a6a16] leading-relaxed">※ 이 정답은 공식 정답이 아니라 AI가 임시로 푼 거예요(검수 전). 채점은 참고용으로만 보고, 꼭 해설로 다시 확인해 주세요.</p>
+            <p className="mt-2 rounded-control bg-warning-soft px-3 py-2 text-micro font-bold text-warning leading-relaxed">※ 이 정답은 공식 정답이 아니라 AI가 임시로 푼 거예요(검수 전). 채점은 참고용으로만 보고, 꼭 해설로 다시 확인해 주세요.</p>
           )}
           {bankKeys.length > 1 && (
             <div className="flex gap-1.5 flex-wrap mt-2.5">
               {bankKeys.map(b => { const m = srcMeta(b.answer_source); return (
                 <button key={b.id} onClick={() => { setErr(''); setBankPick(b.id); }} className={chip(bankPick === b.id)}>
-                  {bankLabel(b)} · {b.answer_key.length}문항{m && <span className={`ml-1 px-1.5 py-0.5 rounded-full text-micro ${m.ok ? 'bg-[#d8f0e1] text-[#2f7a50]' : 'bg-[#fbe6c4] text-[#9a6a16]'}`}>{m.ok ? '공식' : '검수 전'}</span>}
+                  {bankLabel(b)} · {b.answer_key.length}문항{m && <span className={`ml-1 px-1.5 py-0.5 rounded-full text-micro ${m.ok ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning'}`}>{m.ok ? '공식' : '검수 전'}</span>}
                 </button>
               ); })}
             </div>
@@ -689,7 +689,7 @@ function NewExam({ initial, prev, onBack, onDone }: { initial: { school: string;
         );
       })()}
       {ewha && !bank && (
-        <div className="rounded-card bg-paper p-[18px]">
+        <div className="rounded-card bg-paper p-card">
           <p className="text-body font-bold text-neutral-800">이화여대 41~50번은 텐블랭크예요</p>
           <p className="text-caption text-neutral-600 mt-1 leading-relaxed">{tenKeyed
             ? '텐블랭크 정답은 꼬집에 있어서 내 답만 고르면 돼요. 1~40번은 정답지나 해설지를 올리거나 정답 탭에서 마킹해 주세요. 정답이 없는 문항은 채점에서 빠져요.'
@@ -759,7 +759,7 @@ function NewExam({ initial, prev, onBack, onDone }: { initial: { school: string;
       </div>
 
       {!bank && <DropLabel accept="image/*,application/pdf" onFiles={pickImages} onReject={() => setAiErr('사진이나 PDF만 올릴 수 있어요.')} className="flex items-center gap-3 rounded-2xl bg-paper p-4">
-        <span className="w-11 h-11 rounded-[12px] bg-primary-100 text-primary-600 flex items-center justify-center shrink-0">{aiLoading || uploading ? <Loader2 size={20} className="animate-spin" /> : <Camera size={20} />}</span>
+        <span className="w-11 h-11 rounded-control bg-primary-100 text-primary-600 flex items-center justify-center shrink-0">{aiLoading || uploading ? <Loader2 size={20} className="animate-spin" /> : <Camera size={20} />}</span>
         <span className="min-w-0">
           <span className="block text-body font-bold text-neutral-800">정답지 사진 올리기</span>
           <span className="block text-micro text-neutral-600 mt-0.5">{aiLoading ? '정답을 읽는 중이에요… 해설지는 조금 더 걸려요' : uploading ? '올리는 중…' : keyCount && imgs.length ? `정답 ${keyCount}개를 읽었어요 · 파일 ${imgs.length}개` : '정답표를 찍어 올리면 자동으로 채점해요 · 해설지도 올릴 수 있어요'}</span>
@@ -771,8 +771,8 @@ function NewExam({ initial, prev, onBack, onDone }: { initial: { school: string;
           {imgs.map((p, i) => (
             <div key={p} className="relative">
               {/\.pdf$/i.test(p)
-                ? <span className="w-14 h-14 rounded-[12px] bg-neutral-100 flex items-center justify-center text-micro font-black text-danger">PDF</span>
-                : <SignedImg src={p} alt="" className="w-14 h-14 object-cover rounded-[12px]" />}
+                ? <span className="w-14 h-14 rounded-control bg-neutral-100 flex items-center justify-center text-micro font-black text-danger">PDF</span>
+                : <SignedImg src={p} alt="" className="w-14 h-14 object-cover rounded-control" />}
               <button onClick={() => setImgs(a => a.filter((_, j) => j !== i))} className="absolute -top-1.5 -right-1.5 bg-paper rounded-full p-0.5 text-danger" aria-label="사진 빼기"><X size={11} /></button>
             </div>
           ))}
@@ -879,8 +879,8 @@ function ExamDetail({ ex, onBack, onDeleted, onAreaMap, initialQ, initialView }:
       <SubHeader title="기출 맞춤 리포트" onBack={onBack} sub={`${examName(ex)} · ${new Date(ex.created_at).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })} 풀이 · 자동채점`} className="" />
       {/* 탭: 시험지 리포트 | 학교 리포트 (WF22/22b) */}
       <div className="flex gap-1 p-1 rounded-control bg-primary-100">
-        <button onClick={() => setView('report')} className={`flex-1 py-2 rounded-[10px] text-body font-bold ${view === 'report' ? 'bg-paper text-primary-600' : 'text-neutral-600'}`}>시험지 리포트</button>
-        <button onClick={() => setView('school')} className={`flex-1 py-2 rounded-[10px] text-body font-bold ${view === 'school' ? 'bg-paper text-primary-600' : 'text-neutral-600'}`}>{ex.school || '학교'} 리포트</button>
+        <button onClick={() => setView('report')} className={`flex-1 py-2 rounded-control text-body font-bold ${view === 'report' ? 'bg-paper text-primary-600' : 'text-neutral-600'}`}>시험지 리포트</button>
+        <button onClick={() => setView('school')} className={`flex-1 py-2 rounded-control text-body font-bold ${view === 'school' ? 'bg-paper text-primary-600' : 'text-neutral-600'}`}>{ex.school || '학교'} 리포트</button>
       </div>
       {view === 'school'
         ? <SchoolReportBody ex={ex} notes={notes} school={school} loading={schoolLoading} onOpenReport={() => setView('report')} />
@@ -1024,7 +1024,7 @@ function wrongByArea(notes: ExamNote[]): Map<string, number> {
   return m;
 }
 
-const sectionCls = 'rounded-card bg-paper p-[18px]';
+const sectionCls = 'rounded-card bg-paper p-card';
 // 학교명 맞추기: '이화여자대학교'→'이화여대', '홍익대학교 경영학과'→'홍익대'
 const canonSch = (s: string) => { const t = (s || '').replace(/\s/g, '').replace(/여자대학교/, '여대').replace(/대학교/, '대'); const mm = t.match(/^(.+?(여대|대))/); const camp = t.match(/[A-Za-z가-힣]+캠퍼스|\([^)]+\)/)?.[0] || ''; return mm ? mm[1] + camp : t; };
 
@@ -1155,7 +1155,7 @@ function ReportTab({ ex, notes, nQ, qResult, noteByQ, pct, files, school, target
                 : flagged.has(n) ? 'bg-paper text-primary-600 border-primary-600 border-dashed'
                 : r === 'right' ? 'bg-primary-100 text-primary-600 border-transparent'
                 : 'bg-paper text-[#c9c2d8] border-transparent';
-              return <button key={n} onClick={() => onPickQ(n)} className={`relative h-8 rounded-[10px] border text-micro font-bold ${cls}`}>{n}{has && <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-primary-800" />}</button>;
+              return <button key={n} onClick={() => onPickQ(n)} className={`relative h-8 rounded-control border text-micro font-bold ${cls}`}>{n}{has && <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-primary-800" />}</button>;
             })}
           </div>
           <div className="flex items-center gap-3 mt-2.5 text-micro text-neutral-600 flex-wrap">
@@ -1209,14 +1209,14 @@ function ReportTab({ ex, notes, nQ, qResult, noteByQ, pct, files, school, target
         <div className="px-1">
           <p className="text-micro font-bold text-neutral-600 mb-1.5">정답지·해설지</p>
           <div className="flex gap-1.5 flex-wrap">{files.map(p => /\.pdf$/i.test(p)
-            ? <span key={p} className="w-16 h-16 rounded-[12px] bg-neutral-100 flex items-center justify-center text-micro font-black text-danger">PDF</span>
-            : <SignedImg key={p} src={p} alt="" className="w-16 h-16 object-cover rounded-[12px]" />)}</div>
+            ? <span key={p} className="w-16 h-16 rounded-control bg-neutral-100 flex items-center justify-center text-micro font-black text-danger">PDF</span>
+            : <SignedImg key={p} src={p} alt="" className="w-16 h-16 object-cover rounded-control" />)}</div>
         </div>
       )}
 
       <MarketSection school={ex.school} weakArea={weakest ? DISP_AREA(weakest) : null} />
 
-      {remaining.length > 0 && <button onClick={() => onPickQ(remaining[0])} className="w-full py-[15px] rounded-card bg-primary-600 text-white text-section font-bold">틀린 {ex.wrong_q.length}문항 오답 복기 이어하기{remaining.length !== targets.length ? ` · 남은 ${remaining.length}문항` : ''}</button>}
+      {remaining.length > 0 && <button onClick={() => onPickQ(remaining[0])} className="w-full min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold">틀린 {ex.wrong_q.length}문항 오답 복기 이어하기{remaining.length !== targets.length ? ` · 남은 ${remaining.length}문항` : ''}</button>}
 
       <button onClick={onDelete} disabled={deleting} className="w-full inline-flex items-center justify-center gap-1 text-caption font-bold text-danger disabled:opacity-50 pt-1"><Trash2 size={13} /> {deleting ? '지우는 중…' : '시험지 기록 지우기'}</button>
     </div>
@@ -1245,14 +1245,14 @@ function AreaFixer({ ex, nQ, graded, tagByQ, onSetArea }: {
               const on = pick === n;
               return (
                 <button key={n} onClick={() => setPick(p => (p === n ? null : n))}
-                  className={`h-9 rounded-[10px] border text-micro font-bold leading-tight flex flex-col items-center justify-center ${on ? 'bg-primary-600 text-white border-transparent' : a ? 'bg-primary-100 text-primary-800 border-transparent' : 'bg-paper text-[#c9c2d8] border-transparent'}`}>
+                  className={`h-9 rounded-control border text-micro font-bold leading-tight flex flex-col items-center justify-center ${on ? 'bg-primary-600 text-white border-transparent' : a ? 'bg-primary-100 text-primary-800 border-transparent' : 'bg-paper text-[#c9c2d8] border-transparent'}`}>
                   <span>{n}</span><span className="text-micro opacity-80">{a ? abbr(a) : '—'}</span>
                 </button>
               );
             })}
           </div>
           {pick != null && (
-            <div className="mt-2 rounded-[12px] bg-neutral-50 p-2.5">
+            <div className="mt-2 rounded-control bg-neutral-50 p-2.5">
               <p className="text-micro text-neutral-600 mb-1.5">{pick}번 영역 고르기</p>
               <div className="flex gap-1.5 flex-wrap">
                 {opts.map(a => (
@@ -1297,7 +1297,7 @@ function MarketSection({ school, weakArea }: { school: string; weakArea?: string
       <div className="divide-y divide-primary-50">
         {market.map(it => (
           <button key={it.id} onClick={go} className="w-full flex items-center gap-2.5 py-2.5 text-left">
-            <span className="w-9 h-11 rounded-[8px] bg-primary-100 text-micro font-black text-primary-600 flex items-center justify-center shrink-0">PDF</span>
+            <span className="w-9 h-11 rounded-lg bg-primary-100 text-micro font-black text-primary-600 flex items-center justify-center shrink-0">PDF</span>
             <span className="flex-1 min-w-0"><span className="block text-caption font-bold text-neutral-800 truncate">{it.title}</span>{(() => { const m = it.seller_id ? sellers[it.seller_id] : undefined; const line = m ? `${m.name || '멘토'} 멘토${m.school ? ` · ${m.school.replace(/학교$/, '')} 합격` : ''}${m.avg_rating ? ` · ★${Number(m.avg_rating).toFixed(1)}` : ''}` : ''; return line ? <span className="block text-micro text-primary-600 truncate">{line}</span> : null; })()}<span className="block text-micro text-neutral-500 truncate">{it.description ? it.description.replace(/\s+/g, ' ').slice(0, 60) : [it.category, it.school].filter(Boolean).join(' · ')}</span></span>
             <span className={`shrink-0 text-micro font-bold ${it.price ? 'text-primary-800' : 'text-success'}`}>{it.price ? `${it.price.toLocaleString()}원` : '무료'}</span>
           </button>
@@ -1389,7 +1389,7 @@ function SchoolReportBody({ ex, notes, school, loading, onOpenReport }: { ex: My
       {/* 데이터 범위 */}
       <div className="flex flex-wrap items-center gap-1.5 text-micro">
         <span className="font-bold text-neutral-800">{ex.school} {ex.subject === 'math' ? '수학' : '영어'}</span>
-        {school.years.length > 0 && <span className="px-2 py-[3px] rounded-lg bg-primary-100 text-primary-600 font-bold">{school.years.join('·')} · {school.years.length}개년 기출</span>}
+        {school.years.length > 0 && <span className="px-2 py-1 rounded-lg bg-primary-100 text-primary-600 font-bold">{school.years.join('·')} · {school.years.length}개년 기출</span>}
         <span className="text-neutral-500">{confLabel}</span>
       </div>
 
@@ -1440,7 +1440,7 @@ function SchoolReportBody({ ex, notes, school, loading, onOpenReport }: { ex: My
                     <button onClick={() => setOpenArea(area)} className="inline-flex items-center gap-1.5">
                       <span className="text-body font-bold text-neutral-900">{disp}</span>
                       <span className="inline-flex items-center gap-0.5 text-micro font-bold text-primary-600">더보기 <ChevronRight size={12} /></span>
-                      {mine && <span className="text-micro font-bold text-danger bg-danger-soft rounded-[8px] px-2 py-[3px]">내 약점</span>}
+                      {mine && <span className="text-micro font-bold text-danger bg-danger-soft rounded-lg px-2 py-1">내 약점</span>}
                     </button>
                     <span className="ml-auto text-body font-bold text-neutral-900">{cnt}문항</span>
                   </div>
@@ -1524,8 +1524,8 @@ function SchoolReportBody({ ex, notes, school, loading, onOpenReport }: { ex: My
       </div>
 
       <MarketSection school={ex.school} weakArea={topWrong ? DISP_AREA(topWrong) : null} />
-      {topWrong && <button onClick={() => setOpenArea(topWrong)} className="w-full py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold">약한 영역 · {topWrongDisp} 오답 다시 보기</button>}
-      {onOpenReport && <button onClick={onOpenReport} className="w-full py-[15px] rounded-2xl bg-primary-100 text-primary-800 text-section font-bold inline-flex items-center justify-center gap-1.5"><TrendingUp size={16} /> 내 시험지 리포트 보기</button>}
+      {topWrong && <button onClick={() => setOpenArea(topWrong)} className="w-full min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold">약한 영역 · {topWrongDisp} 오답 다시 보기</button>}
+      {onOpenReport && <button onClick={onOpenReport} className="w-full min-h-action py-3.5 rounded-2xl bg-primary-100 text-primary-800 text-section font-bold inline-flex items-center justify-center gap-1.5"><TrendingUp size={16} /> 내 시험지 리포트 보기</button>}
     </div>
   );
 }
@@ -1559,7 +1559,7 @@ function AreaMore({ ex, area, notes, school, onBack }: { ex: MyExam; area: strin
   mine.forEach(n => (n.causes || []).forEach(c => causeCount.set(c, (causeCount.get(c) || 0) + 1)));
   const allCauses = [...causeCount.entries()].sort((a, b) => b[1] - a[1]);
   const topCauses = allCauses.slice(0, 3);
-  const sec = 'rounded-card bg-paper p-[18px]';
+  const sec = 'rounded-card bg-paper p-card';
 
   // 서버 분석(특징·빈출 유형·함정·전략): 학교·과목·영역·날짜별로 localStorage에 저장해 하루 1번만 불러와요
   const [ai, setAi] = useState<AreaAI | null>(null);
@@ -1607,7 +1607,7 @@ function AreaMore({ ex, area, notes, school, onBack }: { ex: MyExam; area: strin
   const recSum = recent.reduce((a, r) => ({ c: a.c + r.c, t: a.t + r.t }), { c: 0, t: 0 });
   const shortSch = ex.school.replace(/학교$/, '').replace(/대학교$/, '대');
   const hasMine = mine.length > 0 || recent.length > 0 || topCauses.length > 0;
-  const aiCard = 'rounded-card bg-paper p-[18px]';
+  const aiCard = 'rounded-card bg-paper p-card';
   const goVocabPack = () => window.dispatchEvent(new CustomEvent('kkojib:go', { detail: { to: 'vocab-pack', school: ex.school } }));
   return createPortal(
     <div className="fixed inset-0 z-[25] overflow-y-auto bg-primary-50">
@@ -1641,7 +1641,7 @@ function AreaMore({ ex, area, notes, school, onBack }: { ex: MyExam; area: strin
       )}
 
       {disp === '어휘' && !(ai && ai.top_types.length > 0) && (
-        <button onClick={goVocabPack} className="w-full rounded-card bg-paper px-[18px] py-4 text-left text-body font-bold text-primary-600">{shortSch} 기출 어휘 보기</button>
+        <button onClick={goVocabPack} className="w-full rounded-card bg-paper px-4 py-4 text-left text-body font-bold text-primary-600">{shortSch} 기출 어휘 보기</button>
       )}
 
       <div className={sec}>
@@ -1684,7 +1684,7 @@ function AreaMore({ ex, area, notes, school, onBack }: { ex: MyExam; area: strin
       )}
 
       {ai && ai.strategies.length > 0 && (
-        <div className="rounded-card bg-paper p-[18px]">
+        <div className="rounded-card bg-paper p-card">
           <p className="text-body font-bold text-neutral-800">점수 상승 전략</p>
           <div className="mt-2.5 space-y-2.5">
             {ai.strategies.map((f, i) => (
@@ -1864,8 +1864,8 @@ function QuestionNote({ ex, q, note, targets, areaOf, onSetArea, onBack, onGo }:
               <p className="text-micro font-bold text-primary-600 mb-2">내가 등록한 시험지 · {q}번을 찾아 보면서 써 주세요</p>
               <div className="flex gap-2 overflow-x-auto">
                 {regFiles.map(p => /\.pdf$/i.test(p)
-                  ? <button key={p} onClick={async () => { const u = await signedUrl(p); if (u) window.open(u, '_blank'); }} className="shrink-0 w-20 h-24 rounded-[12px] bg-neutral-100 flex flex-col items-center justify-center text-micro font-black text-danger">PDF<span className="text-micro font-bold text-primary-600 mt-1">열기</span></button>
-                  : <SignedImg key={p} src={p} alt="등록한 시험지" className="shrink-0 h-40 w-auto rounded-[12px]" />)}
+                  ? <button key={p} onClick={async () => { const u = await signedUrl(p); if (u) window.open(u, '_blank'); }} className="shrink-0 w-20 h-24 rounded-control bg-neutral-100 flex flex-col items-center justify-center text-micro font-black text-danger">PDF<span className="text-micro font-bold text-primary-600 mt-1">열기</span></button>
+                  : <SignedImg key={p} src={p} alt="등록한 시험지" className="shrink-0 h-40 w-auto rounded-control" />)}
               </div>
             </div>
           )}
@@ -1889,7 +1889,7 @@ function QuestionNote({ ex, q, note, targets, areaOf, onSetArea, onBack, onGo }:
                 {ENG_AREAS.map(a => <button key={a} onClick={() => { setArea(a); setCauses([]); setErr(''); onSetArea(q, a); }} className={`text-caption font-bold px-3 py-1.5 rounded-full ${area === a ? 'bg-primary-600 text-white' : 'bg-primary-100 text-primary-800'}`}>{a}</button>)}
               </div>
             )}
-            <p className="text-body rounded-[12px] bg-neutral-50 px-3 py-2.5">
+            <p className="text-body rounded-control bg-neutral-50 px-3 py-2.5">
               <span className="text-neutral-600">내 답 </span><span className="font-bold text-danger">{ansText(myAns)}</span>
               <span className="text-neutral-500 mx-2">·</span>
               <span className="text-neutral-600">정답 </span><span className="font-bold text-success">{ansText(keyAns)}</span>
@@ -1897,12 +1897,12 @@ function QuestionNote({ ex, q, note, targets, areaOf, onSetArea, onBack, onGo }:
             </p>
             {probOpen ? (
               <div className="space-y-2">
-                <textarea value={prob} onChange={e => setProb(e.target.value)} rows={4} placeholder="지문과 보기를 붙여 넣어 주세요 (사진만 올려도 돼요)"
+                <textarea aria-label="지문과 보기" value={prob} onChange={e => setProb(e.target.value)} rows={4} placeholder="지문과 보기를 붙여 넣어 주세요 (사진만 올려도 돼요)"
                   className="w-full rounded-control bg-neutral-100 px-3.5 py-3 text-body text-neutral-900 leading-relaxed outline-none focus:ring-1 focus:ring-primary-400 resize-y" />
                 <div className="flex gap-1.5 flex-wrap items-center">
                   {imgs.map((p, i) => (
                     <div key={p} className="relative">
-                      <SignedImg src={p} alt="" className="w-16 h-16 object-cover rounded-[12px]" />
+                      <SignedImg src={p} alt="" className="w-16 h-16 object-cover rounded-control" />
                       <button onClick={() => setImgs(a => a.filter((_, j) => j !== i))} className="absolute -top-1.5 -right-1.5 bg-paper rounded-full p-0.5 text-danger" aria-label="사진 빼기"><X size={11} /></button>
                     </div>
                   ))}
@@ -1994,7 +1994,7 @@ export function SchoolReport({ school, subject, onStart }: { school: string; sub
   }, [school, subject, profile?.id]);
   const agg = useMemo(() => aggregateSchool(tpRows, styleRow, null, keys[0]?.n || 0), [tpRows, styleRow, keys]);
   const pseudo = { id: '', school, subject, year: '', total: agg.totalQ || keys[0]?.n || 0 } as unknown as MyExam;
-  const sec = 'rounded-card bg-paper p-[18px]';
+  const sec = 'rounded-card bg-paper p-card';
   const row = (k: string, v: string | null | undefined) => (v ? <p className="flex gap-3 text-caption py-1"><span className="w-[72px] shrink-0 text-neutral-600">{k}</span><span className="text-neutral-800 min-w-0">{v}</span></p> : null);
   const quota = [info?.quota_general != null ? `일반 ${info.quota_general}명` : info?.quota_general_text ? `일반 ${info.quota_general_text}` : '', info?.quota_bachelor != null ? `학사 ${info.quota_bachelor}명` : info?.quota_bachelor_text ? `학사 ${info.quota_bachelor_text}` : ''].filter(Boolean).join(' · ');
   return (
@@ -2004,7 +2004,7 @@ export function SchoolReport({ school, subject, onStart }: { school: string; sub
         <div className={sec}>
           <div className="flex items-center">
             <p className="text-body font-bold text-neutral-800">{school} 2027 전형 정보</p>
-            {info.status && <span className="ml-auto text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-[3px]">{info.status}</span>}
+            {info.status && <span className="ml-auto text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-1">{info.status}</span>}
           </div>
           <div className="mt-2 divide-y divide-line">
             {row('원서접수', info.apply_period)}
@@ -2127,13 +2127,13 @@ function RegisterExam({ initial, onBack, onDone }: { initial: { school: string; 
       <div className="rounded-2xl bg-paper p-4 space-y-2.5">
         <p className="text-body font-bold text-neutral-800">시험 정보</p>
         <div className="flex gap-1.5">
-          <input list="reg-schools" value={school} onChange={e => setSchool(e.target.value)} placeholder="학교 (예: 이화여대)" className={`${inCls} flex-1 min-w-0`} />
+          <input aria-label="학교" list="reg-schools" value={school} onChange={e => setSchool(e.target.value)} placeholder="학교 (예: 이화여대)" className={`${inCls} flex-1 min-w-0`} />
           <datalist id="reg-schools">{SCHOOLS.map(s => <option key={s} value={s} />)}</datalist>
-          <input value={year} onChange={e => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" placeholder="연도" className={`${inCls} w-[76px]`} />
+          <input aria-label="연도" value={year} onChange={e => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" placeholder="연도" className={`${inCls} w-[76px]`} />
         </div>
         <div className="flex gap-1.5 flex-wrap">
           {([['english', '영어'], ['math', '수학']] as ['english' | 'math', string][]).map(([s, l]) => <button key={s} onClick={() => setSubject(s)} className={chip(subject === s)}>{l}</button>)}
-          <input value={track} onChange={e => setTrack(e.target.value.slice(0, 20))} placeholder="전형·유형 (예: 인문, A형)" className={`${inCls} flex-1 min-w-[140px] py-1.5 text-caption`} />
+          <input aria-label="전형·유형" value={track} onChange={e => setTrack(e.target.value.slice(0, 20))} placeholder="전형·유형 (예: 인문, A형)" className={`${inCls} flex-1 min-w-[140px] py-1.5 text-caption`} />
         </div>
         <div className="flex items-center gap-3 text-caption font-bold text-neutral-600">
           <label>문항 <input value={numQ} onChange={e => setN(parseInt(e.target.value.replace(/\D/g, ''), 10))} inputMode="numeric" className={`ml-1 w-[56px] ${inCls} py-1.5`} /></label>
@@ -2142,7 +2142,7 @@ function RegisterExam({ initial, onBack, onDone }: { initial: { school: string; 
       </div>
 
       <DropLabel accept="image/*,application/pdf" onFiles={(f) => upload(f, 'paper')} onReject={() => setErr('사진이나 PDF만 올릴 수 있어요.')} className="flex items-center gap-3 rounded-2xl bg-paper p-4">
-        <span className="w-11 h-11 rounded-[12px] bg-primary-100 text-primary-600 flex items-center justify-center shrink-0"><ImagePlus size={20} /></span>
+        <span className="w-11 h-11 rounded-control bg-primary-100 text-primary-600 flex items-center justify-center shrink-0"><ImagePlus size={20} /></span>
         <span className="min-w-0">
           <span className="block text-body font-bold text-neutral-800">문제지 올리기</span>
           <span className="block text-micro text-neutral-600 mt-0.5">{paper.length ? `파일 ${paper.length}개 첨부됨 · 더 끌어다 놓으면 추가돼요` : 'PDF나 사진 여러 장 · 끌어다 놓아도 돼요 · 나만 볼 수 있어요'}</span>
@@ -2151,7 +2151,7 @@ function RegisterExam({ initial, onBack, onDone }: { initial: { school: string; 
       <AttachedFiles items={paper.map(p => ({ id: p, name: fileInfo[p]?.name || p.split('/').pop() || '파일', size: fileInfo[p]?.size }))} onRemove={id => setPaper(a => a.filter(x => x !== id))} />
 
       <DropLabel accept="image/*,application/pdf" onFiles={(f) => upload(f, 'key')} onReject={() => setErr('사진이나 PDF만 올릴 수 있어요.')} className="flex items-center gap-3 rounded-2xl bg-paper p-4">
-        <span className="w-11 h-11 rounded-[12px] bg-primary-100 text-primary-600 flex items-center justify-center shrink-0"><Camera size={20} /></span>
+        <span className="w-11 h-11 rounded-control bg-primary-100 text-primary-600 flex items-center justify-center shrink-0"><Camera size={20} /></span>
         <span className="min-w-0">
           <span className="block text-body font-bold text-neutral-800">정답지·해설지 올리기 <span className="text-micro font-medium text-neutral-500">(선택)</span></span>
           <span className="block text-micro text-neutral-600 mt-0.5">{keyFiles.length ? `파일 ${keyFiles.length}개 첨부됨 · 정답 ${keyCount}개 읽음` : '올리면 정답만 골라 읽어 정답표를 채워요 · 끌어다 놓아도 돼요'}</span>
@@ -2170,7 +2170,7 @@ function RegisterExam({ initial, onBack, onDone }: { initial: { school: string; 
               {i + 1 === 41 && <p className="text-caption font-bold text-neutral-800 pt-3 pb-1.5">41~50번 텐블랭크 · 보기 20개{ten ? ' · 정답은 꼬집에 있어요' : ''}</p>}
               <div className="flex items-center gap-2 py-1">
                 <span className="w-7 text-caption font-bold text-neutral-800 shrink-0">{i + 1}</span>
-                <button onClick={() => setTenOpen(o => (o === i ? null : i))} className={`flex-1 min-w-0 text-left rounded-[12px] px-3 py-2 text-body font-bold truncate ${key[i] ? 'bg-primary-100 text-primary-600' : 'bg-neutral-100 text-neutral-500'}`}>{key[i] ? tenWord(ten, key[i]) : '보기 고르기'}</button>
+                <button onClick={() => setTenOpen(o => (o === i ? null : i))} className={`flex-1 min-w-0 text-left rounded-control px-3 py-2 text-body font-bold truncate ${key[i] ? 'bg-primary-100 text-primary-600' : 'bg-neutral-100 text-neutral-500'}`}>{key[i] ? tenWord(ten, key[i]) : '보기 고르기'}</button>
               </div>
               {tenOpen === i && (
                 <div className="flex flex-wrap gap-1.5 pb-3 pl-9 pt-1">
@@ -2194,7 +2194,7 @@ function RegisterExam({ initial, onBack, onDone }: { initial: { school: string; 
         </div>
       </div>
       {err && <p className="text-caption text-danger px-1">{err}</p>}
-      <button onClick={save} disabled={!!busy} className="w-full py-[15px] rounded-card bg-primary-600 text-white text-section font-bold disabled:opacity-50">등록하고 채점하러 가기</button>
+      <button onClick={save} disabled={!!busy} className="w-full min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold disabled:opacity-50">등록하고 채점하러 가기</button>
       <p className="text-micro text-neutral-500 text-center leading-relaxed">등록한 정답표는 나와 같은 그룹 친구의 채점에도 쓰일 수 있어요. 문제지 파일은 나만 볼 수 있어요.</p>
     </div>
   );

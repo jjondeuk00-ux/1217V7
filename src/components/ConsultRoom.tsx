@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { BarChart3, RefreshCw, CalendarClock, Video, MessageCircle, Camera, Pencil, FileText, Check } from 'lucide-react';
+import { BarChart3, RefreshCw, CalendarClock, Video, MessageCircle, Camera, Pencil, FileText, Check, ChevronRight } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { downloadIcs } from '@/lib/ics';
@@ -8,6 +8,7 @@ import { CopyAccount } from '@/components/PaymentConfirmSheet';
 import { ConsultPayBox } from '@/components/ConsultPay';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadingCards } from '@/components/LoadingCards';
+import { MemberLearningStatus, useCanSeeLearning } from '@/components/MyStudyGroups';
 import {
   type Req, type ReportPayload, type Appt, type Slots, type Meet,
   PRICE_LABEL, SLOT_MIN, Avatar, Card, Chip, PrimaryButton, GhostButton, ScreenHeader,
@@ -281,7 +282,7 @@ export function ConsultRoom({ roomId, onBack }: { roomId: string; onBack: () => 
       <button className={chipCls} onClick={openFile}>자료 보내기</button>
       {meetOpen && who === 'mentor' && (
         <div className="w-full flex gap-1.5 mt-1">
-          <input value={meetInput} onChange={e => setMeetInput(e.target.value)} placeholder="구글미트 링크 붙여 넣기 (meet.google.com/...)"
+          <input aria-label="구글미트 링크" value={meetInput} onChange={e => setMeetInput(e.target.value)} placeholder="구글미트 링크 붙여 넣기 (meet.google.com/...)"
             className="flex-1 min-w-0 rounded-control border border-transparent px-3 py-2 text-caption outline-none focus:border-primary-400 bg-neutral-100" />
           <button onClick={sendMeet} disabled={busy || !meetInput.trim()} className="shrink-0 px-3 rounded-control bg-primary-600 text-white text-caption font-bold disabled:opacity-50">올리기</button>
         </div>
@@ -394,16 +395,16 @@ function ApptSheet({ who, req, slots, active, busy, onBack, onSend }: {
         <>
           <p className="text-body font-bold text-neutral-800 mb-2">날짜</p>
           <div className="flex gap-1 overflow-x-auto bg-primary-200 rounded-control p-1 mb-4">
-            {days.map(d => <button key={d} onClick={() => { setDay(d); setPick(''); }} className={`shrink-0 px-3.5 py-2 rounded-[11px] text-caption font-bold ${day === d ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{fmtDay(new Date(`${d}T00:00:00`))}</button>)}
+            {days.map(d => <button key={d} onClick={() => { setDay(d); setPick(''); }} className={`shrink-0 px-3.5 py-2 rounded-control text-caption font-bold ${day === d ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{fmtDay(new Date(`${d}T00:00:00`))}</button>)}
           </div>
           <p className="text-body font-bold text-neutral-800 mb-2">시간 <span className="text-micro font-medium text-neutral-600">(멘토가 열어 둔 시간만 보여요)</span></p>
           <div className="flex gap-1 overflow-x-auto bg-primary-200 rounded-control p-1 mb-4">
-            {times.map(s => <button key={s} onClick={() => setPick(s)} className={`shrink-0 px-3.5 py-2 rounded-[11px] text-caption font-bold ${chosen === s ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{fmtTime(new Date(s))}</button>)}
+            {times.map(s => <button key={s} onClick={() => setPick(s)} className={`shrink-0 px-3.5 py-2 rounded-control text-caption font-bold ${chosen === s ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{fmtTime(new Date(s))}</button>)}
           </div>
           <p className="text-body font-bold text-neutral-800 mb-2">상담 방식 <span className="text-micro font-medium text-neutral-600">(채팅 또는 화상회의)</span></p>
           <div className="grid grid-cols-2 bg-primary-200 rounded-control p-1 mb-4">
             {([['video', '화상회의 (구글미트)'], ['chat', '채팅']] as const).map(([k, l]) => (
-              <button key={k} onClick={() => setCh(k)} className={`py-2 rounded-[11px] text-caption font-bold ${ch === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{l}</button>
+              <button key={k} onClick={() => setCh(k)} className={`py-2 rounded-control text-caption font-bold ${ch === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{l}</button>
             ))}
           </div>
           {chosen && (
@@ -539,28 +540,38 @@ export function ReportView({ req, viewer, studentName, onBack }: { req: Req; vie
   const rs = ex.recent_scores ?? [];
   const arate = ex.area_rate ?? [];
   const rnotes = ex.recent_notes ?? [];
+  // 운영진·내 스터디그룹 코드를 넣은 멘티면 전체 학습현황(오답노트·기출·단어)까지 열 수 있어요
+  const canSee = useCanSeeLearning(viewer === 'mentor' ? req.student_id : null);
+  const [full, setFull] = useState<null | 'sum' | 'notes'>(null);
+  const [focus, setFocus] = useState<{ area?: string; oneLine?: string } | null>(null);
   const bullets = ex.coaching?.bullets ?? [];
   const headLine = pf ? [pf.name || studentName, pf.study_mode, pf.dday != null ? `D-${pf.dday}` : ''].filter(Boolean).join(' · ') : '';
   const subLine = pf ? [pf.target ? `목표 ${pf.target}` : '', pf.prev ? `전적대 ${pf.prev}` : '', pf.base_level ? `시작 ${pf.base_level}` : ''].filter(Boolean).join(' · ') : '';
   const kpis: Array<{ v: string; l: string; c: string }> = [];
   if (kp?.latest_score != null) kpis.push({ v: `${kp.latest_score}점`, l: '최근 기출 점수', c: '#734db8' });
-  if (kp?.acc_first != null && kp.acc_last != null) kpis.push({ v: `${kp.acc_first}%에서 ${kp.acc_last}%`, l: `정답률 변화 (최근 ${kp.acc_n}회)`, c: kp.acc_last >= kp.acc_first ? '#3d8f61' : '#734db8' });
-  if (kp?.plan_total) kpis.push({ v: `${kp.plan_done ?? 0}/${kp.plan_total}`, l: '이번 주 플랜 완료', c: '#3d8f61' });
+  if (kp?.acc_first != null && kp.acc_last != null) kpis.push({ v: `${kp.acc_first}%에서 ${kp.acc_last}%`, l: `정답률 변화 (최근 ${kp.acc_n}회)`, c: kp.acc_last >= kp.acc_first ? '#217049' : '#734db8' });
+  if (kp?.plan_total) kpis.push({ v: `${kp.plan_done ?? 0}/${kp.plan_total}`, l: '이번 주 플랜 완료', c: '#217049' });
   if (kp?.fix_total) kpis.push({ v: `${Math.round(((kp.fix_pass ?? 0) / kp.fix_total) * 100)}%`, l: `교정 성공률 (${kp.fix_pass ?? 0}/${kp.fix_total})`, c: '#734db8' });
+  if (full && req.student_id) return <MemberLearningStatus member={{ id: req.student_id, name: studentName || pf?.name || '멘티' }} initialTab={full} focus={focus} onBack={() => { setFull(null); setFocus(null); }} />;
   return (
     <div className="pb-6">
       <ScreenHeader title={viewer === 'mentor' ? '멘티 학습 리포트' : '내 학습 리포트'}
-        sub={viewer === 'mentor' ? `${studentName || '멘티'} 님이 공유에 동의했어요 · 매칭 기간에만 볼 수 있어요` : '매칭된 멘토와 운영진에게만 보여요'} onBack={onBack}
+        sub={viewer === 'mentor' ? `${studentName || pf?.name || '멘티'} 님이 공유에 동의했어요 · 매칭 기간에만 볼 수 있어요` : '매칭된 멘토와 운영진에게만 보여요'} onBack={onBack}
         right={<button onClick={refresh} disabled={refreshing} className="inline-flex items-center gap-1 text-micro font-bold text-neutral-600 disabled:opacity-50 mt-2"><RefreshCw size={12} className={refreshing ? 'animate-spin' : ''} /> 갱신</button>} />
       <Card className="mb-3">
-        <p className="text-section font-bold text-neutral-900">{viewer === 'mentor' ? (studentName || '멘티') : '나'}{req.category ? ` · ${req.category}` : ''}</p>
+        <p className="text-section font-bold text-neutral-900">{viewer === 'mentor' ? (studentName || pf?.name || '멘티') : '나'}{req.category ? ` · ${req.category}` : ''}</p>
         <p className="text-caption text-primary-600 font-semibold mt-1 leading-snug">물어볼 것: {req.title}</p>
         {headLine && <p className="text-caption text-neutral-800 font-bold mt-1.5">{headLine}</p>}
         {subLine && <p className="text-micro text-neutral-600 mt-0.5 leading-snug">{subLine}</p>}
         {stripChannel(req.body) && <p className="text-caption text-neutral-600 mt-1 leading-relaxed whitespace-pre-wrap line-clamp-4">{stripChannel(req.body)}</p>}
       </Card>
       {loading ? <LoadingCards />
-        : empty ? <Card><EmptyState title="아직 리포트가 없어요" desc="매칭 직후 자동으로 만들어져요. 잠시 뒤 갱신을 눌러 주세요." /></Card>
+        : empty ? (
+          <div className="space-y-3">
+            <Card><EmptyState title="아직 리포트가 없어요" desc="매칭 직후 자동으로 만들어져요. 잠시 뒤 갱신을 눌러 주세요." /></Card>
+            {canSee && <button onClick={() => setFull('sum')} className="w-full py-3 rounded-control bg-primary-600 text-white text-caption font-bold">학습현황 전체 보기 (오답노트·기출·단어)</button>}
+          </div>
+        )
         : (
           <div className="space-y-3">
             {kpis.length > 0 && (
@@ -576,7 +587,7 @@ export function ReportView({ req, viewer, studentName, onBack }: { req: Req; vie
                   {rs.map((r, i) => (
                     <div key={i} className="flex flex-col items-center justify-end h-full flex-1">
                       <span className="text-micro font-bold text-neutral-800 mb-1">{r.pct}</span>
-                      <div className={`w-full max-w-[44px] rounded-t-lg ${i === rs.length - 1 ? 'bg-primary-600' : 'bg-[#ddd0f0]'}`} style={{ height: `${Math.max(6, Math.min(100, r.pct) * 0.8)}%` }} />
+                      <div className={`w-full max-w-[44px] rounded-t-lg ${i === rs.length - 1 ? 'bg-primary-600' : 'bg-primary-200'}`} style={{ height: `${Math.max(6, Math.min(100, r.pct) * 0.8)}%` }} />
                     </div>
                   ))}
                 </div>
@@ -638,7 +649,7 @@ export function ReportView({ req, viewer, studentName, onBack }: { req: Req; vie
                   {causes.map((c, i) => (
                     <div key={c.cause} className="flex flex-col items-center justify-end h-full flex-1">
                       <span className="text-micro font-bold text-neutral-800 mb-1">{c.count}회</span>
-                      <div className={`w-full max-w-[56px] rounded-t-lg ${i === 0 ? 'bg-primary-600' : 'bg-[#ddd0f0]'}`} style={{ height: `${Math.max(8, (c.count / causeMax) * 85)}%` }} />
+                      <div className={`w-full max-w-[56px] rounded-t-lg ${i === 0 ? 'bg-primary-600' : 'bg-primary-200'}`} style={{ height: `${Math.max(8, (c.count / causeMax) * 85)}%` }} />
                     </div>
                   ))}
                 </div>
@@ -647,13 +658,16 @@ export function ReportView({ req, viewer, studentName, onBack }: { req: Req; vie
             )}
             {rnotes.length > 0 && (
               <Card>
-                <p className="text-section font-bold text-neutral-800 mb-1">최근 오답 보기</p>
-                {rnotes.map((n, i) => (
-                  <div key={i} className={`py-2 ${i > 0 ? 'border-t border-line' : ''}`}>
-                    <p className="text-caption font-bold text-neutral-800">{n.title}{n.area ? ` · ${n.area}` : ''}</p>
-                    <p className="text-micro text-primary-600 mt-0.5 leading-snug">교정 한 줄: {n.one_line}</p>
-                  </div>
-                ))}
+                <div className="flex items-center mb-1">
+                  <p className="flex-1 text-section font-bold text-neutral-800">최근 오답 보기</p>
+                  {canSee && <button onClick={() => setFull('notes')} className="min-h-touch px-1 text-caption font-bold text-primary-600">전체 오답노트</button>}
+                </div>
+                {rnotes.map((n, i) => {
+                  const inner = (<><p className="text-caption font-bold text-neutral-800">{n.title}{n.area ? ` · ${n.area}` : ''}</p><p className="text-micro text-primary-600 mt-0.5 leading-snug">교정 한 줄: {n.one_line}</p></>);
+                  return canSee
+                    ? <button key={i} onClick={() => { setFocus({ area: n.area, oneLine: n.one_line }); setFull('notes'); }} className={`w-full flex items-center gap-2 text-left py-2 min-h-touch ${i > 0 ? 'border-t border-line' : ''}`}><span className="min-w-0 flex-1">{inner}</span><ChevronRight size={16} className="text-neutral-500 shrink-0" /></button>
+                    : <div key={i} className={`py-2 ${i > 0 ? 'border-t border-line' : ''}`}>{inner}</div>;
+                })}
               </Card>
             )}
             {bullets.length > 0 && (
@@ -668,6 +682,7 @@ export function ReportView({ req, viewer, studentName, onBack }: { req: Req; vie
                 <p className="text-body text-neutral-800 leading-relaxed">{payload.summary}</p>
               </div>
             )}
+            {canSee && <button onClick={() => setFull('sum')} className="w-full py-3 rounded-control bg-primary-600 text-white text-caption font-bold">학습현황 전체 보기 (오답노트·기출·단어)</button>}
             {at && <p className="text-micro text-neutral-500 text-right">업데이트 {fmtAt(at)}</p>}
           </div>
         )}

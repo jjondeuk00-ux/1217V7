@@ -84,39 +84,39 @@ function PostCard({ post, onDeleted, authorBadge, focus }: { post: MethodPost; o
           <span className="inline-flex items-center shrink-0 text-micro font-bold px-2 py-0.5 rounded-full bg-primary-100 text-primary-600">
             {post.topic || '기타'}
           </span>
-          <span className="text-sm font-bold text-neutral-900 truncate">{post.author_name || '익명'}</span>
+          <span className="text-caption font-bold text-neutral-900 truncate">{post.author_name || '익명'}</span>
           {authorBadge && <span className="text-micro text-neutral-600 shrink-0">{authorBadge}</span>}
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <span className="text-xs text-neutral-600">{fmt(post.created_at)}</span>
+          <span className="text-micro text-neutral-600">{fmt(post.created_at)}</span>
           {mine && !editing && (
             <>
               <button onClick={() => { setEditing(true); setEditText(bodyText); }} className="text-micro font-semibold text-neutral-600 hover:text-primary-600" aria-label="글 편집">편집</button>
               <button onClick={remove} className="text-danger" aria-label="글 삭제"><Trash2 size={14} /></button>
             </>
           )}
-          {!mine && <button onClick={() => setReporting(true)} className="text-[#b9a3e8] hover:text-primary-600" aria-label="신고·차단"><MoreHorizontal size={16} /></button>}
+          {!mine && <button onClick={() => setReporting(true)} className="text-primary-400 hover:text-primary-600" aria-label="신고·차단"><MoreHorizontal size={16} /></button>}
           {reporting && <ReportSheet target={{ kind: 'post', id: post.id, authorId: post.author_id, authorName: post.author_name }} onClose={() => setReporting(false)} onBlocked={onDeleted} />}
         </div>
       </div>
 
       {editing ? (
         <div className="mt-2">
-          <textarea value={editText} onChange={e => setEditText(e.target.value)} rows={3} className="w-full border border-primary-400 rounded-xl px-3 py-2 text-sm outline-none resize-y bg-paper" />
+          <textarea aria-label="글 수정" value={editText} onChange={e => setEditText(e.target.value)} rows={3} className="w-full border border-primary-400 rounded-xl px-3 py-2 text-caption outline-none resize-y bg-paper" />
           <div className="flex gap-2 mt-1">
-            <button onClick={saveEdit} className="text-xs font-bold text-primary-600">저장</button>
-            <button onClick={() => setEditing(false)} className="text-xs text-neutral-600">취소</button>
+            <button onClick={saveEdit} className="text-micro font-bold text-primary-600">저장</button>
+            <button onClick={() => setEditing(false)} className="text-micro text-neutral-600">취소</button>
           </div>
         </div>
       ) : (
-        bodyText && <p className="text-sm text-neutral-900 mt-2 whitespace-pre-wrap leading-relaxed">{bodyText}</p>
+        bodyText && <p className="text-caption text-neutral-900 mt-2 whitespace-pre-wrap leading-relaxed">{bodyText}</p>
       )}
 
       <div className="mt-2.5">
         <Reactions targetType="board_post" targetId={post.id} />
       </div>
 
-      <button onClick={() => setShowC(v => !v)} className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-neutral-600 hover:text-primary-600">
+      <button onClick={() => setShowC(v => !v)} className="mt-2.5 inline-flex items-center gap-1 text-micro font-bold text-neutral-600 hover:text-primary-600">
         <MessageSquare size={13} /> {showC ? '댓글 숨기기' : '댓글 보기'}
       </button>
       {showC && (
@@ -124,16 +124,16 @@ function PostCard({ post, onDeleted, authorBadge, focus }: { post: MethodPost; o
           {isMentor && (
             <div className="mt-2 rounded-xl border border-primary-200 bg-primary-50 p-2.5">
               {!aiDraft ? (
-                <button onClick={genDraft} disabled={genLoading} className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-600 disabled:opacity-50">
+                <button onClick={genDraft} disabled={genLoading} className="inline-flex items-center gap-1.5 text-micro font-bold text-primary-600 disabled:opacity-50">
                   {genLoading ? 'AI 초안을 만드는 중이에요' : 'AI 초안 생성 (검토 후 게시)'}
                 </button>
               ) : (
                 <div>
                   <p className="text-micro text-primary-600 mb-1">AI 초안이에요. 검토하고 고친 뒤 게시해 주세요. 게시하면 'AI 멘토' 이름으로 댓글이 달려요.</p>
-                  <textarea value={aiDraft} onChange={e => setAiDraft(e.target.value)} rows={6} className="w-full border border-primary-200 rounded-lg px-2 py-1.5 text-sm outline-none resize-y bg-paper" />
+                  <textarea aria-label="AI 초안" value={aiDraft} onChange={e => setAiDraft(e.target.value)} rows={6} className="w-full border border-primary-200 rounded-lg px-2 py-1.5 text-caption outline-none resize-y bg-paper" />
                   <div className="flex gap-2 mt-1.5">
-                    <button onClick={postDraft} className="text-xs font-bold text-white bg-primary-600 rounded-[10px] px-3 py-1.5">이대로 게시</button>
-                    <button onClick={() => setAiDraft('')} className="text-xs text-neutral-600">취소</button>
+                    <button onClick={postDraft} className="text-micro font-bold text-white bg-primary-600 rounded-control px-3 py-1.5">이대로 게시</button>
+                    <button onClick={() => setAiDraft('')} className="text-micro text-neutral-600">취소</button>
                   </div>
                 </div>
               )}
@@ -216,26 +216,26 @@ export function MethodBoard({ focusId }: { focusId?: string }) {
       <div className="bg-paper border border-primary-100 rounded-2xl p-4 mt-4 ">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-bold text-neutral-900">학습고민</h2>
+            <h2 className="text-caption font-bold text-neutral-900">학습고민</h2>
             <p className="text-micro text-neutral-600">학습법·단어·인강·생활 등 고민을 털어놓아 보세요.</p>
           </div>
           <button
             onClick={() => setWriting(w => !w)}
-            className="flex items-center gap-1 text-sm font-bold px-3 py-2 rounded-xl bg-primary-600 text-white hover:bg-primary-800 transition-colors shrink-0"
+            className="flex items-center gap-1 text-caption font-bold px-3 py-2 rounded-xl bg-primary-600 text-white hover:bg-primary-800 transition-colors shrink-0"
           >
             <PenLine size={15} /> 글쓰기
           </button>
         </div>
 
         {writing && (
-          <div className="border border-primary-100 rounded-xl p-3 mt-3 bg-[#f8f5fd]">
-            <label className="block text-xs font-bold text-neutral-600 mb-1.5">질문 주제</label>
+          <div className="border border-primary-100 rounded-xl p-3 mt-3 bg-primary-50">
+            <label className="block text-micro font-bold text-neutral-600 mb-1.5">질문 주제</label>
             <div className="flex gap-2 flex-wrap mb-3">
               {TOPICS.map(t => (
                 <button
                   key={t}
                   onClick={() => setTopic(t)}
-                  className={`text-sm font-semibold px-4 py-2 rounded-full border transition-colors ${
+                  className={`text-caption font-semibold px-4 py-2 rounded-full border transition-colors ${
                     topic === t ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-primary-100 hover:border-primary-400'
                   }`}
                 >
@@ -244,18 +244,18 @@ export function MethodBoard({ focusId }: { focusId?: string }) {
               ))}
             </div>
 
-            <textarea
+            <textarea aria-label="질문 내용"
               rows={4}
               value={body}
               onChange={e => setBody(e.target.value)}
               placeholder="궁금한 점이나 공유할 방법을 적어 주세요"
-              className="w-full border border-primary-100 rounded-xl px-3 py-2.5 text-sm text-neutral-900 outline-none focus:border-primary-400 resize-y bg-paper"
+              className="w-full border border-primary-100 rounded-xl px-3 py-2.5 text-caption text-neutral-900 outline-none focus:border-primary-400 resize-y bg-paper"
             />
             <button onClick={submit} disabled={saving}
               className="w-full mt-3 py-3 rounded-xl bg-primary-600 hover:bg-primary-800 text-white text-section font-bold transition-colors disabled:opacity-60">
               {saving ? '올리는 중이에요' : '글 올리기'}
             </button>
-            {msg && <p className="text-xs mt-2 text-danger">{msg}</p>}
+            {msg && <p className="text-micro mt-2 text-danger">{msg}</p>}
           </div>
         )}
 
@@ -264,7 +264,7 @@ export function MethodBoard({ focusId }: { focusId?: string }) {
             <button
               key={v}
               onClick={() => setFilter(v)}
-              className={`text-sm font-semibold px-3.5 py-2 rounded-full border transition-colors ${
+              className={`text-caption font-semibold px-3.5 py-2 rounded-full border transition-colors ${
                 filter === v ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-primary-100 hover:border-primary-400'
               }`}
             >
@@ -277,7 +277,7 @@ export function MethodBoard({ focusId }: { focusId?: string }) {
       {loading ? (
         <LoadingCards />
       ) : filtered.length === 0 ? (
-        <p className="text-sm text-center text-neutral-500 py-6">아직 올라온 글이 없어요. 첫 글을 올려 보세요.</p>
+        <p className="text-caption text-center text-neutral-500 py-6">아직 올라온 글이 없어요. 첫 글을 올려 보세요.</p>
       ) : (
         <>
           {paged.map(p => <PostCard key={p.id} post={p} onDeleted={load} authorBadge={memberBadge(members[p.author_id])} focus={p.id === focusId} />)}

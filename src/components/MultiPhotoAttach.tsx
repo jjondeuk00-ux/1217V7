@@ -24,13 +24,13 @@ export function MultiPhotoAttach({
       <div className="flex gap-2 mt-2">
         <button
           type="button" onClick={onCameraClick} disabled={disabled}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-primary-100 text-primary-800 text-sm font-bold hover:bg-success transition-colors disabled:opacity-60"
+          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-primary-100 text-primary-800 text-caption font-bold hover:bg-success transition-colors disabled:opacity-60"
         >
           <Camera size={16} /> 카메라
         </button>
         <button
           type="button" onClick={() => fileRef.current?.click()} disabled={disabled}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-paper text-neutral-600 border border-line text-sm font-bold hover:border-primary-500 transition-colors disabled:opacity-60"
+          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-paper text-neutral-600 border border-line text-caption font-bold hover:border-primary-500 transition-colors disabled:opacity-60"
         >
           <Paperclip size={16} /> 파일 첨부 (여러 장)
         </button>

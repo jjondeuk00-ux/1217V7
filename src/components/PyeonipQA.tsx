@@ -49,7 +49,7 @@ export function PyeonipQA() {
     <div className="mt-4">
       <div className="rounded-2xl border border-line bg-paper p-4 shadow-sm">
         <div className="flex items-center justify-between mb-1">
-          <h2 className="text-sm font-bold text-neutral-800 inline-flex items-center gap-1.5"><Sparkles size={16} className="text-primary-800" /> 편입 Q&A</h2>
+          <h2 className="text-caption font-bold text-neutral-800 inline-flex items-center gap-1.5"><Sparkles size={16} className="text-primary-800" /> 편입 Q&A</h2>
           <span className="text-micro font-bold text-neutral-500">오늘 남은 질문 <b className="text-primary-800">{remaining ?? '-'}</b>/{DAILY_LIMIT}</span>
         </div>
         <p className="text-micro text-neutral-500 mb-3">편입 전형·자격·공부 방법·학교 선택 등 무엇이든 물어봐. (학교별 모집인원·경쟁률 같은 정확한 수치는 공식 모집요강을 꼭 확인해줘)</p>
@@ -73,14 +73,14 @@ export function PyeonipQA() {
           <div ref={endRef} />
         </div>
 
-        {err && <p className="text-micro text-red-500 mt-2">{err}</p>}
+        {err && <p className="text-micro text-danger mt-2">{err}</p>}
 
         <div className="flex items-end gap-1.5 mt-3">
           <textarea rows={1} value={input} onChange={e => setInput(e.target.value)}
-            onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(input); } }}
+            onKeyDown={e => { if ((e.key === 'Enter' && !e.nativeEvent.isComposing) && !e.shiftKey) { e.preventDefault(); ask(input); } }}
             placeholder={remaining !== null && remaining <= 0 ? '오늘 질문을 다 썼어 (내일 다시)' : '편입 관련 질문을 적어줘'}
             disabled={loading || (remaining !== null && remaining <= 0)}
-            className="flex-1 border border-line rounded-xl px-3 py-2 text-sm text-neutral-800 outline-none focus:border-primary-500 resize-y bg-paper disabled:bg-primary-100" />
+            className="flex-1 border border-line rounded-xl px-3 py-2 text-caption text-neutral-800 outline-none focus:border-primary-500 resize-y bg-paper disabled:bg-primary-100" />
           <button onClick={() => ask(input)} disabled={loading || !input.trim() || (remaining !== null && remaining <= 0)}
             className="shrink-0 flex items-center justify-center w-10 h-10 rounded-xl bg-primary-600 text-white hover:bg-primary-600 disabled:opacity-50" aria-label="질문">
             {loading ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}

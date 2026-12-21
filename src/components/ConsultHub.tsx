@@ -52,7 +52,7 @@ export function ConsultHub({ chatNonce, marketNonce, open, openItem }: { chatNon
       {!(seg === 'market' && marketInner) && <div className="inline-flex bg-primary-200 rounded-control p-1 mb-3">
         {([['consult', '상담'], ['market', '마켓'], ['community', '커뮤니티']] as const).map(([k, l]) => (
           <button key={k} onClick={() => setSeg(k)}
-            className={`text-caption font-bold px-3.5 py-1.5 rounded-[11px] ${seg === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{l}</button>
+            className={`text-caption font-bold px-3.5 py-1.5 rounded-control ${seg === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{l}</button>
         ))}
       </div>}
       {seg === 'community' ? <Community open={commOpen} /> : seg === 'market' ? (
@@ -179,12 +179,12 @@ function StudentConsult({ onOpenChat }: { onOpenChat: () => void }) {
               <p className="text-body font-bold text-neutral-800 px-1">지난 상담 <span className="ml-1 text-neutral-500 font-medium">{past.length}</span></p>
               <div className="rounded-card bg-paper divide-y divide-line">
                 {past.map(r => (
-                  <div key={r.id} className="px-[18px] py-3.5 flex items-center justify-between gap-2">
+                  <div key={r.id} className="px-4 py-3.5 flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-body font-bold text-neutral-900 truncate">{r.title}</p>
                       {r.category && <p className="text-caption text-neutral-600 mt-0.5">{r.category}</p>}
                     </div>
-                    <span className="shrink-0 text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-[3px]">{r.status === 'done' ? '상담 완료' : r.status}</span>
+                    <span className="shrink-0 text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-1">{r.status === 'done' ? '상담 완료' : r.status}</span>
                   </div>
                 ))}
               </div>
@@ -271,13 +271,13 @@ function RequestForm({ collapsed, forceOpen, prefill, onSaved }: { collapsed: bo
         <p className="text-section font-bold text-neutral-800 mb-2.5">상담 방식</p>
         <div className="flex bg-primary-200 rounded-control p-1">
           {([['chat', '채팅 상담', MessageCircle], ['video', '화상 상담', Video]] as const).map(([k, l, Ic]) => (
-            <button key={k} onClick={() => setChannel(k)} className={`flex-1 py-2 rounded-[11px] text-caption font-bold inline-flex items-center justify-center gap-1 ${channel === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}><Ic size={13} /> {l}</button>
+            <button key={k} onClick={() => setChannel(k)} className={`flex-1 py-2 rounded-control text-caption font-bold inline-flex items-center justify-center gap-1 ${channel === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}><Ic size={13} /> {l}</button>
           ))}
         </div>
       </Card>
       <Card>
         <p className="text-section font-bold text-neutral-800 mb-2">상담내용</p>
-        <textarea value={body} onChange={e => setBody(e.target.value)} rows={6}
+        <textarea aria-label="상담 내용" value={body} onChange={e => setBody(e.target.value)} rows={6}
           placeholder="나이·목표 학과, 지금 공부 방식, 어려운 점, 남은 기간에 바라는 점을 적어 주세요. 멘토가 보고 지원해요."
           className="w-full rounded-control bg-neutral-100 px-3.5 py-3 text-body text-neutral-900 leading-relaxed outline-none border border-transparent focus:border-primary-400 resize-none" />
       </Card>
@@ -304,13 +304,13 @@ function StudentReqCard({ req, offers, onSelect, onMatched, onRoom, onReview, on
   }, [req.status, req.chosen_mentor_id]);
   const ch = channelOf(req.body);
   return (
-    <div className="px-[18px] py-4">
+    <div className="px-4 py-4">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-section font-bold text-neutral-900 line-clamp-2">{req.title}</p>
           <p className="text-caption text-neutral-600 mt-0.5">{[req.category, ch ? (ch === 'video' ? '화상' : '채팅') : null].filter(Boolean).join(' · ')}</p>
         </div>
-        <span className={`shrink-0 text-micro font-bold rounded-lg px-2 py-[3px] ${req.status === 'open' ? 'text-primary-600 bg-primary-100' : 'text-success bg-success-soft'}`}>
+        <span className={`shrink-0 text-micro font-bold rounded-lg px-2 py-1 ${req.status === 'open' ? 'text-primary-600 bg-primary-100' : 'text-success bg-success-soft'}`}>
           {req.status === 'open' ? '멘토 지원 받는 중' : '매칭 완료'}
         </span>
       </div>
@@ -366,7 +366,7 @@ function OfferedMentors({ req, stu, onAll, onDetail }: { req: Req; stu: Record<s
       </div>
       <div className="rounded-card bg-paper divide-y divide-line">
       {cards.slice(0, 3).map(m => (
-        <button key={m.mentor_id} onClick={() => onDetail(m)} className="w-full text-left px-[18px] py-3.5 flex items-center gap-3">
+        <button key={m.mentor_id} onClick={() => onDetail(m)} className="w-full text-left px-4 py-3.5 flex items-center gap-3">
           <Avatar name={m.name} size={40} />
           <span className="min-w-0 flex-1">
             <span className="block text-section font-bold text-neutral-900">{m.name} 멘토</span>
@@ -434,7 +434,7 @@ function MentorSelect({ req, stu, onBack, onDetail }: { req: Req; stu: Record<st
                     </div>
                   )}
                   <p className="text-micro text-neutral-600 mt-2.5">
-                    상담 {m.consult_count}회 · {rated ? <><Star size={11} className="inline -mt-0.5 text-primary-600 fill-[#734db8]" /> {m.avg_rating.toFixed(1)}</> : '새 멘토'} · {PRICE_LABEL} · 채팅·화상
+                    상담 {m.consult_count}회 · {rated ? <><Star size={11} className="inline -mt-0.5 text-primary-600 fill-primary-600" /> {m.avg_rating.toFixed(1)}</> : '새 멘토'} · {PRICE_LABEL} · 채팅·화상
                   </p>
                   <button className="mt-3 px-6 py-2.5 rounded-control bg-primary-100 text-primary-800 text-caption font-bold" onClick={() => onDetail(m)}>상세보기</button>
                 </div>
@@ -607,7 +607,7 @@ function ReviewScreen({ req, onBack, onDone, onAgain }: { req: Req; onBack: () =
         <div className="grid grid-cols-3 gap-1 bg-primary-200 rounded-control p-1">
           {FEELS.map(({ k, label, Icon }) => (
             <button key={k} onClick={() => setRating(k)}
-              className={`rounded-[11px] py-3 flex flex-col items-center gap-1.5 text-micro font-bold ${rating === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>
+              className={`rounded-control py-3 flex flex-col items-center gap-1.5 text-micro font-bold ${rating === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>
               <Icon size={24} /> {label}
             </button>
           ))}
@@ -621,7 +621,7 @@ function ReviewScreen({ req, onBack, onDone, onAgain }: { req: Req; onBack: () =
       </Card>
       <Card>
         <p className="text-section font-bold text-neutral-800 mb-2">상담 후기</p>
-        <textarea value={comment} onChange={e => setComment(e.target.value)} rows={3} placeholder="어떤 점이 도움이 됐는지 적어 주세요 (선택)"
+        <textarea aria-label="상담 후기" value={comment} onChange={e => setComment(e.target.value)} rows={3} placeholder="어떤 점이 도움이 됐는지 적어 주세요 (선택)"
           className="w-full rounded-control bg-neutral-100 px-3.5 py-3 text-body outline-none border border-transparent focus:border-primary-400 resize-none" />
       </Card>
       {err && <p className="text-micro text-danger px-1">{err}</p>}

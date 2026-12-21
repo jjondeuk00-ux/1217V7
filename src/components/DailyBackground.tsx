@@ -52,7 +52,7 @@ export function DailyBackground() {
         <div className="py-8 flex justify-center"><Loader2 size={20} className="animate-spin text-[#9fbdd6]" /></div>
       ) : (
         <div>
-          <span className="inline-block text-micro font-bold text-[#3f6487] bg-[#dce7f1] rounded-full px-2.5 py-0.5 mb-2.5">{item.category}</span>
+          <span className="inline-block text-micro font-bold text-[#3f6487] bg-info-soft rounded-full px-2.5 py-0.5 mb-2.5">{item.category}</span>
           <p className="text-section sm:text-screen font-black leading-snug text-[#23384a] tracking-tight">{item.title_ko}</p>
           <p className="text-caption mt-0.5 font-semibold" style={{ fontFamily: "'Noto Sans KR', sans-serif", color: '#6f6a80' }}>{item.title_en}</p>
 

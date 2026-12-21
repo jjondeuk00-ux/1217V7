@@ -213,14 +213,14 @@ export function CoreReview({ notes, subject, onGoRedo }: { notes: Note[]; subjec
           <AreaBadge area={sel.area} subject={sel.subject} />
           {sel.topic && <span className="text-micro font-semibold text-primary-600">{sel.topic}</span>}
           {isRetentionCheck && (
-            <span className="text-micro font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">장기기억 확인</span>
+            <span className="text-micro font-bold px-1.5 py-0.5 rounded bg-warning-soft text-warning">장기기억 확인</span>
           )}
           {text && !loading && (
             <button onClick={() => open(sel, true)} className={`ml-auto inline-flex items-center gap-1 text-micro font-bold text-neutral-500 ${accent === 'violet' ? 'hover:text-primary-600' : 'hover:text-primary-800'}`}><RotateCw size={12} /> 다시 생성</button>
           )}
         </div>
 
-        <div className={`rounded-xl border p-3 mb-3 ${accent === 'violet' ? 'border-line bg-[#faf9fd]' : 'border-line bg-primary-100'}`}>
+        <div className={`rounded-xl border p-3 mb-3 ${accent === 'violet' ? 'border-line bg-neutral-50' : 'border-line bg-primary-100'}`}>
           <p className="text-micro font-bold text-[#9a8fb5] mb-1">복습 중인 문제</p>
           {sel.problem_text && !segments.length && <Body t={sel.problem_text} cls="text-caption text-neutral-800 line-clamp-4" />}
           {sel.problem_text && segments.length > 0 && <p className="text-micro text-neutral-500">아래 지문에서 형광펜 구간을 하나씩 복습해 보세요.</p>}
@@ -235,12 +235,12 @@ export function CoreReview({ notes, subject, onGoRedo }: { notes: Note[]; subjec
         <div className="mb-3"><TrapAnalysis note={sel} /></div>
 
         {/* 핵심 정리 */}
-        <div className={` rounded-2xl border p-3 ${accent === 'violet' ? 'border-primary-200 bg-[#f3eefb]' : 'border-primary-200 bg-primary-100'}`}>
+        <div className={` rounded-2xl border p-3 ${accent === 'violet' ? 'border-primary-200 bg-primary-100' : 'border-primary-200 bg-primary-100'}`}>
           {loading ? (
             <div className="flex items-center justify-center py-8 text-neutral-500"><Loader2 className="animate-spin mr-2" size={16} /> 핵심만 뽑고 있어요</div>
           ) : err && !text ? (
             <div className="text-center py-4">
-              <p className="text-caption text-red-500 mb-2">{err}</p>
+              <p className="text-caption text-danger mb-2">{err}</p>
               <button onClick={() => open(sel)} className={`text-micro font-bold text-white rounded-lg px-3 py-1.5 ${accent === 'violet' ? 'bg-primary-600 hover:bg-primary-600' : 'bg-primary-600 hover:bg-primary-600'}`}>다시 시도</button>
             </div>
           ) : (() => {
@@ -312,9 +312,9 @@ export function CoreReview({ notes, subject, onGoRedo }: { notes: Note[]; subjec
                   ? <p className="text-section leading-[1.7] text-neutral-800 mb-2.5 whitespace-pre-wrap">{question}</p>
                   : <p className="text-caption text-neutral-500 mb-2.5">핵심을 내 말로 설명해 보세요. 제대로 교정했는지 확인해 드려요.</p>}
                 <div className="flex items-end gap-1.5">
-                  <textarea
+                  <textarea aria-label="핵심을 내 말로 설명하기"
                     rows={2} value={answer} onChange={e => setAnswer(e.target.value)}
-                    onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitAnswer(); } }}
+                    onKeyDown={e => { if ((e.key === 'Enter' && !e.nativeEvent.isComposing) && !e.shiftKey) { e.preventDefault(); submitAnswer(); } }}
                     placeholder="핵심을 내 말로 짧게 설명해 주세요 (Enter로 제출)"
                     disabled={grading}
                     className={`flex-1 border border-line rounded-xl px-3 py-2 text-body text-neutral-800 outline-none resize-y bg-paper disabled:bg-primary-100 ${accent === 'violet' ? 'focus:border-primary-200' : 'focus:border-primary-500'}`}
@@ -325,7 +325,7 @@ export function CoreReview({ notes, subject, onGoRedo }: { notes: Note[]; subjec
                     aria-label="제출"
                   >{grading ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}</button>
                 </div>
-                {err && <p className="text-micro text-red-500 mt-2">{err}</p>}
+                {err && <p className="text-micro text-danger mt-2">{err}</p>}
               </div>
             ) : verdict.pass ? (
               <div className="rounded-2xl border border-primary-200 bg-primary-100 p-4 text-center">
@@ -335,14 +335,14 @@ export function CoreReview({ notes, subject, onGoRedo }: { notes: Note[]; subjec
                 <button onClick={() => setSel(null)} className="mt-3 text-caption font-bold text-primary-800 underline">다른 문제 복습하기</button>
               </div>
             ) : (
-              <div className="rounded-2xl border border-amber-300 bg-primary-100 p-4">
-                <p className="text-section font-extrabold text-amber-700 mb-1 inline-flex items-center gap-1.5"><RotateCw size={16} /> 한 번 더 볼게요. 아직 핵심이 덜 잡혔어요</p>
+              <div className="rounded-2xl border border-warning/30 bg-primary-100 p-4">
+                <p className="text-section font-extrabold text-warning mb-1 inline-flex items-center gap-1.5"><RotateCw size={16} /> 한 번 더 볼게요. 아직 핵심이 덜 잡혔어요</p>
                 {verdict.feedback && <p className="text-body leading-[1.8] text-neutral-800 whitespace-pre-wrap mt-1.5">{verdict.feedback}</p>}
-                <p className="text-caption text-amber-700 bg-amber-100/60 rounded-lg px-2.5 py-2 mt-3">이 문제는 <b>다시풀기</b>로 넘겼어요. <b>3일 뒤에 다시</b> 나와서 한 번 더 점검해요.</p>
+                <p className="text-caption text-warning bg-warning-soft/60 rounded-lg px-2.5 py-2 mt-3">이 문제는 <b>다시풀기</b>로 넘겼어요. <b>3일 뒤에 다시</b> 나와서 한 번 더 점검해요.</p>
                 {onGoRedo && (
                   <button
                     onClick={() => onGoRedo(sel)}
-                    className={`w-full mt-3 flex items-center justify-center gap-2 py-2.5 rounded-xl text-white text-sm font-bold ${accent === 'violet' ? 'bg-primary-600 hover:bg-primary-600' : 'bg-primary-600 hover:bg-primary-600'}`}
+                    className={`w-full mt-3 flex items-center justify-center gap-2 py-2.5 rounded-xl text-white text-caption font-bold ${accent === 'violet' ? 'bg-primary-600 hover:bg-primary-600' : 'bg-primary-600 hover:bg-primary-600'}`}
                   ><MessageCircle size={15} /> 지금 다시풀기로 가서 풀기</button>
                 )}
               </div>
@@ -371,7 +371,7 @@ export function CoreReview({ notes, subject, onGoRedo }: { notes: Note[]; subjec
                 {n.topic && <span className="text-micro font-semibold text-primary-600">{n.topic}</span>}
                 {n.source && <span className="text-micro text-neutral-500">{n.source}</span>}
                 {retentionDueIds.has(n.id) && (
-                  <span className="text-micro font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">장기기억 확인</span>
+                  <span className="text-micro font-bold px-1.5 py-0.5 rounded bg-warning-soft text-warning">장기기억 확인</span>
                 )}
                 <span className={`ml-auto inline-flex items-center gap-0.5 text-micro font-bold ${accent === 'violet' ? 'text-primary-600' : 'text-primary-800'}`}>핵심 보기 <ChevronRight size={13} /></span>
               </div>

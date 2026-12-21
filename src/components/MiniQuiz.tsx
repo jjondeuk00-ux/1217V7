@@ -98,7 +98,7 @@ export function MiniQuiz() {
   if (err || !qs.length) return (
     <div className="rounded-3xl border border-line bg-paper p-5 shadow-sm">
       <p className="text-caption font-extrabold text-neutral-800 mb-1">오늘의 편입퀴즈</p>
-      <p className="text-micro text-red-500">{err || '오늘 퀴즈가 아직 없어.'}</p>
+      <p className="text-micro text-danger">{err || '오늘 퀴즈가 아직 없어.'}</p>
     </div>
   );
 
@@ -121,8 +121,8 @@ export function MiniQuiz() {
           <p className="text-section font-extrabold text-primary-800">{correct} / {qs.length} 정답</p>
           <div className="mt-3 space-y-1.5 text-left">
             {qs.map((q, k) => (
-              <div key={k} className="rounded-lg border border-line bg-[#f8faf6] px-2.5 py-1.5">
-                <p className="text-micro"><span className="font-bold text-neutral-600">{q.area || '문제'}</span> · {(isInput(q) ? picks[k] === 'correct' : picks[k] === q.answer) ? <span className="text-primary-800 font-bold">정답</span> : <span className="text-red-500 font-bold">{picks[k] ? '오답' : '미응답'}</span>} <span className="text-neutral-500">({isInput(q) ? '모범: ' : '정답 '}{q.answer.length > 30 ? q.answer.slice(0, 30) + '…' : q.answer})</span></p>
+              <div key={k} className="rounded-lg border border-line bg-neutral-50 px-2.5 py-1.5">
+                <p className="text-micro"><span className="font-bold text-neutral-600">{q.area || '문제'}</span> · {(isInput(q) ? picks[k] === 'correct' : picks[k] === q.answer) ? <span className="text-primary-800 font-bold">정답</span> : <span className="text-danger font-bold">{picks[k] ? '오답' : '미응답'}</span>} <span className="text-neutral-500">({isInput(q) ? '모범: ' : '정답 '}{q.answer.length > 30 ? q.answer.slice(0, 30) + '…' : q.answer})</span></p>
               </div>
             ))}
           </div>
@@ -136,7 +136,7 @@ export function MiniQuiz() {
           </div>
           <ProblemScribble>
           <div style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>
-            {cur.passage && <p className="text-caption text-neutral-800 whitespace-pre-wrap leading-[1.7] mb-2 bg-[#faf9f4] rounded-lg p-3 border border-primary-100">{cur.passage}</p>}
+            {cur.passage && <p className="text-caption text-neutral-800 whitespace-pre-wrap leading-[1.7] mb-2 bg-neutral-50 rounded-lg p-3 border border-primary-100">{cur.passage}</p>}
             {cur.source && (
               <p className="text-micro text-neutral-500 mb-2" style={{ fontFamily: "'Noto Sans KR', sans-serif" }}>
                 출처 · {cur.sourceUrl
@@ -149,7 +149,7 @@ export function MiniQuiz() {
               // 구문해석: 직접 입력 → 모범 해석과 대조 자가채점
               <div>
                 <textarea value={myText} onChange={e => setMyText(e.target.value)} disabled={revealed} rows={3}
-                  placeholder="이 문장을 직접 해석해서 써보세요" className="w-full border border-line rounded-lg px-2.5 py-2 text-caption outline-none focus:border-primary-500 resize-y bg-paper disabled:bg-[#f7f7f4]" style={{ fontFamily: "'Noto Sans KR', sans-serif" }} />
+                  placeholder="이 문장을 직접 해석해서 써보세요" className="w-full border border-line rounded-lg px-2.5 py-2 text-caption outline-none focus:border-primary-500 resize-y bg-paper disabled:bg-neutral-50" style={{ fontFamily: "'Noto Sans KR', sans-serif" }} />
                 {!revealed ? (
                   <button onClick={() => setRevealed(true)} disabled={!myText.trim()}
                     className="mt-2 w-full py-2 rounded-lg bg-primary-600 text-white text-caption font-bold hover:bg-primary-600 disabled:opacity-50">모범 해석 확인</button>
@@ -170,8 +170,8 @@ export function MiniQuiz() {
                     <button key={c.label} disabled={graded} onClick={() => { record(i, c.label); if (c.label !== cur.answer) saveWrong(i, cur, c.label); }}
                       className={`w-full text-left flex gap-1.5 rounded-lg border px-2.5 py-2 text-caption transition-colors ${
                         isAns ? 'border-primary-600 bg-primary-100 text-primary-800 font-bold'
-                        : isWrong ? 'border-red-300 bg-red-50 text-red-600'
-                        : on ? 'border-primary-500 bg-[#f0f7f3]'
+                        : isWrong ? 'border-danger/30 bg-danger-soft text-danger'
+                        : on ? 'border-primary-500 bg-neutral-50'
                         : 'border-line bg-paper text-neutral-600 hover:border-primary-200'}`}>
                       <span className="shrink-0 font-bold">{c.label}</span>
                       <span className="whitespace-pre-wrap">{c.text}</span>
@@ -191,7 +191,7 @@ export function MiniQuiz() {
           {/* 구문해석: 모범 해석 본 뒤 자가 채점 */}
           {curInput && revealed && !graded && (
             <div className="flex gap-2 mt-2">
-              <button onClick={() => { record(i, 'wrong'); saveWrong(i, cur, myText); }} className="flex-1 py-2 rounded-lg border border-danger-soft bg-danger-soft text-red-600 text-caption font-bold hover:bg-[#fbe9e9]">틀렸어</button>
+              <button onClick={() => { record(i, 'wrong'); saveWrong(i, cur, myText); }} className="flex-1 py-2 rounded-lg border border-danger-soft bg-danger-soft text-danger text-caption font-bold hover:bg-danger-soft">틀렸어</button>
               <button onClick={() => record(i, 'correct')} className="flex-1 py-2 rounded-lg bg-primary-600 text-white text-caption font-bold hover:bg-primary-600">맞았어</button>
             </div>
           )}

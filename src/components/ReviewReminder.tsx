@@ -46,9 +46,9 @@ export function ReviewReminderSheet({ initial, onClose, onSaved }: { initial?: n
   const chip = (on: boolean) => `px-4 py-2.5 rounded-full text-body font-bold ${on ? 'bg-primary-600 text-white' : 'bg-primary-100 text-neutral-600'}`;
   return createPortal(
     <div className="fixed inset-0 z-[75] bg-[rgba(26,23,33,0.32)] flex items-end justify-center" onClick={onClose} role="dialog" aria-modal="true" aria-label="복습 알림 받기">
-      <div className="w-full max-w-[480px] bg-paper rounded-t-[28px] px-5 pt-3 pb-[calc(20px+env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
-        <div className="w-9 h-1 rounded-full bg-[#ddd5ec] mx-auto mb-5" />
-        <span className="w-10 h-10 rounded-[12px] bg-primary-100 text-primary-600 flex items-center justify-center"><Bell size={20} /></span>
+      <div className="w-full max-w-[480px] bg-paper rounded-t-card px-5 pt-3 pb-[calc(20px+env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
+        <div className="w-9 h-1 rounded-full bg-primary-200 mx-auto mb-5" />
+        <span className="w-10 h-10 rounded-control bg-primary-100 text-primary-600 flex items-center justify-center"><Bell size={20} /></span>
         <p className="text-screen font-bold text-neutral-900 mt-3">복습할 시간을 알려 드릴까요?</p>
         <p className="text-body text-neutral-600 mt-1.5 leading-relaxed">잊기 직전에 다시 보는 게 복습의 핵심이에요. 정해둔 시간에 오늘 복습할 것을 띄워 드릴게요.</p>
         <p className="text-body font-bold text-neutral-800 mt-5 mb-2">언제 알려 드릴까요?</p>
@@ -61,7 +61,7 @@ export function ReviewReminderSheet({ initial, onClose, onSaved }: { initial?: n
             {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{hourLabel(h)}</option>)}
           </select>
         )}
-        <button disabled={busy} onClick={() => save(hour)} className="w-full mt-5 py-[15px] rounded-card bg-primary-600 text-white text-section font-bold disabled:opacity-50">{busy ? '저장 중…' : '알림 받기'}</button>
+        <button disabled={busy} onClick={() => save(hour)} className="w-full mt-5 min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold disabled:opacity-50">{busy ? '저장 중…' : '알림 받기'}</button>
         {initial != null
           ? <button disabled={busy} onClick={() => save(null)} className="w-full mt-2 py-2.5 text-body font-bold text-danger">복습 알림 끄기</button>
           : <button onClick={onClose} className="w-full mt-2 py-2.5 text-body font-medium text-neutral-600">나중에 할게요</button>}

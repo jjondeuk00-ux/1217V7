@@ -175,7 +175,7 @@ export function NoticeBoard({ focusId }: { focusId?: string }) {
       <div className="bg-paper border border-primary-100 rounded-2xl p-4 mt-4 ">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-bold text-neutral-900">{profile?.group_code} 공지사항</h2>
+            <h2 className="text-caption font-bold text-neutral-900">{profile?.group_code} 공지사항</h2>
             <p className="text-micro text-neutral-600">
               {isMentor ? '학생들에게 전달할 공지를 올려 주세요.' : '멘토가 올린 공지를 확인해 보세요.'}
             </p>
@@ -183,7 +183,7 @@ export function NoticeBoard({ focusId }: { focusId?: string }) {
           {isMentor && (
             <button
               onClick={() => setWriting(w => !w)}
-              className="flex items-center gap-1 text-sm font-bold px-3 py-2 rounded-xl bg-primary-600 text-white hover:bg-primary-800 transition-colors shrink-0"
+              className="flex items-center gap-1 text-caption font-bold px-3 py-2 rounded-xl bg-primary-600 text-white hover:bg-primary-800 transition-colors shrink-0"
             >
               <PenLine size={15} /> 공지 작성
             </button>
@@ -191,10 +191,10 @@ export function NoticeBoard({ focusId }: { focusId?: string }) {
         </div>
 
         {isMentor && writing && (
-          <div className="border border-primary-100 bg-[#f8f5fd] rounded-xl p-3 mt-3">
+          <div className="border border-primary-100 bg-primary-50 rounded-xl p-3 mt-3">
             {myGroups.length > 1 && (
               <div className="mb-2.5">
-                <label className="block text-xs font-bold text-neutral-600 mb-1.5">게시할 그룹 (동시 업로드)</label>
+                <label className="block text-micro font-bold text-neutral-600 mb-1.5">게시할 그룹 (동시 업로드)</label>
                 <div className="flex gap-1.5 flex-wrap">
                   {myGroups.map(code => {
                     const on = targetGroups.has(code);
@@ -203,7 +203,7 @@ export function NoticeBoard({ focusId }: { focusId?: string }) {
                         key={code}
                         type="button"
                         onClick={() => toggleTargetGroup(code)}
-                        className={`text-xs font-bold px-2.5 py-1.5 rounded-full border transition-colors ${on ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-primary-100'}`}
+                        className={`text-micro font-bold px-2.5 py-1.5 rounded-full border transition-colors ${on ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-paper text-neutral-600 border-primary-100'}`}
                       >
                         {code}
                       </button>
@@ -212,19 +212,19 @@ export function NoticeBoard({ focusId }: { focusId?: string }) {
                 </div>
               </div>
             )}
-            <textarea
+            <textarea aria-label="공지 내용"
               rows={3}
               value={body}
               onChange={e => setBody(e.target.value)}
               placeholder="공지 내용을 입력해 주세요 (사진만 올려도 돼요)"
-              className="w-full border border-primary-100 rounded-xl px-3 py-2.5 text-sm text-neutral-900 outline-none focus:border-primary-400 resize-y bg-paper"
+              className="w-full border border-primary-100 rounded-xl px-3 py-2.5 text-caption text-neutral-900 outline-none focus:border-primary-400 resize-y bg-paper"
             />
             <MultiPhotoAttach items={images} onAdd={addImages} onRemove={removeImage} onCameraClick={() => setCameraOpen(true)} disabled={saving} />
             <button onClick={submit} disabled={saving}
               className="w-full mt-3 py-3 rounded-xl bg-primary-600 hover:bg-primary-800 text-white text-section font-bold transition-colors disabled:opacity-60">
               {saving ? '올리는 중이에요' : '공지 올리기'}
             </button>
-            {msg && <p className="text-xs mt-2 text-danger">{msg}</p>}
+            {msg && <p className="text-micro mt-2 text-danger">{msg}</p>}
           </div>
         )}
       </div>
@@ -232,20 +232,20 @@ export function NoticeBoard({ focusId }: { focusId?: string }) {
       {loading ? (
         <LoadingCards />
       ) : notices.length === 0 ? (
-        <p className="text-sm text-center text-neutral-500 py-6">아직 올라온 공지가 없어요.</p>
+        <p className="text-caption text-center text-neutral-500 py-6">아직 올라온 공지가 없어요.</p>
       ) : (
         <>
         {paged.map(n => (
-          <div key={n.id} ref={el => { cardRefs.current[n.id] = el; }} className={`border bg-[#ffffff] rounded-xl p-3.5 mt-2.5 transition-colors ${flashId === n.id ? 'border-primary-400 ring-2 ring-primary-200' : 'border-primary-100'}`}>
+          <div key={n.id} ref={el => { cardRefs.current[n.id] = el; }} className={`border bg-paper rounded-xl p-3.5 mt-2.5 transition-colors ${flashId === n.id ? 'border-primary-400 ring-2 ring-primary-200' : 'border-primary-100'}`}>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="inline-flex items-center gap-1 shrink-0 text-micro font-bold px-2 py-0.5 rounded-full bg-primary-600 text-white">
                   <Megaphone size={11} /> 공지
                 </span>
-                <span className="text-sm font-bold text-neutral-900 truncate">{n.author_name || '익명'}</span>
+                <span className="text-caption font-bold text-neutral-900 truncate">{n.author_name || '익명'}</span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <span className="text-xs text-neutral-600">{fmt(n.created_at)}</span>
+                <span className="text-micro text-neutral-600">{fmt(n.created_at)}</span>
                 {n.author_id === profile?.id && editId !== n.id && (
                   <>
                     <button onClick={() => { setEditId(n.id); setEditText(n.body); }} className="text-micro font-semibold text-neutral-600 hover:text-primary-600" aria-label="공지 편집">편집</button>
@@ -265,21 +265,21 @@ export function NoticeBoard({ focusId }: { focusId?: string }) {
 
             {editId === n.id ? (
               <div className="mt-2">
-                <textarea value={editText} onChange={e => setEditText(e.target.value)} rows={3} className="w-full border border-primary-400 rounded-xl px-3 py-2 text-sm outline-none resize-y bg-paper" />
+                <textarea aria-label="공지 수정" value={editText} onChange={e => setEditText(e.target.value)} rows={3} className="w-full border border-primary-400 rounded-xl px-3 py-2 text-caption outline-none resize-y bg-paper" />
                 <div className="flex gap-2 mt-1">
-                  <button onClick={() => saveEdit(n.id)} className="text-xs font-bold text-primary-600">저장</button>
-                  <button onClick={() => { setEditId(null); setEditText(''); }} className="text-xs text-neutral-600">취소</button>
+                  <button onClick={() => saveEdit(n.id)} className="text-micro font-bold text-primary-600">저장</button>
+                  <button onClick={() => { setEditId(null); setEditText(''); }} className="text-micro text-neutral-600">취소</button>
                 </div>
               </div>
             ) : (
-              n.body && <p className="text-sm text-neutral-900 mt-2 whitespace-pre-wrap leading-relaxed">{n.body}</p>
+              n.body && <p className="text-caption text-neutral-900 mt-2 whitespace-pre-wrap leading-relaxed">{n.body}</p>
             )}
 
             <div className="mt-2.5">
               <Reactions targetType="board_post" targetId={n.id} />
             </div>
 
-            <button onClick={() => toggleC(n.id)} className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-neutral-600 hover:text-primary-600">
+            <button onClick={() => toggleC(n.id)} className="mt-2.5 inline-flex items-center gap-1 text-micro font-bold text-neutral-600 hover:text-primary-600">
               <MessageSquare size={13} /> {openC.has(n.id) ? '댓글 숨기기' : '댓글 보기'}
             </button>
             {openC.has(n.id) && <CommentThread postId={n.id} />}

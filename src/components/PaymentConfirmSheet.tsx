@@ -55,7 +55,7 @@ export function PaymentConfirmSheet({
                 <p className="text-body font-bold text-neutral-900 truncate">{seller.name}</p>
                 {seller.sub && <p className="text-micro text-neutral-600 truncate">{seller.sub}</p>}
               </div>
-              {seller.onViewProfile && <button onClick={seller.onViewProfile} className="shrink-0 text-caption font-bold text-primary-800 bg-primary-100 rounded-[10px] px-3 py-1.5">판매자 프로필 보기</button>}
+              {seller.onViewProfile && <button onClick={seller.onViewProfile} className="shrink-0 text-caption font-bold text-primary-800 bg-primary-100 rounded-control px-3 py-1.5">판매자 프로필 보기</button>}
             </div>
             {seller.canConsult && <p className="text-micro text-primary-800 mt-2">이 멘토에게 상담도 받을 수 있어요</p>}
           </div>

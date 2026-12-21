@@ -108,7 +108,7 @@ export function MaterialsTab() {
           {/* 자료 유형 */}
           <div className="flex bg-primary-200 rounded-control p-1">
             {(['book', 'vocab'] as MaterialKind[]).map((k) => (
-              <button key={k} onClick={() => pickKind(k)} className={`flex-1 inline-flex items-center justify-center gap-1.5 text-body font-bold py-2.5 rounded-[11px] transition-colors ${kind === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>
+              <button key={k} onClick={() => pickKind(k)} className={`flex-1 inline-flex items-center justify-center gap-1.5 text-body font-bold py-2.5 rounded-control transition-colors ${kind === k ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>
                 {k === 'book' ? <BookOpen size={15} /> : <Languages size={15} />}{kindLabel(k)}
               </button>
             ))}
@@ -116,7 +116,7 @@ export function MaterialsTab() {
 
           <div>
             {step(1, kind === 'vocab' ? '단어장 이름' : '교재 제목')}
-            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind === 'vocab' ? '예: 뜯어먹는 영단어' : '예: 해커스 리딩 1200제'} className={inCls} />
+            <input aria-label="자료 이름" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind === 'vocab' ? '예: 뜯어먹는 영단어' : '예: 해커스 리딩 1200제'} className={inCls} />
           </div>
 
           {kind === 'book' && (
@@ -137,10 +137,10 @@ export function MaterialsTab() {
             )}
             <div className="flex items-center gap-2 rounded-control bg-neutral-100 pl-4 pr-1.5 py-1.5">
               <span className="text-body text-neutral-600 flex-1">총 {unit} 수</span>
-              <button onClick={() => setTotalN(Math.max(0, totalN - 1))} className="w-9 h-9 rounded-[10px] bg-paper text-primary-800 text-section font-bold" aria-label="줄이기">−</button>
+              <button onClick={() => setTotalN(Math.max(0, totalN - 1))} className="w-9 h-9 rounded-control bg-paper text-primary-800 text-section font-bold" aria-label="줄이기">−</button>
               <input value={total} onChange={(e) => setTotal(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="0" aria-label={`총 ${unit} 수`}
                 className="w-14 text-center text-section font-bold text-neutral-800 bg-transparent focus:outline-none" />
-              <button onClick={() => setTotalN(totalN + 1)} className="w-9 h-9 rounded-[10px] bg-primary-600 text-white text-section font-bold" aria-label="늘리기">+</button>
+              <button onClick={() => setTotalN(totalN + 1)} className="w-9 h-9 rounded-control bg-primary-600 text-white text-section font-bold" aria-label="늘리기">+</button>
             </div>
           </div>
 
@@ -148,7 +148,7 @@ export function MaterialsTab() {
             {step(kind === 'book' ? 4 : 3, '목표 · 기간')}
             <div className="flex items-center gap-2 rounded-control bg-neutral-100 px-4 py-1.5 mb-2">
               <span className="text-body text-neutral-600">하루</span>
-              <input value={daily} onChange={(e) => setDaily(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="선택"
+              <input aria-label="하루 분량" value={daily} onChange={(e) => setDaily(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="선택"
                 className="w-16 py-1.5 text-body font-bold text-neutral-800 bg-transparent focus:outline-none" />
               <span className="text-body text-neutral-600">{unit}</span>
             </div>
@@ -161,7 +161,7 @@ export function MaterialsTab() {
           </div>
 
           {err && <p className="text-caption font-bold text-danger">{err}</p>}
-          <button onClick={submit} disabled={busy} className="w-full py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold disabled:opacity-60">{busy ? '등록하는 중…' : '+ 자료 등록'}</button>
+          <button onClick={submit} disabled={busy} className="w-full min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold disabled:opacity-60">{busy ? '등록하는 중…' : '+ 자료 등록'}</button>
         </div>
       )}
 
@@ -200,8 +200,8 @@ export function MaterialsTab() {
                   <div className="flex items-center justify-between mt-2">
                     <span className="text-micro text-neutral-600">{left}{unitL} 남음</span>
                     <div className="flex gap-1.5">
-                      <button onClick={() => bump(r, -1)} className="w-8 h-8 rounded-[10px] bg-primary-100 text-primary-800 font-bold" aria-label="한 만큼 줄이기">−</button>
-                      <button onClick={() => bump(r, 1)} className="w-8 h-8 rounded-[10px] bg-primary-600 text-white font-bold" aria-label="한 만큼 늘리기">+</button>
+                      <button onClick={() => bump(r, -1)} className="w-8 h-8 rounded-control bg-primary-100 text-primary-800 font-bold" aria-label="한 만큼 줄이기">−</button>
+                      <button onClick={() => bump(r, 1)} className="w-8 h-8 rounded-control bg-primary-600 text-white font-bold" aria-label="한 만큼 늘리기">+</button>
                     </div>
                   </div>
                 </div>

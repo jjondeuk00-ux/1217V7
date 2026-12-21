@@ -70,14 +70,14 @@ export function OnboardingWizard({ onDone }: { onDone: () => void }) {
         </button>
       )}
       {[1, 2, 3].map((i) => (
-        <span key={i} className={`h-2 rounded-full transition-all ${i === active ? 'w-[26px] bg-primary-600' : i < active ? 'w-2 bg-primary-600' : 'w-2 bg-[#ddd5ec]'}`} />
+        <span key={i} className={`h-2 rounded-full transition-all ${i === active ? 'w-[26px] bg-primary-600' : i < active ? 'w-2 bg-primary-600' : 'w-2 bg-primary-200'}`} />
       ))}
       <span className="ml-3 text-micro text-neutral-500">{active} / 3</span>
     </div>
   );
   const label = (t: string) => <p className="text-caption font-bold text-neutral-600 pt-1">{t}</p>;
   const input = (v: string, set: (s: string) => void, ph: string, type = 'text') => (
-    <input value={v} onChange={(e) => set(e.target.value)} placeholder={ph} type={type}
+    <input aria-label={ph} value={v} onChange={(e) => set(e.target.value)} placeholder={ph} type={type}
       className="w-full px-[15px] py-[13px] rounded-control bg-paper text-body font-bold text-neutral-900 placeholder:text-neutral-500 placeholder:font-medium outline-none focus:ring-1 focus:ring-primary-400" />
   );
 
@@ -97,7 +97,7 @@ export function OnboardingWizard({ onDone }: { onDone: () => void }) {
               return (
                 <button key={m.v} type="button" onClick={() => setMode(m.v)} aria-pressed={on}
                   className={`flex items-center gap-3.5 rounded-card bg-paper p-4 text-left border-2 transition-colors ${on ? 'border-primary-600' : 'border-transparent'}`}>
-                  <span className="inline-flex items-center justify-center size-10 rounded-[12px] bg-primary-100 text-primary-600 shrink-0"><Icon size={20} strokeWidth={2} /></span>
+                  <span className="inline-flex items-center justify-center size-10 rounded-control bg-primary-100 text-primary-600 shrink-0"><Icon size={20} strokeWidth={2} /></span>
                   <span className="flex-1 min-w-0">
                     <span className="block text-body font-bold text-neutral-900">{m.label}</span>
                     <span className="block text-micro text-neutral-600 mt-0.5">{m.desc}</span>
@@ -115,8 +115,8 @@ export function OnboardingWizard({ onDone }: { onDone: () => void }) {
             {input(targetDept, setTargetDept, '예: 영어영문학과')}
           </div>
 
-          <div className="mt-auto sticky bottom-0 -mx-6 px-5 pt-3 pb-[30px] bg-paper/95 border-t border-primary-200">
-            <GradButton onClick={() => setStep(2)} className="py-[16px] text-section">다음</GradButton>
+          <div className="mt-auto sticky bottom-0 -mx-6 px-5 pt-3 pb-8 bg-paper/95 border-t border-primary-200">
+            <GradButton onClick={() => setStep(2)} className="py-4 text-section">다음</GradButton>
           </div>
         </div>
       )}
@@ -144,21 +144,21 @@ export function OnboardingWizard({ onDone }: { onDone: () => void }) {
                 );
               })}
               {levelKind && levelKind !== '노베이스' && (
-                <input value={levelScore} onChange={(e) => setLevelScore(e.target.value)} placeholder={levelKind === '토익' ? '점수 입력' : levelKind === '수능' ? '등급 입력' : '점수 입력'}
+                <input aria-label={levelKind ? `${levelKind} 점수` : '점수'} value={levelScore} onChange={(e) => setLevelScore(e.target.value)} placeholder={levelKind === '토익' ? '점수 입력' : levelKind === '수능' ? '등급 입력' : '점수 입력'}
                   className="w-[110px] px-3 py-2 rounded-full bg-paper text-micro font-bold text-neutral-900 placeholder:text-neutral-500 placeholder:font-medium outline-none focus:ring-2 focus:ring-primary-600/30" />
               )}
             </div>
 
             {label('목표 시험일')}
             <div className="relative">
-              {input(examDate, setExamDate, '', 'date')}
+              {input(examDate, setExamDate, '목표 시험일', 'date')}
               {dday !== null && <span className="pointer-events-none absolute right-11 top-1/2 -translate-y-1/2 text-micro font-bold text-primary-600">D-{dday}</span>}
             </div>
             <p className="text-micro text-neutral-500 px-1">첫 시험 날짜를 넣으면 D-day와 학습 플랜에 쓰여요. 몰라도 넘어가도 돼요.</p>
           </div>
 
-          <div className="mt-auto sticky bottom-0 -mx-6 px-5 pt-3 pb-[30px] bg-paper/95 border-t border-primary-200">
-            <GradButton onClick={() => setStep(3)} className="py-[16px] text-section">다음</GradButton>
+          <div className="mt-auto sticky bottom-0 -mx-6 px-5 pt-3 pb-8 bg-paper/95 border-t border-primary-200">
+            <GradButton onClick={() => setStep(3)} className="py-4 text-section">다음</GradButton>
           </div>
         </div>
       )}
@@ -187,7 +187,7 @@ export function OnboardingWizard({ onDone }: { onDone: () => void }) {
               {(modeInfo || baseLevel || prevSchool.trim()) && (
                 <div className="flex flex-wrap gap-[7px]">
                   {[modeInfo && `${modeInfo.v}형`, baseLevel && `${baseLevel} 출발`, prevSchool.trim() && `${prevSchool.trim()}에서 편입`, mode === '인강·독학' && '복습 관리 필요'].filter(Boolean).map((c) => (
-                    <span key={c as string} className="text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-[3px]">{c}</span>
+                    <span key={c as string} className="text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-1">{c}</span>
                   ))}
                 </div>
               )}
@@ -195,7 +195,7 @@ export function OnboardingWizard({ onDone }: { onDone: () => void }) {
             {error && <p className="text-micro text-danger mt-3 text-center leading-relaxed">{error}</p>}
           </div>
 
-          <div className="-mx-6 px-5 pt-3 pb-[30px] bg-paper/95 border-t border-primary-200"><GradButton onClick={save} disabled={saving} className="py-[16px] text-section">{saving ? '저장 중…' : saveFailedOnce ? '그대로 시작하기' : '꼬집 시작하기'}</GradButton></div>
+          <div className="-mx-6 px-5 pt-3 pb-8 bg-paper/95 border-t border-primary-200"><GradButton onClick={save} disabled={saving} className="py-4 text-section">{saving ? '저장 중…' : saveFailedOnce ? '그대로 시작하기' : '꼬집 시작하기'}</GradButton></div>
         </div>
       )}
     </AuthBg>

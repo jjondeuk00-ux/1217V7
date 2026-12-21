@@ -71,7 +71,7 @@ export function ScheduleView({ targetSchool, onBack, onOpenCalendar }: { targetS
             return (
               <div className="rounded-card px-5 py-4 text-white bg-primary-600 mb-5">
                 <p className="flex items-center gap-3"><span className="text-section font-bold">{short(hero.school)} 원서접수{hero.end ? '' : ' 시작'}</span><span className="text-screen font-bold">{dd === 0 ? 'D-day' : `D-${dd}`}</span></p>
-                <p className="text-caption text-[#efe6fc] mt-1">{hero.end ? `${dot(hero.end)} 마감 · 가장 먼저 챙겨야 할 일정` : `${dot(hero.apply_start as string)} 시작${hero.apply_period ? ` · ${hero.apply_period}` : ''}`}</p>
+                <p className="text-caption text-primary-100 mt-1">{hero.end ? `${dot(hero.end)} 마감 · 가장 먼저 챙겨야 할 일정` : `${dot(hero.apply_start as string)} 시작${hero.apply_period ? ` · ${hero.apply_period}` : ''}`}</p>
               </div>
             );
           })()}
@@ -94,7 +94,7 @@ export function ScheduleView({ targetSchool, onBack, onOpenCalendar }: { targetS
                       <span className="block text-micro text-neutral-600">{dot(r.written_exam_date as string)} 시험</span>
                     </span>
                     <button onClick={() => toggle(r.school)} aria-label={on ? '관심 학교에서 빼기' : '관심 학교로 표시'} className="p-1">
-                      <Star size={22} strokeWidth={1.6} className={on ? 'text-primary-600 fill-[#734db8]' : 'text-neutral-500'} />
+                      <Star size={22} strokeWidth={1.6} className={on ? 'text-primary-600 fill-primary-600' : 'text-neutral-500'} />
                     </button>
                   </div>
                 );

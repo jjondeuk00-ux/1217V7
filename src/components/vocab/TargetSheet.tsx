@@ -15,7 +15,7 @@ export function TargetSheet({ title, sub, targets, topOptions = [], onPick, onNe
 }) {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
-  const rowCls = 'w-full flex items-center gap-3 min-h-[52px] text-left';
+  const rowCls = 'w-full flex items-center gap-3 min-h-action text-left';
   return (
     <BottomSheet title={title} sub={sub} onClose={onClose}>
       <div className="max-h-[52vh] overflow-y-auto">
@@ -45,13 +45,13 @@ export function TargetSheet({ title, sub, targets, topOptions = [], onPick, onNe
         <div className="mt-3 pt-3 border-t border-line">
           {adding ? (
             <div className="flex items-center gap-2">
-              <input autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="새 폴더 이름"
-                onKeyDown={e => { if (e.key === 'Enter' && name.trim()) onNewFolder(name); }}
+              <input aria-label="새 폴더 이름" autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="새 폴더 이름"
+                onKeyDown={e => { if ((e.key === 'Enter' && !e.nativeEvent.isComposing) && name.trim()) onNewFolder(name); }}
                 className="flex-1 min-w-0 h-11 bg-neutral-100 rounded-control px-4 text-section outline-none" />
-              <button onClick={() => name.trim() && onNewFolder(name)} disabled={!name.trim()} className="min-h-[44px] px-4 rounded-control bg-primary-600 text-white text-body font-bold disabled:opacity-40">묶기</button>
+              <button onClick={() => name.trim() && onNewFolder(name)} disabled={!name.trim()} className="min-h-touch px-4 rounded-control bg-primary-600 text-white text-body font-bold disabled:opacity-40">묶기</button>
             </div>
           ) : (
-            <button onClick={() => setAdding(true)} className="min-h-[44px] text-section font-bold text-primary-600">+ 새 폴더로 묶기</button>
+            <button onClick={() => setAdding(true)} className="min-h-touch text-section font-bold text-primary-600">+ 새 폴더로 묶기</button>
           )}
         </div>
       )}

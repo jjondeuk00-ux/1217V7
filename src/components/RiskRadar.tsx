@@ -90,7 +90,7 @@ export function RiskRadar({ notes, onGo }: { notes: Note[]; onGo: (t: GoTab) => 
         {flags.map((f, i) => (
           <div key={i} className="rounded-xl border border-primary-100 bg-paper p-2.5">
             <div className="flex items-center gap-1.5 mb-1">
-              <span className={`text-micro font-extrabold px-1.5 py-0.5 rounded ${f.level === '높음' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>
+              <span className={`text-micro font-extrabold px-1.5 py-0.5 rounded ${f.level === '높음' ? 'bg-danger-soft text-danger' : 'bg-warning-soft text-warning'}`}>
                 위험 {f.level}
               </span>
               <span className="text-caption font-bold text-neutral-800 truncate">{f.isMath ? '📐' : '📘'} {f.area} · {f.cause}</span>

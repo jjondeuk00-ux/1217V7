@@ -27,9 +27,9 @@ export function OfflineGate() {
           와이파이나 데이터 연결을 확인해 주세요.<br />연결되면 이 화면은 자동으로 닫혀요.<br />적던 내용은 이 기기에 임시로 저장해 뒀어요. 연결되면 이어서 저장할 수 있어요.
         </p>
       </div>
-      <div className="bg-paper/95 border-t border-primary-200 px-5 pt-3 pb-[30px]">
+      <div className="bg-paper/95 border-t border-primary-200 px-5 pt-3 pb-8">
         <button onClick={() => setOnline(navigator.onLine)}
-          className="w-full py-[15px] rounded-card bg-primary-600 text-white text-section font-bold">
+          className="w-full min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold">
           다시 시도
         </button>
       </div>

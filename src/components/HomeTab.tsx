@@ -4,9 +4,10 @@ import { supabase } from '@/lib/supabase';
 import type { Note } from '@/types';
 import { TodayReview } from '@/components/TodayReview';
 import { AppButton, ProgressRing } from '@/components/CommonControls';
-import { pickReviewNotes } from '@/components/ProblemReview';
+import { loadReviewCounts, type ReviewCounts } from '@/lib/reviewCounts';
 import { normSchool } from '@/components/plan/planShared';
 import { GrammarQuiz, grammarQuizStatus, prefetchGrammarQuiz } from '@/components/GrammarQuiz';
+import { AppliedSchoolsCard } from '@/components/AppliedSchools';
 import { ChevronLeft, ChevronRight, Check, RefreshCw, HelpCircle, BookOpen, Sparkles } from 'lucide-react';
 
 type GoTab = 'write' | 'notes' | 'list' | 'memo' | 'board' | 'plan' | 'profile' | 'target';
@@ -29,9 +30,7 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
 
   const [points, setPoints] = useState<number | null>(null);
   const [activity, setActivity] = useState<Record<string, number>>({});
-  const [vocabDue, setVocabDue] = useState(0);
-  const [sentDue, setSentDue] = useState(0);
-  const [grammarDue, setGrammarDue] = useState(0);
+  const [counts, setCounts] = useState<ReviewCounts | null>(null);
   const [dday, setDday] = useState<number | null>(null);
   const [nextEvent, setNextEvent] = useState<{ label: string; date: string; d: number; sub?: string } | null>(null);
   const [started, setStarted] = useState<{ quiz: boolean; exam: boolean } | null>(null);
@@ -45,14 +44,10 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
     const today = now.toISOString().slice(0, 10);
     const monday = new Date(now.getTime() - ((now.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
     const weekStart = new Date(monday + 'T00:00:00+09:00').toISOString();
-    const start = new Date(); start.setHours(0, 0, 0, 0);
-    const todayMs = start.getTime();
-    const due = (r: string | null) => !r || new Date(r).getTime() < todayMs;
 
-    const [vocab, sent, gram, pts, evs, asg, adm, ts, qz, ex] = await Promise.all([
-      supabase.from('vocabulary').select('reviewed_at').eq('user_id', profile.id).eq('learned', false).limit(400),
-      supabase.from('sentences').select('reviewed_at').eq('user_id', profile.id).eq('learned', false).limit(400),
-      supabase.rpc('grammar_for_me'),
+    // 오늘의 복습 개수는 학습 허브·플랜과 같은 함수로 (복습 시작하면 실제로 나오는 개수: 단어 20 · 구문 10 · 문법 6 · 오답 5까지)
+    const [rc, pts, evs, asg, adm, ts, qz, ex] = await Promise.all([
+      loadReviewCounts(profile.id, notes),
       supabase.from('user_points').select('points').eq('user_id', profile.id).maybeSingle(),
       supabase.from('point_events').select('created_at').eq('user_id', profile.id).gt('delta', 0).gte('created_at', weekStart),
       supabase.from('assignments').select('id, title, detail, due_date, done, kind, status, progress').eq('owner_id', profile.id).eq('due_date', today),
@@ -73,14 +68,7 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
       const e0 = evts[0];
       setNextEvent(e0 ? { ...e0, d: Math.ceil((new Date(e0.date + 'T00:00:00+09:00').getTime() - new Date(today + 'T00:00:00+09:00').getTime()) / 86400000) } : null);
     }
-    setVocabDue(((vocab.data || []) as { reviewed_at: string | null }[]).filter((r) => due(r.reviewed_at)).length);
-    setSentDue(((sent.data || []) as { reviewed_at: string | null }[]).filter((r) => due(r.reviewed_at)).length);
-    {
-      const gConcept = ((gram.data || []) as { learned: boolean }[]).filter((g) => !g.learned).length;
-      const gWrong = notes.filter((n) => n.area === '문법' && !(n as { understood_at?: string | null }).understood_at && !n.corrected_at).length;
-      void gConcept;
-      setGrammarDue(gWrong); // 문법 복습 = 틀린 문법 문제 속 개념 요약
-    }
+    setCounts(rc);
     setPoints((pts.data as { points?: number } | null)?.points ?? 0);
     const days: Record<string, number> = {};
     for (const event of (evs.data || []) as { created_at: string }[]) {
@@ -119,13 +107,11 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
   const [quiz, setQuiz] = useState(() => grammarQuizStatus(profile?.id));
   useEffect(() => { setQuiz(grammarQuizStatus(profile?.id)); prefetchGrammarQuiz(profile?.id); }, [profile?.id]);
 
-  const problemDue = pickReviewNotes(notes, 5).length;
-  const sentShown = Math.min(10, sentDue);
-  const reviewDue = problemDue + vocabDue + sentShown + grammarDue;
+  const reviewDue = counts?.total ?? 0;
   const tasksLeft = tasks.filter((t) => !t.done).length;
   const rows = [
-    { id: 'review' as const, done: reviewDue === 0, title: '오늘의 복습', icon: RefreshCw,
-      sub: reviewDue === 0 ? '오늘 복습할 건 다 했어요' : [vocabDue ? `단어 ${vocabDue}` : '', sentShown ? `구문 ${sentShown}` : '', grammarDue ? `문법 ${grammarDue}` : '', problemDue ? `오답 ${problemDue}` : ''].filter(Boolean).join(' · '), act: reviewDue === 0 ? '완료' : '시작' },
+    { id: 'review' as const, done: counts != null && reviewDue === 0, title: '오늘의 복습', icon: RefreshCw,
+      sub: counts ? counts.sub : '복습 분량을 세는 중이에요', act: reviewDue === 0 ? '완료' : '시작' },
     { id: 'quiz' as const, done: quiz.done, title: '오늘의 문법 퀴즈', icon: HelpCircle,
       sub: quiz.done ? `5문제 중 ${quiz.correct}문제 맞혔어요` : quiz.answered ? `${quiz.answered}/5 풀었어요 · 이어서 풀기` : '매일 새 5문제 · 약 2분', act: quiz.done ? '결과' : quiz.answered ? '이어서' : '시작' },
     { id: 'plan' as const, done: tasks.length > 0 && tasksLeft === 0, title: '오늘의 학습계획', icon: BookOpen,
@@ -136,6 +122,7 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
   const estimate = next?.id === 'review' ? `약 ${Math.max(2, Math.ceil(reviewDue / 4))}분` : next?.id === 'quiz' ? '약 2분' : `남은 할 일 ${tasksLeft}개`;
   const targetD = dday ?? nextEvent?.d;
   const week = Array.from({ length: 7 }, (_, i) => new Date(now.getTime() + (i - (now.getUTCDay() + 6) % 7) * 864e5));
+  const weekTotal = week.reduce((sum, d) => sum + (activity[d.toISOString().slice(0, 10)] || 0), 0);
 
   const openRow = (id: 'review' | 'quiz' | 'plan') => {
     if (id === 'quiz') { setQuizOpen(true); return; }
@@ -173,7 +160,7 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
                 <div key={t.id} className={`py-3.5 ${i < tasks.length - 1 ? 'border-b border-line' : ''}`}>
                   <div className="flex items-center gap-3">
                     <button onClick={() => cycleTask(t)} title="한 번=완료 · 두 번=일부 · 세 번=안 함" aria-label="완료 표시 바꾸기"
-                      className={`w-6 h-6 rounded-[7px] border-2 flex items-center justify-center shrink-0 text-micro font-black leading-none ${t.done ? 'bg-primary-600 border-primary-600 text-white' : t.status === 'partial' ? 'bg-primary-100 border-primary-600 text-primary-600' : 'border-primary-300 text-transparent'}`}>
+                      className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 text-micro font-black leading-none ${t.done ? 'bg-primary-600 border-primary-600 text-white' : t.status === 'partial' ? 'bg-primary-100 border-primary-600 text-primary-600' : 'border-primary-300 text-transparent'}`}>
                       {t.status === 'partial' && !t.done ? '△' : <Check size={14} strokeWidth={3} />}
                     </button>
                     <span className="flex-1 min-w-0">
@@ -184,8 +171,8 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
                   {t.status === 'partial' && !t.done && (
                     <div className="flex items-center gap-2 mt-2 pl-9">
                       <span className="text-micro font-bold text-primary-600 shrink-0">한 만큼</span>
-                      <input defaultValue={t.progress || ''} onBlur={(e) => setTaskProgress(t, e.target.value)} placeholder="예: 3강 중 1강"
-                        className="flex-1 min-w-0 px-2.5 py-1.5 rounded-[10px] bg-neutral-100 text-micro focus:outline-none focus:ring-1 focus:ring-primary-400" />
+                      <input aria-label="한 만큼" defaultValue={t.progress || ''} onBlur={(e) => setTaskProgress(t, e.target.value)} placeholder="예: 3강 중 1강"
+                        className="flex-1 min-w-0 px-2.5 py-1.5 rounded-control bg-neutral-100 text-micro focus:outline-none focus:ring-1 focus:ring-primary-400" />
                     </div>
                   )}
                 </div>
@@ -204,9 +191,15 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
       <header className="flex items-center gap-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
           <h1 className="text-section text-neutral-900">{profile?.name ? `${profile.name}님` : '오늘의 공부'}</h1>
-          <button onClick={() => onGo(targetD != null ? 'target' : 'profile')} title={profile?.target_school || '목표 학교 설정'} className="kk-chip whitespace-nowrap bg-primary-100 px-2.5 text-primary-800">
-            {targetD != null ? targetD === 0 ? 'D-Day' : `D-${targetD}` : '목표 설정'}
-          </button>
+          {profile?.role === 'mentor' ? (
+            <button onClick={() => onGo('profile')} title="내 정보" className="kk-chip whitespace-nowrap bg-primary-100 px-2.5 text-primary-800">
+              {profile.school ? `${profile.school} 멘토` : '합격자 멘토'}
+            </button>
+          ) : (
+            <button onClick={() => onGo(targetD != null ? 'target' : 'profile')} title={profile?.target_school || '목표 학교 설정'} className="kk-chip whitespace-nowrap bg-primary-100 px-2.5 text-primary-800">
+              {targetD != null ? targetD === 0 ? 'D-Day' : `D-${targetD}` : '목표 학교 정하기'}
+            </button>
+          )}
         </div>
         {right}
       </header>
@@ -219,6 +212,7 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
         <p className="text-caption text-neutral-600">{next ? <><strong className="whitespace-nowrap font-bold text-primary-800">{estimate}</strong>{next.id === 'review' && ` · ${reviewDue}개 복습`}</> : '오늘 쌓은 한 걸음이 내일의 실력이 돼요.'}</p>
         {next ? <AppButton onClick={() => openRow(next.id)}>{next.id === 'plan' ? '학습계획 보기' : next.id === 'review' ? '복습 시작하기' : '문법 퀴즈 시작하기'}<ChevronRight size={18} aria-hidden="true" /></AppButton> : <Sparkles className="kk-check text-primary-700" size={26} aria-hidden="true" />}
       </section>
+      {profile?.role !== 'mentor' && <AppliedSchoolsCard userId={profile?.id} />}
       <section aria-labelledby="home-missions">
         <div className="mb-2 flex items-center justify-between gap-3">
           <h2 id="home-missions" className="text-screen text-neutral-900">오늘 미션</h2>
@@ -247,20 +241,24 @@ export function HomeTab({ onGo, notes, right, onOpenPoints, openReview }: { onGo
         </div>
       </section>
       <section className="kk-card" aria-labelledby="home-week">
-        <h2 id="home-week" className="text-section text-neutral-900">이번 주 공부 기록</h2>
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 id="home-week" className="text-section text-neutral-900">이번 주 공부 기록</h2>
+          {weekTotal === 0 && <p className="text-micro text-neutral-500">미션을 끝내면 막대가 채워져요</p>}
+        </div>
         <ul className="mt-3 grid grid-cols-7 gap-2">
           {week.map(d => {
             const key = d.toISOString().slice(0, 10), n = activity[key] || 0;
             const day = WD[d.getUTCDay()];
-            return <li key={key} aria-label={`${day}요일 · ${n ? `공부 기록 ${n}건` : '기록 없음'}`} aria-current={key === now.toISOString().slice(0, 10) ? 'date' : undefined} className="grid justify-items-center gap-1">
-              <span aria-hidden="true" className="flex h-9 w-full items-end overflow-hidden rounded-control bg-neutral-100"><span className="w-full rounded-control bg-primary-600" style={{ height: `${Math.min(100, n * 25)}%` }} /></span>
-              <span aria-hidden="true" className="text-micro font-bold text-neutral-600">{day}</span>
+            const isToday = key === now.toISOString().slice(0, 10);
+            return <li key={key} aria-label={`${day}요일${isToday ? '(오늘)' : ''} · ${n ? `공부 기록 ${n}건` : '기록 없음'}`} aria-current={isToday ? 'date' : undefined} className="grid justify-items-center gap-1">
+              <span aria-hidden="true" className={`flex h-9 w-full items-end overflow-hidden rounded-control ${isToday ? 'bg-primary-100 ring-2 ring-primary-300' : 'bg-neutral-100'}`}><span className="w-full rounded-control bg-primary-600" style={{ height: `${Math.min(100, n * 25)}%` }} /></span>
+              <span aria-hidden="true" className={`text-micro font-bold ${isToday ? 'text-primary-700' : 'text-neutral-600'}`}>{isToday ? '오늘' : day}</span>
             </li>;
           })}
         </ul>
       </section>
-      {showGuide && <details className="rounded-card border border-line bg-paper px-card">
-        <summary className="min-h-touch cursor-pointer py-3 text-caption font-bold text-neutral-800">꼬집 시작하기 · <span className="whitespace-nowrap">{guideDone}/{guide.length}</span></summary>
+      {showGuide && <details className="kk-disclosure rounded-card border border-line bg-paper px-card">
+        <summary className="flex min-h-touch cursor-pointer items-center gap-2 py-3 text-caption font-bold text-neutral-800"><span className="flex-1">꼬집 시작하기 · <span className="whitespace-nowrap text-primary-700">{guideDone}/{guide.length}</span></span><ChevronRight size={16} className="kk-disclosure-icon shrink-0 text-neutral-500" aria-hidden="true" /></summary>
         <ul className="divide-y divide-line">{guide.map(g => <li key={g.k}><button onClick={g.go} disabled={g.done} className="flex min-h-touch w-full items-center gap-2 py-2 text-left text-caption"><span className="flex-1">{g.title}</span>{g.done ? <Check size={16} className="text-success" aria-label="완료" /> : <ChevronRight size={16} aria-hidden="true" />}</button></li>)}</ul>
         <AppButton variant="text" onClick={() => { setGuideHidden(true); try { localStorage.setItem('kkojib_start_guide_hidden', '1'); } catch { /* ignore */ } }}>다음에 할게요 · 숨기기</AppButton>
       </details>}

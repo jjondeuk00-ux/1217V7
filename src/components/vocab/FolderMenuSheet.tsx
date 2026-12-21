@@ -38,7 +38,7 @@ export function FolderMenuSheet({ name, meta, kind, isMentor, note, quizzes, mov
   const Item = ({ icon, label, onClick, danger, first }: { icon: ReactNode; label: string; onClick: () => void; danger?: boolean; first?: boolean }) => (
     <>
       {!first && <Divider inset={32} />}
-      <button onClick={onClick} className="w-full flex items-center gap-3 min-h-[52px] text-left">
+      <button onClick={onClick} className="w-full flex items-center gap-3 min-h-action text-left">
         <span className={`shrink-0 ${danger ? 'text-danger' : 'text-primary-800'}`}>{icon}</span>
         <span className={`text-section ${danger ? 'text-danger' : 'text-neutral-900'}`}>{label}</span>
         {!danger && <ChevronRight size={16} className="ml-auto text-neutral-500" />}
@@ -48,11 +48,11 @@ export function FolderMenuSheet({ name, meta, kind, isMentor, note, quizzes, mov
   const inline = (placeholder: string, _init: string, multiline: boolean, submit: (v: string) => void, okLabel: string) => (
     <div className="pb-1">
       {multiline ? (
-        <textarea autoFocus value={text} maxLength={200} rows={3} onChange={e => setText(e.target.value)} placeholder={placeholder}
+        <textarea aria-label={placeholder} autoFocus value={text} maxLength={200} rows={3} onChange={e => setText(e.target.value)} placeholder={placeholder}
           className="w-full bg-neutral-100 rounded-control px-4 py-3 text-section outline-none resize-none" />
       ) : (
-        <input autoFocus value={text} onChange={e => setText(e.target.value)} placeholder={placeholder}
-          onKeyDown={e => { if (e.key === 'Enter' && text.trim()) submit(text); }}
+        <input aria-label={placeholder} autoFocus value={text} onChange={e => setText(e.target.value)} placeholder={placeholder}
+          onKeyDown={e => { if ((e.key === 'Enter' && !e.nativeEvent.isComposing) && text.trim()) submit(text); }}
           className="w-full h-12 bg-neutral-100 rounded-control px-4 text-section outline-none" />
       )}
       <div className="flex gap-2 mt-3">
@@ -76,7 +76,7 @@ export function FolderMenuSheet({ name, meta, kind, isMentor, note, quizzes, mov
             return (
               <div key={s.id}>
                 {i > 0 && <Divider inset={0} />}
-                <button onClick={() => onOpenQuiz(s)} className="w-full flex items-center gap-3 min-h-[52px] text-left">
+                <button onClick={() => onOpenQuiz(s)} className="w-full flex items-center gap-3 min-h-action text-left">
                   <span className="text-section font-bold text-neutral-900">{s.total}문항</span>
                   <span className="text-caption text-neutral-600">{done > 0 ? `${correct}/${done} 정답` : '미완료'}</span>
                   <span className="ml-auto text-micro text-neutral-500">{new Date(s.created_at).toLocaleDateString('ko-KR')}</span>

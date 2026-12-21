@@ -8,7 +8,7 @@ export function SubHeader({ title, sub, onBack, right, className = 'mb-3' }: { t
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => { if (!onBack || !ref.current) return; return registerSubHeader(ref.current); }, [!!onBack]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div ref={ref} className={`kk-header ${className}`}>
+    <div ref={ref} data-subheader={onBack ? '' : undefined} className={`kk-header ${className}`}>
       <div className="min-w-0 flex-1">
         <div className="flex items-center">
           {onBack && (

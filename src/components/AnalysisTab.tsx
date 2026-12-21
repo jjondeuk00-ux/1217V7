@@ -15,7 +15,7 @@ function Bar({ label, count, max, accent }: { label: string; count: number; max:
   return (
     <div className="flex items-center gap-2">
       <span className="w-24 shrink-0 text-micro text-neutral-600 truncate text-right">{label}</span>
-      <div className="flex-1 h-4 rounded-full bg-[#f0f2ed] overflow-hidden">
+      <div className="flex-1 h-4 rounded-full bg-neutral-50 overflow-hidden">
         <div className={`h-full rounded-full ${barCls}`} style={{ width: `${Math.max(pct, count > 0 ? 8 : 0)}%` }} />
       </div>
       <span className="w-7 shrink-0 text-micro font-bold text-neutral-600 text-right">{count}</span>
@@ -125,7 +125,7 @@ export function AnalysisTab({ notes, subject, onSubjectChange }: { notes: Note[]
             <Stat icon={ListChecks} label="총 오답" value={agg.total} tone="text-neutral-500" />
             <Stat icon={CheckCircle2} label={`PASS (${passRate}%)`} value={agg.passCount} tone="text-primary-800" />
             <Stat icon={TrendingUp} label="복습 필요" value={agg.todo} tone="text-amber-500" />
-            <Stat icon={Repeat} label="반복 오답" value={agg.repeat} tone="text-red-500" />
+            <Stat icon={Repeat} label="반복 오답" value={agg.repeat} tone="text-danger" />
           </div>
 
           {/* 영역별 */}
@@ -163,7 +163,7 @@ export function AnalysisTab({ notes, subject, onSubjectChange }: { notes: Note[]
                 {loading ? '분석 중…' : coach ? '다시 분석' : '내 오답 분석 받기'}
               </button>
             </div>
-            {err && <p className="text-micro text-red-500 mt-1">{err}</p>}
+            {err && <p className="text-micro text-danger mt-1">{err}</p>}
             {coach ? (
               <MathText text={coach} className="text-body text-neutral-800 mt-2" />
             ) : !err && !loading ? (

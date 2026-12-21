@@ -73,7 +73,7 @@ function markHighlights(text: string, phrases: string[]): ReactNode {
   let last = 0; let m: RegExpExecArray | null; let n = 0;
   while ((m = re.exec(text)) !== null) {
     if (m.index > last) out.push(text.slice(last, m.index));
-    out.push(<mark key={`h${n++}`} className="bg-primary-100 text-[#3a2e55] rounded-[3px] px-0.5 box-decoration-clone">{m[0]}</mark>);
+    out.push(<mark key={`h${n++}`} className="bg-primary-100 text-primary-900 rounded px-0.5 box-decoration-clone">{m[0]}</mark>);
     last = m.index + m[0].length;
     if (m.index === re.lastIndex) re.lastIndex++;
   }
@@ -106,7 +106,7 @@ function ExamPaper({ note, highlights = [] }: { note: Note; highlights?: string[
   }
 
   return (
-    <div className="mt-2 rounded-xl border border-primary-100 bg-[#fbfaf5] px-4 py-3.5 text-[#20242b] break-words"
+    <div className="mt-2 rounded-xl border border-primary-100 bg-neutral-50 px-4 py-3.5 text-[#20242b] break-words"
       style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 16, lineHeight: 1.85, letterSpacing: '0.01em' }}>
       {sheet ? (
         <>
@@ -256,7 +256,7 @@ function NoteCard({ note, onRefresh, focus }: { note: Note; onRefresh: () => voi
           )}
           <button
             onClick={togglePass}
-            className={`text-lg leading-none transition-colors ${note.pass ? 'text-amber-400' : 'text-[#d7d7d7] hover:text-amber-300'}`}
+            className={`text-section leading-none transition-colors ${note.pass ? 'text-amber-400' : 'text-neutral-300 hover:text-amber-300'}`}
             aria-label={note.pass ? 'PASS 해제' : 'PASS 표시'}
           >
             ★
@@ -267,7 +267,7 @@ function NoteCard({ note, onRefresh, focus }: { note: Note; onRefresh: () => voi
             className={`shrink-0 text-micro font-extrabold rounded-md px-1.5 py-0.5 border-2 transition-colors ${
               note.corrected_at
                 ? 'text-primary-800 border-primary-600 bg-primary-100 -rotate-6'
-                : 'text-neutral-500 border-[#e2e6e0] bg-paper hover:text-primary-800 hover:border-primary-200'
+                : 'text-neutral-500 border-neutral-100 bg-paper hover:text-primary-800 hover:border-primary-200'
             }`}
           >
             {note.corrected_at ? '✅ 교정완료' : '✓ 복습완료'}
@@ -279,7 +279,7 @@ function NoteCard({ note, onRefresh, focus }: { note: Note; onRefresh: () => voi
               {note.source}{note.source_page ? ` · ${note.source_page}` : ''}
             </span>
           )}
-          <span className="text-xs text-neutral-500 shrink-0">{fmt(note.created_at)}</span>
+          <span className="text-micro text-neutral-500 shrink-0">{fmt(note.created_at)}</span>
         </div>
       </div>
 
@@ -288,9 +288,9 @@ function NoteCard({ note, onRefresh, focus }: { note: Note; onRefresh: () => voi
 
       {/* 올바른 사고과정 — 이 문제를 맞히기 위해 했어야 하는 사고를 메커니즘(단계)대로 */}
       {!editing && (
-        <div className="mt-2 rounded-xl border border-[#e3dcf3] bg-[#f7f4fd] p-3">
+        <div className="mt-2 rounded-xl border border-primary-200 bg-primary-50 p-3">
           <div className="flex items-center justify-between gap-2 mb-1.5">
-            <p className="text-micro font-black text-[#5b3fa0] inline-flex items-center gap-1">🧭 올바른 사고과정</p>
+            <p className="text-micro font-black text-primary-700 inline-flex items-center gap-1">🧭 올바른 사고과정</p>
             {review && !genning && (
               <button onClick={() => genCore(true)} className="text-micro font-semibold text-[#a99bd0] hover:text-primary-600">다시 정리</button>
             )}
@@ -299,7 +299,7 @@ function NoteCard({ note, onRefresh, focus }: { note: Note; onRefresh: () => voi
             <p className="text-micro text-[#8b7fb0] py-1">AI가 올바른 사고과정을 정리하는 중…</p>
           ) : genErr ? (
             <div className="flex items-center justify-between gap-2">
-              <p className="text-micro text-red-500">{genErr}</p>
+              <p className="text-micro text-danger">{genErr}</p>
               <button onClick={() => genCore()} className="shrink-0 text-micro font-bold text-white bg-primary-600 rounded-lg px-2.5 py-1">다시 시도</button>
             </div>
           ) : review && review.steps.length ? (
@@ -308,7 +308,7 @@ function NoteCard({ note, onRefresh, focus }: { note: Note; onRefresh: () => voi
                 <li key={i} className="flex gap-2">
                   <span className="shrink-0 w-5 h-5 rounded-full bg-primary-600 text-white text-micro font-black flex items-center justify-center mt-0.5">{i + 1}</span>
                   <div className="min-w-0">
-                    {s.title && <p className="text-caption font-bold text-[#3a2e55]">{note.subject === 'math' ? <MathText text={s.title} /> : s.title}</p>}
+                    {s.title && <p className="text-caption font-bold text-primary-900">{note.subject === 'math' ? <MathText text={s.title} /> : s.title}</p>}
                     {s.detail && <p className="text-caption text-[#564a73] leading-relaxed mt-0.5">{note.subject === 'math' ? <MathText text={s.detail} /> : s.detail}</p>}
                   </div>
                 </li>
@@ -322,9 +322,9 @@ function NoteCard({ note, onRefresh, focus }: { note: Note; onRefresh: () => voi
 
       {/* 정답(정답 근거)이 비어 있는 오답노트 — 정답 입력 안내 */}
       {answerMissing && !editing && (
-        <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-primary-100 px-3 py-2">
-          <p className="text-micro font-semibold text-amber-700">✏️ 정답(정답 근거)이 아직 안 적혀 있어요. 정답을 입력해 주세요.</p>
-          <button onClick={startEdit} className="shrink-0 text-xs font-bold text-white bg-amber-500 rounded-lg px-2.5 py-1 hover:bg-amber-600 transition-colors">정답 입력</button>
+        <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-warning/30 bg-primary-100 px-3 py-2">
+          <p className="text-micro font-semibold text-warning">✏️ 정답(정답 근거)이 아직 안 적혀 있어요. 정답을 입력해 주세요.</p>
+          <button onClick={startEdit} className="shrink-0 text-micro font-bold text-white bg-warning rounded-lg px-2.5 py-1 hover:bg-warning/90 transition-colors">정답 입력</button>
         </div>
       )}
 
@@ -333,13 +333,13 @@ function NoteCard({ note, onRefresh, focus }: { note: Note; onRefresh: () => voi
         const filled = cfg.fields.filter(f => (note.fields[f.k] && String(note.fields[f.k]).trim()) || note.fields[`${f.k}_img`]);
         if (!filled.length && !note.one_line) return null;
         return (
-          <div className="mt-2 rounded-xl bg-[#f7faf8] border border-primary-200 p-3 space-y-2">
-            <p className="text-micro font-black text-[#3a2e55]">핵심정리</p>
+          <div className="mt-2 rounded-xl bg-neutral-50 border border-primary-200 p-3 space-y-2">
+            <p className="text-micro font-black text-primary-900">핵심정리</p>
             {filled.map(f => {
               const val = note.fields[f.k];
               const img = note.fields[`${f.k}_img`];
               return (
-                <div key={f.k} className="text-sm">
+                <div key={f.k} className="text-caption">
                   <span className="text-micro font-bold text-neutral-600">{f.label}</span>
                   {val && <p className="text-[#444] mt-0.5 whitespace-pre-wrap leading-relaxed">{val}</p>}
                   {img && <ZoomableImage src={img} alt={f.label} className="mt-1 max-h-56 rounded-lg border border-line" />}
@@ -347,7 +347,7 @@ function NoteCard({ note, onRefresh, focus }: { note: Note; onRefresh: () => voi
               );
             })}
             {note.one_line && (
-              <div className="bg-[#ede9f8] rounded-lg px-3 py-2 text-sm text-[#453a63] font-medium leading-relaxed">
+              <div className="bg-primary-100 rounded-lg px-3 py-2 text-caption text-[#453a63] font-medium leading-relaxed">
                 <span className="text-micro font-black text-primary-600 block mb-0.5">AI 맞춤해설</span>{note.one_line}
               </div>
             )}
@@ -357,7 +357,7 @@ function NoteCard({ note, onRefresh, focus }: { note: Note; onRefresh: () => voi
 
       <div className="flex items-center gap-3 mt-2">
         {!editing && (
-          <button onClick={startEdit} className="flex items-center gap-1 text-neutral-500 font-bold text-sm hover:text-primary-800 transition-colors">
+          <button onClick={startEdit} className="flex items-center gap-1 text-neutral-500 font-bold text-caption hover:text-primary-800 transition-colors">
             <Pencil size={14} /> 편집
           </button>
         )}
@@ -365,28 +365,28 @@ function NoteCard({ note, onRefresh, focus }: { note: Note; onRefresh: () => voi
 
       {/* 편집 폼 — 본인 오답노트 수정 (삭제는 불가) */}
       {editing && (
-        <div className="mt-2 space-y-2.5 border border-line rounded-xl p-3 bg-[#fbfdfa]">
+        <div className="mt-2 space-y-2.5 border border-line rounded-xl p-3 bg-neutral-50">
           <div>
-            <label className="block text-xs font-bold text-neutral-600 mb-1">문제</label>
-            <textarea rows={2} value={eProblem} onChange={e => setEProblem(e.target.value)} className="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm outline-none focus:border-primary-500 resize-y bg-paper" />
+            <label className="block text-micro font-bold text-neutral-600 mb-1">문제</label>
+            <textarea aria-label="문제" rows={2} value={eProblem} onChange={e => setEProblem(e.target.value)} className="w-full border border-line rounded-lg px-2.5 py-1.5 text-caption outline-none focus:border-primary-500 resize-y bg-paper" />
           </div>
           {/* 유형 — 작성자가 고쳐 담는다 (영어: 영역별 유형 칩) */}
           {qtypeOptions.length > 0 && (
             <div>
-              <label className="block text-xs font-bold text-neutral-600 mb-1">유형 <span className="font-normal text-neutral-500">({note.area})</span></label>
+              <label className="block text-micro font-bold text-neutral-600 mb-1">유형 <span className="font-normal text-neutral-500">({note.area})</span></label>
               <div className="flex flex-wrap gap-1.5">
                 {qtypeOptions.map(t => (
                   <button key={t} type="button" onClick={() => setEQtype(t === eQtype ? '' : t)}
-                    className={`text-micro font-bold px-2.5 py-1 rounded-[10px] border transition-colors ${eQtype === t ? 'bg-primary-600 text-white border-primary-600' : 'bg-[#f3f7f5] text-neutral-600 border-primary-200'}`}>{t}</button>
+                    className={`text-micro font-bold px-2.5 py-1 rounded-control border transition-colors ${eQtype === t ? 'bg-primary-600 text-white border-primary-600' : 'bg-neutral-50 text-neutral-600 border-primary-200'}`}>{t}</button>
                 ))}
               </div>
             </div>
           )}
           {/* 기출 시험지 연결 — 고르면 '시험지별' 보기에서 그 기출 그룹으로 이동 */}
           <div>
-            <label className="block text-xs font-bold text-neutral-600 mb-1">기출 시험지 연결</label>
-            <select value={eExamId} onChange={e => setEExamId(e.target.value)}
-              className="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm outline-none focus:border-primary-500 bg-paper">
+            <label className="block text-micro font-bold text-neutral-600 mb-1">기출 시험지 연결</label>
+            <select aria-label="기출 시험지 연결" value={eExamId} onChange={e => setEExamId(e.target.value)}
+              className="w-full border border-line rounded-lg px-2.5 py-1.5 text-caption outline-none focus:border-primary-500 bg-paper">
               <option value="">연결 안 함 (그 밖의 오답노트)</option>
               {eExamId && !examOpts.some(o => o.id === eExamId) && <option value={eExamId}>현재 연결된 시험지</option>}
               {examOpts.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
@@ -396,12 +396,12 @@ function NoteCard({ note, onRefresh, focus }: { note: Note; onRefresh: () => voi
           {/* 출처 — 기출 학교·연도 등 */}
           <div className="grid grid-cols-[1fr_auto] gap-2">
             <div>
-              <label className="block text-xs font-bold text-neutral-600 mb-1">출처</label>
-              <input type="text" value={eSource} onChange={e => setESource(e.target.value)} placeholder="예: 기출 · 덕성여자대학교 2026학년도" className="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm outline-none focus:border-primary-500 bg-paper" />
+              <label className="block text-micro font-bold text-neutral-600 mb-1">출처</label>
+              <input aria-label="출처" type="text" value={eSource} onChange={e => setESource(e.target.value)} placeholder="예: 기출 · 덕성여자대학교 2026학년도" className="w-full border border-line rounded-lg px-2.5 py-1.5 text-caption outline-none focus:border-primary-500 bg-paper" />
             </div>
             <div className="w-24">
-              <label className="block text-xs font-bold text-neutral-600 mb-1">문항</label>
-              <input type="text" value={eSourcePage} onChange={e => setESourcePage(e.target.value)} placeholder="7" className="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm outline-none focus:border-primary-500 bg-paper" />
+              <label className="block text-micro font-bold text-neutral-600 mb-1">문항</label>
+              <input aria-label="문항 번호" type="text" value={eSourcePage} onChange={e => setESourcePage(e.target.value)} placeholder="7" className="w-full border border-line rounded-lg px-2.5 py-1.5 text-caption outline-none focus:border-primary-500 bg-paper" />
             </div>
           </div>
           {cfg.fields.map(f => {
@@ -409,24 +409,24 @@ function NoteCard({ note, onRefresh, focus }: { note: Note; onRefresh: () => voi
             const isAnswer = f.k === 'a2';
             return (
               <div key={f.k}>
-                <label className="block text-xs font-bold text-neutral-600 mb-1">
-                  {f.label}{isAnswer && answerMissing && <span className="ml-1 text-amber-600">정답을 넣어 주세요</span>}
+                <label className="block text-micro font-bold text-neutral-600 mb-1">
+                  {f.label}{isAnswer && answerMissing && <span className="ml-1 text-warning">정답을 넣어 주세요</span>}
                 </label>
-                <textarea
+                <textarea aria-label={f.label}
                   rows={2}
                   value={eFields[f.k] ?? ''}
                   onChange={e => setEFields(prev => ({ ...prev, [f.k]: e.target.value }))}
                   placeholder={f.ph}
-                  className={`w-full border rounded-lg px-2.5 py-1.5 text-sm outline-none resize-y bg-paper ${isAnswer && answerMissing ? 'border-amber-300 focus:border-amber-400' : 'border-line focus:border-primary-500'}`}
+                  className={`w-full border rounded-lg px-2.5 py-1.5 text-caption outline-none resize-y bg-paper ${isAnswer && answerMissing ? 'border-warning/30 focus:border-warning/60' : 'border-line focus:border-primary-500'}`}
                 />
               </div>
             );
           })}
           <div>
-            <label className="block text-xs font-bold text-neutral-600 mb-1">오답 원인</label>
+            <label className="block text-micro font-bold text-neutral-600 mb-1">오답 원인</label>
             <div className="grid grid-cols-2 gap-x-3 gap-y-1">
               {cfg.causes.map(c => (
-                <label key={c} className="flex items-center gap-2 text-sm text-neutral-600 cursor-pointer select-none">
+                <label key={c} className="flex items-center gap-2 text-caption text-neutral-600 cursor-pointer select-none">
                   <input type="checkbox" checked={eCauses.includes(c)} onChange={() => toggleECause(c)} className="w-4 h-4 accent-primary-600" />
                   {c}
                 </label>
@@ -434,23 +434,23 @@ function NoteCard({ note, onRefresh, focus }: { note: Note; onRefresh: () => voi
             </div>
           </div>
           <div>
-            <label className="block text-xs font-bold text-neutral-600 mb-1">시험장까지 가져갈 한 줄 정리 <span className="font-normal text-neutral-500">(선택)</span></label>
-            <input type="text" value={eOne} onChange={e => setEOne(e.target.value)} className="w-full border border-line rounded-lg px-2.5 py-1.5 text-sm outline-none focus:border-primary-500 bg-paper" />
+            <label className="block text-micro font-bold text-neutral-600 mb-1">시험장까지 가져갈 한 줄 정리 <span className="font-normal text-neutral-500">(선택)</span></label>
+            <input aria-label="시험장까지 가져갈 한 줄 정리" type="text" value={eOne} onChange={e => setEOne(e.target.value)} className="w-full border border-line rounded-lg px-2.5 py-1.5 text-caption outline-none focus:border-primary-500 bg-paper" />
           </div>
           <div className="flex gap-2 pt-1">
-            <button onClick={saveEdit} disabled={saving} className="flex-1 py-2 rounded-lg bg-primary-600 text-white text-sm font-bold hover:bg-primary-600 transition-colors disabled:opacity-60">{saving ? '저장 중…' : '저장'}</button>
-            <button onClick={() => setEditing(false)} disabled={saving} className="flex-1 py-2 rounded-lg bg-paper text-neutral-500 border border-line text-sm font-bold hover:bg-[#f3f5f1] transition-colors">취소</button>
+            <button onClick={saveEdit} disabled={saving} className="flex-1 py-2 rounded-lg bg-primary-600 text-white text-caption font-bold hover:bg-primary-600 transition-colors disabled:opacity-60">{saving ? '저장 중…' : '저장'}</button>
+            <button onClick={() => setEditing(false)} disabled={saving} className="flex-1 py-2 rounded-lg bg-paper text-neutral-500 border border-line text-caption font-bold hover:bg-neutral-50 transition-colors">취소</button>
           </div>
           <p className="text-micro text-neutral-500">사진·손글씨는 그대로 유지돼요. 삭제는 멘토만 할 수 있어요.</p>
         </div>
       )}
 
       <div className="flex items-center gap-2 mt-3 pt-2.5 border-t border-dashed border-line">
-        <span className="text-xs text-neutral-500">복습</span>
+        <span className="text-micro text-neutral-500">복습</span>
         <ReviewDots count={note.review_count} readOnly />
         <span className="text-micro text-neutral-500">{note.review_count}회</span>
         {note.wrong_count > 0 && (
-          <span className="text-micro text-red-400 font-semibold ml-1">복습 오답 {note.wrong_count}회</span>
+          <span className="text-micro text-danger font-semibold ml-1">복습 오답 {note.wrong_count}회</span>
         )}
       </div>
 
@@ -520,7 +520,7 @@ export function ListTab({ notes, onRefresh, focusNoteId }: ListTabProps) {
           <button
             key={s}
             onClick={() => { setSubject(s); setCat('all'); }}
-            className={`flex-1 text-sm font-bold py-2 rounded-xl border transition-colors ${
+            className={`flex-1 text-caption font-bold py-2 rounded-xl border transition-colors ${
               subject === s
                 ? (s === 'math' ? 'bg-primary-100 text-primary-600 border-primary-200' : 'bg-primary-100 text-primary-800 border-primary-200')
                 : 'bg-paper text-neutral-600 border-line hover:border-primary-500'
@@ -579,7 +579,7 @@ export function ListTab({ notes, onRefresh, focusNoteId }: ListTabProps) {
       </div>
 
       <div>
-        <p className="text-xs text-neutral-500 mb-1">
+        <p className="text-micro text-neutral-500 mb-1">
           {period === 'all' ? `총 ${subjectNotes.length}개` : `${filtered.length}개`} · ⭐ PASS {passCount} · 복습 필요 {subjectNotes.length - passCount}
         </p>
         {filtered.length === 0 ? (

@@ -74,16 +74,16 @@ export function CameraCapture({ onCapture, onClose }: CameraCaptureProps) {
         if (cancelled) return;
         if (e instanceof DOMException) {
           if (e.name === 'NotAllowedError') {
-            setError('카메라 권한이 필요해. 브라우저 설정에서 허용해줘.');
+            setError('카메라 권한이 필요해요. 브라우저 설정에서 허용해 주세요.');
           } else if (e.name === 'NotFoundError' || e.name === 'OverconstrainedError') {
-            setError('사용 가능한 카메라가 없어.');
+            setError('사용할 수 있는 카메라가 없어요.');
           } else if (e.name === 'NotReadableError') {
-            setError('카메라를 사용할 수 없어. 다른 앱이 사용 중일 수 있어.');
+            setError('카메라를 쓸 수 없어요. 다른 앱이 사용 중일 수 있어요.');
           } else {
-            setError('카메라를 시작할 수 없어.');
+            setError('카메라를 켜지 못했어요.');
           }
         } else {
-          setError('카메라를 시작할 수 없어.');
+          setError('카메라를 켜지 못했어요.');
         }
       }
     }
@@ -172,7 +172,7 @@ export function CameraCapture({ onCapture, onClose }: CameraCaptureProps) {
 
           {!ready && !error && (
             <div className="absolute inset-0 flex items-center justify-center">
-              <p className="text-white/70 text-sm">카메라 준비 중...</p>
+              <p className="text-white/70 text-caption">카메라 준비 중...</p>
             </div>
           )}
 
@@ -210,17 +210,17 @@ export function CameraCapture({ onCapture, onClose }: CameraCaptureProps) {
           {error && (
             <div className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
               <Camera size={48} className="text-white/30 mb-4" />
-              <p className="text-white/90 text-sm mb-5 leading-relaxed">{error}</p>
+              <p className="text-white/90 text-caption mb-5 leading-relaxed">{error}</p>
               <div className="flex gap-2">
                 <button
                   onClick={() => setRetry(r => r + 1)}
-                  className="px-5 py-2.5 rounded-xl bg-paper text-black text-sm font-bold hover:bg-paper/90 transition-colors"
+                  className="px-5 py-2.5 rounded-xl bg-paper text-black text-caption font-bold hover:bg-paper/90 transition-colors"
                 >
                   다시 시도
                 </button>
                 <button
                   onClick={handleClose}
-                  className="px-5 py-2.5 rounded-xl bg-paper/15 text-white text-sm font-bold hover:bg-paper/25 transition-colors"
+                  className="px-5 py-2.5 rounded-xl bg-paper/15 text-white text-caption font-bold hover:bg-paper/25 transition-colors"
                 >
                   닫기
                 </button>
@@ -249,13 +249,13 @@ export function CameraCapture({ onCapture, onClose }: CameraCaptureProps) {
           <div className="absolute bottom-0 left-0 right-0 p-6 flex gap-3 justify-center">
             <button
               onClick={retake}
-              className="flex items-center gap-1.5 px-6 py-3 rounded-xl bg-paper/15 text-white text-sm font-bold hover:bg-paper/25 transition-colors"
+              className="flex items-center gap-1.5 px-6 py-3 rounded-xl bg-paper/15 text-white text-caption font-bold hover:bg-paper/25 transition-colors"
             >
               <RotateCcw size={16} /> 다시 찍기
             </button>
             <button
               onClick={confirm}
-              className="flex items-center gap-1.5 px-6 py-3 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-600 transition-colors"
+              className="flex items-center gap-1.5 px-6 py-3 rounded-xl bg-primary-600 text-white text-caption font-bold hover:bg-primary-600 transition-colors"
             >
               <Check size={16} /> 사용하기
             </button>

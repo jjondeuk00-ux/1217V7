@@ -43,7 +43,7 @@ export function PhotoPickButton({
         type="button"
         disabled={disabled}
         onClick={() => setOpen(o => !o)}
-        className={`flex items-center gap-1 px-3 py-1.5 rounded-lg bg-paper text-neutral-600 border border-line text-xs font-bold ${hover} transition-colors disabled:opacity-60`}
+        className={`flex items-center gap-1 px-3 py-1.5 rounded-lg bg-paper text-neutral-600 border border-line text-micro font-bold ${hover} transition-colors disabled:opacity-60`}
       >
         <ImageIcon size={13} /> 사진 <ChevronDown size={11} />
       </button>
@@ -52,14 +52,14 @@ export function PhotoPickButton({
           <button
             type="button"
             onClick={() => albumRef.current?.click()}
-            className="flex items-center gap-2 w-full px-3 py-2.5 text-xs font-semibold text-neutral-600 hover:bg-[#f2f6f0]"
+            className="flex items-center gap-2 w-full px-3 py-2.5 text-micro font-semibold text-neutral-600 hover:bg-neutral-50"
           >
             <Images size={14} /> 앨범(사진)에서
           </button>
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="flex items-center gap-2 w-full px-3 py-2.5 text-xs font-semibold text-neutral-600 hover:bg-[#f2f6f0] border-t border-[#f0f2ee]"
+            className="flex items-center gap-2 w-full px-3 py-2.5 text-micro font-semibold text-neutral-600 hover:bg-neutral-50 border-t border-neutral-50"
           >
             <FolderOpen size={14} /> 파일·PDF에서
           </button>

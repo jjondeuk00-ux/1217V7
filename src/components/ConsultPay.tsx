@@ -53,8 +53,8 @@ export function ConsultPayBox({ reqId, priceLabel, className = 'rounded-xl bg-pr
       {st !== 'unavailable' && (
         <div className="flex gap-2">
           <input value={name} onChange={(e) => setName(e.target.value.slice(0, 30))} placeholder="입금자명" aria-label="입금자명"
-            className="flex-1 min-w-0 rounded-[12px] bg-paper px-3 py-2.5 text-body outline-none border border-[#ece6f6] focus:border-[#b9a2e2]" />
-          <button onClick={send} disabled={!name.trim() || busy} className="shrink-0 px-4 rounded-[12px] bg-primary-600 text-white text-body font-bold disabled:opacity-50">{busy ? '보내는 중…' : '입금했어요'}</button>
+            className="flex-1 min-w-0 rounded-control bg-paper px-3 py-2.5 text-body outline-none border border-primary-100 focus:border-primary-400" />
+          <button onClick={send} disabled={!name.trim() || busy} className="shrink-0 px-4 rounded-control bg-primary-600 text-white text-body font-bold disabled:opacity-50">{busy ? '보내는 중…' : '입금했어요'}</button>
         </div>
       )}
     </div>

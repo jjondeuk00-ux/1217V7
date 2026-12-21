@@ -149,12 +149,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
     });
     if (error) return { error: error.message };
-    if (!data.user) return { error: '회원가입에 실패했어.' };
+    if (!data.user) return { error: '회원가입에 실패했어요. 잠시 후 다시 시도해 주세요.' };
     // If a session was returned, email confirmation is off and we're logged in
     // already — onAuthStateChange will transition to the app automatically.
     // If no session, the user must confirm their email first.
     if (!data.session) {
-      return { error: '가입 메일을 확인한 뒤 로그인해.' };
+      return { error: '가입 메일을 확인한 뒤 로그인해 주세요.' };
     }
     return { error: null };
   }, []);
@@ -187,7 +187,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const completeProfile = useCallback(async ({ name, role, groupCode, mentor }: { name: string; role: Role; groupCode: string; mentor?: MentorSchool }) => {
-    if (!session) return { error: '로그인이 필요해.' };
+    if (!session) return { error: '로그인이 필요해요.' };
     const { error } = await supabase
       .from('profiles')
       .upsert({

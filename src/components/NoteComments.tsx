@@ -31,7 +31,8 @@ function fmt(ts: string) {
   return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-export function NoteComments({ noteId, subject }: { noteId: string; subject?: string }) {
+// reviewer: 멘토·운영진이 멘티 노트를 볼 때 (본인용 AI 진단 버튼 숨김, 코멘트 남기기 문구)
+export function NoteComments({ noteId, subject, reviewer }: { noteId: string; subject?: string; reviewer?: boolean }) {
   const { profile } = useAuth();
   const isMath = subject === 'math';
   // 과목별 색: 영어=초록, 수학=보라
@@ -93,7 +94,7 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
     });
     setGenerating(false);
     if (error) {
-      let msg = 'AI 답변 생성에 실패했어. 잠시 후 다시 시도해.';
+      let msg = 'AI 답변을 만들지 못했어요. 잠시 후 다시 시도해 주세요.';
       try {
         const ctx = (error as { context?: Response }).context;
         if (ctx && typeof ctx.json === 'function') {
@@ -107,7 +108,7 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
       return;
     }
     if (!data?.text) {
-      setAiError('AI가 빈 답변을 냈어. 다시 시도해.');
+      setAiError('AI 답변이 비어 있어요. 다시 시도해 주세요.');
       return;
     }
     setBody(data.text);
@@ -127,7 +128,7 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
     const { data, error } = await supabase.functions.invoke('diagnose-error', { body: { note_id: noteId } });
     setDiagLoading(false);
     if (error || !data?.diagnosis) {
-      let msg = 'AI 진단에 실패했어. 잠시 후 다시 시도해.';
+      let msg = 'AI 진단을 하지 못했어요. 잠시 후 다시 시도해 주세요.';
       try { const ctx = (error as { context?: Response })?.context; if (ctx && typeof ctx.json === 'function') { const j = await ctx.json(); if (j?.error) msg = j.error; } } catch { /* keep generic */ }
       setDiagErr(msg); return;
     }
@@ -148,7 +149,7 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
     let imagePath: string | null = null;
     if (img && profile) {
       const { path, error: upErr } = await uploadNoteImage(img.file, profile.id);
-      if (upErr) { setSending(false); setAiError('사진 업로드에 실패했어. 다시 시도해.'); return; }
+      if (upErr) { setSending(false); setAiError('사진을 올리지 못했어요. 다시 시도해 주세요.'); return; }
       imagePath = path;
     }
 
@@ -203,6 +204,7 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
   }
 
   const isMentor = profile?.role === 'mentor';
+  const asReviewer = isMentor || !!reviewer;
   const [editId, setEditId] = useState<string | null>(null);
   const [editText, setEditText] = useState('');
 
@@ -219,7 +221,7 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
       body: { note_id: noteId, instruction },
     });
     if (error || !data?.text) {
-      let msg = 'AI 재생성에 실패했어. 잠시 후 다시 시도해.';
+      let msg = 'AI 답변을 다시 만들지 못했어요. 잠시 후 다시 시도해 주세요.';
       try {
         const ctx = (error as { context?: Response })?.context;
         if (ctx && typeof ctx.json === 'function') { const j = await ctx.json(); if (j?.error) msg = j.error; }
@@ -257,7 +259,7 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
     });
     setProofId(null);
     if (error || !data?.text) {
-      let msg = 'AI 교정에 실패했어. 잠시 후 다시 시도해.';
+      let msg = 'AI 교정을 하지 못했어요. 잠시 후 다시 시도해 주세요.';
       try {
         const ctx = (error as { context?: Response })?.context;
         if (ctx && typeof ctx.json === 'function') { const j = await ctx.json(); if (j?.error) msg = j.error; }
@@ -276,7 +278,7 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
     });
     setSavingId(null);
     if (error || !data?.ok) {
-      let msg = '지식베이스 저장에 실패했어.';
+      let msg = '지식베이스에 저장하지 못했어요.';
       try {
         const ctx = (error as { context?: Response })?.context;
         if (ctx && typeof ctx.json === 'function') { const j = await ctx.json(); if (j?.error) msg = j.error; }
@@ -295,8 +297,8 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
     return (
       <div key={c.id} className={depth > 0 ? 'mt-1.5 pl-3.5 border-l-2 border-line' : ''}>
         <div
-          className={`rounded-lg px-3 py-2 text-sm ${
-            c.author_role === 'mentor' ? 'bg-[#eef5fb] border border-[#d5e6f5]' : 'bg-primary-100'
+          className={`rounded-lg px-3 py-2 text-caption ${
+            c.author_role === 'mentor' ? 'bg-neutral-100 border border-info-soft' : 'bg-primary-100'
           }`}
         >
           <div className="flex items-center justify-between gap-2">
@@ -342,7 +344,7 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
                   )}
                   <button onClick={() => { setEditId(c.id); setEditText(c.body); }} className="text-micro text-neutral-500 hover:text-primary-800">편집</button>
                   {isMentor && (
-                    <button onClick={() => remove(c.id)} className="text-micro text-red-400 hover:text-red-600">삭제</button>
+                    <button onClick={() => remove(c.id)} className="text-micro text-danger hover:text-danger">삭제</button>
                   )}
                 </>
               )}
@@ -350,7 +352,7 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
           </div>
           {editId === c.id ? (
             <div className="mt-1">
-              <textarea value={editText} onChange={e => setEditText(e.target.value)} rows={3} className="w-full border border-primary-500 rounded-lg px-2 py-1 text-sm outline-none resize-y bg-paper" />
+              <textarea aria-label="코멘트 수정" value={editText} onChange={e => setEditText(e.target.value)} rows={3} className="w-full border border-primary-500 rounded-lg px-2 py-1 text-caption outline-none resize-y bg-paper" />
               <div className="flex gap-2 mt-1">
                 <button onClick={() => saveEdit(c.id)} className="text-micro font-bold text-primary-800">저장</button>
                 <button onClick={() => { setEditId(null); setEditText(''); }} className="text-micro text-neutral-500">취소</button>
@@ -364,27 +366,27 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
                   <ZoomableImage src={c.image_url} alt="첨부" className="max-h-[70vh] rounded-lg border border-line bg-primary-100" />
                 </div>
               )}
-              {knowErrId === c.id && <p className="mt-1 text-micro text-red-500">{knowErrMsg}</p>}
-              {proofErrId === c.id && <p className="mt-1 text-micro text-red-500">{proofErrMsg}</p>}
+              {knowErrId === c.id && <p className="mt-1 text-micro text-danger">{knowErrMsg}</p>}
+              {proofErrId === c.id && <p className="mt-1 text-micro text-danger">{proofErrMsg}</p>}
               {/* 멘토: 이 AI 답변이 부적절하면 지시를 입력해 다시 생성 */}
               {fixId === c.id && (
                 <div className={`mt-2 rounded-lg border ${acc.b2} ${acc.panel} p-2`}>
                   <p className={`text-micro font-bold ${acc.t7} mb-1`}>AI에게 줄 지시 — 이대로 다시 첨삭해요</p>
-                  <textarea
+                  <textarea aria-label="AI에게 줄 지시"
                     value={fixText}
                     onChange={e => setFixText(e.target.value)}
                     rows={2}
-                    placeholder="예: 정답은 ②가 맞아. 밑줄의 that of를 근거로 비교대상 단복수로 다시 설명해줘."
-                    className={`w-full border ${acc.b2} rounded-lg px-2 py-1.5 text-sm outline-none ${acc.f4} resize-y bg-paper`}
+                    placeholder="예: 정답은 ②가 맞아요. 밑줄의 that of를 근거로 비교 대상의 단·복수를 다시 설명해 주세요."
+                    className={`w-full border ${acc.b2} rounded-lg px-2 py-1.5 text-caption outline-none ${acc.f4} resize-y bg-paper`}
                   />
                   <div className="flex gap-2 mt-1.5">
-                    <button onClick={() => regenerate(c.id)} disabled={fixing || !fixText.trim()} className={`flex items-center gap-1 text-xs font-bold text-white ${acc.s} rounded-lg px-3 py-1.5 ${acc.sh} transition-colors disabled:opacity-50`}>
+                    <button onClick={() => regenerate(c.id)} disabled={fixing || !fixText.trim()} className={`flex items-center gap-1 text-micro font-bold text-white ${acc.s} rounded-lg px-3 py-1.5 ${acc.sh} transition-colors disabled:opacity-50`}>
                       {fixing ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
                       {fixing ? '다시 생성 중…' : '이 지시로 다시 생성'}
                     </button>
-                    <button onClick={() => { setFixId(null); setFixText(''); setFixErr(''); }} disabled={fixing} className="text-xs font-bold text-neutral-500 px-2 py-1.5">취소</button>
+                    <button onClick={() => { setFixId(null); setFixText(''); setFixErr(''); }} disabled={fixing} className="text-micro font-bold text-neutral-500 px-2 py-1.5">취소</button>
                   </div>
-                  {fixErr && <p className="text-micro text-red-500 mt-1">{fixErr}</p>}
+                  {fixErr && <p className="text-micro text-danger mt-1">{fixErr}</p>}
                   <p className="text-micro text-neutral-500 mt-1">생성되면 이 답변이 새 내용으로 교체돼요. (이후 '편집'으로 더 다듬을 수 있어요)</p>
                 </div>
               )}
@@ -406,13 +408,13 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
 
         {replyTo === c.id && (
           <div className="flex items-end gap-1.5 mt-1.5 pl-1">
-            <textarea
+            <textarea aria-label="답글"
               rows={1}
               autoFocus
               value={replyText}
               onChange={e => setReplyText(e.target.value)}
               placeholder="답글 달기"
-              className={`flex-1 border border-line rounded-xl px-3 py-1.5 text-sm text-neutral-800 outline-none resize-y bg-paper ${acc.f4}`}
+              className={`flex-1 border border-line rounded-xl px-3 py-1.5 text-caption text-neutral-800 outline-none resize-y bg-paper ${acc.f4}`}
             />
             <button
               onClick={() => sendReply(c.id)}
@@ -432,17 +434,17 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
 
   return (
     <div className="mt-3 pt-2.5 border-t border-dashed border-line">
-      {/* AI 진단 — 내가 쓴 분석(원인·정답근거·교정)을 AI가 검증하고 사고/지식 판정 */}
-      <div className="mb-3">
+      {/* AI 진단 — 내가 쓴 분석(원인·정답근거·교정)을 AI가 검증하고 사고/지식 판정 (멘티 본인만) */}
+      <div className={reviewer ? 'hidden' : 'mb-3'}>
         <button
           onClick={runDiagnose}
           disabled={diagLoading}
-          className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-white transition-colors disabled:opacity-50 ${acc.s} ${acc.sh}`}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-micro font-bold text-white transition-colors disabled:opacity-50 ${acc.s} ${acc.sh}`}
         >
           {diagLoading ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
           {diagLoading ? 'AI가 네 분석 검증 중…' : '🔎 AI 진단 (내 분석 검증)'}
         </button>
-        {diagErr && <p className="mt-1 text-micro text-red-500">{diagErr}</p>}
+        {diagErr && <p className="mt-1 text-micro text-danger">{diagErr}</p>}
 
         {diag && (
           <div className={`mt-2 rounded-xl border ${acc.b2} ${acc.panel} p-3 space-y-2`}>
@@ -469,19 +471,19 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
                 <button onClick={() => confirmDiag(false)} className="text-micro font-bold px-2.5 py-1 rounded-lg bg-paper text-neutral-500 border border-line">❌ 아니야</button>
               </div>
             ) : (
-              <p className="text-micro text-primary-800 font-semibold pt-1">{diagConfirmed ? '좋아 — 같은 유형 또 틀리나 복습 때 확인할게.' : '알겠어 — 네 생각을 아래 코멘트로 남겨봐. 다시 봐줄게.'}</p>
+              <p className="text-micro text-primary-800 font-semibold pt-1">{diagConfirmed ? '좋아요. 같은 유형을 또 틀리는지 복습 때 확인할게요.' : '알겠어요. 내 생각을 아래 코멘트로 남겨 주세요. 다시 봐 드릴게요.'}</p>
             )}
           </div>
         )}
       </div>
 
-      <div className="flex items-center gap-1 text-xs font-bold text-neutral-600 mb-2">
+      <div className="flex items-center gap-1 text-micro font-bold text-neutral-600 mb-2">
         <MessageSquare size={13} /> 멘토 코멘트{comments.length > 0 ? ` (${comments.length})` : ''}
       </div>
 
       {loaded && comments.length === 0 && (
-        <p className="text-xs text-neutral-500 mb-2">
-          {isMentor ? '아직 코멘트가 없어. 첫 피드백을 남겨줘.' : '아직 멘토 코멘트가 없어.'}
+        <p className="text-micro text-neutral-500 mb-2">
+          {reviewer || isMentor ? '아직 코멘트가 없어요. 첫 피드백을 남겨 주세요.' : '아직 멘토 코멘트가 없어요.'}
         </p>
       )}
 
@@ -495,17 +497,17 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
           <button
             onClick={generateAI}
             disabled={generating}
-            className={`inline-flex items-center gap-1.5 rounded-xl border ${acc.b2} ${acc.bg50} px-3 py-1.5 text-xs font-bold ${acc.t7} ${acc.bh100} transition-colors disabled:opacity-50`}
+            className={`inline-flex items-center gap-1.5 rounded-xl border ${acc.b2} ${acc.bg50} px-3 py-1.5 text-micro font-bold ${acc.t7} ${acc.bh100} transition-colors disabled:opacity-50`}
           >
             {generating ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
             {generating ? 'AI가 오답 분석 중…' : 'AI 자동답변 생성'}
           </button>
           {isAiDraft && !generating && (
             <p className={`mt-1 text-micro ${acc.t5}`}>
-              AI 초안이야. 검토·수정한 뒤 등록해. 등록하면 코멘트에 AI 표시가 붙어.
+              AI 초안이에요. 검토하고 고친 뒤 등록해 주세요. 등록하면 코멘트에 AI 표시가 붙어요.
             </p>
           )}
-          {aiError && <p className="mt-1 text-micro text-red-500">{aiError}</p>}
+          {aiError && <p className="mt-1 text-micro text-danger">{aiError}</p>}
         </div>
       )}
 
@@ -518,27 +520,27 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
                 key={s}
                 type="button"
                 onClick={() => setBody(b => b + s)}
-                className={`w-7 h-7 text-sm rounded-md border border-line bg-[#faf9fc] text-[#5b4b7a] hover:border-primary-200 hover:${acc.bg50} transition-colors`}
+                className={`w-7 h-7 text-caption rounded-md border border-line bg-neutral-50 text-[#5b4b7a] hover:border-primary-200 hover:${acc.bg50} transition-colors`}
               >
                 {s}
               </button>
             ))}
           </div>
         )}
-        <textarea
+        <textarea aria-label={isMentor ? '학생에게 코멘트 남기기' : '코멘트 남기기'}
           rows={isAiDraft ? 6 : 2}
           value={body}
           onChange={e => {
             setBody(e.target.value);
             if (!e.target.value.trim()) setIsAiDraft(false);
           }}
-          placeholder={isMentor ? '학생에게 코멘트 남기기 (수식은 $...$ 로 쓰면 예쁘게 나와요)' : '멘토에게 질문·답글'}
-          className="w-full px-3 py-2 text-sm text-neutral-800 outline-none resize-y bg-transparent border-0"
+          placeholder={asReviewer ? '멘티에게 코멘트 남기기' : '멘토에게 질문·답글'}
+          className="w-full px-3 py-2 text-caption text-neutral-800 outline-none resize-y bg-transparent border-0"
         />
         {body.includes('$') && (
           <div className="px-3 py-2 border-t border-dashed border-line bg-primary-100">
             <p className="text-micro font-bold text-neutral-500 mb-1">미리보기</p>
-            <MathText text={body} className="text-sm text-neutral-800" />
+            <MathText text={body} className="text-caption text-neutral-800" />
           </div>
         )}
         {img && (
@@ -554,18 +556,18 @@ export function NoteComments({ noteId, subject }: { noteId: string; subject?: st
             </button>
           </div>
         )}
-        <div className="flex items-center gap-2 flex-wrap px-2 py-2 border-t border-primary-100 bg-[#fffaf4]">
-          <button type="button" onClick={() => setDrawOpen(true)} className={`flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-100 ${acc.t7} border border-primary-200 text-xs font-bold hover:bg-primary-100 transition-colors`}>
+        <div className="flex items-center gap-2 flex-wrap px-2 py-2 border-t border-primary-100 bg-neutral-50">
+          <button type="button" onClick={() => setDrawOpen(true)} className={`flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-100 ${acc.t7} border border-primary-200 text-micro font-bold hover:bg-primary-100 transition-colors`}>
             <PenLine size={13} /> 손글씨
           </button>
-          <button type="button" onClick={() => setCameraOpen(true)} className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-paper text-neutral-600 border border-line text-xs font-bold hover:border-primary-500 transition-colors">
+          <button type="button" onClick={() => setCameraOpen(true)} className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-paper text-neutral-600 border border-line text-micro font-bold hover:border-primary-500 transition-colors">
             <Camera size={13} /> 카메라
           </button>
           <PhotoPickButton onPick={attachPhoto} />
           <button
             onClick={send}
             disabled={sending || (!body.trim() && !img)}
-            className="ml-auto shrink-0 flex items-center justify-center gap-1 px-3.5 h-9 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-600 transition-colors disabled:opacity-50"
+            className="ml-auto shrink-0 flex items-center justify-center gap-1 px-3.5 h-9 rounded-xl bg-primary-600 text-white text-caption font-bold hover:bg-primary-600 transition-colors disabled:opacity-50"
           >
             <Send size={15} /> 등록
           </button>

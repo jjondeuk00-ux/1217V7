@@ -95,7 +95,7 @@ export function Reactions({
                 <button
                   key={e}
                   onClick={() => { toggle(e); setPicker(false); }}
-                  className="text-lg leading-none hover:scale-125 transition-transform px-0.5"
+                  className="text-section leading-none hover:scale-125 transition-transform px-0.5"
                 >
                   {e}
                 </button>

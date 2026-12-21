@@ -13,7 +13,7 @@ export function PhotoFail({ preview, onRetake, onManual, onUseAnyway, onBack }: 
       <div className="max-w-[460px] mx-auto px-4 pt-5 pb-8 space-y-4">
         <button onClick={onBack || onManual} className="inline-flex items-center gap-1.5 text-screen font-bold text-neutral-900"><ChevronLeft size={24} className="shrink-0" />오답노트</button>
         <div className="rounded-card bg-paper p-3">
-          <img src={preview} alt="흐릿하게 찍힌 사진" className="w-full max-h-[40vh] object-contain rounded-[12px] blur-[1px] opacity-80" />
+          <img src={preview} alt="흐릿하게 찍힌 사진" className="w-full max-h-[40vh] object-contain rounded-control blur-[1px] opacity-80" />
           <p className="text-micro text-neutral-600 text-center mt-2">흐릿하게 찍힌 사진</p>
         </div>
         <div className="text-center">
@@ -28,8 +28,8 @@ export function PhotoFail({ preview, onRetake, onManual, onUseAnyway, onBack }: 
           ))}
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={onManual} className="py-[15px] rounded-card bg-primary-100 text-primary-800 text-section font-bold">직접 입력하기</button>
-          <button onClick={onRetake} className="py-[15px] rounded-card bg-primary-600 text-white text-section font-bold">다시 찍기</button>
+          <button onClick={onManual} className="min-h-action py-3.5 rounded-card bg-primary-100 text-primary-800 text-section font-bold">직접 입력하기</button>
+          <button onClick={onRetake} className="min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold">다시 찍기</button>
         </div>
         {onUseAnyway && <button onClick={onUseAnyway} className="w-full text-caption font-bold text-neutral-600 py-1">이 사진 그대로 쓰기</button>}
       </div>

@@ -282,8 +282,8 @@ export function GrapeToast({ total, reason, onClose, onHistory }: { total: numbe
         {complete && onHistory && (
           <button onClick={onHistory} className="mt-3 w-full py-3.5 rounded-2xl bg-primary-100 text-body font-bold text-primary-800">포도알 내역 보기</button>
         )}
-        <div className="mt-auto sticky bottom-0 -mx-6 px-5 pt-3 pb-[30px] bg-paper/95 border-t border-primary-200">
-          <button onClick={onClose} className="w-full py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold">좋아요</button>
+        <div className="mt-auto sticky bottom-0 -mx-6 px-5 pt-3 pb-8 bg-paper/95 border-t border-primary-200">
+          <button onClick={onClose} className="w-full min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold">좋아요</button>
         </div>
       </div>
     </div>

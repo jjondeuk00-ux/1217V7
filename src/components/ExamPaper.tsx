@@ -47,7 +47,7 @@ function withBlanks(body: string, no?: number | string, onWord?: (w: string) => 
       const w = clueWord(t);
       const on = !!marked?.includes(w);
       return <span key={j} role="button" onClick={() => { const sel = window.getSelection?.(); if (sel && !sel.isCollapsed) return; if (w) onWord(w); }}
-        className={`cursor-pointer rounded-[3px] ${on ? 'bg-[#e7dcf8] text-primary-800' : 'hover:bg-[#f3effa]'}`}>{t}</span>;
+        className={`cursor-pointer rounded ${on ? 'bg-primary-200 text-primary-800' : 'hover:bg-neutral-200'}`}>{t}</span>;
     })}</span>;
   });
 }
@@ -64,7 +64,7 @@ function withUnderline(body: string, ul: string | null, no?: number | string, on
   if (!ul || at < 0) return withBlanks(body, no, onWord, marked);
   return [
     <span key="ul-a">{withBlanks(body.slice(0, at), no, onWord, marked)}</span>,
-    <span key="ul-b" className="underline decoration-[1.5px] decoration-[#1a1721] underline-offset-[5px]">{withBlanks(ul, no, onWord, marked)}</span>,
+    <span key="ul-b" className="underline decoration-[1.5px] decoration-neutral-900 underline-offset-[5px]">{withBlanks(ul, no, onWord, marked)}</span>,
     <span key="ul-c">{withBlanks(body.slice(at + ul.length), no, onWord, marked)}</span>,
   ];
 }
@@ -93,11 +93,11 @@ export function ExamPaper({ text, no, label, footer, className = '', onWord, mar
   const { text: plain, ul } = splitUnderline(text || '');
   const { body, words } = splitPaper(plain);
   return (
-    <div className={`rounded-card bg-paper p-[18px] ${className}`}>
+    <div className={`rounded-card bg-paper p-card ${className}`}>
       {(no != null || label) && (
         <div className="flex items-center gap-2 mb-3 pb-3 border-b border-line">
           {no != null && <span className="text-section font-bold text-neutral-900 tabular-nums">{no}.</span>}
-          {label && <span className="text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-[3px]">{label}</span>}
+          {label && <span className="text-micro font-bold text-primary-600 bg-primary-100 rounded-lg px-2 py-1">{label}</span>}
         </div>
       )}
       {body && <p style={{ fontFamily: EXAM_FONT }} onMouseUp={onWord ? pickSelection(onWord) : undefined} onTouchEnd={onWord ? pickSelection(onWord) : undefined} className="whitespace-pre-wrap select-text text-section leading-[1.85] text-neutral-900 break-words">{withUnderline(reflow(body), ul, no, onWord, marked)}</p>}

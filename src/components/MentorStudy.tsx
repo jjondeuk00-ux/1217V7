@@ -68,9 +68,9 @@ export function MentorStudy() {
     <div>
       {/* 헤더 + 올리기 */}
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-bold text-neutral-900 flex items-center gap-1.5"><Users size={16} className="text-primary-600" /> 스터디 모집</h3>
+        <h3 className="text-caption font-bold text-neutral-900 flex items-center gap-1.5"><Users size={16} className="text-primary-600" /> 스터디 모집</h3>
         {!isMentor && (
-          <button onClick={() => setShowForm(v => !v)} className="inline-flex items-center gap-1 text-xs font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 hover:bg-primary-600">
+          <button onClick={() => setShowForm(v => !v)} className="inline-flex items-center gap-1 text-micro font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 hover:bg-primary-600">
             <Plus size={14} /> 스터디 올리기
           </button>
         )}
@@ -82,7 +82,7 @@ export function MentorStudy() {
       {loading ? (
         <div className="flex justify-center py-8"><Loader2 className="animate-spin text-primary-600" /></div>
       ) : studies.length === 0 ? (
-        <p className="text-sm text-neutral-600 text-center py-8">아직 올라온 스터디가 없어요. 첫 스터디를 모집해 보세요.</p>
+        <p className="text-caption text-neutral-600 text-center py-8">아직 올라온 스터디가 없어요. 첫 스터디를 모집해 보세요.</p>
       ) : (
         <div className="space-y-2.5">
           {studies.map(st => {
@@ -119,11 +119,11 @@ export function MentorStudy() {
                 <div className="flex items-center gap-2 mt-2.5 flex-wrap">
                   {!isMentor && st.status !== 'closed' && (
                     joined(st.id)
-                      ? <button onClick={() => leave(st)} disabled={busy === st.id} className="text-xs font-bold text-neutral-600 border border-primary-100 rounded-lg px-3 py-1.5 disabled:opacity-50">참여 취소</button>
-                      : <button onClick={() => join(st)} disabled={busy === st.id} className="inline-flex items-center gap-1 text-xs font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 hover:bg-primary-600 disabled:opacity-50"><Users size={13} /> 참여하기</button>
+                      ? <button onClick={() => leave(st)} disabled={busy === st.id} className="text-micro font-bold text-neutral-600 border border-primary-100 rounded-lg px-3 py-1.5 disabled:opacity-50">참여 취소</button>
+                      : <button onClick={() => join(st)} disabled={busy === st.id} className="inline-flex items-center gap-1 text-micro font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 hover:bg-primary-600 disabled:opacity-50"><Users size={13} /> 참여하기</button>
                   )}
                   {mine && st.status !== 'closed' && (
-                    <button onClick={() => closeStudy(st)} disabled={busy === st.id} className="text-xs text-neutral-600 ml-auto disabled:opacity-50">마감</button>
+                    <button onClick={() => closeStudy(st)} disabled={busy === st.id} className="text-micro text-neutral-600 ml-auto disabled:opacity-50">마감</button>
                   )}
                 </div>
               </div>
@@ -159,21 +159,21 @@ function ProposalForm({ myId, groupCode, onDone }: { myId: string; groupCode: st
   }
 
   return (
-    <div className="rounded-xl border border-primary-200 bg-[#f8f5fd] p-3 mb-3 space-y-2">
-      <input value={title} onChange={e => setTitle(e.target.value)} placeholder="스터디 제목 (예: 편입 독해 집중반)" className="w-full text-sm border border-primary-100 rounded-lg px-3 py-2 outline-none focus:border-primary-400" />
+    <div className="rounded-xl border border-primary-200 bg-primary-50 p-3 mb-3 space-y-2">
+      <input aria-label="스터디 제목" value={title} onChange={e => setTitle(e.target.value)} placeholder="스터디 제목 (예: 편입 독해 집중반)" className="w-full text-caption border border-primary-100 rounded-lg px-3 py-2 outline-none focus:border-primary-400" />
       <div className="flex gap-2">
-        <select value={subject} onChange={e => setSubject(e.target.value)} className="text-sm border border-primary-100 rounded-lg px-2 py-2 bg-paper outline-none focus:border-primary-400">
+        <select aria-label="분야" value={subject} onChange={e => setSubject(e.target.value)} className="text-caption border border-primary-100 rounded-lg px-2 py-2 bg-paper outline-none focus:border-primary-400">
           {SUBJECTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
-        <input value={field} onChange={e => setField(e.target.value)} placeholder="세부 분야 (문법·독해 등)" className="flex-1 min-w-0 text-sm border border-primary-100 rounded-lg px-3 py-2 outline-none focus:border-primary-400" />
+        <input aria-label="세부 분야" value={field} onChange={e => setField(e.target.value)} placeholder="세부 분야 (문법·독해 등)" className="flex-1 min-w-0 text-caption border border-primary-100 rounded-lg px-3 py-2 outline-none focus:border-primary-400" />
       </div>
-      <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="어떤 스터디인지, 어떻게 진행할지 설명해 주세요." rows={3} className="w-full text-sm border border-primary-100 rounded-lg px-3 py-2 outline-none focus:border-primary-400 resize-none" />
-      <label className="block text-xs text-neutral-600 font-semibold">목표 인원
-        <input type="number" min={2} value={target} onChange={e => setTarget(parseInt(e.target.value) || 0)} className="w-full mt-1 text-sm border border-primary-100 rounded-lg px-3 py-2 outline-none focus:border-primary-400" />
+      <textarea aria-label="스터디 설명" value={description} onChange={e => setDescription(e.target.value)} placeholder="어떤 스터디인지, 어떻게 진행할지 설명해 주세요." rows={3} className="w-full text-caption border border-primary-100 rounded-lg px-3 py-2 outline-none focus:border-primary-400 resize-none" />
+      <label className="block text-micro text-neutral-600 font-semibold">목표 인원
+        <input type="number" min={2} value={target} onChange={e => setTarget(parseInt(e.target.value) || 0)} className="w-full mt-1 text-caption border border-primary-100 rounded-lg px-3 py-2 outline-none focus:border-primary-400" />
       </label>
       <div className="flex justify-end gap-2 pt-0.5">
-        <button onClick={onDone} className="text-xs text-neutral-600 px-2">취소</button>
-        <button onClick={submit} disabled={!canSave || saving} className="inline-flex items-center gap-1 text-xs font-bold text-white bg-primary-600 rounded-lg px-4 py-1.5 hover:bg-primary-600 disabled:opacity-50">
+        <button onClick={onDone} className="text-micro text-neutral-600 px-2">취소</button>
+        <button onClick={submit} disabled={!canSave || saving} className="inline-flex items-center gap-1 text-micro font-bold text-white bg-primary-600 rounded-lg px-4 py-1.5 hover:bg-primary-600 disabled:opacity-50">
           {saving ? <Loader2 size={13} className="animate-spin" /> : <Plus size={13} />} 올리기
         </button>
       </div>

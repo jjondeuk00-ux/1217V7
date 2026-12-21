@@ -9,9 +9,10 @@ import { LandingPage } from '@/components/LandingPage';
 import { LogoMark } from '@/components/AuthUi';
 import { PageTitle } from '@/components/PageTitle';
 import { GuestMarket } from '@/components/GuestMarket';
-import { recordSourceOnce, captureDeepItem, takeDeepItem, takeGoIntent } from '@/lib/track';
+import { recordSourceOnce, captureDeepItem, takeDeepItem, takeGoIntent, captureEntry, arrivedViaLink, trackVisit } from '@/lib/track';
 
 // ?item=<마켓 자료 id> 링크는 첫 로드에 저장(로그인 화면을 거쳐도 유지)
+captureEntry();
 captureDeepItem();
 import { CompleteProfileScreen } from '@/components/CompleteProfileScreen';
 import { OnboardingWizard } from '@/components/OnboardingWizard';
@@ -55,6 +56,7 @@ import { GrapePoints, GrapeToast } from '@/components/GrapePoints';
 import { scrollAppTop } from '@/lib/appViewport';
 import { onGrape, type GrapeEvent } from '@/lib/grapeEvents';
 import { LearnStatus } from '@/components/LearnStatus';
+import { OperatorTools, type OpsView } from '@/components/Market';
 
 type Section = 'home' | 'learn' | 'plan' | 'consult';
 type BoardSub = 'notice' | 'board' | 'qna' | 'method' | 'study' | 'consult' | 'materials' | 'resource' | 'chat';
@@ -157,11 +159,11 @@ function NoteHub({ active, userId, notes, onRefresh, focusId, collectNonce, onGo
   return (
     <div className="mt-4">
       <div className="flex flex-col sm:flex-row gap-3">
-        {!(focus && sub === 'write') && <SubTabs
+        {!(focus && sub === 'write') && <div className="kk-hubtabs"><SubTabs
           tabs={[{ id: 'write', label: '작성하기' }, { id: 'collect', label: '모아보기' }]}
           value={sub}
           onChange={setSub}
-        />}
+        /></div>}
         <div className="flex-1 min-w-0">
           {sub === 'write' && (active || focus) && <WriteTab userId={userId} notes={notes} onSaved={onRefresh} onGoReview={onGoReview} onFinished={onFinished} onFocusChange={setFocus} />}
           {sub === 'collect' && <CollectView notes={notes} onRefresh={onRefresh} focusId={focusId} />}
@@ -268,6 +270,7 @@ function StudentApp() {
   const [goIntent] = useState(() => takeGoIntent());
   useEffect(() => { const id = takeDeepItem(); if (id && !goIntent) { setDeepItem({ id, nonce: Date.now() }); setTab('consult'); } }, [goIntent]);
   const [showGrapes, setShowGrapes] = useState(false);
+  const [opsOpen, setOpsOpen] = useState<OpsView | null>(null); // 운영진 알림(입금·검수·상담료·인증)을 누르면 운영진 도구의 그 화면으로
   const [vocabNav, setVocabNav] = useState(0);
   // 하위 화면이 자기 머리(SubHeader)를 그리면 상단 바를 숨겨 뒤로가기를 한 겹으로 (UX 개선 12.06)
   const [subTick, setSubTick] = useState(0);
@@ -306,9 +309,12 @@ function StudentApp() {
 
   const openNoti = useCallback(async (t: NotiTarget) => {
     if (t.type === 'message') { setConsultChatNonce(n => n + 1); setTab('consult'); return; }
+    if (t.type === 'market_transfer') { setOpsOpen('transfers'); return; }
+    if (t.type === 'market_review') { setOpsOpen('review'); return; }
+    if (t.type === 'consult_transfer') { setOpsOpen('consult'); return; }
+    if (t.type === 'mentor_verify' && (t.message || '').startsWith('[합격자 인증 요청]')) { setOpsOpen('verify'); return; }
     if (t.type.startsWith('market')) { setMarketNonce(n => n + 1); setTab('consult'); return; }
     if (t.type === 'review_remind') { openReview(); return; }
-    if (t.type === 'consult_transfer') { setShowProfile(true); return; }
     if (t.type.startsWith('mentor') || t.type.startsWith('consult')) { setConsultOpen({ seg: 'consult', nonce: Date.now() }); setTab('consult'); return; }
     if (!t.postId) return;
     if (t.type === 'note_comment') {
@@ -379,6 +385,7 @@ function StudentApp() {
       {showMyPage && <ProfilePage notes={notes} onClose={() => setShowMyPage(false)} onEdit={() => setShowProfile(true)} onGo={onProfileGo} onOpenPoints={() => { setShowMyPage(false); setShowGrapes(true); }} />}
       {showProfile && <ProfileModal onClose={() => setShowProfile(false)} />}
       {showGrapes && <GrapePoints onClose={() => setShowGrapes(false)} />}
+      {opsOpen && <OperatorTools initial={opsOpen} onClose={() => setOpsOpen(null)} />}
       {grapeToast && <GrapeToast total={grapeToast.total} reason={grapeToast.reason} onClose={() => setGrapeToast(null)} onHistory={() => { setGrapeToast(null); setShowGrapes(true); }} />}
 
       {!profile?.group_code && (
@@ -438,7 +445,7 @@ function StudentApp() {
             const on = tab === t.id;
             const Icon = t.icon;
             return (
-              <button key={t.id} onClick={() => setTab(t.id)} className="kk-tab" aria-label={t.label} aria-current={on ? 'page' : undefined}>
+              <button key={t.id} onClick={() => { if (on && t.id === 'learn') setLearnView('hub'); if (on) scrollAppTop(); setTab(t.id); }} className="kk-tab" aria-label={t.label} aria-current={on ? 'page' : undefined}>
                 <span className="kk-tab-mark">
                   <Icon size={20} strokeWidth={on ? 2.4 : 1.8} />
                 </span>
@@ -457,23 +464,23 @@ function ProfileRetry() {
   return (
     <div className="min-h-screen bg-primary-100 flex items-center justify-center px-5">
       <div className="text-center max-w-sm">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary-100 text-primary-800 text-xl font-bold mb-3">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary-100 text-primary-800 text-screen font-bold mb-3">
           !
         </div>
-        <h2 className="text-base font-bold text-neutral-800 mb-1">프로필을 불러오지 못했어</h2>
-        <p className="text-sm text-neutral-600 mb-4 leading-relaxed">
-          가입 처리가 아직 끝나지 않았을 수 있어. 잠시 후 다시 시도해봐.
+        <h2 className="text-body font-bold text-neutral-800 mb-1">프로필을 불러오지 못했어요</h2>
+        <p className="text-caption text-neutral-600 mb-4 leading-relaxed">
+          가입 처리가 아직 끝나지 않았을 수 있어요. 잠시 후 다시 시도해 주세요.
         </p>
         <div className="flex gap-2">
           <button
             onClick={refreshProfile}
-            className="flex-1 py-2.5 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-600 transition-colors"
+            className="flex-1 py-2.5 rounded-xl bg-primary-600 text-white text-caption font-bold hover:bg-primary-600 transition-colors"
           >
             다시 시도
           </button>
           <button
             onClick={signOut}
-            className="flex-1 py-2.5 rounded-xl bg-paper text-neutral-600 border border-line text-sm font-bold hover:bg-primary-100 transition-colors"
+            className="flex-1 py-2.5 rounded-xl bg-paper text-neutral-600 border border-line text-caption font-bold hover:bg-primary-100 transition-colors"
           >
             다시 로그인
           </button>
@@ -486,13 +493,13 @@ function ProfileRetry() {
 
 function Shell() {
   const { session, profile, loading, profileMissing, needsCompletion } = useAuth();
-  // 자료 링크(?item= / ?order=)로 들어온 비로그인 사용자는 로그인 없이 바로 자료 화면(무료 받기·계좌이체 구매)으로
-  const [guestLink] = useState(() => { try { const q = new URLSearchParams(window.location.search); return !!(q.get('item') || (q.get('order') && q.get('code'))); } catch { return false; } });
+  // 비로그인 마켓: ?item=·?order= 는 바로 그 자료 화면, ?market 은 자료 목록 둘러보기(로그인 없이 무료 받기·계좌이체 구매)
+  const [guestLink] = useState(() => { try { const q = new URLSearchParams(window.location.search); return !!(q.get('item') || (q.get('order') && q.get('code')) || q.has('market')); } catch { return false; } });
   const [showAuth, setShowAuth] = useState(false);
   const [authInitial, setAuthInitial] = useState<'login' | 'signup'>('login');
   const [mentorIntent, setMentorIntent] = useState<boolean>(() => { try { return (JSON.parse(sessionStorage.getItem('oauth_pending_profile') || 'null') as { role?: string } | null)?.role === 'mentor'; } catch { return false; } });
   const [onbDone, setOnbDone] = useState<boolean>(() => { try { return localStorage.getItem('kkojib_onb_done') === '1'; } catch { return false; } });
-  useEffect(() => { if (session && profile) recordSourceOnce(); }, [session, profile]);
+  useEffect(() => { if (session && profile) { recordSourceOnce(); if (arrivedViaLink()) trackVisit(); } }, [session, profile]);
 
   if (loading) {
     return (
@@ -516,7 +523,7 @@ function Shell() {
     if (profileMissing) return <ProfileRetry />;
     return (
       <div className="min-h-screen bg-primary-100 flex items-center justify-center">
-        <p className="text-sm text-neutral-500">프로필 불러오는 중...</p>
+        <p className="text-caption text-neutral-500">프로필 불러오는 중...</p>
       </div>
     );
   }

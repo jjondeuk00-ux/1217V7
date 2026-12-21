@@ -14,10 +14,10 @@ export function ImageViewer({ src, onClose }: { src: string; onClose: () => void
     <div className="fixed inset-0 z-[70] bg-black/90 flex flex-col" onClick={onClose}>
       <div className="flex items-center justify-end gap-2 px-3 py-2 shrink-0" onClick={e => e.stopPropagation()}>
         <button onClick={() => setZoom(z => Math.max(0.5, +(z - 0.25).toFixed(2)))} className="w-9 h-9 flex items-center justify-center rounded-lg bg-paper/15 text-white hover:bg-paper/25" aria-label="축소"><ZoomOut size={18} /></button>
-        <span className="text-white text-sm font-semibold w-12 text-center tabular-nums">{Math.round(zoom * 100)}%</span>
+        <span className="text-white text-caption font-semibold w-12 text-center tabular-nums">{Math.round(zoom * 100)}%</span>
         <button onClick={() => setZoom(z => Math.min(5, +(z + 0.25).toFixed(2)))} className="w-9 h-9 flex items-center justify-center rounded-lg bg-paper/15 text-white hover:bg-paper/25" aria-label="확대"><ZoomIn size={18} /></button>
         <button onClick={() => setZoom(1)} className="w-9 h-9 flex items-center justify-center rounded-lg bg-paper/15 text-white hover:bg-paper/25" aria-label="원래대로"><RotateCcw size={16} /></button>
-        <button onClick={onClose} className="ml-1 flex items-center gap-1 px-3 h-9 rounded-lg bg-paper/15 text-white text-sm font-bold hover:bg-paper/25"><X size={16} /> 닫기</button>
+        <button onClick={onClose} className="ml-1 flex items-center gap-1 px-3 h-9 rounded-lg bg-paper/15 text-white text-caption font-bold hover:bg-paper/25"><X size={16} /> 닫기</button>
       </div>
       <div className="flex-1 overflow-auto flex items-start justify-center p-2" onClick={e => e.stopPropagation()}>
         <img
@@ -37,8 +37,8 @@ export function ImageViewer({ src, onClose }: { src: string; onClose: () => void
 export function PreviewThumb({ src, alt, className }: { src: string; alt?: string; className?: string }) {
   if (isPdf(src)) {
     return (
-      <span className="inline-flex items-center gap-2 rounded-lg border border-line bg-primary-100 px-3 py-2 text-sm font-semibold text-neutral-600">
-        <FileText size={16} className="text-red-500" /> PDF 첨부됨
+      <span className="inline-flex items-center gap-2 rounded-lg border border-line bg-primary-100 px-3 py-2 text-caption font-semibold text-neutral-600">
+        <FileText size={16} className="text-danger" /> PDF 첨부됨
       </span>
     );
   }
@@ -81,9 +81,9 @@ export function ZoomableImage({ src, alt, className }: { src: string; alt?: stri
         target="_blank"
         rel="noopener noreferrer"
         aria-disabled={!url}
-        className={`inline-flex items-center gap-2 rounded-lg border border-line bg-primary-100 px-3 py-2 text-sm font-semibold text-neutral-600 transition-colors ${url ? 'hover:border-primary-500' : 'opacity-60 pointer-events-none'}`}
+        className={`inline-flex items-center gap-2 rounded-lg border border-line bg-primary-100 px-3 py-2 text-caption font-semibold text-neutral-600 transition-colors ${url ? 'hover:border-primary-500' : 'opacity-60 pointer-events-none'}`}
       >
-        <FileText size={16} className="text-red-500" /> PDF 열기
+        <FileText size={16} className="text-danger" /> PDF 열기
       </a>
     );
   }

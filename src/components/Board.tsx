@@ -90,7 +90,7 @@ function BackBar({ label, onBack, right }: { label: string; onBack: () => void; 
 function AreaChip({ area }: { area: string; subject?: Subject }) {
   return <span className="text-micro text-neutral-500 shrink-0">{area}</span>;
 }
-const BADGE = 'inline-flex items-center gap-1 text-micro font-bold px-2 py-[3px] rounded-lg bg-primary-100 text-primary-600 shrink-0';
+const BADGE = 'inline-flex items-center gap-1 text-micro font-bold px-2 py-1 rounded-lg bg-primary-100 text-primary-600 shrink-0';
 function AiChip({ done = false }: { done?: boolean }) {
   return <span className={BADGE}><Sparkles size={10} /> {done ? 'AI 답변 완료' : 'AI 답변'}</span>;
 }
@@ -299,7 +299,7 @@ function BoardComments({ postId, reloadKey, subject, postAuthorId }: { postId: s
               <span className="flex items-center gap-2 min-w-0">
                 <span className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center shrink-0"><Sparkles size={16} className="text-primary-600" /></span>
                 <span className="text-body font-bold text-neutral-900">꼬집 AI 해설</span>
-                <span className="text-micro font-bold px-2 py-[3px] rounded-lg bg-primary-100 text-primary-600">AI</span>
+                <span className="text-micro font-bold px-2 py-1 rounded-lg bg-primary-100 text-primary-600">AI</span>
               </span>
             ) : (
               <span className="text-caption font-bold text-neutral-800 truncate">{c.author_name || '탈퇴한 회원'}{c.author_id === postAuthorId ? <span className="text-micro font-semibold text-neutral-600"> (작성자)</span> : null}</span>
@@ -307,13 +307,13 @@ function BoardComments({ postId, reloadKey, subject, postAuthorId }: { postId: s
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-micro text-neutral-500">{fmt(c.created_at)}</span>
               {!mine && !isAI && (
-                <button onClick={() => setReportC(c)} className="text-[#b9a3e8] hover:text-primary-600" aria-label="댓글 신고·차단"><MoreHorizontal size={16} /></button>
+                <button onClick={() => setReportC(c)} className="text-primary-400 hover:text-primary-600" aria-label="댓글 신고·차단"><MoreHorizontal size={16} /></button>
               )}
             </div>
           </div>
           {editId === c.id ? (
             <div className="mt-2">
-              <textarea value={editText} onChange={e => setEditText(e.target.value)} rows={3} className="w-full rounded-control px-3 py-2 text-body outline-none resize-y bg-neutral-100" />
+              <textarea aria-label="댓글 수정" value={editText} onChange={e => setEditText(e.target.value)} rows={3} className="w-full rounded-control px-3 py-2 text-body outline-none resize-y bg-neutral-100" />
               <div className="flex gap-3 mt-1">
                 <button onClick={() => saveEdit(c.id)} className="text-micro font-bold text-primary-600">저장</button>
                 <button onClick={() => { setEditId(null); setEditText(''); }} className="text-micro text-neutral-600">취소</button>
@@ -342,7 +342,7 @@ function BoardComments({ postId, reloadKey, subject, postAuthorId }: { postId: s
               {pickerFor === c.id && (
                 <div className="flex items-center gap-1 bg-neutral-100 rounded-full px-1.5 py-0.5">
                   {REACTION_EMOJIS.filter(e => e !== HELPFUL).map(e => (
-                    <button key={e} onClick={() => { toggleReaction(c.id, e); setPickerFor(null); }} className="text-sm px-0.5">{e}</button>
+                    <button key={e} onClick={() => { toggleReaction(c.id, e); setPickerFor(null); }} className="text-caption px-0.5">{e}</button>
                   ))}
                 </div>
               )}
@@ -374,7 +374,7 @@ function BoardComments({ postId, reloadKey, subject, postAuthorId }: { postId: s
 
         {replyTo === c.id && (
           <div className="flex items-end gap-1.5 mt-1.5 pl-1">
-            <textarea rows={1} autoFocus value={replyText} onChange={e => setReplyText(e.target.value)} placeholder="답글 달기"
+            <textarea aria-label="답글" rows={1} autoFocus value={replyText} onChange={e => setReplyText(e.target.value)} placeholder="답글 달기"
               className="flex-1 rounded-control px-3 py-2 text-body text-neutral-900 outline-none border border-transparent focus:border-primary-400 resize-y bg-paper" />
             <button onClick={() => sendReply(c.id)} disabled={replySending || !replyText.trim()}
               className="shrink-0 flex items-center justify-center w-9 h-9 rounded-control bg-primary-600 text-white disabled:opacity-50" aria-label="답글 등록">
@@ -413,7 +413,7 @@ function BoardComments({ postId, reloadKey, subject, postAuthorId }: { postId: s
       )}
 
       <div className="flex items-end gap-1.5 mt-3">
-        <textarea rows={isAiDraft ? 6 : 1} value={body}
+        <textarea aria-label={isMentor ? '답변' : '댓글'} rows={isAiDraft ? 6 : 1} value={body}
           onChange={e => { setBody(e.target.value); if (!e.target.value.trim()) setIsAiDraft(false); }}
           placeholder={isMentor ? '답변 달기' : '댓글 달기'}
           className="flex-1 rounded-control px-3 py-2.5 text-body text-neutral-900 outline-none border border-transparent focus:border-primary-400 resize-y bg-paper" />
@@ -425,7 +425,7 @@ function BoardComments({ postId, reloadKey, subject, postAuthorId }: { postId: s
       {body.includes('$') && (
         <div className="mt-1.5 rounded-control bg-paper px-3 py-2">
           <p className="text-micro font-bold text-neutral-500 mb-1">미리보기</p>
-          <MathText text={body} className="text-sm text-neutral-900" />
+          <MathText text={body} className="text-caption text-neutral-900" />
         </div>
       )}
       {reportC && <ReportSheet target={{ kind: 'comment', id: reportC.id, authorId: reportC.author_id, authorName: reportC.author_name }} onClose={() => setReportC(null)} onBlocked={() => load()} />}
@@ -449,7 +449,7 @@ function BoardFileChip({ path }: { path: string }) {
     <button onClick={async () => { const u = await signedUrl(path); if (u) window.open(u, '_blank'); }}
       className="flex items-center gap-2 px-3 py-2 rounded-control bg-neutral-100 text-neutral-900">
       <FileText size={15} className="shrink-0 text-primary-600" />
-      <span className="text-sm truncate max-w-[180px]">첨부파일.{ext}</span>
+      <span className="text-caption truncate max-w-[180px]">첨부파일.{ext}</span>
     </button>
   );
 }
@@ -527,13 +527,13 @@ function PostDetail({ post, onBack, onDeleted, reloadKey, authorBadge }: { post:
           {mine && !editing && (
             <span className="ml-auto flex items-center gap-3">
               <button onClick={() => { setEditing(true); setEditText(bodyText); }} className="text-micro font-semibold text-neutral-600 hover:text-primary-600">편집</button>
-              <button onClick={() => setConfirmDel(true)} className="text-[#b9a3e8] hover:text-danger" aria-label="글 삭제"><Trash2 size={15} /></button>
+              <button onClick={() => setConfirmDel(true)} className="text-primary-400 hover:text-danger" aria-label="글 삭제"><Trash2 size={15} /></button>
             </span>
           )}
         </div>
         {editing ? (
           <div className="mt-2">
-            <textarea value={editText} onChange={e => setEditText(e.target.value)} rows={3} className="w-full rounded-control px-3 py-2 text-body outline-none resize-y bg-neutral-100" />
+            <textarea aria-label="질문 수정" value={editText} onChange={e => setEditText(e.target.value)} rows={3} className="w-full rounded-control px-3 py-2 text-body outline-none resize-y bg-neutral-100" />
             <div className="flex gap-3 mt-1">
               <button onClick={saveEdit} className="text-micro font-bold text-primary-600">저장</button>
               <button onClick={() => setEditing(false)} className="text-micro text-neutral-600">취소</button>
@@ -864,7 +864,7 @@ export function Board({ focusId }: { focusId?: string }) {
         <p className="text-caption font-bold text-neutral-600 mb-2">과목</p>
         <div className="flex rounded-control bg-primary-200 p-1 mb-4">
           {([['english', '영어'], ['math', '수학']] as [Subject, string][]).map(([s, l]) => (
-            <button key={s} onClick={() => setSubject(s)} className={`flex-1 text-body py-2 rounded-[11px] ${subject === s ? 'bg-paper text-primary-800 font-bold' : 'text-neutral-600 font-medium'}`}>{l}</button>
+            <button key={s} onClick={() => setSubject(s)} className={`flex-1 text-body py-2 rounded-control ${subject === s ? 'bg-paper text-primary-800 font-bold' : 'text-neutral-600 font-medium'}`}>{l}</button>
           ))}
         </div>
 
@@ -876,9 +876,9 @@ export function Board({ focusId }: { focusId?: string }) {
         </div>
 
         <p className="text-caption font-bold text-neutral-600 mb-2">문제 출처 <span className="text-danger">*</span></p>
-        <input type="text" list="board-source-list" value={source} onChange={e => setSource(e.target.value)} placeholder="예: 김영편입 문법 / 2024 가천대 기출" className={`${input} mb-2`} />
+        <input aria-label="출처" type="text" list="board-source-list" value={source} onChange={e => setSource(e.target.value)} placeholder="예: 김영편입 문법 / 2024 가천대 기출" className={`${input} mb-2`} />
         <datalist id="board-source-list">{sources.map(s => <option key={s} value={s} />)}</datalist>
-        <input type="text" value={sourcePage} onChange={e => setSourcePage(e.target.value)} placeholder="페이지 / 번호 (예: p.42 · 12번)" className={`${input} mb-4`} />
+        <input aria-label="페이지·번호" type="text" value={sourcePage} onChange={e => setSourcePage(e.target.value)} placeholder="페이지 / 번호 (예: p.42 · 12번)" className={`${input} mb-4`} />
 
         <p className="text-caption font-bold text-neutral-600 mb-2">문제 첨부</p>
         <div className="flex gap-2">
@@ -898,7 +898,7 @@ export function Board({ focusId }: { focusId?: string }) {
         {docFiles.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-2">
             {docFiles.map((d, i) => (
-              <span key={i} className="flex items-center gap-1.5 pl-2.5 pr-1.5 py-1.5 rounded-[12px] bg-neutral-100 text-micro text-neutral-900">
+              <span key={i} className="flex items-center gap-1.5 pl-2.5 pr-1.5 py-1.5 rounded-control bg-neutral-100 text-micro text-neutral-900">
                 <FileText size={13} className="text-primary-600" />
                 <span className="truncate max-w-[140px]">{d.name}</span>
                 <button type="button" onClick={() => removeDoc(i)} className="text-neutral-500 hover:text-danger" aria-label="파일 빼기"><X size={13} /></button>
@@ -914,7 +914,7 @@ export function Board({ focusId }: { focusId?: string }) {
           <button type="button" onClick={() => wrapSelection('==')} className="w-8 h-8 flex items-center justify-center rounded-lg bg-neutral-100 text-neutral-800" title="형광펜"><Highlighter size={15} /></button>
           <button type="button" onClick={() => wrapSelection('!!')} className="w-8 h-8 flex items-center justify-center rounded-lg bg-neutral-100 text-danger font-bold" title="빨강 글자">A</button>
         </div>
-        <textarea ref={bodyRef} rows={4} value={body} onChange={e => setBody(e.target.value)}
+        <textarea aria-label="질문 내용" ref={bodyRef} rows={4} value={body} onChange={e => setBody(e.target.value)}
           placeholder="막힌 부분을 자세히 적을수록 답이 정확해져요" className={`${input} resize-y`} />
         {body.trim() && (
           <div className="mt-1.5 rounded-control bg-neutral-100 px-3 py-2">
@@ -965,7 +965,7 @@ export function Board({ focusId }: { focusId?: string }) {
       {searchOpen && (
         <div className="relative mt-2.5">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500 pointer-events-none" />
-          <input type="text" autoFocus value={query} onChange={e => setQuery(e.target.value)} placeholder="내용·출처·작성자·유형으로 검색"
+          <input aria-label="질문 검색" type="text" autoFocus value={query} onChange={e => setQuery(e.target.value)} placeholder="내용·출처·작성자·유형으로 검색"
             className="w-full rounded-control bg-paper pl-9 pr-9 py-2.5 text-body text-neutral-900 outline-none border border-transparent focus:border-primary-400" />
           {query && <button onClick={() => setQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-500" aria-label="검색어 지우기"><X size={15} /></button>}
         </div>
@@ -983,7 +983,7 @@ export function Board({ focusId }: { focusId?: string }) {
         <div className="inline-flex shrink-0 rounded-control bg-primary-200 p-1 mr-1">
           {([['english', '영어'], ['math', '수학']] as [Subject, string][]).map(([s, l]) => (
             <button key={s} onClick={() => { setSubject(s); setCat('all'); }}
-              className={`text-caption px-3 py-1.5 rounded-[11px] ${subject === s ? 'bg-paper text-primary-800 font-bold' : 'text-neutral-600 font-medium'}`}>{l}</button>
+              className={`text-caption px-3 py-1.5 rounded-control ${subject === s ? 'bg-paper text-primary-800 font-bold' : 'text-neutral-600 font-medium'}`}>{l}</button>
           ))}
         </div>
         {catTabs.map(v => (

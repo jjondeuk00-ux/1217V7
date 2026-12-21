@@ -79,7 +79,7 @@ export function DemoTest({ onSignup }: { onSignup: () => void }) {
         <p className="text-micro text-neutral-500 mt-1">편입영어 독해·논리·문법·어휘를 섞어 출제해요</p>
         {err && (
           <div className="mt-4">
-            <p className="text-caption text-red-500 mb-2">{err}</p>
+            <p className="text-caption text-danger mb-2">{err}</p>
             <button onClick={load} className="text-caption font-bold text-primary-800 underline">다시 시도</button>
           </div>
         )}
@@ -184,7 +184,7 @@ export function DemoTest({ onSignup }: { onSignup: () => void }) {
               <span className="text-micro font-bold text-primary-800 bg-success-soft rounded-full px-2 py-0.5">{c.area}</span>
               <span className="text-micro text-neutral-500">{c.who}의 오답</span>
             </div>
-            <p className="text-caption text-neutral-500 mb-2 inline-flex items-center gap-1"><X size={13} className="text-red-400" /> {c.wrong}</p>
+            <p className="text-caption text-neutral-500 mb-2 inline-flex items-center gap-1"><X size={13} className="text-danger" /> {c.wrong}</p>
             <div className="flex gap-2 rounded-xl bg-success-soft border border-primary-200 p-2.5">
               <Quote size={14} className="text-primary-800 shrink-0 mt-0.5" />
               <p className="text-caption text-neutral-800 leading-relaxed">{c.coach}</p>

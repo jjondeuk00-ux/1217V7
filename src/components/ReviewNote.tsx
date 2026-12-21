@@ -15,6 +15,7 @@ import { DrillHeader } from '@/components/ReviewUI';
 import { loadReviewStreak, awardReviewOnce, dueToday } from '@/lib/reviewStats';
 import { ChevronRight, RefreshCw, Layers, FolderOpen } from 'lucide-react';
 import { SubHeader } from '@/components/SubHeader';
+import { countDue, WORD_LIMIT } from '@/lib/reviewCounts';
 
 // 복습노트 (피그마 학습 허브 → 복습노트 · WF 19 / 23 / 24)
 //  탭: 단어 · 구문 · 문법 (프로토타입 WF19/23/24). '틀린문제'는 프로토타입처럼 오늘의 복습 ① 문제 복습(홈 미션)에서 다시 풀어요.
@@ -56,6 +57,7 @@ export function ReviewNote({ notes, onBack, initialTab = 'vocab', onRefresh }: {
   const [changed, setChanged] = useState(false);
 
   const english = useMemo(() => notes.filter(n => n.subject !== 'math'), [notes]);
+  const todayWords = Math.min(WORD_LIMIT, vocabDue); // 오늘 단어 복습 한 번에 나오는 개수 (홈 '오늘의 복습'과 같은 기준)
   const areaCount = (list: Note[], a: string) => list.filter(n => n.area === a).length;
 
   const loadStats = useCallback(async () => {
@@ -63,14 +65,14 @@ export function ReviewNote({ notes, onBack, initialTab = 'vocab', onRefresh }: {
     const [st, cnt, due, recent, fo, vf] = await Promise.all([
       loadReviewStreak(uid),
       supabase.from('vocabulary').select('id', { count: 'exact', head: true }).eq('user_id', uid),
-      supabase.from('vocabulary').select('reviewed_at').eq('user_id', uid).eq('learned', false).limit(1000),
+      countDue(uid, 'vocabulary'),
       supabase.from('vocabulary').select('id, en, ko, wrong_count, reviewed_at, learned, created_at, synonyms').eq('user_id', uid).order('created_at', { ascending: false }).limit(5),
       supabase.from('vocab_folders').select('id, name, parent_id, sort_order').eq('user_id', uid).order('sort_order', { ascending: true }).limit(200),
       supabase.from('vocabulary').select('folder_id, learned, reviewed_at').eq('user_id', uid).not('folder_id', 'is', null).limit(3000),
     ]);
     setStreak(st.streak);
     setVocabTotal(cnt.count ?? null);
-    setVocabDue(((due.data || []) as { reviewed_at: string | null }[]).filter(r => dueToday(r.reviewed_at)).length);
+    setVocabDue(due); // 정확한 개수 (목록으로 세면 1000개에서 잘려요)
     // 폴더별 복습: 내 최상위 폴더(하위 폴더 단어 포함). 기출단어장 책장은 따로 한 줄로 보여요.
     const fl = (fo.data || []) as { id: string; name: string; parent_id: string | null }[];
     const vr = (vf.data || []) as { folder_id: string; learned: boolean; reviewed_at: string | null }[];
@@ -96,12 +98,13 @@ export function ReviewNote({ notes, onBack, initialTab = 'vocab', onRefresh }: {
     if (sub.kind === 'vocabhub') {
       return (
         <div className="space-y-3">
-          <DrillHeader title="단어장" onBack={back} />
+          {/* 폴더를 열면 폴더 머리(뒤로가기)만 보이게 — 뒤로가기 두 겹 방지 */}
+          <div className="kk-hubtabs"><DrillHeader title="단어장" onBack={back} /></div>
           <VocabHub notes={notes} initialView={sub.view} initialFolder={sub.folder} />
         </div>
       );
     }
-    if (sub.kind === 'word') return <WordDrill onBack={back} onFinish={s => done(s.done > 0)} />;
+    if (sub.kind === 'word') return <WordDrill onBack={back} limit={WORD_LIMIT} onFinish={s => done(s.done > 0)} />;
     if (sub.kind === 'cards') {
       return (
         <div className="space-y-3">
@@ -128,7 +131,7 @@ export function ReviewNote({ notes, onBack, initialTab = 'vocab', onRefresh }: {
       <div className="grid grid-cols-3 gap-1 p-1 rounded-control bg-primary-200">
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
-            className={`rounded-[11px] py-2 text-body font-bold transition-colors ${tab === t.id ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{t.label}</button>
+            className={`rounded-control py-2 text-body font-bold transition-colors ${tab === t.id ? 'bg-paper text-primary-800' : 'text-neutral-600'}`}>{t.label}</button>
         ))}
       </div>
 
@@ -136,9 +139,9 @@ export function ReviewNote({ notes, onBack, initialTab = 'vocab', onRefresh }: {
         <>
           <div className="rounded-card bg-paper py-4 grid grid-cols-3 text-center">
             {[
-              { value: `${vocabDue}개`, label: '오늘 복습' },
-              { value: vocabTotal != null ? `${vocabTotal}개` : '-', label: '보관 단어' },
-              { value: `${streak ?? 0}일`, label: '연속' },
+              { value: `${todayWords}개`, label: '오늘 복습' },
+              { value: vocabTotal != null ? `${vocabTotal.toLocaleString('ko-KR')}개` : '-', label: '보관 단어' },
+              { value: `${streak ?? 0}일`, label: '연속 복습' },
             ].map(x => (
               <div key={x.label}>
                 <p className="text-screen font-bold text-neutral-900 leading-tight">{x.value}</p>
@@ -146,18 +149,26 @@ export function ReviewNote({ notes, onBack, initialTab = 'vocab', onRefresh }: {
               </div>
             ))}
           </div>
-          <button onClick={() => setSub({ kind: 'word' })}
-            className="w-full rounded-2xl py-[15px] bg-primary-600 text-white text-section font-bold inline-flex items-center justify-center gap-2">
-            <RefreshCw size={16} /> 오늘 단어 복습 (뜻 입력)
+          <button onClick={() => setSub({ kind: 'word' })} disabled={todayWords === 0}
+            className="w-full rounded-control min-h-action py-3.5 bg-primary-600 text-white text-section font-bold inline-flex items-center justify-center gap-2 disabled:opacity-50">
+            <RefreshCw size={16} /> {todayWords > 0 ? `오늘 단어 ${todayWords}개 복습하기` : '오늘 단어 복습을 다 했어요'}
           </button>
-          <p className="text-body font-bold text-neutral-800 pt-1 px-0.5">폴더별 복습</p>
+          {vocabDue > WORD_LIMIT && (
+            <p className="text-caption text-neutral-600 px-0.5 -mt-1">복습할 때가 된 단어 {vocabDue.toLocaleString('ko-KR')}개 중 틀렸던 단어부터 {WORD_LIMIT}개씩 뜻을 입력해요.</p>
+          )}
+          {folders.length > 0 && <>
+            <p className="text-body font-bold text-neutral-800 pt-1 px-0.5">폴더별 복습</p>
+            <div className="rounded-card bg-paper overflow-hidden">
+              {folders.map((f, i) => (
+                <FolderRow key={f.id} tone={TONES[i % TONES.length]} icon={<FolderOpen size={19} />} title={f.name}
+                  sub={f.n === 0 ? '아직 단어가 없어요' : `단어 ${f.n.toLocaleString('ko-KR')}${f.due ? ` · 복습 ${f.due.toLocaleString('ko-KR')}` : ''}`} muted={f.n === 0} onClick={() => setSub({ kind: 'vocabhub', view: 'mine', folder: f.id })} />
+              ))}
+            </div>
+          </>}
+          <p className="text-body font-bold text-neutral-800 pt-1 px-0.5">다른 방법으로 복습</p>
           <div className="rounded-card bg-paper overflow-hidden">
-            {folders.map((f, i) => (
-              <FolderRow key={f.id} tone={TONES[i % TONES.length]} icon={<FolderOpen size={19} />} title={f.name}
-                sub={`단어 ${f.n}${f.due ? ` · 복습 ${f.due}` : ''}`} onClick={() => setSub({ kind: 'vocabhub', view: 'mine', folder: f.id })} />
-            ))}
-            <FolderRow tone={TONES[0]} icon={<Layers size={19} />} title="기출단어장" sub="학교별 기출 어휘" onClick={() => setSub({ kind: 'vocabhub', view: 'pack' })} />
             <FolderRow tone={TONES[0]} icon={<Layers size={19} />} title="카드로 넘기며 복습" sub="등록하고 3일 지난 단어 · 좌우로 밀어서 채점" onClick={() => setSub({ kind: 'cards' })} />
+            <FolderRow tone={TONES[0]} icon={<Layers size={19} />} title="기출단어장" sub="학교별 기출 어휘" onClick={() => setSub({ kind: 'vocabhub', view: 'pack' })} />
           </div>
           <p className="text-body font-bold text-neutral-800 pt-1 px-0.5">최근 단어</p>
           {recentWords.length === 0 ? (
@@ -196,10 +207,10 @@ export function ReviewNote({ notes, onBack, initialTab = 'vocab', onRefresh }: {
   );
 }
 
-function FolderRow({ tone, icon, title, sub, onClick }: { tone: { bg: string; fg: string }; icon: React.ReactNode; title: string; sub: string; onClick: () => void }) {
+function FolderRow({ tone, icon, title, sub, onClick, muted }: { tone: { bg: string; fg: string }; icon: React.ReactNode; title: string; sub: string; onClick: () => void; muted?: boolean }) {
   return (
-    <button onClick={onClick} className="w-full flex items-center gap-3 bg-paper px-4 py-3.5 text-left [&:not(:first-child)]:border-t border-line">
-      <span className="shrink-0 w-10 h-10 rounded-[12px] flex items-center justify-center" style={{ background: tone.bg, color: tone.fg }}>{icon}</span>
+    <button onClick={onClick} className={`w-full flex items-center gap-3 bg-paper px-4 py-3.5 text-left [&:not(:first-child)]:border-t border-line`}>
+      <span className={`shrink-0 w-10 h-10 rounded-control flex items-center justify-center ${muted ? 'opacity-50' : ''}`} style={{ background: tone.bg, color: tone.fg }}>{icon}</span>
       <span className="flex-1 min-w-0">
         <span className="block text-section font-bold text-neutral-900 truncate">{title}</span>
         <span className="block text-caption text-neutral-600 truncate">{sub}</span>

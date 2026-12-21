@@ -4,6 +4,7 @@ import type { Note } from '@/types';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import { CountUp } from '@/components/CommonControls';
+import { loadReviewCounts } from '@/lib/reviewCounts';
 
 // 학습 탭의 하위 화면. 'syntax'·'grammar'는 복습노트 안에서도 열려요. 'status' = 맞춤 학습 리포트.
 export type LearnView = 'hub' | 'exam' | 'note' | 'review' | 'word' | 'formula' | 'board' | 'syntax' | 'grammar' | 'status';
@@ -23,26 +24,22 @@ export function LearnHub({ onOpen, notes }: { onOpen: (v: LearnView) => void; no
     if (!profile?.id) return;
     const uid = profile.id;
     (async () => {
-      const start = new Date(); start.setHours(0, 0, 0, 0);
-      const due = (r: string | null) => !r || new Date(r).getTime() < start.getTime();
-      const [v, s, va, f, ex, na] = await Promise.all([
-        supabase.from('vocabulary').select('reviewed_at').eq('user_id', uid).eq('learned', false).limit(1000),
-        supabase.from('sentences').select('reviewed_at').eq('user_id', uid).eq('learned', false).limit(1000),
+      // 홈 '오늘의 복습'과 같은 숫자 (복습 시작하면 실제로 나오는 개수)
+      const [rc, va, f, ex, na] = await Promise.all([
+        loadReviewCounts(uid, notes || []),
         supabase.from('vocabulary').select('id', { count: 'exact', head: true }).eq('user_id', uid),
         supabase.from('formulas').select('id', { count: 'exact', head: true }).eq('user_id', uid),
         supabase.from('my_exams').select('correct, total').eq('user_id', uid).order('created_at', { ascending: false }).limit(1),
         supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('type', 'comment').eq('read', false),
       ]);
-      const vd = ((v.data || []) as { reviewed_at: string | null }[]).filter((r) => due(r.reviewed_at)).length;
-      const sd = ((s.data || []) as { reviewed_at: string | null }[]).filter((r) => due(r.reviewed_at)).length;
-      setVocabDue(vd); setReviewDue(vd + sd);
+      setVocabDue(rc.vocab); setReviewDue(rc.total);
       setVocabAll(va.count ?? 0);
       if (!f.error) setFormulas(f.count ?? 0);
       const e = (ex.data as { correct: number; total: number }[] | null)?.[0];
       setLastExam(e && e.total ? Math.round((e.correct / e.total) * 100) : null);
       setNewAnswers(na.count ?? 0);
     })();
-  }, [profile?.id]);
+  }, [profile?.id, notes]);
 
   const items: { view: LearnView; icon: typeof FileText; title: string; desc: string; badge?: string; badgeCls?: string; tint: string; fg: string }[] = [
     { view: 'exam', icon: FileText, title: '기출분석', desc: 'OMR체크 · 자동채점 · 맞춤분석 · 학교별 분석', badge: lastExam != null ? `최근 ${lastExam}점` : undefined, badgeCls: 'bg-primary-100 text-primary-600', tint: '#f1ecfa', fg: '#734db8' },
@@ -61,8 +58,9 @@ export function LearnHub({ onOpen, notes }: { onOpen: (v: LearnView) => void; no
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-3 divide-x divide-primary-200 rounded-card border border-primary-200 bg-primary-50">
-        {stats.map(s => <button key={s.view} onClick={() => onOpen(s.view)} className="min-w-0 rounded-control px-1 py-3 text-center hover:bg-primary-100">
+      {/* 칸마다 둥근 모서리를 주면 세로 구분선이 휘어 보여서, 바깥 카드만 둥글게 */}
+      <div className="grid grid-cols-3 divide-x divide-primary-200 overflow-hidden rounded-card border border-primary-200 bg-primary-50">
+        {stats.map(s => <button key={s.view} onClick={() => onOpen(s.view)} className="min-w-0 px-1 py-3 text-center hover:bg-primary-100">
           <span className="kk-number block text-screen font-bold text-primary-900">{s.value == null ? '—' : <><CountUp value={s.value} />{s.suffix}</>}</span>
           <span className="mt-1 block text-caption font-medium text-neutral-700">{s.label}</span>
         </button>)}

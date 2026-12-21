@@ -9,7 +9,7 @@ import {
   addDays, slashMd, mdOf, dowOf, distributeCourse, insertTasks, lastAssigned, unitOf, normSchool,
 } from './planShared';
 
-const primaryBtn = 'w-full flex items-center justify-center gap-1.5 py-[15px] rounded-2xl bg-primary-600 text-white text-section font-bold disabled:opacity-50';
+const primaryBtn = 'w-full flex items-center justify-center gap-1.5 min-h-action py-3.5 rounded-control bg-primary-600 text-white text-section font-bold disabled:opacity-50';
 const fieldCls = 'w-full px-4 py-3 rounded-control bg-paper border border-transparent text-body text-neutral-900 placeholder:text-neutral-500 focus:outline-none focus:border-primary-400';
 function BottomBar({ children }: { children: ReactNode }) {
   return (
@@ -64,7 +64,7 @@ function DatePick({ today, value, onChange, wide }: { today: string; value: stri
   const tmr = addDays(today, 1);
   const custom = value !== today && value !== tmr;
   const cls = (on: boolean) => wide
-    ? `flex-1 py-2.5 rounded-[11px] text-caption transition-colors ${on ? 'bg-paper text-primary-800 font-bold' : 'text-neutral-600 font-medium'}`
+    ? `flex-1 py-2.5 rounded-control text-caption transition-colors ${on ? 'bg-paper text-primary-800 font-bold' : 'text-neutral-600 font-medium'}`
     : `px-4 py-2 rounded-full text-caption font-bold transition-colors ${on ? 'bg-primary-600 text-white' : 'bg-paper text-neutral-600'}`;
   return (
     <div className={wide ? 'flex gap-1 p-1 rounded-control bg-primary-200' : 'flex gap-2'}>
@@ -142,10 +142,10 @@ export function AddTaskSheet({ today, date, profile, courses, tasks, onClose, on
       <div className="flex items-center gap-3 my-4"><span className="flex-1 h-px bg-primary-200" /><span className="text-micro text-neutral-500">직접 입력</span><span className="flex-1 h-px bg-primary-200" /></div>
 
       <p className="text-caption font-bold text-neutral-600 mb-2">할 일 내용</p>
-      <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="예: 독해 지문 2개 정독 + 모르는 단어 정리" className={fieldCls} />
+      <input value={title} onChange={(e) => setTitle(e.target.value)} aria-label="할 일 내용" placeholder="예: 독해 지문 2개 정독 + 모르는 단어 정리" className={fieldCls} />
       <p className="text-caption font-bold text-neutral-600 mt-4 mb-2">분량 (구체적으로)</p>
       <div className="flex gap-2">
-        <input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="예: 지문 2개 · 50단어" className={`${fieldCls} flex-1 min-w-0`} />
+        <input value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="분량" placeholder="예: 지문 2개 · 50단어" className={`${fieldCls} flex-1 min-w-0`} />
         <select value={area} onChange={(e) => setArea(e.target.value)} aria-label="영역"
           className="shrink-0 px-3 rounded-control bg-paper text-body font-bold text-neutral-800 focus:outline-none">
           <option value="">영역</option>
@@ -231,7 +231,7 @@ export function LectureAssignSheet({ today, date, profile, courses, tasks, initi
       {isNew ? (
         <>
           <p className="text-caption font-bold text-neutral-600 mb-2">강의명</p>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="예: 김영 독해 올인원" className={fieldCls} />
+          <input value={title} onChange={(e) => setTitle(e.target.value)} aria-label="강의·교재 이름" placeholder="예: 김영 독해 올인원" className={fieldCls} />
           <p className="text-caption font-bold text-neutral-600 mt-4 mb-2">영역</p>
           <div className="flex gap-2 flex-wrap">{[...AREAS, '수학'].map((a) => <Chip key={a} on={area === a} onClick={() => setArea(a)}>{a}</Chip>)}</div>
           <Step n={2} label="범위 선택" />
@@ -240,11 +240,11 @@ export function LectureAssignSheet({ today, date, profile, courses, tasks, initi
           <div className="rounded-card bg-paper px-4 py-3.5">
             <p className="flex items-center gap-1.5 text-caption font-bold text-neutral-600 mb-2"><CalendarDays size={14} className="text-primary-600" /> 수강 기간</p>
             <div className="flex items-center gap-2">
-              <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className="flex-1 min-w-0 px-3 py-2 rounded-control bg-neutral-100 text-caption text-neutral-800" />
+              <input type="date" aria-label="시작일" value={start} onChange={(e) => setStart(e.target.value)} className="flex-1 min-w-0 px-3 py-2 rounded-control bg-neutral-100 text-caption text-neutral-800" />
               <span className="text-neutral-500">~</span>
-              <input type="date" value={end} min={start} onChange={(e) => setEnd(e.target.value)} className="flex-1 min-w-0 px-3 py-2 rounded-control bg-neutral-100 text-caption text-neutral-800" />
+              <input type="date" aria-label="종료일" value={end} min={start} onChange={(e) => setEnd(e.target.value)} className="flex-1 min-w-0 px-3 py-2 rounded-control bg-neutral-100 text-caption text-neutral-800" />
             </div>
-            <input value={weekly} onChange={(e) => setWeekly(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="주당 강수 (비우면 기간에 맞춰 자동)"
+            <input value={weekly} aria-label="주당 강수" onChange={(e) => setWeekly(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="주당 강수 (비우면 기간에 맞춰 자동)"
               className="w-full mt-2 px-3 py-2 rounded-control bg-neutral-100 text-caption text-neutral-800 placeholder:text-neutral-500 focus:outline-none" />
           </div>
           {err && <p className="text-caption text-danger mt-3">{err}</p>}
@@ -276,9 +276,9 @@ function Stepper({ label, value, unit, min, max, onChange, hint }: { label: stri
   return (
     <div className="flex items-center gap-3 rounded-card bg-paper px-4 py-3">
       <span className="text-body font-bold text-neutral-900">{label}</span>
-      <button onClick={() => onChange(Math.max(min, value - 1))} className="w-8 h-8 rounded-[10px] bg-primary-100 text-primary-600 flex items-center justify-center" aria-label="줄이기"><Minus size={15} /></button>
+      <button onClick={() => onChange(Math.max(min, value - 1))} className="w-8 h-8 rounded-control bg-primary-100 text-primary-600 flex items-center justify-center" aria-label="줄이기"><Minus size={15} /></button>
       <span className="min-w-[48px] text-center text-section font-bold text-primary-600 tabular-nums">{value}{unit}</span>
-      <button onClick={() => onChange(Math.min(max, value + 1))} className="w-8 h-8 rounded-[10px] bg-primary-600 text-white flex items-center justify-center" aria-label="늘리기"><Plus size={15} /></button>
+      <button onClick={() => onChange(Math.min(max, value + 1))} className="w-8 h-8 rounded-control bg-primary-600 text-white flex items-center justify-center" aria-label="늘리기"><Plus size={15} /></button>
       {hint && <span className="ml-auto text-caption font-medium text-neutral-600">{hint}</span>}
     </div>
   );
@@ -332,18 +332,18 @@ export function ExamAssignSheet({ today, date, profile, onBack, onSaved }: {
         <div className="flex gap-3">
           <label className="flex-1 min-w-0">
             <span className="block text-caption font-bold text-neutral-600 mb-1.5">학교</span>
-            {manual ? <input value={school} onChange={(e) => setSchool(e.target.value)} placeholder="예: 한양대" className={selCls} /> : (
+            {manual ? <input value={school} aria-label="학교" onChange={(e) => setSchool(e.target.value)} placeholder="예: 한양대" className={selCls} /> : (
               <span className="relative block">
-                <select value={school} onChange={(e) => setSchool(e.target.value)} className={selCls}>{schools.map((s) => <option key={s} value={s}>{s}</option>)}</select>
+                <select value={school} aria-label="학교" onChange={(e) => setSchool(e.target.value)} className={selCls}>{schools.map((s) => <option key={s} value={s}>{s}</option>)}</select>
                 <ChevronDown size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-600 pointer-events-none" />
               </span>
             )}
           </label>
           <label className="flex-1 min-w-0">
             <span className="block text-caption font-bold text-neutral-600 mb-1.5">연도</span>
-            {manual ? <input value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" placeholder="예: 2024" className={selCls} /> : (
+            {manual ? <input value={year} aria-label="연도" onChange={(e) => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" placeholder="예: 2024" className={selCls} /> : (
               <span className="relative block">
-                <select value={year} onChange={(e) => setYear(e.target.value)} className={selCls}>{years.map((y) => <option key={y} value={y}>{y}</option>)}</select>
+                <select value={year} aria-label="연도" onChange={(e) => setYear(e.target.value)} className={selCls}>{years.map((y) => <option key={y} value={y}>{y}</option>)}</select>
                 <ChevronDown size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-600 pointer-events-none" />
               </span>
             )}

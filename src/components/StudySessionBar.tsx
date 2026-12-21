@@ -146,9 +146,9 @@ export function StudySessionBar({ activity, mode = 'stopwatch', defaultMin = 20,
         ) : (
           <>
             {justSaved
-              ? <span className="text-micro font-bold text-primary-800 inline-flex items-center gap-1"><Check size={13} /> 플래너에 기록했어</span>
+              ? <span className="text-micro font-bold text-primary-800 inline-flex items-center gap-1"><Check size={13} /> 플래너에 기록했어요</span>
               : <span className="text-micro text-neutral-500">
-                  {isPomo ? `25분 집중 · 5분 휴식(4회마다 15분) 자동 반복` : isTimer ? '시간을 정하고 그 안에 복습해봐' : '시작을 누르면 공부 시간이 기록돼'}
+                  {isPomo ? `25분 집중 · 5분 휴식(4회마다 15분) 자동 반복` : isTimer ? '시간을 정하고 그 안에 복습해 보세요' : '시작을 누르면 공부 시간이 기록돼요'}
                 </span>}
             <button onClick={start} className="ml-auto inline-flex items-center gap-1 text-micro font-bold text-white bg-primary-600 rounded-lg px-3 py-1.5 hover:bg-primary-600">
               <Play size={13} /> 학습 시작
